@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Sıfırdan Yazılım ikonu">
+  <!--
+    🖼️ assets/icon.svg — UYGULAMANIN İKONU
+    SVG, resmi piksellerle değil "çizim talimatlarıyla" tarif eden bir
+    formattır. Bu yüzden ne kadar büyütsen de bulanıklaşmaz.
+    Çizim: Zümrüt yeşili zemin üzerinde, sıfırdan başlayıp yukarı
+    çıkan üç basamak ve en tepede bir hedef noktası ("adım adım öğren").
+  -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#10B981"/>
+      <stop offset="1" stop-color="#047857"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Üç basamak -->
+  <path d="M96 400V336H176V272H256V208H336V400Z" fill="#FFFFFF" opacity=".95"/>
+  <!-- Hedef noktası -->
+  <circle cx="392" cy="152" r="32" fill="#FFFFFF"/>
+  <circle cx="392" cy="152" r="13" fill="#047857"/>
+</svg>
