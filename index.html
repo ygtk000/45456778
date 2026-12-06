@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<!-- =====================================================================
+     🏠 index.html — UYGULAMANIN İSKELETİ
+     ---------------------------------------------------------------------
+     Bu dosya nedir?
+     Tarayıcı bu uygulamayı açtığında İLK okuduğu dosya budur. Bir evin
+     kolonları ve duvarları gibi: hangi bölümün nerede duracağını söyler
+     (üst bar, orta alan, alt menü). Renkleri ve tasarımı bilmez; onları
+     style.css'e bırakır. Butonlara basınca ne olacağını da bilmez;
+     onu da app.js'e bırakır.
+
+     Burada tam olarak ne oluyor?
+     1) <head> bölümü: Sayfanın "kimlik bilgileri". Ekranda görünmez ama
+        tarayıcıya önemli şeyler söyler (dil, başlık, ikon, tasarım dosyası,
+        PWA kimlik kartı).
+     2) <body> bölümü: Ekranda gördüğün her şey. Üç ana bölgeye ayrılır:
+          - <header>  → üstteki bar (logo, tema düğmesi, X-Ray düğmesi)
+          - <main>    → değişen içerik alanı (app.js buraya ekranları çizer)
+          - <nav>     → alttaki 4 sekmeli gezinme menüsü
+     3) En altta: Ders kitabı (data/lessons.js) ve beyin (app.js) yüklenir.
+
+     "data-xray" nedir?
+     Bazı etiketlerde gördüğün data-xray="..." yazıları, Perde Arkası'ndaki
+     "Röntgen gözlüğü" açıldığında ekranda etiket olarak görünür. Böylece
+     hangi parçanın hangi dosyadan geldiğini gözünle görebilirsin.
+     ===================================================================== -->
+<html lang="tr">
+<head>
+  <!-- Karakter seti: Türkçe harflerin (ç, ğ, ı, ö, ş, ü) doğru görünmesini sağlar. -->
+  <meta charset="UTF-8">
+
+  <!-- Viewport: "Sayfayı telefon ekranının genişliğine göre ayarla" demektir.
+       Bu olmazsa telefonda her şey minicik görünür. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <title>Sıfırdan Yazılım — Adım Adım Öğren</title>
+  <meta name="description" content="Bilgisayar ve yazılım dünyasını sıfırdan, günlük hayat benzetmeleriyle öğreten, internetsiz de çalışan öğrenme uygulaması.">
+
+  <!-- Tema rengi: Telefonda tarayıcının üst çubuğunun rengini belirler.
+       Açık ve koyu sistem teması için iki ayrı renk veriyoruz. -->
+  <meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0F1419" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+
+  <!-- PWA kimlik kartı: Uygulamanın adı, ikonu ve nasıl açılacağı bu dosyada. -->
+  <link rel="manifest" href="manifest.json">
+
+  <!-- İkonlar: Tarayıcı sekmesi ve iPhone ana ekranı için. -->
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Sıfırdan">
+
+  <!-- Tasarım dosyası: Bütün renkler, boşluklar ve yazı tipleri style.css'te. -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Tema "ön yüklemesi": Sayfa çizilmeden ÖNCE kayıtlı temayı uygular.
+       Böylece koyu tema seçtiysen açılışta bir anlık beyaz parlama olmaz.
+       (Bu küçük kod, app.js'ten önce çalışması gerektiği için burada.) -->
+  <script>
+    try {
+      var kayit = JSON.parse(localStorage.getItem("sifirdan-pwa-v1") || "{}");
+      if (kayit.theme === "light" || kayit.theme === "dark") {
+        document.documentElement.setAttribute("data-theme", kayit.theme);
+      }
+    } catch (e) { /* Hafıza okunamazsa sistem temasıyla devam et. */ }
+  </script>
+</head>
+
+<body>
+  <!-- Klavye kullananlar için: Tab tuşuna basınca ilk çıkan "içeriğe atla" bağlantısı. -->
+  <a class="skip-link" href="#view">İçeriğe atla</a>
+
+  <!-- ============ ÜST BAR ============ -->
+  <header class="topbar" data-xray="index.html → &lt;header&gt; (üst bar)">
+    <a class="brand" href="#/home" aria-label="Ana ekrana dön">
+      <img src="assets/icon.svg" alt="" width="28" height="28">
+      <span class="brand-text">Sıfırdan<span class="brand-accent">Yazılım</span></span>
+    </a>
+
+    <div class="topbar-actions">
+      <!-- Tema düğmesi: app.js tıklamayı dinler, style.css renkleri değiştirir. -->
+      <button id="themeToggle" class="chip-btn" type="button" aria-label="Temayı değiştir"
+              data-xray="app.js → temayı değiştirir">
+        <span class="chip-icon" aria-hidden="true">🌙</span>
+        <span class="chip-label">Koyu</span>
+      </button>
+
+      <!-- X-Ray düğmesi: Perde Arkası ekranını açar. -->
+      <a id="xrayButton" class="chip-btn chip-btn--accent" href="#/xray"
+         aria-label="X-Ray: Bu uygulama nasıl çalışıyor?"
+         data-xray="index.html → X-Ray bağlantısı">
+        <span class="chip-icon" aria-hidden="true">🩻</span>
+        <span class="chip-label">Nasıl Çalışıyor?</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- ============ DEĞİŞEN İÇERİK ALANI ============
+       Bu kutu başlangıçta neredeyse boş. app.js, hangi sekmede olduğuna
+       bakarak buraya Ana Ekran'ı, bir dersi ya da Tekrar ekranını çizer.
+       tabindex="-1": Ekran değişince klavye odağını buraya taşıyabilmek için. -->
+  <main id="view" class="view" tabindex="-1" aria-live="polite"
+        data-xray="index.html → &lt;main&gt; · içeriği app.js çizer">
+    <noscript>
+      <div class="card">
+        <h2>JavaScript kapalı görünüyor</h2>
+        <p>Bu uygulama çalışmak için JavaScript'e (sayfanın "elektriğine") ihtiyaç duyar.
+           Lütfen tarayıcı ayarlarından JavaScript'i açıp sayfayı yenile.</p>
+      </div>
+    </noscript>
+    <p class="loading">Yükleniyor…</p>
+  </main>
+
+  <!-- ============ ALT GEZİNME ÇUBUĞU ============
+       Mobil uygulamalardaki gibi sabit alt menü. Her bağlantı adres
+       çubuğundaki "#/..." kısmını değiştirir; app.js bunu fark edip
+       doğru ekranı çizer. -->
+  <nav class="bottom-nav" aria-label="Ana gezinme" data-xray="index.html → &lt;nav&gt; (alt menü)">
+    <a href="#/home" class="nav-item" data-tab="home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+      <span>Ana Ekran</span>
+    </a>
+    <a href="#/lessons" class="nav-item" data-tab="lessons">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H11v17H5.5A1.5 1.5 0 0 1 4 18.5zM13 3h5.5A1.5 1.5 0 0 1 20 4.5v14a1.5 1.5 0 0 1-1.5 1.5H13z"/></svg>
+      <span>Dersler</span>
+    </a>
+    <a href="#/review" class="nav-item" data-tab="review">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 1-7.4 5H2l3.5-4L9 9H6.7A6 6 0 1 0 12 6z"/><path d="M11 8h2v4.4l3 1.8-1 1.7-4-2.4z"/></svg>
+      <span>Tekrar</span>
+      <span class="nav-badge" id="reviewBadge" hidden>0</span>
+    </a>
+    <a href="#/xray" class="nav-item" data-tab="xray">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3 12l5.5 5 1.4-1.5L6 12l3.9-3.5zM15.5 7l-1.4 1.5L18 12l-3.9 3.5 1.4 1.5L21 12z"/></svg>
+      <span>Perde Arkası</span>
+    </a>
+  </nav>
+
+  <!-- Küçük bildirim baloncuğu ("Kaydedildi!" gibi mesajlar için). -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- ============ BETİKLER (SCRIPT'LER) ============
+       Sıra önemli! Önce ders kitabı (lessons.js), sonra onu okuyan beyin (app.js).
+       "defer": HTML tamamen okunduktan sonra çalıştır demek. -->
+  <script src="data/lessons.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
