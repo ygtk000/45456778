@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import Decimal from 'break_infinity.js';
 import { CHAPTERS } from '../data/prolog';
 import {
-  advanceChapter, applyOffline, buy, canBuy, click, isChapterComplete, markSeen,
+  advanceChapter, buy, canBuy, click, isChapterComplete, markSeen,
   offlineSeconds, rates, tick, upgradeCost,
 } from './game';
+import { applyOffline } from './step';
 import { deserialize, serialize } from './save';
 import { formatDuration, formatNumber } from './format';
 import { newGame } from './state';
@@ -57,9 +58,12 @@ describe('bölümler', () => {
     expect(next.chapterEarned.toNumber()).toBe(0);
     expect(next.bilgi.toNumber()).toBe(7);
   });
-  it('hazır olmayan bölüm bitirilemez', () => {
-    const s = { ...newGame(0), chapter: 2, chapterEarned: new Decimal(1e9) };
-    expect(isChapterComplete(s)).toBe(false);
+  it('son bölümden sonra rektörlüğe geçilir; rektörlük bitmez', () => {
+    const last = CHAPTERS.length - 1;
+    const s = { ...newGame(0), chapter: last, chapterEarned: new Decimal(CHAPTERS[last].goal) };
+    const rector = advanceChapter(s);
+    expect(rector.chapter).toBe(CHAPTERS.length);
+    expect(isChapterComplete({ ...rector, chapterEarned: new Decimal('1e100') })).toBe(false);
   });
   it('sahne görüldü işareti kalıcıdır', () => {
     expect(markSeen(newGame(0), 'eskisehir:intro').seenScenes['eskisehir:intro']).toBe(true);
@@ -94,6 +98,13 @@ describe('kayıt', () => {
     expect(back?.owned.defter).toBe(3);
     expect(back?.seenScenes['eskisehir:intro']).toBe(true);
     expect(back?.lastSeen).toBe(5);
+  });
+  it('sürüm 2 kaydını yükler, rektörlük alanlarını varsayılan alır', () => {
+    const v2 = JSON.stringify({ version: 2, lastSeen: 1, bilgi: '5', chapter: 1, chapterEarned: '0', owned: { defter: 2 }, seenScenes: {}, offlineCapSeconds: 7200 });
+    const back = deserialize(v2);
+    expect(back?.owned.defter).toBe(2);
+    expect(back?.stats).toEqual({ sevilirlik: 50, sayginlik: 50 });
+    expect(back?.events).toEqual([]);
   });
   it('Aşama 0 (sürüm 1) kaydını yükler, eksik alanları varsayılan alır', () => {
     const v1 = JSON.stringify({ version: 1, lastSeen: 9, bilgi: '42', bilgiPerSecond: '0', bilgiPerClick: '1', offlineCapSeconds: 7200 });

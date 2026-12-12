@@ -1,14 +1,25 @@
 import Decimal from 'break_infinity.js';
 import { CHAPTERS, ChapterDef, UpgradeDef } from '../data/prolog';
+import { RECTOR_CHAPTER } from '../data/rektor';
 import { GameState } from './state';
 
-export function currentChapter(state: GameState): ChapterDef {
-  return CHAPTERS[Math.min(state.chapter, CHAPTERS.length - 1)];
+/** Prolog bitti mi? (Bütün bölümler tamamlandıysa rektörlükteyiz.) */
+export function isRector(state: GameState): boolean {
+  return state.chapter >= CHAPTERS.length;
 }
 
-/** Tüm bölümlerin yükseltmeleri bir arada; alınanlar bölüm değişince de geçerli kalır. */
+export function currentChapter(state: GameState): ChapterDef {
+  return isRector(state) ? RECTOR_CHAPTER : CHAPTERS[state.chapter];
+}
+
+/** Tüm yükseltmeler bir arada; alınanlar bölüm değişince de geçerli kalır. */
 function allUpgrades(): UpgradeDef[] {
-  return CHAPTERS.flatMap((c) => c.upgrades);
+  return [...CHAPTERS.flatMap((c) => c.upgrades), ...RECTOR_CHAPTER.upgrades];
+}
+
+/** Rektörlükte saygınlık Bilgi üretimini çarpar (saygınlık 100 → x2). */
+export function statMultiplier(state: GameState): number {
+  return isRector(state) ? 1 + state.stats.sayginlik / 100 : 1;
 }
 
 /** Tıklama başına Bilgi ve saniyelik Bilgi, alınan yükseltmelerden türetilir. */
@@ -20,10 +31,11 @@ export function rates(state: GameState): { perClick: Decimal; perSecond: Decimal
     if (u.kind === 'click') perClick += u.amount * n;
     else perSecond += u.amount * n;
   }
-  return { perClick: new Decimal(perClick), perSecond: new Decimal(perSecond) };
+  const m = statMultiplier(state);
+  return { perClick: new Decimal(perClick).mul(m), perSecond: new Decimal(perSecond).mul(m) };
 }
 
-function earn(state: GameState, amount: Decimal): GameState {
+export function earn(state: GameState, amount: Decimal): GameState {
   return { ...state, bilgi: state.bilgi.add(amount), chapterEarned: state.chapterEarned.add(amount) };
 }
 
@@ -42,24 +54,29 @@ export function upgradeCost(def: UpgradeDef, owned: number): Decimal {
   return new Decimal(def.baseCost).mul(new Decimal(def.growth).pow(owned)).floor();
 }
 
-export function canBuy(state: GameState, def: UpgradeDef): boolean {
-  return state.bilgi.gte(upgradeCost(def, state.owned[def.id] ?? 0));
+/** Stat eşiği karşılanıyor mu? (Eşiği olmayan yükseltme her zaman açık.) */
+export function isUnlocked(state: GameState, def: UpgradeDef): boolean {
+  return !def.requires || state.stats[def.requires.stat] >= def.requires.min;
 }
 
-/** Yükseltme alır. Parası yetmezse durumu aynen döndürür. */
+export function canBuy(state: GameState, def: UpgradeDef): boolean {
+  return isUnlocked(state, def) && state.bilgi.gte(upgradeCost(def, state.owned[def.id] ?? 0));
+}
+
+/** Yükseltme alır. Alınamıyorsa durumu aynen döndürür. */
 export function buy(state: GameState, def: UpgradeDef): GameState {
+  if (!canBuy(state, def)) return state;
   const owned = state.owned[def.id] ?? 0;
   const cost = upgradeCost(def, owned);
-  if (state.bilgi.lt(cost)) return state;
   return { ...state, bilgi: state.bilgi.sub(cost), owned: { ...state.owned, [def.id]: owned + 1 } };
 }
 
 export function isChapterComplete(state: GameState): boolean {
   const c = currentChapter(state);
-  return c.ready && state.chapterEarned.gte(c.goal);
+  return c.ready && !c.endless && state.chapterEarned.gte(c.goal);
 }
 
-/** Bölümü bitirir; sonraki bölüme geçer. Bölüm bitmediyse ya da son hazır bölümse değişmez. */
+/** Bölümü bitirir; sonraki bölüme (son bölümden sonra rektörlüğe) geçer. */
 export function advanceChapter(state: GameState): GameState {
   if (!isChapterComplete(state)) return state;
   return { ...state, chapter: state.chapter + 1, chapterEarned: new Decimal(0) };
@@ -77,9 +94,4 @@ export function markSeen(state: GameState, key: string): GameState {
 export function offlineSeconds(state: GameState, now: number): number {
   const elapsed = Math.max(0, (now - state.lastSeen) / 1000);
   return Math.min(elapsed, state.offlineCapSeconds);
-}
-
-export function applyOffline(state: GameState, now: number): { state: GameState; seconds: number } {
-  const seconds = offlineSeconds(state, now);
-  return { state: { ...tick(state, seconds), lastSeen: now }, seconds };
 }

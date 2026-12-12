@@ -1,10 +1,17 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { advanceChapter, applyOffline, click, currentChapter, markSeen, rates, tick } from './engine/game';
+import { ASISTAN } from './data/rektor';
+import { advanceChapter, click, currentChapter, isRector, markSeen, rates } from './engine/game';
 import { formatDuration } from './engine/format';
+import { choose, markNoticesRead, unreadNotices } from './engine/rektor';
 import { loadFromStorage, saveToStorage } from './engine/save';
 import { GameState, newGame } from './engine/state';
-import { Masa } from './ui/Masa';
+import { applyOffline, step } from './engine/step';
+import type { Mood } from './ui/Chibi';
+import { DeskObject, Masa } from './ui/Masa';
+import { Olaylar } from './ui/Olaylar';
+import { Panel } from './ui/Panel';
 import { SceneModal } from './ui/SceneModal';
+import { Sosyal } from './ui/Sosyal';
 import { TopBar } from './ui/TopBar';
 
 interface Scene {
@@ -15,7 +22,16 @@ interface Scene {
   after?: (s: GameState) => GameState;
 }
 
-/** Aşama 1: masa ekranı, prolog bölüm 1–2, yükseltmeler, hikâye sahneleri. */
+/** Chibi ifadesi statlara bağlı: sevilen rektör gülümser, saygın rektör gururlu, ikisi de düşükse yorgun. */
+function moodOf(state: GameState): Mood {
+  if (!isRector(state)) return 'mutlu';
+  const { sevilirlik, sayginlik } = state.stats;
+  if (sevilirlik < 35 && sayginlik < 35) return 'yorgun';
+  if (sayginlik >= 70) return 'gururlu';
+  if (sevilirlik < 35) return 'sasirmis';
+  return 'mutlu';
+}
+
 export function App() {
   const init = useRef<{ state: GameState; away: number } | null>(null);
   if (!init.current) {
@@ -31,24 +47,27 @@ export function App() {
   const [state, setState] = useState<GameState>(init.current!.state);
   const [awayShown, setAwayShown] = useState(init.current!.away > 5);
   const [scene, setScene] = useState<Scene | null>(null);
+  const [panel, setPanel] = useState<DeskObject | null>(null);
+  const [phoneTab, setPhoneTab] = useState<'dm' | 'sosyal'>('dm');
 
   // Her durum değişikliğinde kaydet (tıklama, alım ve zaman ilerlemesi dahil).
   useEffect(() => {
     saveToStorage(state);
   }, [state]);
 
-  // Her saniye ilerlet.
+  // Her saniye ilerlet: ekonomi + olaylar + gönderiler.
   useEffect(() => {
     let last = Date.now();
     const id = setInterval(() => {
       const now = Date.now();
-      setState((s) => ({ ...tick(s, (now - last) / 1000), lastSeen: now }));
+      setState((s) => step(s, now, (now - last) / 1000));
       last = now;
     }, 1000);
     return () => clearInterval(id);
   }, []);
 
   const chapter = currentChapter(state);
+  const now = state.lastSeen;
 
   // Bölüm girişi sahnesi: görülmediyse göster.
   useEffect(() => {
@@ -69,27 +88,69 @@ export function App() {
   };
 
   const finishChapter = () =>
-    setScene({
-      key: `${chapter.id}:outro`,
-      title: chapter.title,
-      pages: chapter.outro,
-      after: advanceChapter,
-    });
+    setScene({ key: `${chapter.id}:outro`, title: chapter.title, pages: chapter.outro, after: advanceChapter });
+
+  const onChoose = (uid: number, i: number) => setState((s) => choose(s, uid, i, Date.now()));
+
+  const rector = isRector(state);
+  const unread = unreadNotices(state);
+  const latest = state.notices[0];
 
   return (
     <div class="uygulama">
-      <TopBar stage={chapter.stage} chapterTitle={chapter.title} bilgi={state.bilgi} perSecond={rates(state).perSecond} />
+      <TopBar
+        stage={chapter.stage}
+        mood={moodOf(state)}
+        chapterTitle={chapter.title}
+        bilgi={state.bilgi}
+        perSecond={rates(state).perSecond}
+        stats={rector ? state.stats : undefined}
+      />
       {awayShown && (
         <div class="away" onClick={() => setAwayShown(false)}>
           Yokken {formatDuration(init.current!.away)} ilerleme kazandın. (Kapatmak için dokun)
         </div>
       )}
+      {unread > 0 && latest && (
+        <div class="asistan" onClick={() => setState(markNoticesRead)} role="status">
+          <strong>{ASISTAN}</strong>
+          <span>{latest.text}</span>
+          {unread > 1 && <small> (+{unread - 1} bildirim daha)</small>}
+        </div>
+      )}
       <Masa
         state={state}
+        mood={moodOf(state)}
         onClick={() => setState((s) => click(s))}
         onBuy={setState}
         onFinishChapter={finishChapter}
+        onOpen={setPanel}
       />
+
+      {panel === 'inbox' && (
+        <Panel title="Gelen kutusu" onClose={() => setPanel(null)}>
+          <Olaylar state={state} channel="inbox" now={now} onChoose={onChoose} />
+        </Panel>
+      )}
+      {panel === 'takvim' && (
+        <Panel title="Takvim" onClose={() => setPanel(null)}>
+          <Olaylar state={state} channel="takvim" now={now} onChoose={onChoose} />
+        </Panel>
+      )}
+      {panel === 'telefon' && (
+        <Panel title="Telefon" onClose={() => setPanel(null)}>
+          <div class="sekmeler" role="tablist">
+            <button role="tab" aria-selected={phoneTab === 'dm'} class={phoneTab === 'dm' ? 'secili' : ''} onClick={() => setPhoneTab('dm')}>
+              Mesajlar
+            </button>
+            <button role="tab" aria-selected={phoneTab === 'sosyal'} class={phoneTab === 'sosyal' ? 'secili' : ''} onClick={() => setPhoneTab('sosyal')}>
+              Kampüs akışı
+            </button>
+          </div>
+          {phoneTab === 'dm' ? <Olaylar state={state} channel="dm" now={now} onChoose={onChoose} /> : <Sosyal state={state} now={now} />}
+        </Panel>
+      )}
+
       {scene && <SceneModal title={scene.title} pages={scene.pages} onClose={closeScene} />}
     </div>
   );

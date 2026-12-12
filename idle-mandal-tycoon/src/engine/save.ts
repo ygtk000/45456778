@@ -3,34 +3,17 @@ import { GameState, SAVE_VERSION, newGame } from './state';
 
 const KEY = 'idle-mandal-tycoon/save';
 
-interface RawSave {
-  version: number;
-  lastSeen: number;
-  bilgi: string;
-  chapter: number;
-  chapterEarned: string;
-  owned: Record<string, number>;
-  seenScenes: Record<string, boolean>;
-  offlineCapSeconds: number;
-}
+/** Kayıtta Decimal alanlar metin olarak tutulur; geri kalanı olduğu gibi. */
+type RawSave = Omit<GameState, 'bilgi' | 'chapterEarned'> & { bilgi: string; chapterEarned: string };
 
 export function serialize(state: GameState): string {
-  const raw: RawSave = {
-    version: state.version,
-    lastSeen: state.lastSeen,
-    bilgi: state.bilgi.toString(),
-    chapter: state.chapter,
-    chapterEarned: state.chapterEarned.toString(),
-    owned: state.owned,
-    seenScenes: state.seenScenes,
-    offlineCapSeconds: state.offlineCapSeconds,
-  };
+  const raw: RawSave = { ...state, bilgi: state.bilgi.toString(), chapterEarned: state.chapterEarned.toString() };
   return JSON.stringify(raw);
 }
 
 /**
  * Geçersiz ya da bozuk veri için null döner; çağıran yeni oyun başlatır.
- * Sürüm 1 kayıtları (Aşama 0) yalnızca Bilgi taşır; geri kalan alanlar varsayılan alınır.
+ * Eski sürümler (1: yalnızca Bilgi, 2: prolog) eksik alanları varsayılandan alır.
  */
 export function deserialize(text: string): GameState | null {
   try {
@@ -38,14 +21,22 @@ export function deserialize(text: string): GameState | null {
     if (typeof raw.version !== 'number' || raw.version > SAVE_VERSION) return null;
     const base = newGame(typeof raw.lastSeen === 'number' ? raw.lastSeen : Date.now());
     return {
-      version: SAVE_VERSION,
-      lastSeen: base.lastSeen,
-      bilgi: new Decimal(raw.bilgi ?? 0),
+      ...base,
       chapter: typeof raw.chapter === 'number' ? raw.chapter : base.chapter,
-      chapterEarned: new Decimal(raw.chapterEarned ?? 0),
       owned: raw.owned ?? base.owned,
       seenScenes: raw.seenScenes ?? base.seenScenes,
       offlineCapSeconds: raw.offlineCapSeconds ?? base.offlineCapSeconds,
+      stats: raw.stats ?? base.stats,
+      events: raw.events ?? base.events,
+      nextAt: raw.nextAt ?? base.nextAt,
+      feed: raw.feed ?? base.feed,
+      notices: raw.notices ?? base.notices,
+      noticesRead: raw.noticesRead ?? base.noticesRead,
+      seed: raw.seed ?? base.seed,
+      nextUid: raw.nextUid ?? base.nextUid,
+      version: SAVE_VERSION,
+      bilgi: new Decimal(raw.bilgi ?? 0),
+      chapterEarned: new Decimal(raw.chapterEarned ?? 0),
     };
   } catch {
     return null;

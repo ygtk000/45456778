@@ -1,25 +1,44 @@
 import Decimal from 'break_infinity.js';
 import { formatNumber } from '../engine/format';
-import { Chibi } from './Chibi';
+import type { GameState } from '../engine/state';
+import { Chibi, Mood } from './Chibi';
 
 interface Props {
   stage: number;
+  mood: Mood;
   chapterTitle: string;
   bilgi: Decimal;
   perSecond: Decimal;
+  /** Rektörlükte statlar gösterilir. */
+  stats?: GameState['stats'];
 }
 
-/** Üst bar: küçük chibi portre, bölüm adı ve Bilgi. Her ekranda görünür. */
-export function TopBar({ stage, chapterTitle, bilgi, perSecond }: Props) {
+function StatBar({ label, value }: { label: string; value: number }) {
+  return (
+    <div class="stat" title={`${label}: ${Math.round(value)}/100`}>
+      <span>{label}</span>
+      <div class="stat-cubuk"><div style={{ width: `${value}%` }} /></div>
+    </div>
+  );
+}
+
+/** Üst bar: küçük chibi portre, bölüm adı, Bilgi ve (rektörlükte) statlar. */
+export function TopBar({ stage, mood, chapterTitle, bilgi, perSecond, stats }: Props) {
   return (
     <header class="ustbar">
-      <Chibi stage={stage} size={48} />
+      <Chibi stage={stage} size={48} mood={mood} />
       <div class="ustbar-metin">
         <div class="bolum">{chapterTitle}</div>
         <div class="bilgi">
           Bilgi: <strong>{formatNumber(bilgi)}</strong>
           {perSecond.gt(0) && <span class="hiz"> (+{formatNumber(perSecond)}/sn)</span>}
         </div>
+        {stats && (
+          <div class="statlar">
+            <StatBar label="Sevilirlik" value={stats.sevilirlik} />
+            <StatBar label="Saygınlık" value={stats.sayginlik} />
+          </div>
+        )}
       </div>
     </header>
   );

@@ -1,8 +1,10 @@
 /**
  * Prolog verisi: bölümler, yükseltmeler ve hikâye sahneleri.
  * Sayısal denge değerleri burada toplanır; kodun geri kalanına dokunmadan ayarlanır.
- * Hikâye metinleri yer tutucudur, Aşama 2'de yazılacak.
+ * Sayılar ilk taslaktır; denge Aşama 9'da yapılacak.
  */
+
+export type StatKey = 'sevilirlik' | 'sayginlik';
 
 export interface UpgradeDef {
   id: string;
@@ -14,12 +16,14 @@ export interface UpgradeDef {
   baseCost: number;
   /** Her alımda maliyet çarpanı. */
   growth: number;
+  /** Kilit açıcı eşik: bu stat en az bu değerde olmalı (rektörlükte). */
+  requires?: { stat: StatKey; min: number };
 }
 
 export interface ChapterDef {
   id: string;
   title: string;
-  /** Chibi Hasan'ın evre numarası (0–7). */
+  /** Chibi Hasan'ın evre numarası (0–7 prolog, 8 rektör). */
   stage: number;
   clickLabel: string;
   /** Bölümü bitirmek için bu bölümde kazanılması gereken toplam Bilgi. */
@@ -27,13 +31,16 @@ export interface ChapterDef {
   intro: string[];
   outro: string[];
   upgrades: UpgradeDef[];
-  /** false ise bölüm henüz oynanamaz (sonraki aşamalarda eklenecek). */
+  /** false ise bölüm henüz oynanamaz. */
   ready: boolean;
+  /** true ise bölümün hedefi yoktur, bitmez (rektörlük). */
+  endless?: boolean;
 }
 
-const later = (id: string, title: string, stage: number): ChapterDef => ({
-  id, title, stage, clickLabel: '', goal: 0, intro: [], outro: [], upgrades: [], ready: false,
-});
+/** Bir bölümün üç yükseltmesini kısa yazmak için yardımcı. */
+const up = (
+  id: string, name: string, desc: string, kind: 'click' | 'auto', amount: number, baseCost: number, growth = 1.5,
+): UpgradeDef => ({ id, name, desc, kind, amount, baseCost, growth });
 
 export const CHAPTERS: ChapterDef[] = [
   {
@@ -46,13 +53,11 @@ export const CHAPTERS: ChapterDef[] = [
       'Eskişehir. Küçük Hasan, her şeyin neden öyle olduğunu sorar. Cevap bulamayınca bir defter açar.',
       'Çevresi buna meraklı demez; çok soru soran çocuk derler. Defter ise şikâyet etmez.',
     ],
-    outro: [
-      'Defter doldu, yenisi alındı. Merak, bu ailede ilk kez ciddi bir yatırım olarak kayda geçti.',
-    ],
+    outro: ['Defter doldu, yenisi alındı. Merak, bu ailede ilk kez ciddi bir yatırım olarak kayda geçti.'],
     upgrades: [
-      { id: 'defter', name: 'Yeni defter', desc: 'Her merakta daha fazla not.', kind: 'click', amount: 1, baseCost: 10, growth: 1.4 },
-      { id: 'kutuphane', name: 'Kütüphane kartı', desc: 'Kendi kendine okuma saatleri.', kind: 'auto', amount: 0.5, baseCost: 25, growth: 1.5 },
-      { id: 'ansiklopedi', name: 'Komşunun ansiklopedisi', desc: 'Ödünç alındı, iade tarihi belirsiz.', kind: 'auto', amount: 2, baseCost: 120, growth: 1.55 },
+      up('defter', 'Yeni defter', 'Her merakta daha fazla not.', 'click', 1, 10, 1.4),
+      up('kutuphane', 'Kütüphane kartı', 'Kendi kendine okuma saatleri.', 'auto', 0.5, 25),
+      up('ansiklopedi', 'Komşunun ansiklopedisi', 'Ödünç alındı, iade tarihi belirsiz.', 'auto', 2, 120, 1.55),
     ],
     ready: true,
   },
@@ -66,20 +71,123 @@ export const CHAPTERS: ChapterDef[] = [
       'Lise. Merak artık bir ders programına, program da bir sınav takvimine dönüşmüş durumda.',
       'Önünde tek bir hedef var: sınav. Geri kalan her şey, sınavdan sonra konuşulacak.',
     ],
-    outro: [
-      'Sonuçlar açıklandı. Hasan, yazı tura atmadan bir bölüm seçti: Metalurji ve Malzeme.',
-    ],
+    outro: ['Sonuçlar açıklandı. Hasan, yazı tura atmadan bir bölüm seçti: Metalurji.'],
     upgrades: [
-      { id: 'soru-bankasi', name: 'Soru bankası', desc: 'Çözülmüş sorular çoğalıyor.', kind: 'click', amount: 5, baseCost: 200, growth: 1.45 },
-      { id: 'etut', name: 'Etüt grubu', desc: 'Birlikte çalışmak, tek başına çalışmaktan hızlı.', kind: 'auto', amount: 8, baseCost: 400, growth: 1.5 },
-      { id: 'deneme', name: 'Haftalık deneme sınavı', desc: 'Stres düzenli olunca verim sayılır.', kind: 'auto', amount: 30, baseCost: 1800, growth: 1.55 },
+      up('soru-bankasi', 'Soru bankası', 'Çözülmüş sorular çoğalıyor.', 'click', 5, 200, 1.45),
+      up('etut', 'Etüt grubu', 'Birlikte çalışmak, tek başına çalışmaktan hızlı.', 'auto', 8, 400),
+      up('deneme', 'Haftalık deneme sınavı', 'Stres düzenli olunca verim sayılır.', 'auto', 30, 1800, 1.55),
     ],
     ready: true,
   },
-  later('odtu', 'ODTÜ Metalurji', 2),
-  later('newcastle', 'Newcastle: Doktora', 3),
-  later('docentlik', 'Doçentlik ve Profesörlük', 4),
-  later('sabanci', 'Sabancı: Rektör Yardımcılığı', 5),
-  later('yok', 'YÖK', 6),
-  later('tubitak', 'TÜBİTAK Başkanlığı', 7),
+  {
+    id: 'odtu',
+    title: 'ODTÜ Metalurji',
+    stage: 2,
+    clickLabel: 'Deney yap',
+    goal: 80_000,
+    intro: [
+      'Ankara. Kampüs geniş, laboratuvar soğuk, fırın sıcak. Malzeme bilimi ilk bakışta sabır bilimi gibi görünüyor.',
+      'Hocalar not verirken cömert değil. Hasan bunu bir eksiklik değil, bir ölçüm hassasiyeti olarak kaydediyor.',
+    ],
+    outro: ['Lisans tamamlandı. Laboratuvar defterinin son sayfasına tek kelime düşüldü: Devam.'],
+    upgrades: [
+      up('lab-onlugu', 'Laboratuvar önlüğü', 'Ciddiyet kıyafetle başlar.', 'click', 25, 4_000, 1.45),
+      up('asistan-notu', 'Asistanın ders notları', 'Fotokopisi yapılmış, kenarına not düşülmüş.', 'auto', 120, 8_000),
+      up('gece-lab', 'Gece laboratuvarı', 'Fırın kapanmıyor, Hasan da.', 'auto', 500, 40_000, 1.55),
+    ],
+    ready: true,
+  },
+  {
+    id: 'newcastle',
+    title: 'Newcastle: Doktora',
+    stage: 3,
+    clickLabel: 'Numune pişir',
+    goal: 2_000_000,
+    intro: [
+      'İngiltere, Newcastle. Hava kapalı, çay sıcak, seramikler ısrarla çatlamaya meyilli.',
+      'Tez konusu belli: seramik malzemeler. Hasan çatlakları kişisel algılamamaya karar veriyor.',
+    ],
+    outro: ['Tez savunuldu. Jüri ikna oldu, fırın da. Unvan artık Doktor.'],
+    upgrades: [
+      up('firin-ayari', 'Fırın ayarı', 'Doğru sıcaklık, daha az çatlak.', 'click', 400, 100_000, 1.45),
+      up('danisman', 'Danışman görüşmesi', 'Haftada bir, kısa ve öz.', 'auto', 2_500, 200_000),
+      up('makale-taslagi', 'Makale taslağı', 'Üçüncü düzeltme turunda.', 'auto', 10_000, 1_000_000, 1.55),
+    ],
+    ready: true,
+  },
+  {
+    id: 'docentlik',
+    title: 'Doçentlik ve Profesörlük',
+    stage: 4,
+    clickLabel: 'Makale yaz',
+    goal: 50_000_000,
+    intro: [
+      'Yurda dönüş. Ders, proje, yayın: üçü birden ve aynı anda.',
+      'Doçentlik dosyası kalınlaşıyor. Dosyanın ağırlığı, akademik ağırlığın ilk somut göstergesi kabul ediliyor.',
+    ],
+    outro: ['Profesörlük kadrosu onaylandı. Kapıdaki isim tabelası bir kez daha değiştirildi.'],
+    upgrades: [
+      up('yuksek-lisans', 'Yüksek lisans öğrencileri', 'Deneyleri onlar yapar, sorumluluk hocanındır.', 'click', 8_000, 2_500_000, 1.45),
+      up('proje-butcesi', 'Proje bütçesi', 'Teçhizat alındı, rapor yazılacak.', 'auto', 50_000, 5_000_000),
+      up('patent', 'Patent başvurusu', 'Altısından biri; sayılmaya devam ediliyor.', 'auto', 200_000, 25_000_000, 1.55),
+    ],
+    ready: true,
+  },
+  {
+    id: 'sabanci',
+    title: 'Sabancı: Rektör Yardımcılığı',
+    stage: 5,
+    clickLabel: 'Toplantı yönet',
+    goal: 1_200_000_000,
+    intro: [
+      'İstanbul. İlk yöneticilik görevi. Laboratuvar yerine toplantı odası, deney yerine gündem maddesi.',
+      'Gündem maddeleri de bazen çatlıyor. Hasan bu konuda tecrübeli.',
+    ],
+    outro: ['Görev süresi doldu. Ankara\'dan bir telefon geldi; konuşma kısa, anlamı uzun.'],
+    upgrades: [
+      up('gundem', 'Net gündem', 'Toplantı başlamadan biter.', 'click', 160_000, 60_000_000, 1.45),
+      up('komisyon', 'Komisyon kurmak', 'Bir işi çözmenin en kurumsal yolu.', 'auto', 1_000_000, 120_000_000),
+      up('sanayi', 'Sanayi iş birliği', 'Tanışma kahvesi, ardından protokol.', 'auto', 4_000_000, 600_000_000, 1.55),
+    ],
+    ready: true,
+  },
+  {
+    id: 'yok',
+    title: 'YÖK',
+    stage: 6,
+    clickLabel: 'Mevzuat incele',
+    goal: 30_000_000_000,
+    intro: [
+      'Ankara, Yükseköğretim Kurulu. Artık bir üniversiteyi değil, bir sistemi yönetiyorsunuz.',
+      'Mevzuatın satır araları, seramiğin mikro yapısından daha karmaşık çıktı. Hasan iki alanda da sabırlı.',
+    ],
+    outro: ['Yeni bir atama: TÜBİTAK. Kurum değişti, toplantı sayısı değişmedi.'],
+    upgrades: [
+      up('genelge', 'Genelge taslağı', 'Tek sayfa, ama yedi ekli.', 'click', 3_200_000, 1_500_000_000, 1.45),
+      up('rektorler', 'Rektörler toplantısı', 'Herkes söz alır, kimse süresini aşmaz.', 'auto', 20_000_000, 3_000_000_000),
+      up('istatistik', 'İstatistik birimi', 'Her şey tabloya döner.', 'auto', 80_000_000, 15_000_000_000, 1.55),
+    ],
+    ready: true,
+  },
+  {
+    id: 'tubitak',
+    title: 'TÜBİTAK Başkanlığı',
+    stage: 7,
+    clickLabel: 'Proje değerlendir',
+    goal: 800_000_000_000,
+    intro: [
+      'TÜBİTAK. Bilimin bütçesi, bütçenin bilimi. Masada yüzlerce proje dosyası var.',
+      'Her dosyanın sahibi kendi projesinin en önemlisi olduğuna inanıyor. Hasan hepsini okuyor.',
+    ],
+    outro: [
+      'İki dönem tamamlandı. Resmî Gazete\'de bir satır: İstanbul Teknik Üniversitesi Rektörlüğü.',
+      'Ayazağa\'da bir makam odası, bir masa ve hiç bitmeyen bir gelen kutusu bekliyor.',
+    ],
+    upgrades: [
+      up('hakem', 'Hakem havuzu', 'Her proje üç kez okunur.', 'click', 64_000_000, 40_000_000_000, 1.45),
+      up('cagri', 'Çağrı programları', 'Başvuru yağmuru, otomatik değerlendirme.', 'auto', 400_000_000, 80_000_000_000),
+      up('ar-ge', 'Ulusal Ar-Ge ağı', 'Laboratuvarlar ülke çapında bağlanır.', 'auto', 1_600_000_000, 400_000_000_000, 1.55),
+    ],
+    ready: true,
+  },
 ];
