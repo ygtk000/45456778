@@ -83,3 +83,6 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 @keyframes chibi-golge { 0%, 100% { transform: scale(1); opacity: .18; } 50% { transform: scale(.9); opacity: .12; } }
 @keyframes chibi-kirp { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
 @media (prefers-reduced-motion: reduce) { .chibi-canli .chibi-govde, .chibi-canli .chibi-golge, .chibi-goz { animation: none; } }
+.chibi-canli .chibi-el { animation: chibi-salla 2.4s ease-in-out infinite; transform-origin: 124px 166px; }
+@keyframes chibi-salla { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-10deg); } }
+@media (prefers-reduced-motion: reduce) { .chibi-canli .chibi-el { animation: none; } }
