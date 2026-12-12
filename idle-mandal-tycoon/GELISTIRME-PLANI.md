@@ -20,6 +20,11 @@ Preact + Vite + TypeScript. Sebep: küçük çıktı boyutu (PWA için önemli),
 | **8. Sunucu** | Leaderboard, sezon, oyuncu gönderileri, filtre, skor sınır kontrolü | Çevrimiçi özellikler |
 | **9. Cila** | Ses ve müzik, final chibi çizimleri, denge, erişilebilirlik, performans | Yayına hazır |
 
+## Durum
+- **Aşama 0:** bitti.
+- **Aşama 1:** bitti. Masa ekranı, üst bar, chibi yer tutucu (8 evre), prolog bölüm 1–2 (Eskişehir, Lise), yükseltmeler, hikâye sahneleri, bölüm geçişi, kayıt geçişi (sürüm 1 → 2). 21 test geçiyor.
+- **Aşama 2:** sırada.
+
 ## Çalışma kuralları
 - Her aşamada önce **motor ve veri**, sonra arayüz.
 - Sayısal denge değerleri tek bir veri dosyasında tutulur (kolay ayar).

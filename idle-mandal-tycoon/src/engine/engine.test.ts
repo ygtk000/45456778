@@ -1,20 +1,73 @@
 import { describe, expect, it } from 'vitest';
 import Decimal from 'break_infinity.js';
-import { applyOffline, click, offlineSeconds, tick } from './game';
+import { CHAPTERS } from '../data/prolog';
+import {
+  advanceChapter, applyOffline, buy, canBuy, click, isChapterComplete, markSeen,
+  offlineSeconds, rates, tick, upgradeCost,
+} from './game';
 import { deserialize, serialize } from './save';
+import { formatDuration, formatNumber } from './format';
 import { newGame } from './state';
 
-describe('tick ve tıklama', () => {
-  it('saniyelik kazancı dt ile çarpıp ekler', () => {
-    const s = { ...newGame(0), bilgiPerSecond: new Decimal(2) };
-    expect(tick(s, 5).bilgi.toNumber()).toBe(10);
+const defter = CHAPTERS[0].upgrades[0];
+const kutuphane = CHAPTERS[0].upgrades[1];
+
+describe('tıklama, tick ve yükseltmeler', () => {
+  it('başlangıçta tıklama 1, otomatik 0', () => {
+    const r = rates(newGame(0));
+    expect(r.perClick.toNumber()).toBe(1);
+    expect(r.perSecond.toNumber()).toBe(0);
   });
-  it('tıklama bilgiPerClick kadar ekler', () => {
-    expect(click(newGame(0)).bilgi.toNumber()).toBe(1);
+  it('tıklama hem bilgiyi hem bölüm ilerlemesini artırır', () => {
+    const s = click(newGame(0));
+    expect(s.bilgi.toNumber()).toBe(1);
+    expect(s.chapterEarned.toNumber()).toBe(1);
+  });
+  it('yükseltme parası yetmezse alınmaz', () => {
+    const s = newGame(0);
+    expect(canBuy(s, defter)).toBe(false);
+    expect(buy(s, defter)).toBe(s);
+  });
+  it('tıklama yükseltmesi alınca kazanç artar ve bilgi harcanır', () => {
+    const s = buy({ ...newGame(0), bilgi: new Decimal(10) }, defter);
+    expect(s.bilgi.toNumber()).toBe(0);
+    expect(rates(s).perClick.toNumber()).toBe(2);
+  });
+  it('maliyet her alımda büyür', () => {
+    expect(upgradeCost(defter, 0).toNumber()).toBe(10);
+    expect(upgradeCost(defter, 1).toNumber()).toBe(14);
+  });
+  it('otomatik yükseltme tick ile kazandırır', () => {
+    const s = buy({ ...newGame(0), bilgi: new Decimal(25) }, kutuphane);
+    expect(tick(s, 10).bilgi.toNumber()).toBe(5);
+  });
+});
+
+describe('bölümler', () => {
+  it('hedef dolmadan bölüm bitmez ve geçiş yapılmaz', () => {
+    const s = newGame(0);
+    expect(isChapterComplete(s)).toBe(false);
+    expect(advanceChapter(s)).toBe(s);
+  });
+  it('hedef dolunca bölüm bitmiş sayılır ve sonraki bölüme geçer', () => {
+    const s = { ...newGame(0), chapterEarned: new Decimal(CHAPTERS[0].goal), bilgi: new Decimal(7) };
+    expect(isChapterComplete(s)).toBe(true);
+    const next = advanceChapter(s);
+    expect(next.chapter).toBe(1);
+    expect(next.chapterEarned.toNumber()).toBe(0);
+    expect(next.bilgi.toNumber()).toBe(7);
+  });
+  it('hazır olmayan bölüm bitirilemez', () => {
+    const s = { ...newGame(0), chapter: 2, chapterEarned: new Decimal(1e9) };
+    expect(isChapterComplete(s)).toBe(false);
+  });
+  it('sahne görüldü işareti kalıcıdır', () => {
+    expect(markSeen(newGame(0), 'eskisehir:intro').seenScenes['eskisehir:intro']).toBe(true);
   });
 });
 
 describe('çevrimdışı ilerleme', () => {
+  const withRate = () => buy({ ...newGame(0), bilgi: new Decimal(25) }, kutuphane); // 0,5/sn
   it('limitin altında gerçek süreyi verir', () => {
     expect(offlineSeconds(newGame(0), 60_000)).toBe(60);
   });
@@ -26,24 +79,47 @@ describe('çevrimdışı ilerleme', () => {
     expect(offlineSeconds(newGame(10_000), 0)).toBe(0);
   });
   it('kazancı uygular ve lastSeen günceller', () => {
-    const s = { ...newGame(0), bilgiPerSecond: new Decimal(1) };
-    const r = applyOffline(s, 30_000);
-    expect(r.state.bilgi.toNumber()).toBe(30);
+    const r = applyOffline(withRate(), 30_000);
+    expect(r.state.bilgi.toNumber()).toBe(15);
     expect(r.state.lastSeen).toBe(30_000);
   });
 });
 
 describe('kayıt', () => {
-  it('serialize/deserialize büyük sayıyla gidip gelir', () => {
-    const s = { ...newGame(5), bilgi: new Decimal('1e500') };
+  it('serialize/deserialize büyük sayı ve alanlarla gidip gelir', () => {
+    const s = { ...newGame(5), bilgi: new Decimal('1e500'), chapter: 1, owned: { defter: 3 }, seenScenes: { 'eskisehir:intro': true } };
     const back = deserialize(serialize(s));
     expect(back?.bilgi.eq(s.bilgi)).toBe(true);
+    expect(back?.chapter).toBe(1);
+    expect(back?.owned.defter).toBe(3);
+    expect(back?.seenScenes['eskisehir:intro']).toBe(true);
     expect(back?.lastSeen).toBe(5);
+  });
+  it('Aşama 0 (sürüm 1) kaydını yükler, eksik alanları varsayılan alır', () => {
+    const v1 = JSON.stringify({ version: 1, lastSeen: 9, bilgi: '42', bilgiPerSecond: '0', bilgiPerClick: '1', offlineCapSeconds: 7200 });
+    const back = deserialize(v1);
+    expect(back?.bilgi.toNumber()).toBe(42);
+    expect(back?.chapter).toBe(0);
+    expect(back?.owned).toEqual({});
   });
   it('bozuk veri için null döner', () => {
     expect(deserialize('{bozuk')).toBeNull();
   });
   it('gelecek sürümü reddeder', () => {
     expect(deserialize(JSON.stringify({ version: 999 }))).toBeNull();
+  });
+});
+
+describe('biçimlendirme', () => {
+  it('küçük sayıyı olduğu gibi yazar', () => {
+    expect(formatNumber(new Decimal(999.9))).toBe('999');
+  });
+  it('binleri kısaltır', () => {
+    expect(formatNumber(new Decimal(1500))).toBe('1,50 B');
+    expect(formatNumber(new Decimal(2_500_000))).toBe('2,50 M');
+  });
+  it('süreyi kısa metne çevirir', () => {
+    expect(formatDuration(45)).toBe('45 sn');
+    expect(formatDuration(125 * 60)).toBe('2 sa 5 dk');
   });
 });

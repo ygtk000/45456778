@@ -7,8 +7,10 @@ interface RawSave {
   version: number;
   lastSeen: number;
   bilgi: string;
-  bilgiPerSecond: string;
-  bilgiPerClick: string;
+  chapter: number;
+  chapterEarned: string;
+  owned: Record<string, number>;
+  seenScenes: Record<string, boolean>;
   offlineCapSeconds: number;
 }
 
@@ -17,26 +19,32 @@ export function serialize(state: GameState): string {
     version: state.version,
     lastSeen: state.lastSeen,
     bilgi: state.bilgi.toString(),
-    bilgiPerSecond: state.bilgiPerSecond.toString(),
-    bilgiPerClick: state.bilgiPerClick.toString(),
+    chapter: state.chapter,
+    chapterEarned: state.chapterEarned.toString(),
+    owned: state.owned,
+    seenScenes: state.seenScenes,
     offlineCapSeconds: state.offlineCapSeconds,
   };
   return JSON.stringify(raw);
 }
 
-/** Geçersiz ya da bozuk veri için null döner; çağıran yeni oyun başlatır. */
+/**
+ * Geçersiz ya da bozuk veri için null döner; çağıran yeni oyun başlatır.
+ * Sürüm 1 kayıtları (Aşama 0) yalnızca Bilgi taşır; geri kalan alanlar varsayılan alınır.
+ */
 export function deserialize(text: string): GameState | null {
   try {
     const raw = JSON.parse(text) as Partial<RawSave>;
     if (typeof raw.version !== 'number' || raw.version > SAVE_VERSION) return null;
-    // Eski sürümler için geçişler buraya eklenecek (raw.version < SAVE_VERSION).
-    const base = newGame(raw.lastSeen ?? Date.now());
+    const base = newGame(typeof raw.lastSeen === 'number' ? raw.lastSeen : Date.now());
     return {
       version: SAVE_VERSION,
-      lastSeen: typeof raw.lastSeen === 'number' ? raw.lastSeen : base.lastSeen,
+      lastSeen: base.lastSeen,
       bilgi: new Decimal(raw.bilgi ?? 0),
-      bilgiPerSecond: new Decimal(raw.bilgiPerSecond ?? 0),
-      bilgiPerClick: new Decimal(raw.bilgiPerClick ?? 1),
+      chapter: typeof raw.chapter === 'number' ? raw.chapter : base.chapter,
+      chapterEarned: new Decimal(raw.chapterEarned ?? 0),
+      owned: raw.owned ?? base.owned,
+      seenScenes: raw.seenScenes ?? base.seenScenes,
       offlineCapSeconds: raw.offlineCapSeconds ?? base.offlineCapSeconds,
     };
   } catch {
