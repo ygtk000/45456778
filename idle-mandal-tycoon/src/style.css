@@ -73,3 +73,13 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .gonderen span { color: #7a6f63; font-size: .85rem; }
 .akis p { margin: 4px 0; }
 .begeni { font-size: .8rem; color: #7a6f63; }
+
+/* --- Chibi animasyonları (TFT tarzı canlı duruş) --- */
+.chibi { overflow: visible; }
+.chibi-canli .chibi-govde { animation: chibi-zipla 2.4s ease-in-out infinite; transform-origin: 100px 206px; }
+.chibi-canli .chibi-golge { animation: chibi-golge 2.4s ease-in-out infinite; transform-origin: 100px 206px; }
+.chibi-goz { animation: chibi-kirp 4.5s infinite; transform-origin: 100px 104px; }
+@keyframes chibi-zipla { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-5px) scale(.985, 1.015); } }
+@keyframes chibi-golge { 0%, 100% { transform: scale(1); opacity: .18; } 50% { transform: scale(.9); opacity: .12; } }
+@keyframes chibi-kirp { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+@media (prefers-reduced-motion: reduce) { .chibi-canli .chibi-govde, .chibi-canli .chibi-golge, .chibi-goz { animation: none; } }

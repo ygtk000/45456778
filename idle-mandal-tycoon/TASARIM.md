@@ -32,6 +32,7 @@ Bu belge, `/grill-me` oturumunda kullanıcıyla birlikte verilen tüm tasarım k
 ## 4. Chibi Hasan
 
 - **Tarz:** Gerçekçi karikatür chibi. Kafa büyük, tatlı; yüz hatları ve ayırt edici özellikler gerçeğe benzer.
+- **Görsel referans:** LoL TFT (Teamfight Tactics) chibi tarzı: dev yuvarlak kafa, küçük tıknaz gövde, iri parlak gözler (iki parıltı), yumuşak hacimli gölgelendirme, kenar ışığı, yer gölgesi, hafif zıplama ve göz kırpma animasyonu. Tarz taklit edilir; Riot'un çizimleri ya da varlıkları kullanılmaz, tüm çizimler özgündür.
 - **8 evre**, prolog bölümleriyle eşleşir (kariyer boyunca fiziksel evrim görülür):
   1. Çocuk (Eskişehir)
   2. Lise öğrencisi

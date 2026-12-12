@@ -26,7 +26,7 @@ function StatBar({ label, value }: { label: string; value: number }) {
 export function TopBar({ stage, mood, chapterTitle, bilgi, perSecond, stats }: Props) {
   return (
     <header class="ustbar">
-      <Chibi stage={stage} size={48} mood={mood} />
+      <Chibi stage={stage} size={48} mood={mood} animated={false} />
       <div class="ustbar-metin">
         <div class="bolum">{chapterTitle}</div>
         <div class="bilgi">
