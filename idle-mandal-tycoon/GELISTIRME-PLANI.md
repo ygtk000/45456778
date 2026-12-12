@@ -1,0 +1,28 @@
+# Geliştirme Planı
+
+Kapsam tam (bkz. `TASARIM.md`): sekiz işletme, dört rebirth katmanı, minigame'ler, sosyal medya ve leaderboard ilk sürümde olacak. Bu plan işi **sırayla oynanabilir dilimlere** böler; her aşama sonunda oyun açılır ve test edilir. Sıra, bir aşamanın bir öncekine bağımlı olmasına göre seçildi.
+
+## Teknoloji kararı
+Preact + Vite + TypeScript. Sebep: küçük çıktı boyutu (PWA için önemli), React'e benzer bilinen bir yazım, derleme ve test araçları hazır. Büyük sayılar için `break_infinity.js`. Testler için Vitest. PWA için `vite-plugin-pwa`.
+
+## Aşamalar
+
+| Aşama | Kapsam | Bitince oynanabilen |
+|---|---|---|
+| **0. İskele** | Proje, derleme, PWA, kayıt/yükleme, tick motoru, çevrimdışı ilerleme, testler | Boş ekran, sayaç çalışır, kapanıp açınca ilerler |
+| **1. Çekirdek** | Kaynaklar, tıklama eylemi, otomasyon, ana ekran (masa + üst bar), chibi yer tutucu, prolog bölüm 1–2 | İlk 10 dakika |
+| **2. Prolog ve rektörlük** | Prolog 8 bölüm, chibi 8 evre, rektörlük gelen kutusu/DM/takvim, statlar, sosyal medya akışı (şablonlar) | İlk günün tamamı |
+| **3. İlk 3 işletme** | Kantin, arsa, çiftlik, sinerjiler, evrak/imza ve kantin minigame'leri, bekleme ve pencere sistemi | Rektörlükten sonrası |
+| **4. Rebirth (Katman 1)** | Hayat kararı kartları, kalıcı puan ağacı, hayalet yöneticiler, prolog kısalması | İlk rebirth döngüsü |
+| **5. Gölge hat** | Riskli işler, aklama zinciri, denetim/baskın, vicdan, öğrenci tepkileri ve bildirimler | Riskli yol |
+| **6. Katman 2–3** | Vakıf, Holding, 4 yeni işletme, şirket satın alma, yönetim kurulu kartları, yeni minigame'ler | Orta oyun |
+| **7. Katman 4 ve miras** | Üç yol, meydan okuma koşuları, miras koleksiyonu, hikâye sonları, uç oyun | Tam oyun (yerel) |
+| **8. Sunucu** | Leaderboard, sezon, oyuncu gönderileri, filtre, skor sınır kontrolü | Çevrimiçi özellikler |
+| **9. Cila** | Ses ve müzik, final chibi çizimleri, denge, erişilebilirlik, performans | Yayına hazır |
+
+## Çalışma kuralları
+- Her aşamada önce **motor ve veri**, sonra arayüz.
+- Sayısal denge değerleri tek bir veri dosyasında tutulur (kolay ayar).
+- Metin içeriği (hikâye, gönderi, DM, kart) kodun dışında veri dosyalarındadır.
+- Kayıt formatı sürümlüdür; her değişiklikte geçiş (migration) yazılır.
+- Leaderboard aşamasında (8) kullanıcıya hatırlatma yapılır.
