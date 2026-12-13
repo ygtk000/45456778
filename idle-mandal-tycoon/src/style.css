@@ -26,7 +26,7 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 button:disabled { cursor: not-allowed; }
 
 /* ---------- Oyun çerçevesi ve oda ---------- */
-.oyun { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 520px; height: 100vh; height: 100dvh; margin: 0 auto; overflow: hidden; isolation: isolate; box-shadow: 0 0 40px rgba(0, 0, 0, .6); }
+.oyun { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 520px; height: 100vh; height: 100dvh; margin: 0 auto; overflow: hidden; overflow: clip; isolation: isolate; box-shadow: 0 0 40px rgba(0, 0, 0, .6); }
 .oda::before { content: ''; position: absolute; inset: 0; z-index: -2; background: var(--duvar); }
 /* Hasan'ın arkasında sıcak bir spot ışığı ve kenarlarda karartma. */
 .oda::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
@@ -46,7 +46,7 @@ button:disabled { cursor: not-allowed; }
 .oda-8 { --duvar: linear-gradient(180deg, #3a2112 0 2%, #8a5a2c 2% 2.8%, transparent 2.8%), repeating-linear-gradient(90deg, #5c3720 0 72px, #4b2b18 72px 75px, #6a4329 75px 76px); }
 
 /* ---------- Üst göstergeler ---------- */
-.hud { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: calc(10px + env(safe-area-inset-top)) 10px 4px; }
+.hud { position: absolute; top: 0; left: 0; right: 0; z-index: 3; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: calc(10px + env(safe-area-inset-top)) 10px 4px; }
 .hud-sol { display: flex; align-items: center; min-width: 0; }
 .madalyon { position: relative; z-index: 1; flex: none; width: 66px; height: 66px; padding: 3px; border-radius: 50%; background: linear-gradient(145deg, var(--altin-acik), var(--altin) 45%, var(--altin-koyu)); box-shadow: 0 0 0 3px var(--kontur), 0 5px 0 rgba(0, 0, 0, .35); }
 .madalyon .yuz-kirp { width: 100% !important; height: 100% !important; border: 2px solid var(--kontur); background: radial-gradient(circle at 50% 35%, #fff3d6, #e7c58b); }
@@ -78,10 +78,20 @@ button:disabled { cursor: not-allowed; }
 @keyframes bildirim-gir { from { opacity: 0; transform: translateX(-30px) scale(.9); } }
 
 /* ---------- Sahne ---------- */
-.sahne { position: relative; z-index: 1; flex: 1; min-height: 0; overflow: hidden; }
+.sahne { position: relative; z-index: 1; flex: 1; min-height: 0; overflow: hidden; overflow: clip; }
 /* Zemin: masanın oturduğu koyu kuşak. */
 .sahne::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 9%; background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, .35)); pointer-events: none; }
 .sahne-kare { position: absolute; container-type: size; }
+.sahne-kare { z-index: 2; }
+/* Oda görselinin üstünde: Hasan'ın arkasında sıcak ışık, kenarlarda karartma. */
+.sahne-odali::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 32% at 50% 62%, rgba(255, 222, 150, .3), rgba(255, 222, 150, 0) 72%),
+    radial-gradient(ellipse 95% 80% at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, .45)); }
+.sahne::after { z-index: 1; }
+.oda-resim { position: absolute; max-width: none; pointer-events: none; user-select: none; }
+.lamba-kapali .oda-resim { filter: brightness(.55) saturate(.8) sepia(.15); }
+.oda-resim { transition: filter .4s; }
 .sahne-govde { position: relative; width: 100%; height: 100%; transform-origin: 50% 85%; }
 
 /* Katmanlı sahne: Hasan, masa ve masadaki nesneler ayrı görseller. */
@@ -146,7 +156,7 @@ button:disabled { cursor: not-allowed; }
 @keyframes sahne-gir { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
 
 /* Hasan'ın konuşma balonu */
-.balon { position: absolute; left: 64%; top: 7%; max-width: 34%; padding: 8px 12px; background: #fff; border: 2.5px solid var(--kontur); border-radius: 16px; font-size: .9rem; font-weight: 600; line-height: 1.25; text-align: left; box-shadow: 0 4px 0 rgba(0, 0, 0, .2); animation: balon-gir .25s cubic-bezier(.2, 1.4, .4, 1); z-index: 4; pointer-events: none; }
+.balon { position: absolute; right: 8px; max-width: 46%; padding: 8px 12px; background: #fff; border: 2.5px solid var(--kontur); border-radius: 16px; font-size: .9rem; font-weight: 600; line-height: 1.25; text-align: left; box-shadow: 0 4px 0 rgba(0, 0, 0, .2); animation: balon-gir .25s cubic-bezier(.2, 1.4, .4, 1); z-index: 3; pointer-events: none; }
 .balon::before { content: ''; position: absolute; left: -11px; top: 14px; border: 9px solid transparent; border-right-color: var(--kontur); border-left: 0; }
 @keyframes balon-gir { from { opacity: 0; transform: scale(.6) translateY(6px); } to { opacity: 1; transform: none; } }
 

@@ -57,12 +57,31 @@ interface Props {
 const MAX_EFFECTS = 24;
 let nextEffectId = 1;
 
+/** Sahnenin üstünde, üst göstergelerin kapladığı yükseklik (px); Hasan'ın kafası bunun altında kalır. */
+const UST_PAY = 92;
+
 /** Kare sahnenin piksel boyu ve konumu: `alan` kutuya sığar, alt kenarı kutunun altına oturur. */
 function fit(w: number, h: number, a: Alan) {
-  const size = Math.min(w / ((a.x1 - a.x0) / 100), h / ((a.y1 - a.y0) / 100));
+  const size = Math.min(w / ((a.x1 - a.x0) / 100), Math.max(1, h - UST_PAY) / ((a.y1 - a.y0) / 100));
   const cx = (a.x0 + a.x1) / 200;
-  return { size, left: w / 2 - size * cx, top: h - size * (a.y1 / 100) };
+  return { size, left: w / 2 - size * cx, top: h - size * (a.y1 / 100), w, h };
 }
+
+/** Oda görselinde duvarın zemine değdiği çizgi (yüksekliğin oranı) ve sahnede denk geldiği yer. */
+const ODA_UFUK = 0.665;
+const SAHNE_UFUK = 0.6;
+
+/**
+ * Oda arka planı: duvar-zemin çizgisi masanın arka kenarına oturur, görsel ekranı boşluksuz kaplar.
+ */
+function odaKonumu(box: { size: number; left: number; top: number; w: number; h: number }, oran: number) {
+  const ufuk = box.top + box.size * SAHNE_UFUK;
+  const genislik = Math.max(box.w, ufuk / ODA_UFUK / oran, (box.h - ufuk) / (1 - ODA_UFUK) / oran);
+  const yukseklik = genislik * oran;
+  return { width: `${genislik}px`, height: `${yukseklik}px`, left: `${(box.w - genislik) / 2}px`, top: `${ufuk - yukseklik * ODA_UFUK}px` };
+}
+/** Oda görsellerinin en/boy oranı (yükseklik / genişlik). */
+const ODA_ORAN = 2576 / 1449;
 
 export function Sahne({ stage, mood, gainText, badges, owned, pulse, onTikla, onOpen }: Props) {
   const katmanli = katmanliMi(stage);
@@ -71,7 +90,7 @@ export function Sahne({ stage, mood, gainText, badges, owned, pulse, onTikla, on
   const [bubble, setBubble] = useState<{ id: number; text: string } | null>(null);
   const [lampOn, setLampOn] = useState(true);
   const [eylem, setEylem] = useState(false);
-  const [box, setBox] = useState<{ size: number; left: number; top: number } | null>(null);
+  const [box, setBox] = useState<ReturnType<typeof fit> | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const lineIndex = useRef<Record<string, number>>({});
@@ -198,7 +217,14 @@ export function Sahne({ stage, mood, gainText, badges, owned, pulse, onTikla, on
   if (!katmanli) sprite = spriteFor(stage, mood);
 
   return (
-    <div class={`sahne ${lampOn ? '' : 'lamba-kapali'}`} ref={frameRef}>
+    <div class={`sahne ${lampOn ? '' : 'lamba-kapali'} ${katmanli && katman(stage, 'oda') ? 'sahne-odali' : ''}`} ref={frameRef}>
+      {box && bubble && (
+        // Balon ekranın içinde kalsın diye sahnenin kendisine göre konumlanır (kare sahne ekrandan taşabilir).
+        <div key={bubble.id} class="balon" role="status" style={{ top: `${Math.max(UST_PAY, box.top + box.size * 0.1)}px`, left: `${Math.min(box.w * 0.6, box.left + box.size * 0.64)}px` }}>
+          {bubble.text}
+        </div>
+      )}
+      {box && katmanli && katman(stage, 'oda') && <img class="oda-resim" src={katman(stage, 'oda')} alt="" style={odaKonumu(box, ODA_ORAN)} draggable={false} />}
       {box && (
         <div class="sahne-kare sahne-gir" style={{ width: `${box.size}px`, height: `${box.size}px`, left: `${box.left}px`, top: `${box.top}px` }}>
           <div class="sahne-govde" ref={bodyRef}>
@@ -238,11 +264,6 @@ export function Sahne({ stage, mood, gainText, badges, owned, pulse, onTikla, on
               ) : (
                 <span key={fx.id} class="fx-kivilcim" style={{ left: `${fx.x}%`, top: `${fx.y}%`, '--dx': `${fx.dx}px`, '--dy': `${fx.dy}px` }} />
               ),
-            )}
-            {bubble && (
-              <div key={bubble.id} class="balon" role="status">
-                {bubble.text}
-              </div>
             )}
           </div>
         </div>
