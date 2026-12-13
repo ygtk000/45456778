@@ -9,14 +9,14 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       // Chibi görselleri çevrimdışı da görünsün.
-      workbox: { globPatterns: ['**/*.{js,css,html,png,webp}'] },
+      workbox: { globPatterns: ['**/*.{js,css,html,png,webp,woff2}'] },
       manifest: {
         name: 'Idle Mandal Tycoon',
         short_name: 'Mandal Tycoon',
         start_url: '.',
         display: 'standalone',
-        background_color: '#f4efe6',
-        theme_color: '#8c1c13',
+        background_color: '#0b1222',
+        theme_color: '#1b2b4b',
         icons: [],
       },
     }),

@@ -2,6 +2,7 @@ import Decimal from 'break_infinity.js';
 import { formatNumber } from '../engine/format';
 import type { GameState } from '../engine/state';
 import { Chibi, Mood } from './Chibi';
+import { Ikon } from './Ikon';
 
 interface Props {
   stage: number;
@@ -15,35 +16,45 @@ interface Props {
   tik?: number;
 }
 
-function StatBar({ label, value }: { label: string; value: number }) {
+function Gosterge({ ad, value, label }: { ad: 'kalp' | 'yildiz'; value: number; label: string }) {
   return (
-    <div class="stat" title={`${label}: ${Math.round(value)}/100`}>
-      <span>{label}</span>
-      <div class="stat-cubuk"><div style={{ width: `${value}%` }} /></div>
+    <div class={`gosterge gosterge-${ad}`} title={`${label}: ${Math.round(value)}/100`} aria-label={`${label} ${Math.round(value)}`}>
+      <Ikon ad={ad} boyut={18} />
+      <div class="gosterge-cubuk">
+        <div style={{ width: `${value}%` }} />
+      </div>
     </div>
   );
 }
 
-/** Üst bar: küçük chibi portre, bölüm adı, Bilgi ve (rektörlükte) statlar. */
+/** Oyunun üst göstergeleri: madalyon portre, bölüm şeridi, Bilgi sayacı ve (rektörlükte) statlar. */
 export function TopBar({ stage, mood, chapterTitle, bilgi, perSecond, stats, tik = 0 }: Props) {
   return (
-    <header class="ustbar">
-      <Chibi stage={stage} size={52} mood={mood} animated={false} face />
-      <div class="ustbar-metin">
-        <div class="bolum">{chapterTitle}</div>
-        <div class="bilgi">
-          Bilgi:{' '}
+    <header class="hud">
+      <div class="hud-sol">
+        <div class="madalyon">
+          <Chibi stage={stage} size={58} mood={mood} animated={false} face />
+        </div>
+        <div class="hud-kunye">
+          <div class="serit">{chapterTitle}</div>
+          {stats && (
+            <div class="gostergeler">
+              <Gosterge ad="kalp" value={stats.sevilirlik} label="Sevilirlik" />
+              <Gosterge ad="yildiz" value={stats.sayginlik} label="Saygınlık" />
+            </div>
+          )}
+        </div>
+      </div>
+      <div class="sayac" aria-label="Bilgi">
+        <span class="sayac-tas">
+          <Ikon ad="bilgi" boyut={22} />
+        </span>
+        <div class="sayac-metin">
           <strong key={tik} class={tik > 0 ? 'sayac-zipla' : ''}>
             {formatNumber(bilgi)}
           </strong>
-          {perSecond.gt(0) && <span class="hiz"> (+{formatNumber(perSecond)}/sn)</span>}
+          <small>{perSecond.gt(0) ? `+${formatNumber(perSecond)}/sn` : 'Bilgi'}</small>
         </div>
-        {stats && (
-          <div class="statlar">
-            <StatBar label="Sevilirlik" value={stats.sevilirlik} />
-            <StatBar label="Saygınlık" value={stats.sayginlik} />
-          </div>
-        )}
       </div>
     </header>
   );

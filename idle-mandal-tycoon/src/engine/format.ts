@@ -4,6 +4,7 @@ const SUFFIXES = ['', 'B', 'M', 'Mr', 'Tr', 'Kd', 'Kn'];
 
 /** Büyük sayıları okunur kısaltır: 1500 -> "1,50 B" (B = bin). 1e21 üstü bilimsel gösterim. */
 export function formatNumber(value: Decimal): string {
+  if (value.lt(10) && !value.eq(value.floor())) return (Math.floor(value.toNumber() * 10) / 10).toString().replace('.', ',');
   if (value.lt(1000)) return value.floor().toNumber().toString();
   const exp = Math.floor(value.log10() / 3);
   if (exp >= SUFFIXES.length) return value.toExponential(2).replace('+', '');

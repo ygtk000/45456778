@@ -124,6 +124,7 @@ describe('kayıt', () => {
 describe('biçimlendirme', () => {
   it('küçük sayıyı olduğu gibi yazar', () => {
     expect(formatNumber(new Decimal(999.9))).toBe('999');
+    expect(formatNumber(new Decimal(0.5))).toBe('0,5');
   });
   it('binleri kısaltır', () => {
     expect(formatNumber(new Decimal(1500))).toBe('1,50 B');

@@ -197,7 +197,7 @@ function OutfitDetail({ look, id }: { look: Look; id: string }) {
  */
 const SPRITES = import.meta.glob('../assets/chibi/chibi-*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
-function spriteFor(stage: number, mood: Mood): string | undefined {
+export function spriteFor(stage: number, mood: Mood): string | undefined {
   const files = Object.keys(SPRITES);
   const exact = files.find((f) => f.endsWith(`/chibi-${stage}-${mood}.webp`));
   if (exact) return SPRITES[exact];

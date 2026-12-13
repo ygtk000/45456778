@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { Ikon } from './Ikon';
 
 interface Props {
   title: string;
@@ -27,9 +28,9 @@ export function Panel({ title, onClose, children }: Props) {
     <div class={`panel-arka ${closing ? 'kapaniyor' : ''}`} onClick={close}>
       <section class="panel" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <header class="panel-baslik">
-          <h2>{title}</h2>
+          <h2 class="serit">{title}</h2>
           <button class="kapat" onClick={close} aria-label="Kapat">
-            ✕
+            <Ikon ad="kapat" boyut={18} />
           </button>
         </header>
         <div class="panel-icerik">{children}</div>

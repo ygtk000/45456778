@@ -26,18 +26,26 @@ export interface Hotspot {
   lines?: string[];
 }
 
+/** Çerçevenin yüzdesi olarak bir dikdörtgen: sol, sağ, üst, alt. */
+export interface Alan {
+  x0: number;
+  x1: number;
+  y0: number;
+  y1: number;
+}
+
 export interface SceneDef {
-  /** Sahnenin üst boşluğunu kırpmak için görünür alanın üst sınırı (yüzde). */
-  top: number;
-  /** Görünür alanın alt sınırı (yüzde). */
-  bottom: number;
+  /**
+   * Ekranda her zaman görünmesi gereken bölge. Sahne bu bölgeyi ekrana sığdıracak kadar büyür,
+   * dışında kalan kısım (masanın uçları, boşluk) dar ekranda kırpılabilir. Alt kenarı ekranın altına oturur.
+   */
+  alan: Alan;
   hotspots: Hotspot[];
 }
 
 export const SCENES: Record<number, SceneDef> = {
   8: {
-    top: 5,
-    bottom: 97,
+    alan: { x0: 12, x1: 90, y0: 5, y1: 97 },
     hotspots: [
       // Sıra önemli: sonraki bölgeler öncekilerin üstünde durur. Önce büyük alanlar.
       { id: 'hasan', label: 'Hasan', action: 'tikla', x: 21, y: 6, w: 55, h: 64 },
@@ -81,4 +89,16 @@ export const SCENES: Record<number, SceneDef> = {
       },
     ],
   },
+};
+
+/**
+ * Kendi sahne görseli henüz olmayan evreler: chibi Hasan, CSS ile çizilen dönem masasının arkasında
+ * durur. Gemini katmanları gelince her evre kendi tanımına geçer.
+ */
+export const YEDEK_SAHNE: SceneDef = {
+  alan: { x0: 14, x1: 86, y0: 4, y1: 97 },
+  hotspots: [
+    { id: 'hasan', label: 'Hasan', action: 'tikla', x: 22, y: 6, w: 56, h: 56 },
+    { id: 'masa', label: 'Masa', action: 'tikla', x: 6, y: 58, w: 88, h: 36 },
+  ],
 };
