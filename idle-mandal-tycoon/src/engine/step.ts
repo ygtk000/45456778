@@ -1,10 +1,35 @@
+import { arsaAdim } from './arsa';
+import { ciftlikAdim } from './ciftlik';
 import { offlineSeconds, tick } from './game';
+import { kantinAdim } from './kantin';
 import { world } from './rektor';
 import type { GameState } from './state';
 
-/** Bir canlı adım: dt saniye ekonomi, sonra dünya (olaylar, gönderiler) ve lastSeen. */
+/** İşletme adımının en uzun parçası (saniye): saat dalgaları ve piyasa bu aralıkla izlenir. */
+const PARCA = 60;
+
+/**
+ * İşletmeleri dt saniye ilerletir. Uzun süre (çevrimdışı) parçalara bölünür; her parça kendi
+ * saatindeki dalga, mevsim ve piyasayla hesaplanır.
+ */
+export function isletmeAdim(state: GameState, now: number, dtSeconds: number): GameState {
+  let next = state;
+  let kalan = Math.max(0, dtSeconds);
+  let t = now - kalan * 1000;
+  do {
+    const dt = Math.min(PARCA, kalan);
+    t += dt * 1000;
+    next = ciftlikAdim(next, t, dt);
+    next = kantinAdim(next, t, dt);
+    next = arsaAdim(next, t, dt);
+    kalan -= dt;
+  } while (kalan > 1e-9);
+  return next;
+}
+
+/** Bir canlı adım: dt saniye ekonomi ve işletmeler, sonra dünya (olaylar, gönderiler) ve lastSeen. */
 export function step(state: GameState, now: number, dtSeconds: number): GameState {
-  return { ...world(tick(state, dtSeconds), now), lastSeen: now };
+  return { ...world(isletmeAdim(tick(state, dtSeconds), now, dtSeconds), now), lastSeen: now };
 }
 
 /**

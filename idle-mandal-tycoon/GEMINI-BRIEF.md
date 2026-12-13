@@ -370,6 +370,32 @@ Reply only with "Ready".
 7-ODA: A sleek 2010s science agency president's office in Ankara. Dark blue-grey back wall with glowing thin light strips, a large wall screen on the left showing a colorful world map with glowing connection lines (no text), a big window on the right with an evening Ankara skyline and a tall tower, a display shelf with a model of a satellite dish and a few glass awards, a polished dark floor. The desk: a sleek modern executive desk with a thick glass top on a dark metal frame and a frosted glass front panel. On the left end of the desk: a tablet on a small stand showing colorful graphs (no readable text) and a white coffee cup on a saucer. On the right end: a small model of a satellite with solar panels on a stand. Follow the ROOM rules exactly.
 ```
 
+## İşletmeler (Aşama 3)
+
+Prologla aynı biçim: işletme başına **2 görsel** (`-HASAN` ve `-ODA`). Hasan, rektör yüzüyle (yaklaşık 60 yaş, kır saç, gri-siyah bıyık, gözlük) ama iş kıyafetiyle. Rektör görsellerinin çizildiği sohbette devam et; prolog kuralları mesajı orada zaten var. O sohbet kapandıysa önce **Prolog kuralları** mesajını gönder.
+
+| Kod | Ne | Masadaki eşyalar ne açar |
+|---|---|---|
+| K-HASAN / K-ODA | Kantin, tezgâh arkasında | Kasa: satış özeti. Semaver: menü. Menü tahtası (duvar): tarifler |
+| A-HASAN / A-ODA | Emlak ofisi | Tapu klasörleri: parseller. Bina maketi: inşaat. Şehir haritası (duvar): harita |
+| C-HASAN / C-ODA | Çiftlik pazarı tezgâhı | Sebze sepeti: tarlalar. Süt güğümü: hayvanlar. Mevsim takvimi (duvar): mevsim |
+
+```
+I need 6 more images with the same rules as the chapter images (CHARACTER rules for -HASAN, ROOM rules for -ODA). These are Hasan's businesses after he became rector. In all three -HASAN images he is the same man as the rector images: about 60 years old, salt-and-pepper curly hair, grey-black mustache, rectangular dark-grey glasses, same face, same head size and position (top of the head at 6%). Generate them one at a time, one image per reply, and wait for "next" between them. Start with K-HASAN.
+
+1. K-HASAN: Hasan running the university canteen. White shirt with rolled-up sleeves, a dark green apron with a small honeybee patch, a white paper canteen cap. Pose: proudly holding a round steel tray with two Turkish tulip tea glasses and a sesame simit at chest height in his left hand, giving a thumbs up with his right hand, big cheerful grin.
+
+2. K-ODA: A bright, busy Turkish university canteen in the 2020s. Back wall with cream tiles and a long service window to a steaming kitchen with stainless steel shelves and pots (no people). On the right side wall a big dark menu chalkboard with only drawings of food icons (tea glass, simit, toast, soup bowl, no letters, no numbers, no prices). A glass pastry display case with simit and pogaca at the left edge. Strings of small warm lights near the ceiling. Checkered floor. The desk: a long canteen service counter with a stainless steel top and a wooden front panel. On the left end of the counter: an old-fashioned cash register and a stack of paper napkins. On the right end: a big shiny brass Turkish tea samovar with a few tulip tea glasses on a tray. Follow the ROOM rules exactly.
+
+3. A-HASAN: Hasan as a real estate developer. Navy suit, white shirt, gold tie, a white construction hard hat on his head (the hat sits on his curly hair; top of the hard hat at 4%). Pose: holding a rolled-up blue architectural blueprint under his left arm, pointing forward confidently with his right index finger at shoulder height, satisfied grin.
+
+4. A-ODA: A stylish real estate development office with a view over Istanbul. Back wall with a big window on the right showing Istanbul hills, the Bosphorus with a bridge and many apartment towers and cranes. On the left side wall a large framed city map of Istanbul drawn as colorful neighbourhood blocks (no text, no labels). A shelf with a few rolled blueprints and a small model crane. Warm wooden floor, a green plant. The desk: a wide dark wooden executive desk with a dark leather top inlay. On the left end of the desk: a stack of thick red and blue land deed folders with a gold stamp seal on top (no readable text). On the right end: a small white architectural model of a modern apartment building on a square base. Follow the ROOM rules exactly.
+
+5. C-HASAN: Hasan as a farmer. Checkered flannel shirt in red and green, blue denim overalls, a wide straw hat on his head (top of the hat at 3%), a small sprig of wheat behind his ear. Pose: holding a woven basket full of red tomatoes, green peppers and eggs at chest height with both hands, laughing happily.
+
+6. C-ODA: A cozy farm market stall inside a big red wooden barn in the Turkish countryside. Back wall of red wooden planks with a big open barn door in the right part showing golden wheat fields, green hills, a small tractor and a blue sky. On the left side wall hangs a wooden seasons calendar with four painted panels (blossom, sun, autumn leaf, snowflake; no text). Hay bales and wooden crates at the sides, farm tools hanging high on the wall, a few chickens near the floor at the far left. Wooden plank floor with some straw. The desk: a long rustic wooden market table made of thick planks. On the left end of the table: a woven basket overflowing with tomatoes, peppers, potatoes and a few eggs. On the right end: a shiny metal milk can and a small burlap sack of wheat grain. Follow the ROOM rules exactly.
+```
+
 ---
 
 ## Toplam
@@ -378,6 +404,7 @@ Reply only with "Ready".
 |---|---|
 | Rektörlük | 5 poz + 1 masa + 2 nesne ızgarası + 1 oda = 9 |
 | Prolog | 8 evre × (1 Hasan + 1 oda) = 16 |
-| **Toplam** | **25 görsel** |
+| İşletmeler | 3 işletme × (1 Hasan + 1 oda) = 6 |
+| **Toplam** | **31 görsel** |
 
 Gölge hat (kara para) için masanın çekmecesindeki küçük anahtar deliği şimdiden çizildi; Aşama 5'te çekmece açılabilir olacak.

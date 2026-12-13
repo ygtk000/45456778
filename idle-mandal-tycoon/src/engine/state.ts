@@ -1,9 +1,12 @@
 import Decimal from 'break_infinity.js';
 import type { StatKey } from '../data/prolog';
 import type { Channel, PostCategory } from '../data/rektor';
+import {
+  AgilId, BinaId, IsletmeId, IstasyonId, MahalleId, Mekan, TARLA_BASLANGIC, UrunId,
+} from '../data/isletme';
 
 /** Kayıt formatı sürümü. Alanlar değişirse artırılır ve save.ts'e geçiş yazılır. */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 /** Çevrimdışı ilerleme için başlangıç limiti (saniye): 2 saat. Ağaçla uzayacak. */
 export const BASE_OFFLINE_CAP_SECONDS = 2 * 60 * 60;
@@ -38,6 +41,95 @@ export interface Notice {
 
 export type Schedule = Record<Channel | 'post', number>;
 
+export interface KantinState {
+  /** İstasyon seviyeleri (1'den başlar). */
+  istasyon: Record<IstasyonId, number>;
+  /** Menüdeki tariflerin id'leri. */
+  menu: string[];
+  sube: number;
+  /** Bekleyen müşteri (kesirli). */
+  kuyruk: number;
+  /** Çiftlikten tedarik açık mı. */
+  tedarik: boolean;
+  /** Tarif başına son tedarik oranı (0–1). */
+  tedarikOrani: Record<string, number>;
+  /** Toplam servis edilen porsiyon ve kaçan müşteri (istatistik). */
+  servis: number;
+  kayip: number;
+}
+
+export interface Parsel {
+  mahalle: MahalleId;
+  slot: number;
+  bina?: BinaId;
+  /** İnşaat sürüyorsa bitiş zamanı (ms). */
+  insaatBitis?: number;
+}
+
+export interface ArsaState {
+  parseller: Parsel[];
+  gelisim: Partial<Record<MahalleId, number>>;
+  /** Toplanmayı bekleyen kira (TL). */
+  kasa: number;
+}
+
+export interface Tarla {
+  seviye: number;
+  ekin?: UrunId;
+  /** Ekin ekiliyse olgunlaşma zamanı (ms). */
+  hazir?: number;
+  /** Hasattan sonra aynı ekini yeniden ek. */
+  tekrar: boolean;
+}
+
+export interface Agil {
+  seviye: number;
+  hayvan: number;
+  /** Henüz siloya girmemiş kesirli ürün. */
+  birikim: number;
+}
+
+export interface CiftlikState {
+  tarlalar: Tarla[];
+  silo: Partial<Record<UrunId, number>>;
+  agil: Record<AgilId, Agil>;
+  /** Son adımda hayvanlar aç kaldı mı (yem de para da yoktu). */
+  ac: boolean;
+}
+
+export interface IsletmeState {
+  acik: Partial<Record<IsletmeId, boolean>>;
+  kantin: KantinState;
+  arsa: ArsaState;
+  ciftlik: CiftlikState;
+  /** Alınmış Ar-Ge'ler (tarifler 'tarif-<id>'). */
+  arge: Record<string, boolean>;
+}
+
+export function yeniIsletme(): IsletmeState {
+  return {
+    acik: {},
+    kantin: {
+      istasyon: { malzeme: 1, hazirlik: 1, pisirme: 1, servis: 1 },
+      menu: ['cay', 'simit'],
+      sube: 0,
+      kuyruk: 0,
+      tedarik: true,
+      tedarikOrani: {},
+      servis: 0,
+      kayip: 0,
+    },
+    arsa: { parseller: [], gelisim: {}, kasa: 0 },
+    ciftlik: {
+      tarlalar: Array.from({ length: TARLA_BASLANGIC }, () => ({ seviye: 1, tekrar: true })),
+      silo: {},
+      agil: { kumes: { seviye: 1, hayvan: 0, birikim: 0 }, ahir: { seviye: 1, hayvan: 0, birikim: 0 } },
+      ac: false,
+    },
+    arge: {},
+  };
+}
+
 export interface GameState {
   version: number;
   /** Son kayıt zamanı (ms, Date.now()). Çevrimdışı süre buradan hesaplanır. */
@@ -70,6 +162,13 @@ export interface GameState {
   seed: number;
   /** Bir sonraki benzersiz kimlik. */
   nextUid: number;
+  /** İşletmelerin parası. */
+  tl: Decimal;
+  isletme: IsletmeState;
+  /** Minigame id -> son oynanma zamanı (ms). */
+  minigame: Record<string, number>;
+  /** Ekranda açık mekân. */
+  mekan: Mekan;
 }
 
 export function newGame(now: number, seed = (now ^ 0x5eed) >>> 0): GameState {
@@ -90,5 +189,9 @@ export function newGame(now: number, seed = (now ^ 0x5eed) >>> 0): GameState {
     noticesRead: 0,
     seed,
     nextUid: 1,
+    tl: new Decimal(0),
+    isletme: yeniIsletme(),
+    minigame: {},
+    mekan: 'rektorluk',
   };
 }

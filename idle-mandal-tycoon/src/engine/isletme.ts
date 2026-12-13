@@ -1,0 +1,90 @@
+import Decimal from 'break_infinity.js';
+import { ARGE, ArgeDef, ISLETMELER, IsletmeDef, IsletmeId, TARIFLER } from '../data/isletme';
+import { isRector } from './game';
+import type { GameState, IsletmeState } from './state';
+
+export function isletmeDef(id: IsletmeId): IsletmeDef {
+  return ISLETMELER.find((i) => i.id === id)!;
+}
+
+export function acikMi(state: GameState, id: IsletmeId): boolean {
+  return !!state.isletme.acik[id];
+}
+
+/** İşletme açılabilir mi: rektörlükte, stat şartı tamam ve Bilgi yetiyor. */
+export function acilabilir(state: GameState, id: IsletmeId): boolean {
+  const d = isletmeDef(id);
+  return isRector(state) && !acikMi(state, id) && sartTamam(state, d) && state.bilgi.gte(d.bedel);
+}
+
+export function sartTamam(state: GameState, d: IsletmeDef): boolean {
+  return !d.sart || state.stats[d.sart.stat] >= d.sart.min;
+}
+
+/** İşletmeyi açar (Bilgi harcanır) ve o mekâna geçer. */
+export function isletmeAc(state: GameState, id: IsletmeId): GameState {
+  if (!acilabilir(state, id)) return state;
+  return {
+    ...state,
+    bilgi: state.bilgi.sub(isletmeDef(id).bedel),
+    isletme: { ...state.isletme, acik: { ...state.isletme.acik, [id]: true } },
+    mekan: id,
+  };
+}
+
+export function herhangiAcik(state: GameState): boolean {
+  return ISLETMELER.some((i) => acikMi(state, i.id));
+}
+
+/* ---------------------------------------------------------------- TL */
+
+export function tlEkle(state: GameState, miktar: number): GameState {
+  if (!(miktar > 0)) return state;
+  return { ...state, tl: state.tl.add(miktar) };
+}
+
+/** TL yetiyorsa harcar; yetmiyorsa null. */
+export function tlHarca(state: GameState, miktar: number): GameState | null {
+  if (!(miktar >= 0) || state.tl.lt(miktar)) return null;
+  return { ...state, tl: state.tl.sub(miktar).max(0) };
+}
+
+export function tlVar(state: GameState, miktar: number): boolean {
+  return state.tl.gte(new Decimal(miktar));
+}
+
+export function isletmeGuncelle(state: GameState, fn: (i: IsletmeState) => IsletmeState): GameState {
+  return { ...state, isletme: fn(state.isletme) };
+}
+
+/* ---------------------------------------------------------------- Ar-Ge */
+
+/** Bütün Ar-Ge kalemleri: sistemler ve kantin tarifleri. */
+export function tumArge(): ArgeDef[] {
+  const tarifler: ArgeDef[] = TARIFLER.filter((t) => t.arge > 0).map((t) => ({
+    id: `tarif-${t.id}`,
+    isletme: 'kantin',
+    ad: `Tarif: ${t.ad}`,
+    aciklama: `${t.fiyat} TL, popülerlik ×${t.populerlik}.`,
+    bedel: t.arge,
+  }));
+  return [...tarifler, ...ARGE];
+}
+
+export function argeVar(state: GameState, id: string): boolean {
+  return !!state.isletme.arge[id];
+}
+
+export function argeAlinabilir(state: GameState, d: ArgeDef): boolean {
+  return acikMi(state, d.isletme) && !argeVar(state, d.id) && (!d.once || argeVar(state, d.once)) && state.bilgi.gte(d.bedel);
+}
+
+export function argeAl(state: GameState, id: string): GameState {
+  const d = tumArge().find((a) => a.id === id);
+  if (!d || !argeAlinabilir(state, d)) return state;
+  return {
+    ...state,
+    bilgi: state.bilgi.sub(d.bedel),
+    isletme: { ...state.isletme, arge: { ...state.isletme.arge, [id]: true } },
+  };
+}

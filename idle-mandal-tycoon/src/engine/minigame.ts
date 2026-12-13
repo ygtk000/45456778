@@ -1,0 +1,89 @@
+import { MINIGAMES, MinigameDef, Pencere, SERI_ARTIS, SERI_TAVAN } from '../data/isletme';
+import { earn, isRector, rates } from './game';
+import { acikMi, tlEkle } from './isletme';
+import { kantinKarSaniye } from './kantin';
+import type { GameState } from './state';
+import { gunDakikasi } from './zaman';
+
+export function minigame(id: MinigameDef['id']): MinigameDef {
+  return MINIGAMES.find((m) => m.id === id)!;
+}
+
+export type MinigameDurum =
+  | { acik: true; pencere: Pencere; pencereBitis: number }
+  | { acik: false; neden: 'kapali' | 'bekleme' | 'pencere'; acilis: number; pencere?: Pencere };
+
+/** Şu an içinde olunan pencere. */
+export function aktifPencere(def: MinigameDef, now: number): Pencere | undefined {
+  const d = gunDakikasi(now);
+  return def.pencereler.find((p) => d >= p.bas && d < p.bit);
+}
+
+/** Verilen dakikanın bugünkü (gerekirse yarınki) zaman damgası. */
+function dakikaZamani(now: number, dakika: number, yarin: boolean): number {
+  const t = new Date(now);
+  t.setHours(0, 0, 0, 0);
+  if (yarin) t.setDate(t.getDate() + 1);
+  t.setMinutes(dakika);
+  return t.getTime();
+}
+
+/** Bir sonraki pencerenin başlangıcı (ms) ve kendisi. */
+export function sonrakiPencere(def: MinigameDef, now: number): { at: number; pencere: Pencere } {
+  const d = gunDakikasi(now);
+  const sirali = [...def.pencereler].sort((a, b) => a.bas - b.bas);
+  const bugun = sirali.find((p) => p.bas > d);
+  if (bugun) return { at: dakikaZamani(now, bugun.bas, false), pencere: bugun };
+  return { at: dakikaZamani(now, sirali[0].bas, true), pencere: sirali[0] };
+}
+
+/** Minigame oynanabilir mi; değilse neden ve ne zaman açılacağı. */
+export function minigameDurumu(state: GameState, def: MinigameDef, now: number): MinigameDurum {
+  const mekanAcik = def.mekan === 'rektorluk' ? isRector(state) : acikMi(state, def.mekan);
+  if (!mekanAcik) return { acik: false, neden: 'kapali', acilis: 0 };
+  const beklemeBitis = (state.minigame[def.id] ?? 0) + def.bekleme * 1000;
+  const pencere = aktifPencere(def, now);
+  if (beklemeBitis > now) {
+    // Bekleme bittiğinde pencere hâlâ açık mı? Değilse sonraki pencereyi söyle.
+    const sonra = aktifPencere(def, beklemeBitis);
+    if (sonra) return { acik: false, neden: 'bekleme', acilis: beklemeBitis, pencere: sonra };
+    const s = sonrakiPencere(def, beklemeBitis);
+    return { acik: false, neden: 'bekleme', acilis: s.at, pencere: s.pencere };
+  }
+  if (!pencere) {
+    const s = sonrakiPencere(def, now);
+    return { acik: false, neden: 'pencere', acilis: s.at, pencere: s.pencere };
+  }
+  return { acik: true, pencere, pencereBitis: dakikaZamani(now, pencere.bit, false) };
+}
+
+/** Oyunu başlatır: bekleme süresi buradan sayılır (yarıda bırakmak bedava tekrar sağlamaz). */
+export function minigameBaslat(state: GameState, id: MinigameDef['id'], now: number): GameState | null {
+  const def = minigame(id);
+  if (!minigameDurumu(state, def, now).acik) return null;
+  return { ...state, minigame: { ...state.minigame, [id]: now } };
+}
+
+/** Seri bonuslu puan: serinin n'inci doğrusu 1 + (n−1)·artış değer (tavanla). */
+export function seriPuani(seri: number): number {
+  return Math.min(SERI_TAVAN, 1 + SERI_ARTIS * (seri - 1));
+}
+
+/** Bir puanın değeri: o anki saniyelik gelirin odulSaniye katı. */
+export function puanDegeri(state: GameState, id: MinigameDef['id'], now: number): number {
+  const def = minigame(id);
+  if (def.mekan === 'rektorluk') return rates(state).perSecond.toNumber() * def.odulSaniye;
+  return Math.max(1, kantinKarSaniye(state, now)) * def.odulSaniye;
+}
+
+/** Oyunu bitirir ve ödülü verir (evrak: Bilgi, servis: TL). */
+export function minigameBitir(state: GameState, id: MinigameDef['id'], puan: number, now: number): { state: GameState; odul: number } {
+  if (!(puan > 0)) return { state, odul: 0 };
+  const def = minigame(id);
+  if (def.mekan === 'rektorluk') {
+    const odul = rates(state).perSecond.mul(def.odulSaniye * puan);
+    return { state: earn(state, odul), odul: odul.toNumber() };
+  }
+  const odul = puanDegeri(state, id, now) * puan;
+  return { state: tlEkle(state, odul), odul };
+}

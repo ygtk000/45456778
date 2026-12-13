@@ -1,13 +1,26 @@
 import Decimal from 'break_infinity.js';
-import { GameState, SAVE_VERSION, newGame } from './state';
+import { GameState, IsletmeState, SAVE_VERSION, newGame, yeniIsletme } from './state';
 
 const KEY = 'idle-mandal-tycoon/save';
 
 /** Kayıtta Decimal alanlar metin olarak tutulur; geri kalanı olduğu gibi. */
-type RawSave = Omit<GameState, 'bilgi' | 'chapterEarned'> & { bilgi: string; chapterEarned: string };
+type RawSave = Omit<GameState, 'bilgi' | 'chapterEarned' | 'tl'> & { bilgi: string; chapterEarned: string; tl: string };
+
+/** Eski ya da eksik işletme verisini varsayılanla birleştirir (sürüm 4 öncesinde hiç yoktur). */
+function isletmeBirlestir(raw: Partial<IsletmeState> | undefined): IsletmeState {
+  const v = yeniIsletme();
+  if (!raw || typeof raw !== 'object') return v;
+  return {
+    acik: { ...v.acik, ...(raw.acik ?? {}) },
+    kantin: { ...v.kantin, ...(raw.kantin ?? {}), istasyon: { ...v.kantin.istasyon, ...(raw.kantin?.istasyon ?? {}) } },
+    arsa: { ...v.arsa, ...(raw.arsa ?? {}) },
+    ciftlik: { ...v.ciftlik, ...(raw.ciftlik ?? {}) },
+    arge: raw.arge ?? v.arge,
+  };
+}
 
 export function serialize(state: GameState): string {
-  const raw: RawSave = { ...state, bilgi: state.bilgi.toString(), chapterEarned: state.chapterEarned.toString() };
+  const raw: RawSave = { ...state, bilgi: state.bilgi.toString(), chapterEarned: state.chapterEarned.toString(), tl: state.tl.toString() };
   return JSON.stringify(raw);
 }
 
@@ -37,6 +50,10 @@ export function deserialize(text: string): GameState | null {
       version: SAVE_VERSION,
       bilgi: new Decimal(raw.bilgi ?? 0),
       chapterEarned: new Decimal(raw.chapterEarned ?? 0),
+      tl: new Decimal(raw.tl ?? 0),
+      isletme: isletmeBirlestir(raw.isletme),
+      minigame: raw.minigame ?? base.minigame,
+      mekan: raw.mekan ?? base.mekan,
     };
   } catch {
     return null;
