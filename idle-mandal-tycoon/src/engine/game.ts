@@ -1,6 +1,7 @@
 import Decimal from 'break_infinity.js';
 import { CHAPTERS, ChapterDef, UpgradeDef } from '../data/prolog';
 import { RECTOR_CHAPTER } from '../data/rektor';
+import { bilgiCarpani, prologCarpani, sayginlikAgirligi, tikCarpani } from './bonus';
 import { GameState } from './state';
 
 /** Prolog bitti mi? (Bütün bölümler tamamlandıysa rektörlükteyiz.) */
@@ -17,9 +18,9 @@ function allUpgrades(): UpgradeDef[] {
   return [...CHAPTERS.flatMap((c) => c.upgrades), ...RECTOR_CHAPTER.upgrades];
 }
 
-/** Rektörlükte saygınlık Bilgi üretimini çarpar (saygınlık 100 → x2). */
+/** Rektörlükte saygınlık Bilgi üretimini çarpar (saygınlık 100 → x2; Kampüs fenomeni artırır). */
 export function statMultiplier(state: GameState): number {
-  return isRector(state) ? 1 + state.stats.sayginlik / 100 : 1;
+  return isRector(state) ? 1 + (state.stats.sayginlik / 100) * sayginlikAgirligi(state) : 1;
 }
 
 /** Tıklama başına Bilgi ve saniyelik Bilgi, alınan yükseltmelerden türetilir. */
@@ -31,12 +32,17 @@ export function rates(state: GameState): { perClick: Decimal; perSecond: Decimal
     if (u.kind === 'click') perClick += u.amount * n;
     else perSecond += u.amount * n;
   }
-  const m = statMultiplier(state);
-  return { perClick: new Decimal(perClick).mul(m), perSecond: new Decimal(perSecond).mul(m) };
+  const m = statMultiplier(state) * bilgiCarpani(state);
+  return { perClick: new Decimal(perClick).mul(m * tikCarpani(state)), perSecond: new Decimal(perSecond).mul(m) };
 }
 
 export function earn(state: GameState, amount: Decimal): GameState {
-  return { ...state, bilgi: state.bilgi.add(amount), chapterEarned: state.chapterEarned.add(amount) };
+  return {
+    ...state,
+    bilgi: state.bilgi.add(amount),
+    chapterEarned: state.chapterEarned.add(amount),
+    hayat: { ...state.hayat, bilgi: state.hayat.bilgi.add(amount) },
+  };
 }
 
 /** Oyunu dt saniye ilerletir. Saf fonksiyon: yeni durum döndürür. */
@@ -71,9 +77,15 @@ export function buy(state: GameState, def: UpgradeDef): GameState {
   return { ...state, bilgi: state.bilgi.sub(cost), owned: { ...state.owned, [def.id]: owned + 1 } };
 }
 
+/** Aktif bölümün hedefi: yeni hayatlarda ve Kestirme yolla kısalır. */
+export function bolumHedefi(state: GameState): Decimal {
+  const c = currentChapter(state);
+  return new Decimal(c.goal).mul(prologCarpani(state)).ceil();
+}
+
 export function isChapterComplete(state: GameState): boolean {
   const c = currentChapter(state);
-  return c.ready && !c.endless && state.chapterEarned.gte(c.goal);
+  return c.ready && !c.endless && state.chapterEarned.gte(bolumHedefi(state));
 }
 
 /** Bölümü bitirir; sonraki bölüme (son bölümden sonra rektörlüğe) geçer. */

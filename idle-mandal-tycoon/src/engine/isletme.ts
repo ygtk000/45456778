@@ -1,5 +1,6 @@
 import Decimal from 'break_infinity.js';
 import { ARGE, ArgeDef, ISLETMELER, IsletmeDef, IsletmeId, TARIFLER } from '../data/isletme';
+import { argeCarpani, ihaleCarpani, sermayeCarpani } from './bonus';
 import { isRector } from './game';
 import type { GameState, IsletmeState } from './state';
 
@@ -11,10 +12,20 @@ export function acikMi(state: GameState, id: IsletmeId): boolean {
   return !!state.isletme.acik[id];
 }
 
+/** İhale bedeli (Tanıdık komisyon indirir). */
+export function ihaleBedeli(state: GameState, id: IsletmeId): number {
+  return Math.floor(isletmeDef(id).bedel * ihaleCarpani(state));
+}
+
+/** Açılış sermayesi (Sermaye düğümü artırır). */
+export function sermaye(state: GameState, id: IsletmeId): number {
+  return Math.floor(isletmeDef(id).sermaye * sermayeCarpani(state));
+}
+
 /** İşletme açılabilir mi: rektörlükte, stat şartı tamam ve Bilgi yetiyor. */
 export function acilabilir(state: GameState, id: IsletmeId): boolean {
   const d = isletmeDef(id);
-  return isRector(state) && !acikMi(state, id) && sartTamam(state, d) && state.bilgi.gte(d.bedel);
+  return isRector(state) && !acikMi(state, id) && sartTamam(state, d) && state.bilgi.gte(ihaleBedeli(state, id));
 }
 
 export function sartTamam(state: GameState, d: IsletmeDef): boolean {
@@ -24,11 +35,10 @@ export function sartTamam(state: GameState, d: IsletmeDef): boolean {
 /** İşletmeyi açar (Bilgi harcanır, başlangıç sermayesi TL'ye eklenir) ve o mekâna geçer. */
 export function isletmeAc(state: GameState, id: IsletmeId): GameState {
   if (!acilabilir(state, id)) return state;
-  const d = isletmeDef(id);
   return {
     ...state,
-    bilgi: state.bilgi.sub(d.bedel),
-    tl: state.tl.add(d.sermaye),
+    bilgi: state.bilgi.sub(ihaleBedeli(state, id)),
+    tl: state.tl.add(sermaye(state, id)),
     isletme: { ...state.isletme, acik: { ...state.isletme.acik, [id]: true } },
     mekan: id,
   };
@@ -40,9 +50,10 @@ export function herhangiAcik(state: GameState): boolean {
 
 /* ---------------------------------------------------------------- TL */
 
+/** TL ekler; bu hayatın TL sayacına da (Miras Puanı) yazılır. */
 export function tlEkle(state: GameState, miktar: number): GameState {
   if (!(miktar > 0)) return state;
-  return { ...state, tl: state.tl.add(miktar) };
+  return { ...state, tl: state.tl.add(miktar), hayat: { ...state.hayat, tl: state.hayat.tl.add(miktar) } };
 }
 
 /** TL yetiyorsa harcar; yetmiyorsa null. */
@@ -77,8 +88,13 @@ export function argeVar(state: GameState, id: string): boolean {
   return !!state.isletme.arge[id];
 }
 
+/** Ar-Ge bedeli (Araştırma bütçesi indirir). */
+export function argeBedeli(state: GameState, bedel: number): number {
+  return Math.floor(bedel * argeCarpani(state));
+}
+
 export function argeAlinabilir(state: GameState, d: ArgeDef): boolean {
-  return acikMi(state, d.isletme) && !argeVar(state, d.id) && (!d.once || argeVar(state, d.once)) && state.bilgi.gte(d.bedel);
+  return acikMi(state, d.isletme) && !argeVar(state, d.id) && (!d.once || argeVar(state, d.once)) && state.bilgi.gte(argeBedeli(state, d.bedel));
 }
 
 export function argeAl(state: GameState, id: string): GameState {
@@ -86,7 +102,7 @@ export function argeAl(state: GameState, id: string): GameState {
   if (!d || !argeAlinabilir(state, d)) return state;
   return {
     ...state,
-    bilgi: state.bilgi.sub(d.bedel),
+    bilgi: state.bilgi.sub(argeBedeli(state, d.bedel)),
     isletme: { ...state.isletme, arge: { ...state.isletme.arge, [id]: true } },
   };
 }

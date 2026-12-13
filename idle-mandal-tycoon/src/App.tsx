@@ -30,6 +30,9 @@ import { Sosyal } from './ui/Sosyal';
 import { TopBar } from './ui/TopBar';
 import { Yol } from './ui/Yol';
 import nurtenUrl from './assets/chibi/nurten.webp';
+import { kararGerekli, kartSec, yeniHayat } from './engine/miras';
+import { HayatKarari, HayaletIzi, Miras, roma } from './ui/Miras';
+import { KartTur, YENI_HAYAT_HIKAYESI } from './data/miras';
 
 interface Scene {
   key: string;
@@ -110,8 +113,25 @@ export function App() {
     setScene(null);
   };
 
-  const finishChapter = () =>
+  /** Hayat kararı ekranı açık mı (ikinci hayattan itibaren bölüm sonunda). */
+  const [karar, setKarar] = useState(false);
+
+  const finishChapter = () => {
+    if (kararGerekli(state)) return setKarar(true);
     setScene({ key: `${chapter.id}:outro`, title: chapter.title, pages: chapter.outro, after: advanceChapter });
+  };
+
+  const kartSecildi = (tur: KartTur) => {
+    setKarar(false);
+    setScene({ key: `${chapter.id}:outro`, title: chapter.title, pages: chapter.outro, after: (s) => kartSec(s, tur) });
+  };
+
+  const hayatiTamamla = () => {
+    const n = state.miras.hayat + 1;
+    setState((s) => yeniHayat(s, Date.now()));
+    setPanel(null);
+    setScene({ key: `hayat:${n}`, title: `${roma(n)}. hayat`, pages: YENI_HAYAT_HIKAYESI });
+  };
 
   const onChoose = (uid: number, i: number) => setState((s) => choose(s, uid, i, Date.now()));
 
@@ -192,6 +212,7 @@ export function App() {
         tik={tik}
         tl={isletmeVar ? { miktar: state.tl, saniye: tlSaniye } : undefined}
         tlOnde={mekan !== 'rektorluk'}
+        hayat={state.miras.hayat}
       />
       <div class="bildirimler">
         {awayShown && (
@@ -234,6 +255,7 @@ export function App() {
       />
       )}
       <div class="alt-blok">
+        <HayaletIzi state={state} mekan={mekan} onClick={() => setPanel('miras')} />
         {rector && <MekanSeridi state={state} onSec={mekanaGit} onKilitli={() => setPanel('portfoy')} />}
         <Kumanda
           state={state}
@@ -256,6 +278,7 @@ export function App() {
           {panel === 'gelisim' && <Gelisim state={state} onBuy={setState} />}
           {panel === 'yol' && <Yol state={state} />}
           {panel === 'portfoy' && <Portfoy state={state} now={now} onAc={isletmeyiAc} onGit={mekanaGit} />}
+          {panel === 'miras' && <Miras state={state} onSet={setState} onYeniHayat={hayatiTamamla} />}
           {panel === 'oyun' && <OyunListesi state={state} now={Date.now()} onOyna={oyna} />}
           {panel === 'mutfak' && <Mutfak state={state} now={now} onSet={setState} />}
           {panel === 'menu' && <Menu state={state} onSet={setState} />}
@@ -286,6 +309,7 @@ export function App() {
       )}
 
       {oyun && <Minigame id={oyun} state={state} onBitir={oyunBitti} />}
+      {karar && <HayatKarari state={state} onSec={kartSecildi} />}
       {scene && <SceneModal title={scene.title} stage={chapter.stage} pages={scene.pages} onClose={closeScene} />}
     </div>
   );

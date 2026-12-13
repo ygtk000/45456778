@@ -1,6 +1,7 @@
 import { arsaAdim } from './arsa';
 import { ciftlikAdim } from './ciftlik';
 import { offlineSeconds, tick } from './game';
+import { hayaletAdim } from './hayalet';
 import { kantinAdim } from './kantin';
 import { world } from './rektor';
 import type { GameState } from './state';
@@ -10,7 +11,7 @@ const PARCA = 60;
 
 /**
  * İşletmeleri dt saniye ilerletir. Uzun süre (çevrimdışı) parçalara bölünür; her parça kendi
- * saatindeki dalga, mevsim ve piyasayla hesaplanır.
+ * saatindeki dalga, mevsim ve piyasayla hesaplanır. Görevdeki hayaletler de parça parça çalışır.
  */
 export function isletmeAdim(state: GameState, now: number, dtSeconds: number): GameState {
   let next = state;
@@ -22,6 +23,7 @@ export function isletmeAdim(state: GameState, now: number, dtSeconds: number): G
     next = ciftlikAdim(next, t, dt);
     next = kantinAdim(next, t, dt);
     next = arsaAdim(next, t, dt);
+    next = hayaletAdim(next, t, dt);
     kalan -= dt;
   } while (kalan > 1e-9);
   return next;

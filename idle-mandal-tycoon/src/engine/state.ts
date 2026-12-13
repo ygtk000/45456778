@@ -4,9 +4,10 @@ import type { Channel, PostCategory } from '../data/rektor';
 import {
   AgilId, BinaId, IsletmeId, IstasyonId, MahalleId, Mekan, TARLA_BASLANGIC, UrunId,
 } from '../data/isletme';
+import type { DugumId, HayaletTip, KartTur } from '../data/miras';
 
 /** Kayıt formatı sürümü. Alanlar değişirse artırılır ve save.ts'e geçiş yazılır. */
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 /** Çevrimdışı ilerleme için başlangıç limiti (saniye): 2 saat. Ağaçla uzayacak. */
 export const BASE_OFFLINE_CAP_SECONDS = 2 * 60 * 60;
@@ -130,6 +131,52 @@ export function yeniIsletme(): IsletmeState {
   };
 }
 
+export interface Hayalet {
+  id: number;
+  /** Kaçıncı hayattan kaldığı. */
+  hayat: number;
+  tip: HayaletTip;
+  seviye: number;
+  /** O hayatın Bilgi ve TL toplamlarının log10'u (gösterim için). */
+  bilgiLog: number;
+  tlLog: number;
+}
+
+/** Hayatlar arasında kalan her şey. */
+export interface MirasState {
+  /** Harcanabilir Miras Puanı. */
+  puan: number;
+  /** Bugüne kadar kazanılan toplam MP (leaderboard ölçütü). */
+  toplam: number;
+  /** Şu anki hayatın sırası (1'den başlar). */
+  hayat: number;
+  agac: Partial<Record<DugumId, number>>;
+  hayaletler: Hayalet[];
+  /** Görev yeri -> hayalet id. */
+  gorev: Partial<Record<Mekan, number>>;
+}
+
+/** Bu hayatın sayaçları ve kararları (yeni hayatta sıfırlanır). */
+export interface HayatState {
+  /** Bu hayatta kazanılan toplam Bilgi ve TL. */
+  bilgi: Decimal;
+  tl: Decimal;
+  /** Bölüm id -> seçilen hayat kararı. */
+  kartlar: Record<string, KartTur>;
+  /** Karanlık yolun izi (Aşama 5'te gölge hatta etkisi olacak). */
+  vicdan: number;
+  /** Hayalet otomasyonunun kesirli birikimi (yer -> dokunuş). */
+  birikim: Partial<Record<Mekan, number>>;
+}
+
+export function yeniMiras(): MirasState {
+  return { puan: 0, toplam: 0, hayat: 1, agac: {}, hayaletler: [], gorev: {} };
+}
+
+export function yeniHayatSayaci(): HayatState {
+  return { bilgi: new Decimal(0), tl: new Decimal(0), kartlar: {}, vicdan: 0, birikim: {} };
+}
+
 export interface GameState {
   version: number;
   /** Son kayıt zamanı (ms, Date.now()). Çevrimdışı süre buradan hesaplanır. */
@@ -169,6 +216,8 @@ export interface GameState {
   minigame: Record<string, number>;
   /** Ekranda açık mekân. */
   mekan: Mekan;
+  miras: MirasState;
+  hayat: HayatState;
 }
 
 export function newGame(now: number, seed = (now ^ 0x5eed) >>> 0): GameState {
@@ -193,5 +242,7 @@ export function newGame(now: number, seed = (now ^ 0x5eed) >>> 0): GameState {
     isletme: yeniIsletme(),
     minigame: {},
     mekan: 'rektorluk',
+    miras: yeniMiras(),
+    hayat: yeniHayatSayaci(),
   };
 }

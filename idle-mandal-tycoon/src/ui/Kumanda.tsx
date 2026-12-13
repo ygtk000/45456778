@@ -1,13 +1,14 @@
-import Decimal from 'break_infinity.js';
 import type { ComponentChildren } from 'preact';
 import { MINIGAMES } from '../data/isletme';
-import { canBuy, currentChapter, isChapterComplete, isRector, rates } from '../engine/game';
+import { bolumHedefi, canBuy, currentChapter, isChapterComplete, isRector, rates } from '../engine/game';
 import { formatNumber } from '../engine/format';
 import { argeAlinabilir, isletmeDef, tumArge } from '../engine/isletme';
-import { dokunusPorsiyon, porsiyon } from '../engine/kantin';
+import { dokunusPorsiyon, porsiyonKari } from '../engine/kantin';
 import { minigameDurumu } from '../engine/minigame';
 import { olgunTarla } from '../engine/ciftlik';
 import { queue } from '../engine/rektor';
+import { agacAlinabilir, yeniHayatAcik } from '../engine/miras';
+import { AGAC } from '../data/miras';
 import type { GameState } from '../engine/state';
 import { Ikon, IkonAdi } from './Ikon';
 import { tl } from './Isletme';
@@ -16,7 +17,7 @@ import { sceneActions } from './Sahne';
 /** Alttan açılan paneller: masadaki nesneler, oyunun menüleri ve işletme panelleri. */
 export type PanelAdi =
   | 'inbox' | 'telefon' | 'takvim' | 'gelisim' | 'yol'
-  | 'portfoy' | 'oyun' | 'mutfak' | 'menu' | 'sube' | 'harita' | 'arsa-arge' | 'tarla' | 'hayvan' | 'silo' | 'ciftlik-arge';
+  | 'portfoy' | 'oyun' | 'miras' | 'mutfak' | 'menu' | 'sube' | 'harita' | 'arsa-arge' | 'tarla' | 'hayvan' | 'silo' | 'ciftlik-arge';
 
 export const PANEL_ADI: Record<PanelAdi, string> = {
   inbox: 'Gelen evrak',
@@ -26,6 +27,7 @@ export const PANEL_ADI: Record<PanelAdi, string> = {
   yol: 'Hayat yolu',
   portfoy: 'Portföy',
   oyun: 'Oyunlar',
+  miras: 'Miras',
   mutfak: 'Mutfak',
   menu: 'Menü ve tarifler',
   sube: 'Şubeler',
@@ -57,6 +59,12 @@ function oyunRozeti(state: GameState, now: number): number {
   return MINIGAMES.filter((m) => minigameDurumu(state, m, now).acik).length;
 }
 
+/** Miras rozeti: alınabilir ağaç düğümü sayısı, yeni hayat açıksa en az 1. */
+function mirasRozeti(state: GameState): number {
+  const n = AGAC.filter((d) => agacAlinabilir(state, d.id)).length;
+  return Math.max(n, yeniHayatAcik(state) ? 1 : 0);
+}
+
 function argeRozeti(state: GameState, id: 'arsa' | 'ciftlik'): number {
   return tumArge().filter((a) => a.isletme === id && argeAlinabilir(state, a)).length;
 }
@@ -72,7 +80,7 @@ export function Kumanda({ state, now, onClick, onFinishChapter, onOpen }: Props)
   const inScene = sceneActions(chapter.stage);
   const alinabilir = chapter.upgrades.filter((u) => canBuy(state, u)).length;
   const done = !chapter.endless && isChapterComplete(state);
-  const oran = chapter.endless ? 0 : Math.min(1, state.chapterEarned.div(chapter.goal).toNumber());
+  const oran = chapter.endless ? 0 : Math.min(1, state.chapterEarned.div(bolumHedefi(state)).toNumber());
 
   const raf: Raf[] = [{ ad: 'gelisim', ikon: 'gelisim', label: 'Gelişim', n: alinabilir }];
   if (rector) {
@@ -85,8 +93,10 @@ export function Kumanda({ state, now, onClick, onFinishChapter, onOpen }: Props)
     }
     if (!inScene.has('portfoy')) raf.push({ ad: 'portfoy', ikon: 'portfoy', label: 'Portföy', n: 0 });
     raf.push({ ad: 'oyun', ikon: 'oyun', label: 'Oyunlar', n: oyunRozeti(state, now) });
+    raf.push({ ad: 'miras', ikon: 'miras', label: 'Miras', n: mirasRozeti(state) });
   } else {
     raf.push({ ad: 'yol', ikon: 'yol', label: 'Hayat yolu', n: 0 });
+    if (state.miras.hayat > 1) raf.push({ ad: 'miras', ikon: 'miras', label: 'Miras', n: mirasRozeti(state) });
   }
 
   return (
@@ -95,7 +105,7 @@ export function Kumanda({ state, now, onClick, onFinishChapter, onOpen }: Props)
         <div class="hedef" aria-label="Bölüm ilerlemesi">
           <div class="hedef-dolgu" style={{ width: `${oran * 100}%` }} />
           <span>
-            {formatNumber(state.chapterEarned.min(chapter.goal))} / {formatNumber(new Decimal(chapter.goal))}
+            {formatNumber(state.chapterEarned.min(bolumHedefi(state)))} / {formatNumber(bolumHedefi(state))}
           </span>
         </div>
       )}
@@ -128,7 +138,7 @@ function IsletmeKumanda({ state, now, onClick, onOpen, mekan }: { state: GameSta
       { ad: 'sube', ikon: 'sube', label: 'Şube', n: 0 },
       { ad: 'oyun', ikon: 'oyun', label: 'Oyunlar', n: oyunRozeti(state, now) },
     ];
-    alt = `+${tl(dokunusPorsiyon(k) * porsiyon(k).kar)}`;
+    alt = `+${tl(dokunusPorsiyon(k) * porsiyonKari(state))}`;
   } else if (mekan === 'arsa') {
     raf = [
       { ad: 'harita', ikon: 'harita', label: 'Harita', n: 0 },
@@ -174,7 +184,7 @@ function Satir({ raf, onOpen, children }: { raf: Raf[]; onOpen: (p: PanelAdi) =>
 
 function RafDugme({ ad, ikon, label, n, onOpen }: Raf & { onOpen: (p: PanelAdi) => void }) {
   return (
-    <button class={`raf-dugme ${(ad === 'gelisim' || ad === 'oyun') && n > 0 ? 'davetkar' : ''}`} onClick={() => onOpen(ad)} aria-label={label}>
+    <button class={`raf-dugme ${(ad === 'gelisim' || ad === 'oyun' || ad === 'miras') && n > 0 ? 'davetkar' : ''}`} onClick={() => onOpen(ad)} aria-label={label}>
       <span class="raf-tas">
         <Ikon ad={ikon} boyut={26} />
       </span>

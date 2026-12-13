@@ -3,6 +3,7 @@ import { formatNumber } from '../engine/format';
 import type { GameState } from '../engine/state';
 import { Chibi, Mood } from './Chibi';
 import { Ikon } from './Ikon';
+import { roma } from './Miras';
 
 interface Props {
   stage: number;
@@ -18,6 +19,8 @@ interface Props {
   tl?: { miktar: Decimal; saniye: number };
   /** İşletme mekânında TL önde, Bilgi küçük durur. */
   tlOnde?: boolean;
+  /** İkinci hayattan itibaren madalyonun üstünde hayat sayısı. */
+  hayat?: number;
 }
 
 function Gosterge({ ad, value, label }: { ad: 'kalp' | 'yildiz'; value: number; label: string }) {
@@ -32,12 +35,17 @@ function Gosterge({ ad, value, label }: { ad: 'kalp' | 'yildiz'; value: number; 
 }
 
 /** Oyunun üst göstergeleri: madalyon portre, bölüm şeridi, Bilgi sayacı ve (rektörlükte) statlar. */
-export function TopBar({ stage, mood, chapterTitle, bilgi, perSecond, stats, tik = 0, tl, tlOnde }: Props) {
+export function TopBar({ stage, mood, chapterTitle, bilgi, perSecond, stats, tik = 0, tl, tlOnde, hayat = 1 }: Props) {
   return (
     <header class="hud">
       <div class="hud-sol">
         <div class="madalyon">
           <Chibi stage={stage} size={58} mood={mood} animated={false} face />
+          {hayat > 1 && (
+            <span class="hayat-rozet" title={`${hayat}. hayat`}>
+              {roma(hayat)}
+            </span>
+          )}
         </div>
         <div class="hud-kunye">
           <div class="serit">{chapterTitle}</div>

@@ -13,7 +13,7 @@ import { kasaKapasitesi } from '../engine/arsa';
 import { buyumeSuresi, ekin, siloDolu, siloKapasitesi } from '../engine/ciftlik';
 import { formatDuration, formatNumber } from '../engine/format';
 import { argeVar } from '../engine/isletme';
-import { kuyrukKapasitesi, tarif } from '../engine/kantin';
+import { kuyrukSiniri, tarif } from '../engine/kantin';
 import type { GameState } from '../engine/state';
 import { mevsim, mevsimKalan, saatDakika } from '../engine/zaman';
 import type { PanelAdi } from './Kumanda';
@@ -241,7 +241,7 @@ function Tezgah({ state, mekan, now, onOpen }: { state: GameState; mekan: Isletm
   if (mekan === 'kantin') {
     const k = state.isletme.kantin;
     const n = Math.floor(k.kuyruk);
-    const kap = kuyrukKapasitesi(k);
+    const kap = kuyrukSiniri(state);
     return (
       <button class="tezgah-esya kuyruk" onClick={() => onOpen('mutfak')} aria-label="Kuyruk">
         <span class="kuyruk-insanlar" aria-hidden="true">

@@ -3,6 +3,7 @@ import {
   TARLA_BASLANGIC, TARLA_BEDEL, TARLA_BUYUME, TARLA_EN_FAZLA, TARLA_SEVIYE_BEDEL, TARLA_SEVIYE_BUYUME, URUNLER, UrunId,
   YEM_FABRIKASI, YEM_FIYATI, YEM_URUNLERI,
 } from '../data/isletme';
+import { fiyatCarpani, tlCarpani } from './bonus';
 import { acikMi, argeVar, tlEkle, tlHarca } from './isletme';
 import type { CiftlikState, GameState, Tarla } from './state';
 import { mevsim } from './zaman';
@@ -156,22 +157,27 @@ export function urunFiyati(u: UrunId, now: number): number {
   return URUNLER[u].fiyat * (e && !mevsimindeMi(e, now) ? MEVSIM_DISI_FIYAT : 1);
 }
 
+/** Oyuncunun eline geçen satış fiyatı: pazar fiyatı × Pazarlıkçı × Ticaret odası × hayalet. */
+export function satisFiyati(state: GameState, u: UrunId, now: number): number {
+  return urunFiyati(u, now) * fiyatCarpani(state) * tlCarpani(state, 'ciftlik');
+}
+
 export function urunSat(state: GameState, u: UrunId, miktar: number, now: number): GameState {
   const var_ = state.isletme.ciftlik.silo[u] ?? 0;
   const m = Math.min(var_, Math.max(0, Math.floor(miktar)));
   if (m <= 0) return state;
-  return tlEkle(ciftlikGuncelle(state, (c) => ({ ...c, silo: { ...c.silo, [u]: var_ - m } })), m * urunFiyati(u, now));
+  return tlEkle(ciftlikGuncelle(state, (c) => ({ ...c, silo: { ...c.silo, [u]: var_ - m } })), m * satisFiyati(state, u, now));
 }
 
 /** Hayvan ürünlerinin saniyelik pazar değeri (özet için). */
 export function ciftlikDegerSaniye(state: GameState, now: number): number {
   if (!acikMi(state, 'ciftlik')) return 0;
   const c = state.isletme.ciftlik;
-  let t = AGILLAR.reduce((s, a) => s + (c.agil[a.id].hayvan / a.saniye) * urunFiyati(a.urun, now), 0);
+  let t = AGILLAR.reduce((s, a) => s + (c.agil[a.id].hayvan / a.saniye) * satisFiyati(state, a.urun, now), 0);
   for (const x of c.tarlalar) {
     if (!x.ekin) continue;
     const e = ekin(x.ekin)!;
-    t += (hasatVerimi(state, e, x) * urunFiyati(e.id, now)) / (buyumeSuresi(state, e) / 1000);
+    t += (hasatVerimi(state, e, x) * satisFiyati(state, e.id, now)) / (buyumeSuresi(state, e) / 1000);
   }
   return t;
 }

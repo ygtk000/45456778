@@ -1,10 +1,43 @@
 import Decimal from 'break_infinity.js';
-import { GameState, IsletmeState, SAVE_VERSION, newGame, yeniIsletme } from './state';
+import { GameState, HayatState, IsletmeState, MirasState, SAVE_VERSION, newGame, yeniHayatSayaci, yeniIsletme, yeniMiras } from './state';
 
 const KEY = 'idle-mandal-tycoon/save';
 
 /** Kayıtta Decimal alanlar metin olarak tutulur; geri kalanı olduğu gibi. */
-type RawSave = Omit<GameState, 'bilgi' | 'chapterEarned' | 'tl'> & { bilgi: string; chapterEarned: string; tl: string };
+type RawHayat = Omit<HayatState, 'bilgi' | 'tl'> & { bilgi: string; tl: string };
+type RawSave = Omit<GameState, 'bilgi' | 'chapterEarned' | 'tl' | 'hayat'> & {
+  bilgi: string;
+  chapterEarned: string;
+  tl: string;
+  hayat: RawHayat;
+};
+
+/** Miras (sürüm 5 öncesinde yoktur: birinci hayat). */
+function mirasBirlestir(raw: Partial<MirasState> | undefined): MirasState {
+  const v = yeniMiras();
+  if (!raw || typeof raw !== 'object') return v;
+  return {
+    puan: typeof raw.puan === 'number' ? raw.puan : v.puan,
+    toplam: typeof raw.toplam === 'number' ? raw.toplam : v.toplam,
+    hayat: typeof raw.hayat === 'number' ? raw.hayat : v.hayat,
+    agac: raw.agac ?? v.agac,
+    hayaletler: Array.isArray(raw.hayaletler) ? raw.hayaletler : v.hayaletler,
+    gorev: raw.gorev ?? v.gorev,
+  };
+}
+
+/** Bu hayatın sayaçları. Eski kayıtta yoksa mevcut Bilgi ve TL'den başlar (hiçbir şey kaybolmaz). */
+function hayatBirlestir(raw: Partial<RawHayat> | undefined, bilgi: Decimal, tl: Decimal): HayatState {
+  const v = yeniHayatSayaci();
+  if (!raw || typeof raw !== 'object') return { ...v, bilgi, tl };
+  return {
+    bilgi: new Decimal(raw.bilgi ?? 0),
+    tl: new Decimal(raw.tl ?? 0),
+    kartlar: raw.kartlar ?? v.kartlar,
+    vicdan: typeof raw.vicdan === 'number' ? raw.vicdan : v.vicdan,
+    birikim: raw.birikim ?? v.birikim,
+  };
+}
 
 /** Eski ya da eksik işletme verisini varsayılanla birleştirir (sürüm 4 öncesinde hiç yoktur). */
 function isletmeBirlestir(raw: Partial<IsletmeState> | undefined): IsletmeState {
@@ -20,7 +53,13 @@ function isletmeBirlestir(raw: Partial<IsletmeState> | undefined): IsletmeState 
 }
 
 export function serialize(state: GameState): string {
-  const raw: RawSave = { ...state, bilgi: state.bilgi.toString(), chapterEarned: state.chapterEarned.toString(), tl: state.tl.toString() };
+  const raw: RawSave = {
+    ...state,
+    bilgi: state.bilgi.toString(),
+    chapterEarned: state.chapterEarned.toString(),
+    tl: state.tl.toString(),
+    hayat: { ...state.hayat, bilgi: state.hayat.bilgi.toString(), tl: state.hayat.tl.toString() },
+  };
   return JSON.stringify(raw);
 }
 
@@ -33,6 +72,8 @@ export function deserialize(text: string): GameState | null {
     const raw = JSON.parse(text) as Partial<RawSave>;
     if (typeof raw.version !== 'number' || raw.version > SAVE_VERSION) return null;
     const base = newGame(typeof raw.lastSeen === 'number' ? raw.lastSeen : Date.now());
+    const bilgi = new Decimal(raw.bilgi ?? 0);
+    const tl = new Decimal(raw.tl ?? 0);
     return {
       ...base,
       chapter: typeof raw.chapter === 'number' ? raw.chapter : base.chapter,
@@ -48,12 +89,14 @@ export function deserialize(text: string): GameState | null {
       seed: raw.seed ?? base.seed,
       nextUid: raw.nextUid ?? base.nextUid,
       version: SAVE_VERSION,
-      bilgi: new Decimal(raw.bilgi ?? 0),
+      bilgi,
       chapterEarned: new Decimal(raw.chapterEarned ?? 0),
-      tl: new Decimal(raw.tl ?? 0),
+      tl,
       isletme: isletmeBirlestir(raw.isletme),
       minigame: raw.minigame ?? base.minigame,
       mekan: raw.mekan ?? base.mekan,
+      miras: mirasBirlestir(raw.miras),
+      hayat: hayatBirlestir(raw.hayat, bilgi, tl),
     };
   } catch {
     return null;

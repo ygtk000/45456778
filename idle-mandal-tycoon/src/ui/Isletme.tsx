@@ -11,17 +11,17 @@ import {
 } from '../data/isletme';
 import {
   agilKapasitesi, agilSeviyeBedeli, agilYukselt, buyumeSuresi, ciftlikDegerSaniye, ek, ekilebilir, hasatVerimi, hayvanAl,
-  hayvanBedeli, siloDolu, siloKapasitesi, tarlaAl, tarlaBedeli, tarlaSeviyeBedeli, tarlaYukselt, tekrarDegistir, urunFiyati, urunSat,
+  hayvanBedeli, siloDolu, siloKapasitesi, tarlaAl, tarlaBedeli, tarlaSeviyeBedeli, tarlaYukselt, tekrarDegistir, satisFiyati, urunFiyati, urunSat,
 } from '../engine/ciftlik';
 import {
   arsaKiraSaniye, bina, binaBedeli, binaYap, gelisimBedeli, gelisimSeviyesi, insaatSuresi, kasaKapasitesi, mahalle,
   mahalleGelistir, parselAl, parselBul, parselDegeri, parselKira, parselSat, satisDegeri,
 } from '../engine/arsa';
 import { formatDuration, formatNumber } from '../engine/format';
-import { acikMi, acilabilir, argeAl, argeAlinabilir, argeVar, isletmeDef, sartTamam, tlVar, tumArge } from '../engine/isletme';
+import { acikMi, acilabilir, argeAl, argeAlinabilir, argeBedeli, argeVar, ihaleBedeli, isletmeDef, sartTamam, sermaye, tlVar, tumArge } from '../engine/isletme';
 import {
-  istasyonBedel, istasyonKapasite, istasyonYukselt, kantinHizi, kantinKarSaniye, kuyrukKapasitesi, menuDegistir, menuKapasitesi,
-  musteriGelisi, porsiyon, sonrakiEsik, subeAc, subeAcilabilir, subeBedeli, subeIcinTicari, tamamlanmisTicari, tarifAcik, tedarikDegistir,
+  istasyonBedel, istasyonKapasite, istasyonYukselt, kantinHizi, kantinKarSaniye, kuyrukSiniri, menuDegistir, menuKapasitesi,
+  musteriGelisi, porsiyon, porsiyonKari, sonrakiEsik, subeAc, subeAcilabilir, subeBedeli, subeIcinTicari, tamamlanmisTicari, tarifAcik, tedarikDegistir,
 } from '../engine/kantin';
 import { minigameDurumu } from '../engine/minigame';
 import type { GameState } from '../engine/state';
@@ -133,13 +133,13 @@ export function Portfoy({ state, now, onAc, onGit }: { state: GameState; now: nu
           }
           const sart = sartTamam(state, d);
           return (
-            <Kart key={d.id} baslik={d.ihale} aciklama={`${d.ad} için açılış. Başlangıç sermayesi ${tl(d.sermaye)}.`} kilitli={!sart}>
+            <Kart key={d.id} baslik={d.ihale} aciklama={`${d.ad} için açılış. Başlangıç sermayesi ${tl(sermaye(state, d.id))}.`} kilitli={!sart}>
               {!sart && d.sart ? (
                 <div class="kart-kilit">
                   <Ikon ad="kilit" boyut={16} /> {STAT_ADI[d.sart.stat]} en az {d.sart.min}
                 </div>
               ) : (
-                <BilgiDugme bedel={d.bedel} ok={acilabilir(state, d.id)} onClick={() => onAc(d.id)} />
+                <BilgiDugme bedel={ihaleBedeli(state, d.id)} ok={acilabilir(state, d.id)} onClick={() => onAc(d.id)} />
               )}
             </Kart>
           );
@@ -165,7 +165,7 @@ export function Arge({ state, isletme, onSet, tarifler = false }: { state: GameS
                 <Ikon ad="kilit" boyut={16} /> Önce: {tumArge().find((x) => x.id === a.once)?.ad}
               </div>
             ) : (
-              <BilgiDugme bedel={a.bedel} ok={argeAlinabilir(state, a)} onClick={() => onSet(argeAl(state, a.id))} />
+              <BilgiDugme bedel={argeBedeli(state, a.bedel)} ok={argeAlinabilir(state, a)} onClick={() => onSet(argeAl(state, a.id))} />
             )}
           </Kart>
         );
@@ -188,8 +188,8 @@ export function Mutfak({ state, now, onSet }: { state: GameState; now: number; o
           ['Saat', `${dalga.ad} ×${dalga.carpan}`],
           ['Gelen müşteri', `${formatNumber(new Decimal(musteriGelisi(state, now) * 60))}/dk`],
           ['Servis hızı', `${formatNumber(new Decimal(hiz * 60))}/dk`],
-          ['Kuyruk', `${Math.floor(k.kuyruk)} / ${Math.floor(kuyrukKapasitesi(k))}`],
-          ['Porsiyon kârı', tl(porsiyon(k).kar)],
+          ['Kuyruk', `${Math.floor(k.kuyruk)} / ${Math.floor(kuyrukSiniri(state))}`],
+          ['Porsiyon kârı', tl(porsiyonKari(state))],
           ['Kaçan müşteri', formatNumber(new Decimal(k.kayip))],
         ]}
       />
@@ -224,7 +224,7 @@ export function Menu({ state, onSet }: { state: GameState; onSet: Set }) {
       <Ozet
         satirlar={[
           ['Menü', `${k.menu.length} / ${kap} yemek`],
-          ['Ortalama kâr', tl(porsiyon(k).kar)],
+          ['Ortalama kâr', tl(porsiyonKari(state))],
           ['Popülerlik', `×${porsiyon(k).populerlik.toFixed(2).replace('.', ',')}`],
         ]}
       />
@@ -250,7 +250,7 @@ export function Menu({ state, onSet }: { state: GameState; onSet: Set }) {
               etki={urun ? `Çiftlikten: ${urun}${menude && ciftlik ? ` (%${Math.round(oran * 100)})` : ''}` : 'Dışarıdan alınır'}
             >
               {!acik ? (
-                <BilgiDugme bedel={t.arge} ok={state.bilgi.gte(t.arge)} onClick={() => onSet(argeAl(state, `tarif-${t.id}`))} />
+                <BilgiDugme bedel={argeBedeli(state, t.arge)} ok={state.bilgi.gte(argeBedeli(state, t.arge))} onClick={() => onSet(argeAl(state, `tarif-${t.id}`))} />
               ) : (
                 <button
                   class="fiyat"
@@ -521,9 +521,9 @@ export function Silo({ state, now, onSet }: { state: GameState; now: number; onS
       <ul class="kartlar">
         {urunler.map((u) => {
           const n = Math.floor(silo[u] ?? 0);
-          const f = urunFiyati(u, now);
+          const f = satisFiyati(state, u, now);
           return (
-            <Kart key={u} baslik={URUNLER[u].ad} adet={formatNumber(new Decimal(n))} aciklama={`Pazar: ${f.toFixed(2).replace('.', ',')} TL/birim${f > URUNLER[u].fiyat ? ' (mevsim dışı, pahalı)' : ''}`}>
+            <Kart key={u} baslik={URUNLER[u].ad} adet={formatNumber(new Decimal(n))} aciklama={`Pazar: ${f.toFixed(2).replace('.', ',')} TL/birim${urunFiyati(u, now) > URUNLER[u].fiyat ? ' (mevsim dışı, pahalı)' : ''}`}>
               <div class="sat-dugmeler">
                 <button class="fiyat" onClick={() => onSet(urunSat(state, u, Math.floor(n / 2), now))} disabled={n < 2}>
                   Yarısı

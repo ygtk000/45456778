@@ -3,6 +3,7 @@ import {
   MENU_EN_FAZLA, MENU_TABAN, MUSTERI_TABAN, SUBE_BEDEL, SUBE_BUYUME, TARIFLER, TEDARIK_INDIRIM, TEDARIK_POPULERLIK,
   TarifDef, UrunId, kantinDalgasi,
 } from '../data/isletme';
+import { fiyatCarpani, salonCarpani, tlCarpani } from './bonus';
 import { acikMi, argeVar, tlEkle, tlHarca } from './isletme';
 import type { GameState, KantinState } from './state';
 import { saatDakika } from './zaman';
@@ -44,8 +45,13 @@ export function kantinHizi(k: KantinState): { hiz: number; darbogaz: IstasyonId 
   return { hiz: enAz * subeCarpani(k), darbogaz };
 }
 
-export function kuyrukKapasitesi(k: KantinState): number {
-  return (KUYRUK_TABAN + KUYRUK_SEVIYE * k.istasyon.servis) * subeCarpani(k);
+/** Kuyruk kapasitesi; carpan Geniş salon düğümünden gelir (bkz. kuyrukSiniri). */
+export function kuyrukKapasitesi(k: KantinState, carpan = 1): number {
+  return (KUYRUK_TABAN + KUYRUK_SEVIYE * k.istasyon.servis) * subeCarpani(k) * carpan;
+}
+
+export function kuyrukSiniri(state: GameState): number {
+  return kuyrukKapasitesi(state.isletme.kantin, salonCarpani(state));
 }
 
 export function menuKapasitesi(state: GameState): number {
@@ -78,6 +84,16 @@ export function porsiyon(k: KantinState): { kar: number; populerlik: number; fiy
   return { kar: kar / list.length, populerlik: pop / list.length, fiyat: fiyat / list.length };
 }
 
+/** Porsiyon kârının çarpanı: Pazarlıkçı × Ticaret odası × görevdeki hayalet. */
+export function karCarpani(state: GameState): number {
+  return fiyatCarpani(state) * tlCarpani(state, 'kantin');
+}
+
+/** Çarpanlarla birlikte porsiyon başı kâr (TL). */
+export function porsiyonKari(state: GameState, k: KantinState = state.isletme.kantin): number {
+  return porsiyon(k).kar * karCarpani(state);
+}
+
 /** Saniyelik müşteri gelişi: taban × dalga × sevilirlik × popülerlik × şube. */
 export function musteriGelisi(state: GameState, now: number): number {
   const k = state.isletme.kantin;
@@ -89,7 +105,7 @@ export function musteriGelisi(state: GameState, now: number): number {
 export function kantinKarSaniye(state: GameState, now: number): number {
   if (!acikMi(state, 'kantin')) return 0;
   const k = state.isletme.kantin;
-  return Math.min(kantinHizi(k).hiz, musteriGelisi(state, now)) * porsiyon(k).kar;
+  return Math.min(kantinHizi(k).hiz, musteriGelisi(state, now)) * porsiyonKari(state);
 }
 
 /**
@@ -128,7 +144,7 @@ export function kantinAdim(state: GameState, now: number, dt: number): GameState
   const kapasite = kantinHizi(k).hiz * dt;
   const servis = Math.min(kapasite, k.kuyruk + gelen);
   let kuyruk = k.kuyruk + gelen - servis;
-  const cap = kuyrukKapasitesi(k);
+  const cap = kuyrukSiniri(state);
   const kayip = Math.max(0, kuyruk - cap);
   kuyruk = Math.min(kuyruk, cap);
 
@@ -143,7 +159,7 @@ export function kantinAdim(state: GameState, now: number, dt: number): GameState
   }
   const yeniK: KantinState = { ...k, kuyruk, tedarikOrani, servis: k.servis + servis, kayip: k.kayip + kayip };
   next = { ...next, isletme: { ...next.isletme, kantin: yeniK } };
-  return tlEkle(next, servis * porsiyon(yeniK).kar);
+  return tlEkle(next, servis * porsiyonKari(next, yeniK));
 }
 
 /** Dokunuşla servis edilecek porsiyon. */
@@ -151,14 +167,19 @@ export function dokunusPorsiyon(k: KantinState): number {
   return (1 + Math.floor(k.istasyon.servis * DOKUNUS_SERVIS_ORANI)) * subeCarpani(k);
 }
 
+/** n porsiyon servis eder (kuyruk n'den azsa kuyruk sıfırlanır, kazanç yine n porsiyondur). */
+export function servisYap(state: GameState, n: number): { state: GameState; kazanc: number } {
+  const k = state.isletme.kantin;
+  const kazanc = n * porsiyonKari(state);
+  const yeniK = { ...k, kuyruk: Math.max(0, k.kuyruk - n), servis: k.servis + n };
+  return { state: tlEkle({ ...state, isletme: { ...state.isletme, kantin: yeniK } }, kazanc), kazanc };
+}
+
 /** Ana eylem: kuyruktan porsiyon servis eder; kuyruk boşsa ayaküstü bir müşteriye. */
 export function servisEt(state: GameState): { state: GameState; kazanc: number } {
   if (!acikMi(state, 'kantin')) return { state, kazanc: 0 };
   const k = state.isletme.kantin;
-  const n = Math.max(1, Math.min(dokunusPorsiyon(k), Math.floor(k.kuyruk)));
-  const kazanc = n * porsiyon(k).kar;
-  const yeniK = { ...k, kuyruk: Math.max(0, k.kuyruk - n), servis: k.servis + n };
-  return { state: tlEkle({ ...state, isletme: { ...state.isletme, kantin: yeniK } }, kazanc), kazanc };
+  return servisYap(state, Math.max(1, Math.min(dokunusPorsiyon(k), Math.floor(k.kuyruk))));
 }
 
 export function istasyonYukselt(state: GameState, id: IstasyonId): GameState {

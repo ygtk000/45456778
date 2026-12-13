@@ -1,4 +1,5 @@
 import { MINIGAMES, MinigameDef, Pencere, SERI_ARTIS, SERI_TAVAN } from '../data/isletme';
+import { beklemeCarpani, pencereUzatma } from './bonus';
 import { earn, isRector, rates } from './game';
 import { acikMi, tlEkle } from './isletme';
 import { kantinKarSaniye } from './kantin';
@@ -7,6 +8,18 @@ import { gunDakikasi } from './zaman';
 
 export function minigame(id: MinigameDef['id']): MinigameDef {
   return MINIGAMES.find((m) => m.id === id)!;
+}
+
+/** Görevdeki hayaletle değişmiş tanım: bekleme kısalır, pencereler uzar (gün sonunu aşmaz). */
+export function etkinMinigame(state: GameState, def: MinigameDef): MinigameDef {
+  const uz = pencereUzatma(state, def.mekan);
+  const bc = beklemeCarpani(state, def.mekan);
+  if (!uz && bc === 1) return def;
+  return {
+    ...def,
+    bekleme: Math.round(def.bekleme * bc),
+    pencereler: def.pencereler.map((p) => ({ ...p, bit: Math.min(24 * 60, p.bit + uz) })),
+  };
 }
 
 export type MinigameDurum =
@@ -38,7 +51,8 @@ export function sonrakiPencere(def: MinigameDef, now: number): { at: number; pen
 }
 
 /** Minigame oynanabilir mi; değilse neden ve ne zaman açılacağı. */
-export function minigameDurumu(state: GameState, def: MinigameDef, now: number): MinigameDurum {
+export function minigameDurumu(state: GameState, ham: MinigameDef, now: number): MinigameDurum {
+  const def = etkinMinigame(state, ham);
   const mekanAcik = def.mekan === 'rektorluk' ? isRector(state) : acikMi(state, def.mekan);
   if (!mekanAcik) return { acik: false, neden: 'kapali', acilis: 0 };
   const beklemeBitis = (state.minigame[def.id] ?? 0) + def.bekleme * 1000;

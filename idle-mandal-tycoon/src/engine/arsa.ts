@@ -2,6 +2,7 @@ import {
   BINALAR, BINA_SATIS_ORANI, BinaDef, BinaId, GELISIM_BEDEL, GELISIM_BUYUME, GELISIM_DEGER, GELISIM_KIRA,
   KAMPUS_KIRA, KASA_SANIYE, KIRA_ORANI, MAHALLELER, MahalleDef, MahalleId, PARSEL_SAYISI,
 } from '../data/isletme';
+import { salonCarpani, tlCarpani } from './bonus';
 import { acikMi, argeVar, tlEkle, tlHarca } from './isletme';
 import { clampStat } from './rektor';
 import type { ArsaState, GameState, Parsel } from './state';
@@ -54,11 +55,12 @@ export function parselKira(state: GameState, p: Parsel, now: number): number {
 
 export function arsaKiraSaniye(state: GameState, now: number): number {
   if (!acikMi(state, 'arsa')) return 0;
-  return state.isletme.arsa.parseller.reduce((t, p) => t + parselKira(state, p, now), 0);
+  return state.isletme.arsa.parseller.reduce((t, p) => t + parselKira(state, p, now), 0) * tlCarpani(state, 'arsa');
 }
 
+/** Kasa dolunca kira durur; Geniş salon kasayı büyütür. */
 export function kasaKapasitesi(state: GameState, now: number): number {
-  return arsaKiraSaniye(state, now) * KASA_SANIYE;
+  return arsaKiraSaniye(state, now) * KASA_SANIYE * salonCarpani(state);
 }
 
 /** Biten inşaatları kapatır; kampüs çevresindeki binaların stat etkisini bir kez uygular. */
