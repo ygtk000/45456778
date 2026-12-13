@@ -1,33 +1,33 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { Alan, Hotspot, HotspotAction, SCENES, SceneDef, YEDEK_SAHNE } from '../data/sahneler';
+import { Alan, HotspotAction, Nesne, NesneDurum, SCENES, SceneDef, YEDEK_SAHNE } from '../data/sahneler';
 import { Mood, spriteFor } from './Chibi';
 
 /**
  * Ana ekranın kendisi: Hasan, döneminin masasının arkasında. Ekranın büyük kısmını kaplar.
- * Hasan'a ya da masadaki evraka dokunmak bölümün ana eylemidir; masadaki nesneler panel açar
- * ya da Hasan'ın kısa bir cümlesini tetikler. Bütün evreler aynı kurguyu izler: sahne görseli
- * (ileride katmanlar) yoksa chibi Hasan, CSS ile çizilen dönem masasının arkasında durur.
+ * Katmanlı sahnede Hasan, masa ve masadaki her nesne ayrı görseldir: Hasan ruh hâline göre poz
+ * değiştirir, ana eylemde kısa bir an eylem pozuna geçer; nesneler tıklanır, durumlarına göre
+ * görsel değiştirir (tepsi dolar, telefon yanar) ve yükseltme alınınca masada belirir.
+ * Katmanlı sahnesi olmayan evrede chibi Hasan, CSS ile çizilen dönem masasının arkasında durur.
  */
 
-const IMAGES = import.meta.glob('../assets/sahne/sahne-*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const KATMANLAR = import.meta.glob('../assets/katman/*/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
-function sceneImage(stage: number, mood: Mood): string | undefined {
-  const files = Object.keys(IMAGES);
-  const exact = files.find((f) => f.endsWith(`/sahne-${stage}-${mood}.webp`));
-  const fallback = files.find((f) => f.endsWith(`/sahne-${stage}-mutlu.webp`)) ?? files.find((f) => f.includes(`/sahne-${stage}-`));
-  const key = exact ?? fallback;
-  return key ? IMAGES[key] : undefined;
+function katman(stage: number, ad: string): string | undefined {
+  return KATMANLAR[`../assets/katman/${stage}/${ad}.webp`];
 }
 
-function sceneImageExists(stage: number): boolean {
-  return Object.keys(IMAGES).some((f) => f.includes(`/sahne-${stage}-`));
+function katmanliMi(stage: number): boolean {
+  return !!SCENES[stage]?.nesneler && !!katman(stage, 'masa') && !!katman(stage, 'hasan-mutlu');
 }
 
-/** Sahnede tıklama bölgesi olan eylemler (bunlar için ayrıca düğme gösterilmez). */
+/** Sahnede tıklanabilen panel eylemleri (bunlar için ayrıca düğme gösterilmez). */
 export function sceneActions(stage: number): Set<HotspotAction> {
-  const def = SCENES[stage];
-  return new Set(def && sceneImageExists(stage) ? def.hotspots.map((h) => h.action) : []);
+  if (!katmanliMi(stage)) return new Set();
+  return new Set(SCENES[stage].nesneler!.map((n) => n.action));
 }
+
+const POZLAR: Mood[] = ['mutlu', 'gururlu', 'yorgun', 'sasirmis'];
+const EYLEM_MS = 420;
 
 interface Effect {
   id: number;
@@ -45,7 +45,9 @@ interface Props {
   /** Bir dokunuşun kazancı, yükselen sayıda gösterilir (ör. "+12"). */
   gainText: string;
   /** Kanal başına bekleyen iş sayısı; ilgili nesnenin üstünde rozet olarak görünür. */
-  badges: Partial<Record<HotspotAction, number>>;
+  badges: Partial<Record<'inbox' | 'telefon' | 'takvim', number>>;
+  /** Alınan yükseltmeler; bazı nesneler yalnızca alınınca masada görünür. */
+  owned: Record<string, number>;
   /** Sahne dışından (ana düğmeden) gelen dokunuş sayacı; arttıkça efekt oynatılır. */
   pulse: number;
   onTikla: () => void;
@@ -62,17 +64,19 @@ function fit(w: number, h: number, a: Alan) {
   return { size, left: w / 2 - size * cx, top: h - size * (a.y1 / 100) };
 }
 
-export function Sahne({ stage, mood, gainText, badges, pulse, onTikla, onOpen }: Props) {
-  const src = SCENES[stage] ? sceneImage(stage, mood) : undefined;
-  const def: SceneDef = src ? SCENES[stage] : YEDEK_SAHNE;
+export function Sahne({ stage, mood, gainText, badges, owned, pulse, onTikla, onOpen }: Props) {
+  const katmanli = katmanliMi(stage);
+  const def: SceneDef = katmanli ? SCENES[stage] : YEDEK_SAHNE;
   const [effects, setEffects] = useState<Effect[]>([]);
   const [bubble, setBubble] = useState<{ id: number; text: string } | null>(null);
   const [lampOn, setLampOn] = useState(true);
+  const [eylem, setEylem] = useState(false);
   const [box, setBox] = useState<{ size: number; left: number; top: number } | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const lineIndex = useRef<Record<string, number>>({});
   const bubbleTimer = useRef<number | undefined>(undefined);
+  const eylemTimer = useRef<number | undefined>(undefined);
 
   // Sahne, ekranın kalan alanını dolduracak şekilde ölçeklenir.
   useLayoutEffect(() => {
@@ -88,6 +92,14 @@ export function Sahne({ stage, mood, gainText, badges, pulse, onTikla, onOpen }:
     ro.observe(el);
     return () => ro.disconnect();
   }, [def]);
+
+  useEffect(
+    () => () => {
+      window.clearTimeout(bubbleTimer.current);
+      window.clearTimeout(eylemTimer.current);
+    },
+    [],
+  );
 
   const spawn = (x: number, y: number) => {
     const made: Effect[] = [{ id: nextEffectId++, kind: 'sayi', x: x + (Math.random() * 6 - 3), y, text: gainText }];
@@ -106,16 +118,18 @@ export function Sahne({ stage, mood, gainText, badges, pulse, onTikla, onOpen }:
       void el.offsetWidth;
       el.classList.add('sahne-bas');
     }
+    // Hasan kısa bir an eylem pozuna geçer (imza atar, deney yapar...).
+    setEylem(true);
+    window.clearTimeout(eylemTimer.current);
+    eylemTimer.current = window.setTimeout(() => setEylem(false), EYLEM_MS);
   };
 
-  // Ana düğmeden gelen dokunuşlar: efekt Hasan'ın üstünde oynar.
+  // Ana düğmeden gelen dokunuşlar: efekt evrakın üstünde oynar.
   const firstPulse = useRef(pulse);
   useEffect(() => {
     if (pulse === firstPulse.current) return;
-    spawn(50, 30);
+    spawn(50, katmanli ? 62 : 30);
   }, [pulse]);
-
-  useEffect(() => () => window.clearTimeout(bubbleTimer.current), []);
 
   const say = (text: string) => {
     window.clearTimeout(bubbleTimer.current);
@@ -126,13 +140,13 @@ export function Sahne({ stage, mood, gainText, badges, pulse, onTikla, onOpen }:
   /** Dokunulan noktayı kare sahneye göre yüzde olarak verir. */
   const pointOf = (e: MouseEvent): [number, number] => {
     const el = bodyRef.current;
-    if (!el || !e.clientX) return [50, 30];
+    if (!el || !e.clientX) return [50, 40];
     const r = el.getBoundingClientRect();
     return [((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 100];
   };
 
-  const onHotspot = (h: Hotspot, e: MouseEvent) => {
-    switch (h.action) {
+  const act = (id: string, action: HotspotAction, lines: string[] | undefined, e: MouseEvent) => {
+    switch (action) {
       case 'tikla': {
         const [x, y] = pointOf(e);
         spawn(x, y);
@@ -142,65 +156,80 @@ export function Sahne({ stage, mood, gainText, badges, pulse, onTikla, onOpen }:
       case 'inbox':
       case 'telefon':
       case 'takvim':
-        onOpen(h.action);
+        onOpen(action);
         break;
       case 'lamba':
         setLampOn((on) => !on);
         say(lampOn ? 'Göz dinlendirme molası.' : 'Işıklar açık, mesai devam.');
         break;
       case 'tepki': {
-        const lines = h.lines ?? [];
-        if (!lines.length) break;
-        const i = lineIndex.current[h.id] ?? 0;
-        lineIndex.current[h.id] = (i + 1) % lines.length;
+        if (!lines?.length) break;
+        const i = lineIndex.current[id] ?? 0;
+        lineIndex.current[id] = (i + 1) % lines.length;
         say(lines[i]);
         break;
       }
     }
   };
 
-  const sprite = src ? undefined : spriteFor(stage, mood);
+  const durum: NesneDurum = {
+    lambaAcik: lampOn,
+    bekleyen: { inbox: badges.inbox ?? 0, telefon: badges.telefon ?? 0, takvim: badges.takvim ?? 0 },
+  };
+  const rozet = (action: HotspotAction) => (action === 'inbox' || action === 'telefon' || action === 'takvim' ? (badges[action] ?? 0) : 0);
+
+  const hotspots = def.hotspots.map((h) => (
+    <button
+      key={h.id}
+      class={`sicak-nokta sicak-${h.action}`}
+      style={{ left: `${h.x}%`, top: `${h.y}%`, width: `${h.w}%`, height: `${h.h}%` }}
+      aria-label={h.label}
+      onClick={(e) => act(h.id, h.action, h.lines, e as unknown as MouseEvent)}
+    />
+  ));
+
+  const nesneler = (def.nesneler ?? [])
+    .filter((n) => !n.yukseltme || (owned[n.yukseltme] ?? 0) > 0)
+    .slice()
+    .sort((a, b) => a.alt - b.alt);
+  const lamba = nesneler.find((n) => n.action === 'lamba');
+
+  let sprite: string | undefined;
+  if (!katmanli) sprite = spriteFor(stage, mood);
 
   return (
     <div class={`sahne ${lampOn ? '' : 'lamba-kapali'}`} ref={frameRef}>
       {box && (
         <div class="sahne-kare sahne-gir" style={{ width: `${box.size}px`, height: `${box.size}px`, left: `${box.left}px`, top: `${box.top}px` }}>
           <div class="sahne-govde" ref={bodyRef}>
-            {src ? (
-              <>
-                <img class="sahne-resim" src={src} alt="Hasan masasında" draggable={false} />
-                <div class="lamba-isik" aria-hidden="true" />
-              </>
+            {katmanli ? (
+              <div class="katmanlar">
+                <div class="katman-hasan">
+                  {/* Bütün pozlar yüklü durur; değişim anında olur. */}
+                  {POZLAR.map((p) => {
+                    const src = katman(stage, `hasan-${p}`);
+                    return src ? <img key={p} class={!eylem && (p === mood || (p === 'mutlu' && !katman(stage, `hasan-${mood}`))) ? 'gorunur' : ''} src={src} alt="" draggable={false} /> : null;
+                  })}
+                  <img class={eylem ? 'gorunur' : ''} src={katman(stage, 'hasan-eylem') ?? katman(stage, 'hasan-mutlu')} alt="" draggable={false} />
+                </div>
+                {hotspots}
+                <img class="katman-masa" src={katman(stage, 'masa')} alt="" draggable={false} />
+                {lamba && lampOn && <div class="lamba-isik" style={{ left: `${lamba.x - 14}%`, top: `${lamba.alt - 22}%` }} aria-hidden="true" />}
+                {nesneler.map((n) => (
+                  <NesneDugme key={n.id} n={n} src={katman(stage, typeof n.gorsel === 'string' ? n.gorsel : n.gorsel(durum))} rozet={rozet(n.action)} onClick={(e) => act(n.id, n.action, n.lines, e)} />
+                ))}
+              </div>
             ) : (
               <>
                 <div class="yedek-golge" aria-hidden="true" />
-                {sprite && <img class="yedek-hasan" src={sprite} alt="Hasan" draggable={false} />}
+                {sprite && <img class={`yedek-hasan ${eylem ? 'yedek-eylem' : ''}`} src={sprite} alt="Hasan" draggable={false} />}
                 <div class={`css-masa masa-${stage}`} aria-hidden="true">
                   <div class="css-masa-ust" />
                   <div class="css-masa-on" />
                 </div>
+                {hotspots}
               </>
             )}
-            {def.hotspots.map((h) => {
-              const n = badges[h.action] ?? 0;
-              const firstOfAction = def.hotspots.find((o) => o.action === h.action) === h;
-              return (
-                <button
-                  key={h.id}
-                  class={`sicak-nokta sicak-${h.action}`}
-                  style={{ left: `${h.x}%`, top: `${h.y}%`, width: `${h.w}%`, height: `${h.h}%` }}
-                  aria-label={h.label}
-                  title={h.label}
-                  onClick={(e) => onHotspot(h, e as unknown as MouseEvent)}
-                >
-                  {n > 0 && firstOfAction && (
-                    <span key={n} class="rozet sahne-rozet">
-                      {n}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
             {effects.map((fx) =>
               fx.kind === 'sayi' ? (
                 <span key={fx.id} class="fx-sayi" style={{ left: `${fx.x}%`, top: `${fx.y}%` }}>
@@ -219,5 +248,27 @@ export function Sahne({ stage, mood, gainText, badges, pulse, onTikla, onOpen }:
         </div>
       )}
     </div>
+  );
+}
+
+/** Masadaki bir nesne: görseli kendisi tıklama bölgesidir. Yükseltmeyle gelen nesne belirerek düşer. */
+function NesneDugme({ n, src, rozet, onClick }: { n: Nesne; src?: string; rozet: number; onClick: (e: MouseEvent) => void }) {
+  if (!src) return null;
+  return (
+    <button
+      class={`nesne nesne-${n.id} ${n.yukseltme ? 'nesne-yeni' : ''}`}
+      style={{ left: `${n.x - n.w / 2}%`, bottom: `${100 - n.alt}%`, width: `${n.w}%` }}
+      aria-label={n.label}
+      title={n.label}
+      onClick={(e) => onClick(e as unknown as MouseEvent)}
+    >
+      <img src={src} alt="" draggable={false} />
+      {n.yazi && <span class="nesne-yazi">{n.yazi}</span>}
+      {rozet > 0 && (
+        <span key={rozet} class="rozet sahne-rozet">
+          {rozet}
+        </span>
+      )}
+    </button>
   );
 }

@@ -162,6 +162,7 @@ export function App() {
         mood={moodOf(state)}
         gainText={`+${formatNumber(rates(state).perClick)}`}
         badges={counts}
+        owned={state.owned}
         pulse={pulse}
         onTikla={tap}
         onOpen={setPanel}

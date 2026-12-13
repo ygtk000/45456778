@@ -83,12 +83,31 @@ button:disabled { cursor: not-allowed; }
 .sahne::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 9%; background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, .35)); pointer-events: none; }
 .sahne-kare { position: absolute; container-type: size; }
 .sahne-govde { position: relative; width: 100%; height: 100%; transform-origin: 50% 85%; }
-.sahne-resim { width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; transition: filter .4s; }
+
+/* Katmanlı sahne: Hasan, masa ve masadaki nesneler ayrı görseller. */
+.katmanlar, .katman-hasan { position: absolute; inset: 0; }
+.katmanlar img { user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.katman-hasan { transform-origin: 50% 70%; animation: nefes 3.2s ease-in-out infinite; }
+.katman-hasan { clip-path: inset(0 0 22% 0); }
+.katman-hasan img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.katman-hasan img.gorunur { opacity: 1; }
+.katman-masa { position: absolute; inset: 0; width: 100%; height: 100%; }
+.nesne { position: absolute; padding: 0; border: 0; background: none; line-height: 0; -webkit-tap-highlight-color: transparent; transform-origin: 50% 100%; }
+.nesne img { display: block; width: 100%; height: auto; filter: drop-shadow(0 .5cqw .3cqw rgba(0, 0, 0, .35)); transition: filter .15s; }
+.nesne:hover img, .nesne:focus-visible img { filter: drop-shadow(0 0 1cqw rgba(255, 220, 120, .95)) drop-shadow(0 .5cqw .3cqw rgba(0, 0, 0, .35)); }
+.nesne:focus-visible { outline: none; }
+.nesne:active { transform: scale(.92); }
+.nesne-yeni { animation: nesne-dus .5s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes nesne-dus { from { opacity: 0; transform: translateY(-30%) scale(.7); } }
+.nesne-yazi { position: absolute; left: 28%; top: 31%; width: 64%; transform: rotate(-11deg); color: #3a2208; font-weight: 800; font-size: .95cqw; line-height: 1.1; text-align: center; text-shadow: 0 1px 0 rgba(255, 240, 190, .7); pointer-events: none; white-space: nowrap; }
+.nesne .sahne-rozet { top: -8px; right: -8px; }
 
 /* Görseli henüz gelmemiş evre: chibi Hasan, dönem masasının arkasında. */
 .yedek-golge { position: absolute; left: 20%; right: 20%; top: 8%; height: 56%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 236, 190, .55), rgba(255, 236, 190, 0)); pointer-events: none; }
 .yedek-hasan { position: absolute; left: 12%; top: 6%; width: 76%; height: 76%; object-fit: contain; object-position: center bottom; user-select: none; -webkit-user-drag: none; pointer-events: none; animation: nefes 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
 @keyframes nefes { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, 1.018) translateY(-.4%); } }
+.yedek-eylem { animation: yedek-eylem .42s ease-out; }
+@keyframes yedek-eylem { 0% { transform: scale(1); } 30% { transform: scale(1.05, .95) translateY(2%); } 100% { transform: scale(1); } }
 .css-masa { position: absolute; left: 6%; right: 6%; top: 60%; bottom: 6%; pointer-events: none; display: flex; flex-direction: column; filter: drop-shadow(0 1.4cqw 0 rgba(0, 0, 0, .3)); }
 .css-masa-ust { position: relative; z-index: 1; height: 24%; border: 1cqw solid var(--kontur); border-radius: 2.2cqw; background: linear-gradient(var(--ust1), var(--ust2)); box-shadow: inset 0 1cqw 0 rgba(255, 255, 255, .35); }
 .css-masa-on { position: relative; flex: 1; margin: -1cqw 3% 0; border: 1cqw solid var(--kontur); border-top: 0; border-radius: 0 0 2.2cqw 2.2cqw; background: var(--on-desen, none), linear-gradient(var(--on1), var(--on2)); box-shadow: inset 0 0 0 2.4cqw rgba(0, 0, 0, .06), inset 0 0 0 2.8cqw rgba(255, 255, 255, .12); }
@@ -112,9 +131,9 @@ button:disabled { cursor: not-allowed; }
 .sahne-rozet { position: absolute; top: -10px; right: -6px; }
 
 /* Lamba: açıkken sıcak ışık; kapalıyken sahne loşlaşır. */
-.lamba-isik { position: absolute; left: 6%; top: 52%; width: 22%; height: 24%; pointer-events: none; background: radial-gradient(closest-side, rgba(255, 226, 140, .55), rgba(255, 226, 140, 0)); mix-blend-mode: screen; transition: opacity .4s; }
+.lamba-isik { position: absolute; z-index: 1; width: 28%; height: 30%; pointer-events: none; background: radial-gradient(closest-side, rgba(255, 226, 140, .55), rgba(255, 226, 140, 0)); mix-blend-mode: screen; transition: opacity .4s; }
 .lamba-kapali .lamba-isik { opacity: 0; }
-.lamba-kapali .sahne-resim { filter: brightness(.58) saturate(.8) sepia(.15); }
+.lamba-kapali .katmanlar > :not(.lamba-isik) { filter: brightness(.58) saturate(.8) sepia(.15); }
 
 /* Dokunuş efektleri */
 .fx-sayi { position: absolute; transform: translate(-50%, -50%); pointer-events: none; font-weight: 800; font-size: 1.6rem; color: #fff6cf; -webkit-text-stroke: 1.5px var(--kontur); text-shadow: 0 3px 0 var(--kontur); animation: fx-yuksel .95s ease-out forwards; z-index: 3; white-space: nowrap; }
@@ -282,7 +301,7 @@ button:disabled { cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) {
   .fx-sayi, .fx-kivilcim { display: none; }
   .sahne-bas, .sahne-gir, .sayac-zipla, .rozet, .kart.parla, .panel-arka, .panel, .sekme-soldan, .sekme-sagdan, .modal, .modal-kart, .balon,
-  .bildirim, .yedek-hasan, .hedef-dolgu, .davetkar .raf-tas, .ana-eylem.bitir, .modal-metin,
+  .bildirim, .yedek-hasan, .yedek-eylem, .katman-hasan, .nesne-yeni, .hedef-dolgu, .davetkar .raf-tas, .ana-eylem.bitir, .modal-metin,
   .chibi-canli .chibi-govde, .chibi-canli .chibi-golge, .chibi-goz, .chibi-canli .chibi-el { animation: none; }
-  button:active, .sicak-nokta:active, .raf-dugme:active .raf-tas { transform: none; }
+  button:active, .sicak-nokta:active, .nesne:active, .raf-dugme:active .raf-tas { transform: none; }
 }
