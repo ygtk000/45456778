@@ -9,6 +9,7 @@ Her görseli Gemini'de ayrı bir sohbet mesajı olarak üret. Promptlar İngiliz
 - **Referans fotoğraflar:**
   - Adım 1'de Hasan Mandal'ın 3 fotoğrafını yükle.
   - Sonraki her adımda, Adım 1'de beğendiğin rektör görselini de yükle; yüz tutarlılığı buna bağlı.
+- **Arka plan silme:** `python3 scripts/chibi-arkaplan-sil.py <gelen-gorsel> src/assets/chibi/<dosya-adı>.png` magentayı siler, görseli kırpar ve 512×512 boyutuna getirir. Oyun `chibi-<evre>-*.png` adlı dosyaları kendiliğinden bulur; görseli henüz gelmemiş evrelerde eski SVG çizim görünür.
 - **Dosya adları:** Görselleri aşağıdaki adlarla bana gönder, ben `src/assets/chibi/` klasörüne yerleştiririm.
 - **Kafa uymazsa:** Beğenmediğin görselde prompta şunu ekleyip tekrar dene: "Make the head bigger and the body smaller, more like a TFT Little Legend."
 

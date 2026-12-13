@@ -86,3 +86,11 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .chibi-canli .chibi-el { animation: chibi-salla 2.4s ease-in-out infinite; transform-origin: 124px 166px; }
 @keyframes chibi-salla { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-10deg); } }
 @media (prefers-reduced-motion: reduce) { .chibi-canli .chibi-el { animation: none; } }
+
+/* Yapay zekâ chibi görselleri */
+.chibi-resim { position: relative; display: inline-block; flex: none; }
+.chibi-resim img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; user-select: none; }
+.chibi-resim .chibi-golge { position: absolute; left: 22%; right: 22%; bottom: 1%; height: 7%; border-radius: 50%; background: #000; opacity: .18; }
+.chibi-resim.chibi-canli .chibi-govde { transform-origin: 50% 100%; }
+.chibi-resim.chibi-canli .chibi-golge { transform-origin: 50% 50%; }
+.masa > .chibi { display: block; margin: 0 auto 8px; }

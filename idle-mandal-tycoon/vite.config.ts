@@ -8,6 +8,8 @@ export default defineConfig({
     preact(),
     VitePWA({
       registerType: 'autoUpdate',
+      // Chibi görselleri çevrimdışı da görünsün.
+      workbox: { globPatterns: ['**/*.{js,css,html,png}'] },
       manifest: {
         name: 'Idle Mandal Tycoon',
         short_name: 'Mandal Tycoon',
