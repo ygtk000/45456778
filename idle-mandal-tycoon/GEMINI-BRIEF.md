@@ -142,216 +142,169 @@ R-NESNE-B: Object sheet, 3 columns by 3 rows, square image. Row 1: (1) a Turkish
 
 ## Prolog evreleri (evre 0–7)
 
-Her evre için 4 görsel: Hasan'ın bekleme pozu, tıklama (eylem) pozu, masa ve nesne ızgarası (3 sütun × 2 satır). Her nesne ızgarasındaki ilk üç nesne masada baştan durur; son üçü o bölümün yükseltmeleridir ve alınınca masada belirir.
+Her evre için **2 görsel**:
 
-Kod ön eki evre numarasıdır (`0-HASAN-BEKLE` gibi). Çocuk ve genç evrelerde, o evrenin chibi görselini yüz referansı olarak yükle.
+| Kod | Ne | Oyunda |
+|---|---|---|
+| `N-HASAN` | Hasan'ın o dönemki pozu, magenta zemin üzerinde, belden yukarısı | Arka planı silinir, odayla masanın arasına konur; masanın arka kenarının altı gizlenir |
+| `N-ODA` | Oda ve masa tek resimde, masanın üstündeki başlangıç eşyalarıyla, 9:16 dikey | Ekranı kaplar; eşyalara dokununca Hasan laf eder |
+
+Tıklamada ayrı eylem pozu yok; Hasan zıplar ve kıvılcım çıkar. Yükseltmeler masada belirmez, Gelişim panelinde görünür.
+
+Rektörlük görsellerinin çizildiği **aynı sohbette** devam et. Önce aşağıdaki **Prolog kuralları** mesajını gönder, "Ready" gelince evreleri sırayla iste. Çocuk ve genç evrelerde o evrenin `chibi-N` görselini mesajla birlikte yeniden yükle.
+
+### Prolog kuralları
+
+```
+New rules for the next 16 images (the earlier chapters of Hasan's life, codes 0- to 7-). Each chapter has only TWO images.
+
+A) CHARACTER images (codes ending in -HASAN): same rules as the rector character images. Square 1:1, flat magenta #FF00FF background, only Hasan, centered, body continuing past the bottom edge. Top of the head at 6% of the image height (child: 16%, teenager: 10%), chin at about 42%, shoulders at about 50%. Everything below 62% will be hidden behind a desk, so keep both hands and anything he holds between 15% and 60% of the image height. One cheerful idle pose that reads well at small size.
+
+B) ROOM images (codes ending in -ODA): a complete background scene, NOT on magenta. Portrait 9:16. Same chibi painterly style, thick outlines, camera and lighting as the rector room image (R-ODA) you drew. Straight front view of the room's back wall with the floor in front, and a desk standing in the room facing the viewer, with NO person.
+   - The desk is centered and spans from 3% to 97% of the image width.
+   - The back edge of the desk top is a perfectly straight horizontal line at exactly 70% of the image height. Nothing may stick up from the desk's back edge in the middle of the desk.
+   - The front edge of the desk top is at 76%. The front panel of the desk goes down to 94%, with floor visible below and at the sides.
+   - The desk top between 30% and 70% of the image width stays EMPTY (the character's hands go there). Put the desk objects I list only on the left end (3–28%) and the right end (72–97%) of the desk top, standing on it, nicely sized and clearly separated so a player can tap each one.
+   - The wall area between 25% and 75% of the width and 30% and 70% of the height stays calm and simple (a character will stand in front of it). Put windows, shelves, posters and decorations at the sides and the upper part of the wall.
+   - Warm, inviting, detailed, full of period details. No people, no text, no letters, no logos, no readable writing anywhere.
+
+Reply only with "Ready".
+```
 
 ### Evre 0: Eskişehir, çocukluk (ana eylem: Merak et)
 
 | | |
 |---|---|
-| Bekleme | Masaya iki eliyle yaslanmış, kalem havada, merakla gülümsüyor |
-| Eylem | "Buldum!" anı: işaret parmağı havada, ağzı açık, gözler parlıyor |
+| Hasan | 8 yaşında, masaya yaslanmış, sarı kalem havada, meraklı sırıtış |
+| Oda | 1960'lar Eskişehir evi, mutfak |
 | Masa | Dantel örtülü küçük ahşap mutfak masası |
-| Baştan masada | Tabaklı çay bardağı, eski tahta kasalı radyo, bir avuç bilye |
-| Yükseltmeler | Açık defter (Yeni defter), karton kütüphane kartı (Kütüphane kartı), ansiklopedi ciltleri (Komşunun ansiklopedisi) |
+| Masada | Solda: tabaklı çay bardağı, tahta kasalı radyo. Sağda: bir avuç bilye |
 
 ```
-0-HASAN-BEKLE: Hasan as an 8-year-old boy in 1960s Eskişehir, matching the attached chibi-0-eskisehir image: no mustache, no glasses, chubby cheeks, messy dark-brown curly hair, orange t-shirt. Top of the head at 16%. Pose: both forearms resting forward as if leaning on a table at 62% height, holding a yellow pencil up in his right hand, curious excited grin.
-```
-
-```
-0-HASAN-EYLEM: Same boy, same head size and position as 0-HASAN-BEKLE. Pose: "eureka" moment, right index finger pointing straight up next to his head, mouth wide open in delight, eyes sparkling, left hand still resting at 62% height.
+0-HASAN: Hasan as an 8-year-old boy in 1960s Eskişehir, matching the attached chibi-0-eskisehir image: no mustache, no glasses, chubby cheeks, messy dark-brown curly hair, orange t-shirt. Top of the head at 16%. Pose: both forearms resting forward as if leaning on a table at 60% height, holding a yellow pencil up in his right hand, curious excited grin.
 ```
 
 ```
-0-MASA: A small 1960s Turkish wooden kitchen table covered with a white lace tablecloth that hangs over the front edge, front view. Completely empty on top. Follow the DESK proportions exactly.
-```
-
-```
-0-NESNE: Object sheet, 3 columns by 2 rows, 3:2 landscape image. Row 1: (1) a Turkish tulip tea glass on a small saucer; (2) an old 1960s wooden table radio with a fabric speaker grille and two knobs; (3) a small pile of colorful glass marbles. Row 2: (4) an open school notebook with childish pencil drawings of stars and machines and a pencil on it; (5) a small beige cardboard library card; (6) a stack of three old thick encyclopedia volumes in dark green with gold spines (no readable text).
+0-ODA: A cozy 1960s Turkish family home kitchen in Eskişehir. Back wall with pale green painted plaster and a lower band of white tiles, a small window with lace curtains on the left showing red-tiled rooftops, a wooden shelf with copper pots and a small samovar-style teapot on the right, an old round wall clock high on the wall, a woven rug on the wooden floor. The desk: a small wooden kitchen table covered with a white lace tablecloth hanging over the front edge. On the left end of the table: a Turkish tulip tea glass on a small saucer and an old 1960s wooden table radio with a fabric speaker grille and two knobs. On the right end: a small pile of colorful glass marbles. Follow the ROOM rules exactly.
 ```
 
 ### Evre 1: Lise ve üniversite sınavı (ana eylem: Soru çöz)
 
 | | |
 |---|---|
-| Bekleme | Kalemi kulağının arkasında, kaşları çatık, kararlı ama yorgun |
-| Eylem | Soruyu çözdü: yumruk havada, zafer gülüşü |
+| Hasan | 17 yaşında, kalem kulağının arkasında, kaşları çatık, kararlı |
+| Oda | 1970'ler sınıfı, kara tahta |
 | Masa | Oyma izli eski ahşap okul sırası |
-| Baştan masada | Çalar saat, kalem kutusu, optik form |
-| Yükseltmeler | Renkli ayraçlı soru bankası yığını (Soru bankası), arkadaşlarıyla çekilmiş çerçeveli fotoğraf (Etüt grubu), deneme sınavı kitapçığı (Haftalık deneme sınavı) |
+| Masada | Solda: çalar saat, kalem kutusu. Sağda: optik form |
 
 ```
-1-HASAN-BEKLE: Hasan as a 17-year-old high school student in 1970s Turkey, matching the attached chibi-1-lise image: no mustache, no glasses, thick dark-brown curly hair, navy blue school blazer with a small badge, white shirt, thin red tie. Top of the head at 10%. Pose: a pencil tucked behind his ear, hands clasped in front of him at 58% height, determined frown, slightly tired eyes.
-```
-
-```
-1-HASAN-EYLEM: Same student, same head size and position as 1-HASAN-BEKLE. Pose: he just solved a hard question, right fist pumped up beside his head, big triumphant grin, eyes closed with joy.
+1-HASAN: Hasan as a 17-year-old high school student in 1970s Turkey, matching the attached chibi-1-lise image: no mustache, no glasses, thick dark-brown curly hair, navy blue school blazer with a small badge, white shirt, thin red tie. Top of the head at 10%. Pose: a pencil tucked behind his ear, hands clasped in front of him at 56% height, determined frown, slightly tired eyes.
 ```
 
 ```
-1-MASA: An old wooden school desk with a slanted top, carved initials and scratches on the surface, metal legs, front view. Completely empty on top. Follow the DESK proportions exactly.
-```
-
-```
-1-NESNE: Object sheet, 3 columns by 2 rows, 3:2 landscape image. Row 1: (1) a red twin-bell alarm clock; (2) a zippered fabric pencil case with pencils sticking out; (3) a multiple-choice optical answer sheet with filled bubbles (no readable text). Row 2: (4) a tall stack of exam prep books with many colorful sticky tabs; (5) a small framed photo of four smiling teenage friends studying together; (6) a thin exam booklet with a blank cover and a pencil on top.
+1-ODA: A 1970s Turkish high school classroom. Back wall painted cream above and light green below, a big dark-green chalkboard high on the wall with chalk formulas and geometric drawings (no readable letters or numbers, only shapes and squiggles), a tall window with green frames on the left letting in sunlight, a world map and a bookshelf on the right, a pair of student desks partly visible at the sides, wooden floor. The desk: an old wooden school desk with a slanted top, carved initials and scratches, metal legs. On the left end of the desk: a red twin-bell alarm clock and a zippered fabric pencil case with pencils sticking out. On the right end: a multiple-choice optical answer sheet lying on the desk with filled bubbles. Follow the ROOM rules exactly.
 ```
 
 ### Evre 2: ODTÜ Metalurji (ana eylem: Deney yap)
 
 | | |
 |---|---|
-| Bekleme | Maşayla tuttuğu kızgın metal numuneye bakıyor, gururlu |
-| Eylem | Koruyucu gözlük inmiş, numuneyi zafer gibi havaya kaldırmış, kıvılcımlar |
+| Hasan | 21 yaşında, maşayla kızgın metal numune tutuyor, gururlu |
+| Oda | 1970'ler sonu üniversite metalurji laboratuvarı |
 | Masa | Çelik üstlü laboratuvar tezgâhı |
-| Baştan masada | Mikroskop, içi kor hâlinde pota, numune tepsisi |
-| Yükseltmeler | Katlanmış beyaz önlük (Laboratuvar önlüğü), kenarı notlu fotokopi deste (Asistanın ders notları), termos ve yanık masa lambası (Gece laboratuvarı) |
+| Masada | Solda: mikroskop. Sağda: içi kor hâlinde pota, numune tepsisi |
 
 ```
-2-HASAN-BEKLE: Hasan as a 21-year-old metallurgical engineering student at METU (ODTÜ), late 1970s, matching the attached chibi-2-odtu image: thin young dark mustache, no glasses, thick dark-brown curly hair, brown hoodie. Top of the head at 6%. Pose: holding long steel tongs with a small glowing orange-hot metal sample at chest height, looking at it with a proud smile.
-```
-
-```
-2-HASAN-EYLEM: Same student, same head size and position as 2-HASAN-BEKLE. Pose: clear safety goggles pulled down over his eyes, lifting the glowing sample high above his head with the tongs like a trophy, a few bright orange sparks around it, huge grin.
+2-HASAN: Hasan as a 21-year-old metallurgical engineering student at METU (ODTÜ), late 1970s, matching the attached chibi-2-odtu image: thin young dark mustache, no glasses, thick dark-brown curly hair, brown hoodie. Top of the head at 6%. Pose: holding long steel tongs with a small glowing orange-hot metal sample at chest height, looking at it with a proud smile.
 ```
 
 ```
-2-MASA: A sturdy laboratory bench with a brushed steel top and grey metal cabinet doors on the front, front view. Completely empty on top. Follow the DESK proportions exactly.
-```
-
-```
-2-NESNE: Object sheet, 3 columns by 2 rows, 3:2 landscape image. Row 1: (1) a classic black and white laboratory microscope; (2) a small ceramic crucible glowing orange-hot inside; (3) a metal tray holding four small metal and ceramic samples. Row 2: (4) a neatly folded white lab coat; (5) a thick stack of photocopied lecture notes held by a binder clip, with handwritten notes in the margins (no readable text); (6) a tall steel thermos flask next to a small desk lamp that is switched on.
+2-ODA: A late-1970s university metallurgy laboratory. Grey-blue tiled back wall, a big industrial furnace with a glowing orange door on the left side, metal shelves with glass flasks, ingots and sample boxes on the right, a periodic-table-style poster made only of colored squares (no letters), tall factory-style windows high on the wall, grey concrete floor. The desk: a sturdy laboratory bench with a brushed steel top and grey metal cabinet doors on the front. On the left end of the bench: a classic black and white laboratory microscope. On the right end: a small ceramic crucible glowing orange-hot inside and a metal tray holding four small metal and ceramic samples. Follow the ROOM rules exactly.
 ```
 
 ### Evre 3: Newcastle, doktora (ana eylem: Numune pişir)
 
 | | |
 |---|---|
-| Bekleme | Seramik numuneyi ışığa tutup inceliyor, dalgın |
-| Eylem | Fırın eldiveniyle sıcak seramik plakayı tutuyor, şaşkın sevinç |
-| Masa | Dağınık İngiliz üniversitesi çalışma masası |
-| Baştan masada | İngiliz çayı kupası, eski bej bilgisayar, seramik numuneler |
-| Yükseltmeler | Kadranlı küçük laboratuvar fırını (Fırın ayarı), danışmanın masa saati ve iğnelenmiş not (Danışman görüşmesi), kırmızı düzeltmeli el yazması (Makale taslağı) |
+| Hasan | 27 yaşında, seramik numuneyi ışığa tutmuş inceliyor |
+| Oda | 1980'ler İngiliz üniversitesi çalışma odası, tuğla duvar |
+| Masa | Açık meşe İngiliz ofis masası |
+| Masada | Solda: İngiliz çayı kupası, bej bilgisayar. Sağda: seramik numuneler |
 
 ```
-3-HASAN-BEKLE: Hasan as a 27-year-old PhD student at Newcastle University, England, 1980s, matching the attached chibi-3-newcastle image: full dark mustache, dark-brown curly hair, rectangular dark-framed glasses for the first time, white lab coat over a grey cable-knit sweater, a striped university scarf, clear safety goggles pushed up on his forehead. Top of the head at 6%. Pose: holding a small ceramic sample up to the light at eye level, studying it closely, focused and slightly sleepy.
-```
-
-```
-3-HASAN-EYLEM: Same student, same head size and position as 3-HASAN-BEKLE. Pose: wearing thick oven mitts, holding a freshly fired glowing ceramic tile in front of his chest, surprised and delighted expression, a little steam rising from the tile.
+3-HASAN: Hasan as a 27-year-old PhD student at Newcastle University, England, 1980s, matching the attached chibi-3-newcastle image: full dark mustache, dark-brown curly hair, rectangular dark-framed glasses for the first time, white lab coat over a grey cable-knit sweater, a striped university scarf, clear safety goggles pushed up on his forehead. Top of the head at 6%. Pose: holding a small ceramic sample up to the light at eye level, studying it closely, focused and slightly sleepy.
 ```
 
 ```
-3-MASA: A cluttered-looking but empty-topped 1980s British university office desk in light oak with a drawer unit on the right, front view. Completely empty on top. Follow the DESK proportions exactly.
-```
-
-```
-3-NESNE: Object sheet, 3 columns by 2 rows, 3:2 landscape image. Row 1: (1) a big mug of milky English tea; (2) an old beige 1980s desktop computer with a boxy monitor showing green text lines (not readable); (3) a few small white and grey ceramic samples on a little tray. Row 2: (4) a small benchtop laboratory kiln with a dial and a glowing orange window; (5) a small brass desk clock with a handwritten note pinned next to it (no readable text); (6) a manuscript stack with many red pen corrections and paper clips (no readable text).
+3-ODA: A 1980s British university postgraduate office in Newcastle. Red brick back wall, a tall sash window on the left with grey rainy sky and a glimpse of old stone buildings and a bridge, a crowded bookshelf with folders and a cork board with pinned papers and photos (no readable text) on the right, a radiator under the window, worn green carpet. The desk: a 1980s light oak office desk with a drawer unit on the right. On the left end of the desk: a big mug of milky English tea and an old beige 1980s desktop computer with a boxy monitor showing green lines (not readable). On the right end: a few small white and grey ceramic samples on a little tray. Follow the ROOM rules exactly.
 ```
 
 ### Evre 4: Doçentlik ve profesörlük (ana eylem: Makale yaz)
 
 | | |
 |---|---|
-| Bekleme | Elinde ahşap çubuk, ders anlatır gibi, kendinden emin |
-| Eylem | Basılmış makaleyi iki eliyle havaya kaldırmış, gururla gülüyor |
-| Masa | Sınıftaki hoca masası |
-| Baştan masada | Tepegöz, tebeşir kutusu, kırmızı kalemli sınav kâğıtları |
-| Yükseltmeler | Öğrencileriyle çerçeveli grup fotoğrafı (Yüksek lisans öğrencileri), madeni para simgeli klasör (Proje bütçesi), altın mühürlü çerçeveli belge (Patent başvurusu) |
+| Hasan | 35 yaşında, ahşap çubukla ders anlatıyor, kendinden emin |
+| Oda | Amfi, kara tahta, perde |
+| Masa | Kürsüdeki hoca masası |
+| Masada | Solda: tepegöz. Sağda: tebeşir kutusu, kırmızı kalemli sınav kâğıtları |
 
 ```
-4-HASAN-BEKLE: Hasan as a 35-year-old associate professor in Turkey, matching the attached chibi-4-docentlik image: full dark mustache, dark curly hair with a few grey strands, rectangular dark-framed glasses, grey tweed blazer with elbow patches, light blue shirt, blue tie. Top of the head at 6%. Pose: holding a wooden pointer stick up to his right as if lecturing, a piece of white chalk in his left hand, confident smile.
-```
-
-```
-4-HASAN-EYLEM: Same professor, same head size and position as 4-HASAN-BEKLE. Pose: holding a freshly printed academic paper up with both hands at face height, proudly showing it to the viewer, beaming.
+4-HASAN: Hasan as a 35-year-old associate professor in Turkey, matching the attached chibi-4-docentlik image: full dark mustache, dark curly hair with a few grey strands, rectangular dark-framed glasses, grey tweed blazer with elbow patches, light blue shirt, blue tie. Top of the head at 6%. Pose: holding a wooden pointer stick up to his right as if lecturing, a piece of white chalk in his left hand, confident smile.
 ```
 
 ```
-4-MASA: A plain wooden teacher's desk at the front of a classroom, with a modesty panel on the front, front view. Completely empty on top. Follow the DESK proportions exactly.
-```
-
-```
-4-NESNE: Object sheet, 3 columns by 2 rows, 3:2 landscape image. Row 1: (1) an old grey overhead projector; (2) a small open box of white chalk sticks; (3) a stack of exam papers with a red pen on top and red tick marks (no readable text). Row 2: (4) a small framed group photo of five smiling graduate students in lab coats; (5) a blue ring binder with a big gold coin symbol on the spine; (6) a framed certificate with a shiny gold seal and a red ribbon (no readable text).
+4-ODA: A 1990s Turkish university lecture hall seen from the students' side, looking at the front. Wood-panelled back wall, a long green chalkboard high on the wall with diagrams of crystal lattices and arrows (no readable letters or numbers), a pull-down white projection screen rolled up above it, tall windows with beige blinds on the left, a framed portrait-shaped plain frame and a notice board on the right, the first row of wooden lecture seats visible at the very bottom corners. The desk: a plain wooden teacher's desk with a modesty panel on the front. On the left end of the desk: an old grey overhead projector. On the right end: a small open box of white chalk sticks and a stack of exam papers with a red pen on top and red tick marks (no readable text). Follow the ROOM rules exactly.
 ```
 
 ### Evre 5: Sabancı, rektör yardımcılığı (ana eylem: Toplantı yönet)
 
 | | |
 |---|---|
-| Bekleme | Kol saatine bakıyor, meşgul ama neşeli |
-| Eylem | Toplantıda söz almış: bir eli havada, konuşuyor, işaret ediyor |
-| Masa | Modern açık renk ofis masası |
-| Baştan masada | Dizüstü bilgisayar, masa telefonu, saksı bitkisi |
-| Yükseltmeler | Gündem kâğıdı takılı sekreterlik (Net gündem), üç masa isim kartı (Komisyon kurmak), küçük fabrika maketi ve el sıkışma kupası (Sanayi iş birliği) |
+| Hasan | 45 yaşında, kol saatine bakıyor, koltuğunun altında deri dosya |
+| Oda | 2000'ler modern cam ofis, kampüs manzarası |
+| Masa | Açık meşe modern ofis masası |
+| Masada | Solda: dizüstü, masa telefonu. Sağda: saksı bitkisi |
 
 ```
-5-HASAN-BEKLE: Hasan as a 45-year-old vice-rector at Sabancı University, matching the attached chibi-5-sabanci image: dark mustache with some grey, curly hair turning grey at the sides, rectangular dark-framed glasses, dark blue suit, white shirt, red tie. Top of the head at 6%. Pose: raising his left wrist at chest height to check his wristwatch, a leather folder tucked under his right arm, busy but cheerful.
-```
-
-```
-5-HASAN-EYLEM: Same man, same head size and position as 5-HASAN-BEKLE. Pose: leading a meeting, right hand raised with the index finger making a point, mouth open mid-sentence, eyebrows raised, confident.
+5-HASAN: Hasan as a 45-year-old vice-rector at Sabancı University, matching the attached chibi-5-sabanci image: dark mustache with some grey, curly hair turning grey at the sides, rectangular dark-framed glasses, dark blue suit, white shirt, red tie. Top of the head at 6%. Pose: raising his left wrist at chest height to check his wristwatch, a leather folder tucked under his right arm, busy but cheerful.
 ```
 
 ```
-5-MASA: A modern light oak office desk with clean lines and a white front panel, front view. Completely empty on top. Follow the DESK proportions exactly.
-```
-
-```
-5-NESNE: Object sheet, 3 columns by 2 rows, 3:2 landscape image. Row 1: (1) an open silver laptop with a soft glowing screen (no text); (2) a grey office desk phone with a coiled cord; (3) a small green potted plant in a white pot. Row 2: (4) a clipboard with a one-page agenda and three tick marks (no readable text); (5) three small white folded table name cards standing in a row (blank); (6) a small model of a factory with a chimney next to a small golden trophy shaped like two hands shaking.
+5-ODA: A bright modern 2000s university executive office. A big floor-to-ceiling glass wall behind with a view of a green hilly campus with modern white buildings and a blue sky, light grey wall sections at the sides, a white bookshelf with binders and a small trophy on the left, a tall green plant and a framed abstract art print on the right, light wooden floor. The desk: a modern light oak office desk with clean lines and a white front panel. On the left end of the desk: an open silver laptop with a soft glowing screen (no text) and a grey office desk phone with a coiled cord. On the right end: a small green potted plant in a white pot. Follow the ROOM rules exactly.
 ```
 
 ### Evre 6: YÖK (ana eylem: Mevzuat incele)
 
 | | |
 |---|---|
-| Bekleme | Gözlüğü burnunun ucunda, kalın mevzuat kitabını okuyor, ciddi |
-| Eylem | Koca ıstampayı havaya kaldırmış, damga vurmak üzere, gözünde kararlılık |
-| Masa | Koyu ahşap, resmî devlet masası |
-| Baştan masada | Masa bayrağı (Türk bayrağı), ıstampa ve mühür, çay bardağı |
-| Yükseltmeler | Yedi eki ataşlı genelge (Genelge taslağı), ayaklı masa mikrofonu (Rektörler toplantısı), basılı sütun grafiği (İstatistik birimi) |
+| Hasan | 50 yaşında, gözlük burnunun ucunda, kalın mevzuat kitabı okuyor |
+| Oda | Bordo perdeli resmî devlet makam odası |
+| Masa | Koyu ceviz resmî masa |
+| Masada | Solda: Türk bayrağı, çay bardağı. Sağda: ıstampa ve mühür |
 
 ```
-6-HASAN-BEKLE: Hasan as a 50-year-old senior official at the Turkish Council of Higher Education (YÖK), matching the attached chibi-6-yok image: mustache mostly grey, curly hair mostly grey, rectangular dark-framed glasses sitting low on his nose, charcoal grey suit, white shirt, blue tie. Top of the head at 6%. Pose: reading a thick regulation book held open in both hands at chest height, looking over his glasses, serious with a hint of a smile.
-```
-
-```
-6-HASAN-EYLEM: Same official, same head size and position as 6-HASAN-BEKLE. Pose: raising a big wooden rubber stamp high in his right hand, about to stamp, determined look, left hand at 62% height.
+6-HASAN: Hasan as a 50-year-old senior official at the Turkish Council of Higher Education (YÖK), matching the attached chibi-6-yok image: mustache mostly grey, curly hair mostly grey, rectangular dark-framed glasses sitting low on his nose, charcoal grey suit, white shirt, blue tie. Top of the head at 6%. Pose: reading a thick regulation book held open in both hands at chest height, looking over his glasses, serious with a hint of a smile.
 ```
 
 ```
-6-MASA: A large formal government office desk in dark walnut with a leather inlay border on the top edge and heavy carved front panels, front view. Completely empty on top. Follow the DESK proportions exactly.
-```
-
-```
-6-NESNE: Object sheet, 3 columns by 2 rows, 3:2 landscape image. Row 1: (1) a small Turkish flag on a chrome desk stand; (2) a red ink pad with a wooden rubber stamp next to it; (3) a Turkish tulip tea glass on a saucer. Row 2: (4) a single official document with seven attachments clipped behind it, fanned out (no readable text); (5) a black gooseneck conference desk microphone with a red light; (6) a printed bar chart and pie chart on a sheet of paper standing in a small acrylic holder (no readable text).
+6-ODA: A formal Turkish state office in Ankara in the 2000s. Dark wood-panelled back wall, heavy burgundy velvet curtains on both sides with gold tassels, a tall Turkish flag on a pole standing in the back left corner, a glass-fronted cabinet full of thick law books on the right, an empty ornate gold frame high in the center of the wall (leave it blank), a dark red patterned carpet. The desk: a large formal government desk in dark walnut with a leather inlay border on the top edge and heavy carved front panels. On the left end of the desk: a small Turkish flag on a chrome desk stand and a Turkish tulip tea glass on a saucer. On the right end: a red ink pad with a wooden rubber stamp next to it. Follow the ROOM rules exactly.
 ```
 
 ### Evre 7: TÜBİTAK Başkanlığı (ana eylem: Proje değerlendir)
 
 | | |
 |---|---|
-| Bekleme | Elinde maket roket, gururla gülümsüyor |
-| Eylem | Proje dosyasını açmış, başparmak yukarıda, "onaylandı" bakışı |
-| Masa | Cam üstlü modern masa |
-| Baştan masada | Grafik gösteren tablet, kahve fincanı, uydu maketi |
-| Yükseltmeler | Hakem etiketli üç dosya (Hakem havuzu), başvuru zarfı yığını (Çağrı programları), parlayan ağ küresi maketi (Ulusal Ar-Ge ağı) |
+| Hasan | 55 yaşında, elinde maket roket, eli belinde, gururlu |
+| Oda | 2010'lar teknoloji makamı, ekranlar, Ankara manzarası |
+| Masa | Cam üstlü modern yönetici masası |
+| Masada | Solda: grafik gösteren tablet, kahve fincanı. Sağda: uydu maketi |
 
 ```
-7-HASAN-BEKLE: Hasan as a 55-year-old president of TÜBİTAK, matching the attached chibi-7-tubitak image: grey mustache, salt-and-pepper curly hair, rectangular dark-framed glasses, dark purple-grey suit, white shirt, red tie, a lanyard badge (no readable text). Top of the head at 6%. Pose: holding a small white and red model rocket at shoulder height in his right hand, left hand on his hip, beaming with pride.
-```
-
-```
-7-HASAN-EYLEM: Same man, same head size and position as 7-HASAN-BEKLE. Pose: holding an open project folder in his left hand at chest height and giving a big thumbs up with his right hand, approving smile.
+7-HASAN: Hasan as a 55-year-old president of TÜBİTAK, matching the attached chibi-7-tubitak image: grey mustache, salt-and-pepper curly hair, rectangular dark-framed glasses, dark purple-grey suit, white shirt, red tie, a lanyard badge (no readable text). Top of the head at 6%. Pose: holding a small white and red model rocket at shoulder height in his right hand, left hand on his hip, beaming with pride.
 ```
 
 ```
-7-MASA: A sleek modern executive desk with a thick glass top on a dark metal frame and a frosted glass front panel, front view. Completely empty on top. Follow the DESK proportions exactly.
-```
-
-```
-7-NESNE: Object sheet, 3 columns by 2 rows, 3:2 landscape image. Row 1: (1) a tablet on a small stand showing colorful graphs (no readable text); (2) a white coffee cup on a saucer; (3) a small model of a satellite with solar panels on a stand. Row 2: (4) three stacked project folders with colored reviewer stickers; (5) a tall stack of white application envelopes tied with string; (6) a small glowing blue globe made of connected dots and lines on a stand.
+7-ODA: A sleek 2010s science agency president's office in Ankara. Dark blue-grey back wall with glowing thin light strips, a large wall screen on the left showing a colorful world map with glowing connection lines (no text), a big window on the right with an evening Ankara skyline and a tall tower, a display shelf with a model of a satellite dish and a few glass awards, a polished dark floor. The desk: a sleek modern executive desk with a thick glass top on a dark metal frame and a frosted glass front panel. On the left end of the desk: a tablet on a small stand showing colorful graphs (no readable text) and a white coffee cup on a saucer. On the right end: a small model of a satellite with solar panels on a stand. Follow the ROOM rules exactly.
 ```
 
 ---
@@ -360,8 +313,8 @@ Kod ön eki evre numarasıdır (`0-HASAN-BEKLE` gibi). Çocuk ve genç evrelerde
 
 | Grup | Görsel |
 |---|---|
-| Rektörlük | 5 poz + 1 masa + 2 nesne ızgarası = 8 |
-| Prolog | 8 evre × (2 poz + 1 masa + 1 nesne ızgarası) = 32 |
-| **Toplam** | **40 görsel** |
+| Rektörlük | 5 poz + 1 masa + 2 nesne ızgarası + 1 oda = 9 |
+| Prolog | 8 evre × (1 Hasan + 1 oda) = 16 |
+| **Toplam** | **25 görsel** |
 
 Gölge hat (kara para) için masanın çekmecesindeki küçük anahtar deliği şimdiden çizildi; Aşama 5'te çekmece açılabilir olacak.
