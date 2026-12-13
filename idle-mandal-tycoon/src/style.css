@@ -1044,3 +1044,5 @@ button:disabled { cursor: not-allowed; }
 }
 .teklif small { display: block; font-size: .62rem; letter-spacing: var(--etiket-aralik); text-transform: uppercase; color: var(--soluk-yazi); }
 .temsilci p, .bagisci p { margin: 0 0 6px; }
+.is-bilgi .tezgah-esya { transform: none; }
+.is-bilgi .girisim-cipleri i.bos { background: rgba(15, 25, 48, .55); border-color: rgba(255, 255, 255, .5); opacity: 1; }

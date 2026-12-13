@@ -196,11 +196,13 @@ function Duvar({ state, mekan, now, onOpen, oda }: { state: GameState; mekan: Is
           {YURT_DONEM_ADI(ay)}
           <b>×{String(donemCarpani(now)).replace('.', ',')}</b>
         </div>
+{!oda && (
         <button class={`levha memnuniyet-levha ${y.memnuniyet < 40 ? 'kotu' : y.memnuniyet > 80 ? 'iyi' : ''}`} onClick={() => onOpen('yurt-hizmet')} aria-label="Memnuniyet">
           <strong>ŞİKÂYET KUTUSU</strong>
           <span class="memnuniyet-yuz" aria-hidden="true">{y.memnuniyet < 40 ? '☹' : y.memnuniyet > 80 ? '☺' : '•‿•'}</span>
           <small>Memnuniyet {Math.round(y.memnuniyet)}</small>
         </button>
+        )}
       </>
     );
   }
@@ -216,6 +218,8 @@ function Duvar({ state, mekan, now, onOpen, oda }: { state: GameState; mekan: Is
     );
   }
   if (mekan === 'teknokent') {
+    // Oda görselinde demo day ekranı duvarda; levha gereksiz.
+    if (oda) return null;
     const t = state.isletme.teknokent;
     return (
       <button class="levha pitch-levha" onClick={() => onOpen('girisim')} aria-label="Girişimler">
