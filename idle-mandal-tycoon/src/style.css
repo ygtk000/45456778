@@ -99,3 +99,74 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 /* Yuvarlak yüz kırpması: tam boy chibi görselinin kafa kısmına yakınlaşır. */
 .yuz-kirp { position: relative; display: inline-block; flex: none; overflow: hidden; border-radius: 50%; background: #f4ece0; border: 2px solid var(--kirmizi); }
 .yuz-kirp img { position: absolute; width: 230%; height: 230%; left: -65%; top: -6%; max-width: none; }
+
+/* --- Sahne: Hasan ve masası --- */
+.sahne { position: relative; width: 100%; max-width: 480px; margin: 0 auto; overflow: visible; }
+.sahne-kare { position: absolute; left: 0; right: 0; }
+.sahne-govde { position: relative; width: 100%; height: 100%; transform-origin: 50% 85%; }
+.sahne-resim { width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; transition: filter .4s; }
+.sahne-yedek .sahne-govde { height: auto; display: flex; justify-content: center; }
+.sahne-chibi { border: 0; background: none; padding: 0; border-radius: 50%; }
+.sahne-chibi:focus-visible { outline: 3px solid #d9a441; outline-offset: 4px; }
+
+.sicak-nokta { position: absolute; padding: 0; border: 0; background: transparent; border-radius: 40%; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sicak-nokta:not(.sicak-tikla):hover, .sicak-nokta:focus-visible { background: radial-gradient(closest-side, rgba(255, 214, 120, .45), rgba(255, 214, 120, 0)); }
+.sicak-nokta:focus-visible { outline: 2px dashed #d9a441; }
+.sicak-nokta:active { transform: scale(.94); }
+.sahne-rozet { position: absolute; top: -10px; right: -6px; margin: 0; box-shadow: 0 2px 4px rgba(0, 0, 0, .25); }
+
+/* Lamba: açıkken sıcak bir ışık; kapalıyken sahne loşlaşır. */
+.lamba-isik { position: absolute; left: 6%; top: 52%; width: 22%; height: 24%; pointer-events: none; background: radial-gradient(closest-side, rgba(255, 226, 140, .55), rgba(255, 226, 140, 0)); mix-blend-mode: screen; transition: opacity .4s; }
+.lamba-kapali .lamba-isik { opacity: 0; }
+.lamba-kapali .sahne-resim { filter: brightness(.58) saturate(.8) sepia(.15); }
+
+/* Dokunuş efektleri */
+.fx-sayi { position: absolute; transform: translate(-50%, -50%); pointer-events: none; font-weight: 800; font-size: 1.25rem; color: #fff; -webkit-text-stroke: 1px var(--kirmizi); text-shadow: 0 2px 0 var(--kirmizi), 0 3px 6px rgba(0, 0, 0, .3); animation: fx-yuksel .95s ease-out forwards; z-index: 3; white-space: nowrap; }
+.fx-kivilcim { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, #fff6c8, #f2b632 60%, rgba(242, 182, 50, 0)); animation: fx-sac .6s ease-out forwards; z-index: 2; }
+@keyframes fx-yuksel { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.6); } 15% { opacity: 1; transform: translate(-50%, -60%) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -260%) scale(1); } }
+@keyframes fx-sac { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.3); } }
+.sahne-bas { animation: sahne-bas .22s ease-out; }
+@keyframes sahne-bas { 0% { transform: scale(1, 1); } 35% { transform: scale(1.018, .985); } 70% { transform: scale(.992, 1.01); } 100% { transform: scale(1, 1); } }
+
+/* Hasan'ın konuşma balonu */
+.balon { position: absolute; left: 70%; top: 9%; max-width: 46%; padding: 8px 12px; background: #fff; border: 2px solid var(--mürekkep); border-radius: 14px; font-size: .85rem; text-align: left; box-shadow: 0 3px 0 rgba(0, 0, 0, .15); animation: balon-gir .25s cubic-bezier(.2, 1.4, .4, 1); z-index: 4; pointer-events: none; }
+.balon::before { content: ''; position: absolute; left: -10px; top: 14px; border: 8px solid transparent; border-right-color: var(--mürekkep); border-left: 0; }
+.sahne-yedek .balon { left: 62%; top: 0; }
+@keyframes balon-gir { from { opacity: 0; transform: scale(.6) translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Bölüm değişince sahne yumuşakça girer. */
+.sahne-gir { animation: sahne-gir .5s ease-out; }
+@keyframes sahne-gir { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* Sayaç, rozet, satın alma */
+.sayac-zipla { display: inline-block; animation: sayac-zipla .25s ease-out; }
+@keyframes sayac-zipla { 0% { transform: scale(1); } 40% { transform: scale(1.22); color: var(--kirmizi); } 100% { transform: scale(1); } }
+.rozet { animation: rozet-zipla .35s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes rozet-zipla { from { transform: scale(.4); } to { transform: scale(1); } }
+.yukseltmeler li.parla { animation: parla .6s ease-out; }
+@keyframes parla { 0% { background: #fff3c4; box-shadow: 0 0 0 3px #f2c94c; } 100% { background: #fff; box-shadow: 0 0 0 0 rgba(242, 201, 76, 0); } }
+button { transition: transform .08s; }
+button:not(:disabled):active { transform: scale(.96); }
+
+/* Paneller alttan kayar; sekmeler yana kayar; sahneler belirerek açılır. */
+.panel-arka { animation: arka-gir .2s ease-out; }
+.panel { animation: panel-gir .28s cubic-bezier(.2, .9, .3, 1); }
+.panel-arka.kapaniyor { animation: arka-cik .2s ease-in forwards; }
+.panel-arka.kapaniyor .panel { animation: panel-cik .2s ease-in forwards; }
+@keyframes arka-gir { from { background: rgba(43, 33, 24, 0); } }
+@keyframes arka-cik { to { background: rgba(43, 33, 24, 0); } }
+@keyframes panel-gir { from { transform: translateY(100%); } }
+@keyframes panel-cik { to { transform: translateY(100%); } }
+.sekme-soldan { animation: sekme-soldan .24s ease-out; }
+.sekme-sagdan { animation: sekme-sagdan .24s ease-out; }
+@keyframes sekme-soldan { from { opacity: 0; transform: translateX(-24px); } }
+@keyframes sekme-sagdan { from { opacity: 0; transform: translateX(24px); } }
+.modal { animation: arka-gir .25s ease-out; }
+.modal-kart { animation: kart-gir .3s cubic-bezier(.2, 1.3, .4, 1); }
+@keyframes kart-gir { from { opacity: 0; transform: scale(.85) translateY(12px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-sayi, .fx-kivilcim { display: none; }
+  .sahne-bas, .sahne-gir, .sayac-zipla, .rozet, .yukseltmeler li.parla, .panel-arka, .panel, .sekme-soldan, .sekme-sagdan, .modal, .modal-kart, .balon { animation: none; }
+  button:not(:disabled):active, .sicak-nokta:active { transform: none; }
+}

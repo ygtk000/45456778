@@ -4,7 +4,9 @@ import { buy, canBuy, currentChapter, isChapterComplete, isRector, isUnlocked, r
 import { formatNumber } from '../engine/format';
 import { queue } from '../engine/rektor';
 import type { GameState } from '../engine/state';
-import { Chibi, Mood } from './Chibi';
+import { useState } from 'preact/hooks';
+import type { Mood } from './Chibi';
+import { Sahne, sceneActions } from './Sahne';
 
 export type DeskObject = 'inbox' | 'telefon' | 'takvim';
 
@@ -15,31 +17,56 @@ interface Props {
   onBuy: (next: GameState) => void;
   onFinishChapter: () => void;
   onOpen: (obj: DeskObject) => void;
+  /** Ana düğmeye her basışta artar; sahne efekti oynatır. */
+  pulse: number;
+  /** Sahnede Hasan'a/evraka dokunuş. */
+  onSceneClick: () => void;
 }
 
 const STAT_LABEL = { sevilirlik: 'Sevilirlik', sayginlik: 'Saygınlık' } as const;
 
 /** Ana ekran: Hasan'ın masası, tıklama eylemi, bölüm ilerlemesi, masa nesneleri ve yükseltmeler. */
-export function Masa({ state, mood, onClick, onBuy, onFinishChapter, onOpen }: Props) {
+export function Masa({ state, mood, onClick, onBuy, onFinishChapter, onOpen, pulse, onSceneClick }: Props) {
   const chapter = currentChapter(state);
   const { perClick } = rates(state);
   const rector = isRector(state);
+  const inScene = sceneActions(chapter.stage);
+  const counts = rector
+    ? { inbox: queue(state, 'inbox').length, telefon: queue(state, 'dm').length, takvim: queue(state, 'takvim').length }
+    : {};
+  // Satın alınan yükseltmenin satırı kısa bir an parlar.
+  const [flash, setFlash] = useState<{ id: string; n: number } | null>(null);
 
   return (
     <section class="masa">
-      <Chibi stage={chapter.stage} size={200} mood={mood} />
+      <Sahne
+        key={chapter.stage}
+        stage={chapter.stage}
+        mood={mood}
+        gainText={`+${formatNumber(perClick)}`}
+        badges={counts}
+        pulse={pulse}
+        onTikla={onSceneClick}
+        onOpen={onOpen}
+      />
 
       {rector && (
         <div class="masa-nesneleri">
-          <button onClick={() => onOpen('inbox')}>
-            📥 Gelen kutusu <Rozet n={queue(state, 'inbox').length} />
-          </button>
-          <button onClick={() => onOpen('telefon')}>
-            📱 Telefon <Rozet n={queue(state, 'dm').length} />
-          </button>
-          <button onClick={() => onOpen('takvim')}>
-            📅 Takvim <Rozet n={queue(state, 'takvim').length} />
-          </button>
+          {!inScene.has('inbox') && (
+            <button onClick={() => onOpen('inbox')}>
+              📥 Gelen kutusu <Rozet n={counts.inbox ?? 0} />
+            </button>
+          )}
+          {!inScene.has('telefon') && (
+            <button onClick={() => onOpen('telefon')}>
+              📱 Telefon <Rozet n={counts.telefon ?? 0} />
+            </button>
+          )}
+          {!inScene.has('takvim') && (
+            <button onClick={() => onOpen('takvim')}>
+              📅 Takvim <Rozet n={counts.takvim ?? 0} />
+            </button>
+          )}
         </div>
       )}
 
@@ -68,7 +95,7 @@ export function Masa({ state, mood, onClick, onBuy, onFinishChapter, onOpen }: P
           const owned = state.owned[u.id] ?? 0;
           const unlocked = isUnlocked(state, u);
           return (
-            <li class={unlocked ? '' : 'kilitli'}>
+            <li key={flash?.id === u.id ? `${u.id}-${flash.n}` : u.id} class={`${unlocked ? '' : 'kilitli'} ${flash?.id === u.id ? 'parla' : ''}`}>
               <div>
                 <strong>{u.name}</strong> <small>x{owned}</small>
                 <div class="aciklama">
@@ -78,7 +105,13 @@ export function Masa({ state, mood, onClick, onBuy, onFinishChapter, onOpen }: P
                   <div class="kilit">🔒 {STAT_LABEL[u.requires.stat]} en az {u.requires.min}</div>
                 )}
               </div>
-              <button disabled={!canBuy(state, u)} onClick={() => onBuy(buy(state, u))}>
+              <button
+                disabled={!canBuy(state, u)}
+                onClick={() => {
+                  onBuy(buy(state, u));
+                  setFlash({ id: u.id, n: (flash?.n ?? 0) + 1 });
+                }}
+              >
                 {formatNumber(upgradeCost(u, owned))}
               </button>
             </li>
@@ -98,5 +131,9 @@ export function Masa({ state, mood, onClick, onBuy, onFinishChapter, onOpen }: P
 }
 
 function Rozet({ n }: { n: number }) {
-  return n > 0 ? <span class="rozet">{n}</span> : null;
+  return n > 0 ? (
+    <span key={n} class="rozet">
+      {n}
+    </span>
+  ) : null;
 }

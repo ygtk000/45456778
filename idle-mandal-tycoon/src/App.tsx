@@ -50,6 +50,9 @@ export function App() {
   const [scene, setScene] = useState<Scene | null>(null);
   const [panel, setPanel] = useState<DeskObject | null>(null);
   const [phoneTab, setPhoneTab] = useState<'dm' | 'sosyal'>('dm');
+  /** Ana düğmeye basış sayacı (sahne efekti için) ve her dokunuşta Bilgi sayacının zıplaması. */
+  const [pulse, setPulse] = useState(0);
+  const [tik, setTik] = useState(0);
 
   // Her durum değişikliğinde kaydet (tıklama, alım ve zaman ilerlemesi dahil).
   useEffect(() => {
@@ -106,6 +109,7 @@ export function App() {
         bilgi={state.bilgi}
         perSecond={rates(state).perSecond}
         stats={rector ? state.stats : undefined}
+        tik={tik}
       />
       {awayShown && (
         <div class="away" onClick={() => setAwayShown(false)}>
@@ -127,7 +131,16 @@ export function App() {
       <Masa
         state={state}
         mood={moodOf(state)}
-        onClick={() => setState((s) => click(s))}
+        onClick={() => {
+          setState((s) => click(s));
+          setPulse((n) => n + 1);
+          setTik((n) => n + 1);
+        }}
+        onSceneClick={() => {
+          setState((s) => click(s));
+          setTik((n) => n + 1);
+        }}
+        pulse={pulse}
         onBuy={setState}
         onFinishChapter={finishChapter}
         onOpen={setPanel}
@@ -153,7 +166,9 @@ export function App() {
               Kampüs akışı
             </button>
           </div>
-          {phoneTab === 'dm' ? <Olaylar state={state} channel="dm" now={now} onChoose={onChoose} /> : <Sosyal state={state} now={now} />}
+          <div key={phoneTab} class={`sekme-icerik ${phoneTab === 'dm' ? 'sekme-soldan' : 'sekme-sagdan'}`}>
+            {phoneTab === 'dm' ? <Olaylar state={state} channel="dm" now={now} onChoose={onChoose} /> : <Sosyal state={state} now={now} />}
+          </div>
         </Panel>
       )}
 

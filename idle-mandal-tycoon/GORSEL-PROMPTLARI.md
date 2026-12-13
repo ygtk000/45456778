@@ -152,3 +152,101 @@ Use the attached image only as an art style reference, not as the character. Cre
 - 1 yan karakter (Adım 4)
 
 **Toplam 14 görsel.** İşletmeler (kantin, arsa, çiftlik) için gereken görsellerin promptlarını Aşama 3'te ayrıca yazacağım.
+
+---
+
+# Masa sahneleri (ana ekran)
+
+Ana ekran, Hasan'ın masasının arkasında durduğu bir sahne. Oyuncu Hasan'a ve masadaki nesnelere dokunarak oynuyor. Oyun tıklama bölgelerini görselin yüzdesi olarak tuttuğu için **bütün sahneler aynı kompozisyonda** olmalı.
+
+**Dosya adı:** `sahne-<evre>-<ruh hâli>.webp` (ör. `sahne-8-yorgun`). Prolog evrelerinde ruh hâli yok; `sahne-0-mutlu` gibi adlandır.
+
+**Her adımda yükle:** Rektör masa sahnesi görseli (ilk gönderdiğin, kalemli ve masalı olan). Kompozisyonu o belirliyor.
+
+## Adım 5: Rektör masası, telefon ve takvim eklenmiş
+
+Şu an masada telefon ve takvim yok; o yüzden bu ikisi masanın altında düğme olarak duruyor. Bu görsel gelince onlar da masaya taşınır.
+
+**Dosya:** `sahne-8-mutlu.png`
+
+```
+Use the attached image as the exact base. Keep the character, pose, expression, desk, art style, framing, size and position exactly the same. Only add two objects on the desk: a modern black smartphone lying flat on the desk between the coffee cup and the black desk blotter, with its screen glowing slightly; and a small red flip desk calendar standing on the right side of the desk in front of the stack of books, showing a big date number. Keep everything else identical. Background: perfectly flat solid magenta #FF00FF, no gradient, no texture, no glow on the background.
+```
+
+## Adım 6: Rektör masası, ruh hâlleri
+
+**Yükle:** Adım 5'in görseli
+
+### `sahne-8-gururlu.png`
+
+```
+Use the attached image as the exact base. Keep the desk, every object on the desk, the outfit, art style, framing, size and position exactly the same; change only the character's expression and arms. He now has his arms crossed proudly over his chest, chin slightly raised, eyes closed with a smug satisfied smile, a few small golden sparkles around his head. Background: perfectly flat solid magenta #FF00FF, no gradient, no texture.
+```
+
+### `sahne-8-yorgun.png`
+
+```
+Use the attached image as the exact base. Keep the desk, every object on the desk, the outfit, art style, framing, size and position exactly the same; change only the character's expression and arms. He now looks exhausted: droopy half-closed eyes, dark circles, loosened tie, slumped shoulders, one hand holding his forehead, a small sweat drop. Background: perfectly flat solid magenta #FF00FF, no gradient, no texture.
+```
+
+### `sahne-8-sasirmis.png`
+
+```
+Use the attached image as the exact base. Keep the desk, every object on the desk, the outfit, art style, framing, size and position exactly the same; change only the character's expression and arms. He now looks shocked: eyes wide open behind his glasses, eyebrows raised high, mouth in a small round O, both palms raised beside his face, glasses slightly slipping down. Background: perfectly flat solid magenta #FF00FF, no gradient, no texture.
+```
+
+## Adım 7: Prolog masaları
+
+Her evrede Hasan, o döneme uygun bir masanın arkasında. Masadaki nesneler o bölümün hikâyesine göre değişir. Çocuk ve genç evrelerde yüz için 1. bölümdeki evre görselini de yükle (ör. ODTÜ için `chibi-2-odtu`).
+
+**Yükle:** Rektör masa sahnesi + o evrenin chibi görseli
+
+### `sahne-0-mutlu.png`: Eskişehir, çocukluk
+
+```
+Use the first attached image only for composition, framing, camera angle, scale and art style: a chibi character standing behind a desk, centered, the desk filling the lower third, the head near the top. Use the second attached image for the character: the same 8-year-old boy, same face, hair and orange t-shirt. Replace the rector's desk with a small wooden 1960s Turkish kitchen table covered with a lace tablecloth. On the table: an open notebook with pencil drawings, a glass of tea in a tulip glass on a small saucer, a stack of old comic books, a small radio, a few marbles. The boy is leaning on the table with an excited grin, holding a pencil up. Background: perfectly flat solid magenta #FF00FF, no gradient, no texture.
+```
+
+### `sahne-1-lise.png`: Lise ve üniversite sınavı
+
+```
+Use the first attached image only for composition, framing, camera angle, scale and art style: a chibi character standing behind a desk, centered, the desk filling the lower third, the head near the top. Use the second attached image for the character: the same 17-year-old student in a navy school blazer and red tie. Replace the desk with an old wooden school desk with a carved surface. On the desk: tall stacks of exam prep books with colorful sticky notes, an optical answer sheet, an alarm clock, a pencil case, a glass of tea. He looks determined and slightly tired, holding a pencil. Background: perfectly flat solid magenta #FF00FF, no gradient, no texture.
+```
+
+### `sahne-2-odtu.png`: ODTÜ Metalurji
+
+```
+Use the first attached image only for composition, framing, camera angle, scale and art style: a chibi character standing behind a desk, centered, the desk filling the lower third, the head near the top. Use the second attached image for the character: the same young university student with a thin mustache and a brown hoodie. Replace the desk with a metallurgy lab bench with a steel top. On the bench: a small glowing orange crucible, metal samples, tongs, a microscope, a lab notebook, safety gloves. He grins proudly holding a glowing metal sample with tongs. Background: perfectly flat solid magenta #FF00FF, no gradient, no texture.
+```
+
+### `sahne-3-newcastle.png`: Newcastle, doktora
+
+```
+Use the first attached image only for composition, framing, camera angle, scale and art style: a chibi character standing behind a desk, centered, the desk filling the lower third, the head near the top. Use the second attached image for the character: the same PhD student in a white lab coat, striped scarf and safety goggles on his forehead. Replace the desk with a cluttered British university research desk. On the desk: a stack of research papers, ceramic samples, a mug of English tea, an old beige 1980s computer, a rainy-window postcard. He holds a ceramic sample and looks focused. Background: perfectly flat solid magenta #FF00FF, no gradient, no texture.
+```
+
+### `sahne-4-docentlik.png`: Doçentlik ve profesörlük
+
+```
+Use the first attached image only for composition, framing, camera angle, scale and art style: a chibi character standing behind a desk, centered, the desk filling the lower third, the head near the top. Use the second attached image for the character: the same associate professor in a grey tweed blazer and blue tie. Replace the desk with a lecturer's wooden desk in a classroom. On the desk: a stack of exam papers to grade with a red pen, an overhead projector, chalk, a few published journal articles, a glass of tea. He holds a wooden pointer and smiles confidently. Background: perfectly flat solid magenta #FF00FF, no gradient, no texture.
+```
+
+### `sahne-5-sabanci.png`: Sabancı, rektör yardımcılığı
+
+```
+Use the first attached image only for composition, framing, camera angle, scale and art style: a chibi character standing behind a desk, centered, the desk filling the lower third, the head near the top. Use the second attached image for the character: the same vice-rector in a dark blue suit and red tie. Replace the desk with a modern light wooden office desk. On the desk: a laptop, a leather folder, a desk phone, neatly stacked files, a small plant, a cup of coffee. He checks his wristwatch, busy but cheerful. Background: perfectly flat solid magenta #FF00FF, no gradient, no texture.
+```
+
+### `sahne-6-yok.png`: YÖK
+
+```
+Use the first attached image only for composition, framing, camera angle, scale and art style: a chibi character standing behind a desk, centered, the desk filling the lower third, the head near the top. Use the second attached image for the character: the same official in a charcoal grey suit and blue tie. Replace the desk with a large formal government office desk in dark wood. On the desk: towering stacks of official documents, a big rubber stamp and ink pad, a small Turkish flag on a stand, a nameplate without readable text, a glass of tea. He holds the rubber stamp, serious with a hint of a smile. Background: perfectly flat solid magenta #FF00FF, no gradient, no texture.
+```
+
+### `sahne-7-tubitak.png`: TÜBİTAK Başkanlığı
+
+```
+Use the first attached image only for composition, framing, camera angle, scale and art style: a chibi character standing behind a desk, centered, the desk filling the lower third, the head near the top. Use the second attached image for the character: the same science council president in a dark purple-grey suit, red tie and lanyard badge. Replace the desk with a sleek modern desk with a glass top. On the desk: a small model rocket, a satellite model, a tablet showing graphs, a stack of research grant files, a cup of coffee. He gives a thumbs up, beaming with pride. Background: perfectly flat solid magenta #FF00FF, no gradient, no texture.
+```
+
+Bu sahneler gelince her birinin masa nesnelerini tıklanabilir yaparım.
