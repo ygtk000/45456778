@@ -10,6 +10,8 @@ import { teknokentAdim } from './teknokent';
 import { uzayAdim } from './uzay';
 import { vakifAdim } from './vakif';
 import { yurtAdim } from './yurt';
+import { yolAdim } from './yol';
+import { koleksiyonAdim } from './koleksiyon';
 import { world } from './rektor';
 import type { GameState } from './state';
 
@@ -38,6 +40,7 @@ export function isletmeAdim(state: GameState, now: number, dtSeconds: number): G
     next = golgeAdim(next, t, dt);
     next = vakifAdim(next, t, dt);
     next = holdingAdim(next, t);
+    next = yolAdim(next, t);
     kalan -= dt;
   } while (kalan > 1e-9);
   return next;
@@ -45,7 +48,7 @@ export function isletmeAdim(state: GameState, now: number, dtSeconds: number): G
 
 /** Bir canlı adım: dt saniye ekonomi ve işletmeler, sonra dünya (olaylar, gönderiler) ve lastSeen. */
 export function step(state: GameState, now: number, dtSeconds: number): GameState {
-  return { ...world(isletmeAdim(tick(state, dtSeconds), now, dtSeconds), now), lastSeen: now };
+  return { ...koleksiyonAdim(world(isletmeAdim(tick(state, dtSeconds), now, dtSeconds), now), now), lastSeen: now };
 }
 
 /**

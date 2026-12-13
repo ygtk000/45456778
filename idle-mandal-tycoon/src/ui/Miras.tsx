@@ -22,6 +22,9 @@ import { Ikon } from './Ikon';
 import { tl } from './Isletme';
 import { isletmeGorunur } from '../engine/isletme';
 import { HoldingKurSekmesi, VakifKurSekmesi } from './Katman';
+import { MeydanDurumu, MeydanSecici, YolKurSekmesi } from './UcYol';
+import type { MeydanId } from '../data/koleksiyon';
+import type { YolId } from '../data/yol';
 
 export const YER_ADI: Record<Mekan, string> = {
   rektorluk: 'Rektörlük', kantin: 'Kantin', arsa: 'Arsa', ciftlik: 'Çiftlik', yurt: 'Yurt', seramik: 'Seramik', teknokent: 'Teknokent', uzay: 'Uzay',
@@ -48,10 +51,11 @@ export function HayaletPortre({ h, boyut = 56 }: { h: Pick<Hayalet, 'tip' | 'sev
   );
 }
 
-type Sekme = 'hayat' | 'agac' | 'hayalet' | 'vakif' | 'holding';
+type Sekme = 'hayat' | 'agac' | 'hayalet' | 'vakif' | 'holding' | 'yol';
 
-export function Miras({ state, onSet, onYeniHayat, onVakif, onHolding }: {
-  state: GameState; onSet: (s: GameState) => void; onYeniHayat: () => void; onVakif: () => void; onHolding: () => void;
+export function Miras({ state, onSet, onYeniHayat, onVakif, onHolding, onYol }: {
+  state: GameState; onSet: (s: GameState) => void; onYeniHayat: (m: MeydanId | null) => void; onVakif: () => void; onHolding: () => void;
+  onYol: (id: YolId) => void;
 }) {
   const [sekme, setSekme] = useState<Sekme>('hayat');
   const sekmeler: [Sekme, string][] = [
@@ -61,7 +65,8 @@ export function Miras({ state, onSet, onYeniHayat, onVakif, onHolding }: {
   ];
   // Üst katmanlar: ikinci hayattan sonra vakıf, ilk vakıftan sonra holding görünür.
   if (state.miras.hayat > 1 || state.miras.toplam > 0 || state.vakif.sayi > 0 || state.holding.sayi > 0) sekmeler.push(['vakif', 'Vakıf']);
-  if (state.vakif.sayi > 0 || state.holding.sayi > 0) sekmeler.push(['holding', 'Holding']);
+  if (state.vakif.sayi > 0 || state.holding.sayi > 0 || state.yol.sayi > 0) sekmeler.push(['holding', 'Holding']);
+  if (state.holding.sayi > 0 || state.yol.sayi > 0) sekmeler.push(['yol', 'Üç yol']);
   return (
     <>
       <div class="miras-ust">
@@ -92,13 +97,15 @@ export function Miras({ state, onSet, onYeniHayat, onVakif, onHolding }: {
         {sekme === 'hayalet' && <HayaletSekmesi state={state} onSet={onSet} />}
         {sekme === 'vakif' && <VakifKurSekmesi state={state} onKur={onVakif} />}
         {sekme === 'holding' && <HoldingKurSekmesi state={state} onKur={onHolding} />}
+        {sekme === 'yol' && <YolKurSekmesi state={state} onKur={onYol} />}
       </div>
     </>
   );
 }
 
-function YeniHayatSekmesi({ state, onYeniHayat }: { state: GameState; onYeniHayat: () => void }) {
+function YeniHayatSekmesi({ state, onYeniHayat }: { state: GameState; onYeniHayat: (m: MeydanId | null) => void }) {
   const [onay, setOnay] = useState(false);
+  const [meydan, setMeydan] = useState<MeydanId | null>(null);
   const engel = yeniHayatEngeli(state);
   const kazanc = mirasKazanci(state);
   const h = yeniHayalet(state);
@@ -106,6 +113,7 @@ function YeniHayatSekmesi({ state, onYeniHayat }: { state: GameState; onYeniHaya
   const sonraki = Math.round(prologCarpani({ ...state, miras: { ...state.miras, hayat: state.miras.hayat + 1 } }) * 100);
   return (
     <div class="yeni-hayat">
+      <MeydanDurumu state={state} />
       <dl class="ozet">
         <div>
           <dt>Bu hayatın Bilgisi</dt>
@@ -146,6 +154,8 @@ function YeniHayatSekmesi({ state, onYeniHayat }: { state: GameState; onYeniHaya
         </li>
       </ul>
 
+      <MeydanSecici state={state} secim={meydan} onSec={setMeydan} />
+
       {engel ? (
         <p class="panel-not">{ENGEL_YAZISI[engel]}</p>
       ) : onay ? (
@@ -153,7 +163,7 @@ function YeniHayatSekmesi({ state, onYeniHayat }: { state: GameState; onYeniHaya
           <button class="ikincil-dugme" onClick={() => setOnay(false)}>
             Vazgeç
           </button>
-          <button class="altin-dugme tehlike" onClick={onYeniHayat}>
+          <button class="altin-dugme tehlike" onClick={() => onYeniHayat(meydan)}>
             Eskişehir'e dön
           </button>
         </div>

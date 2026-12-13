@@ -8,9 +8,11 @@ import type { DugumId, HayaletTip, KartTur } from '../data/miras';
 import { HatId, HizmetId, SektorId, SeramikUrunId, YURT_ADIL_FIYAT, YURT_BASLANGIC_KAT } from '../data/isletme2';
 import type { AlanId, MutevelliId } from '../data/vakif';
 import type { KurulKartId, YonetimId } from '../data/holding';
+import type { YolDugumId, YolId } from '../data/yol';
+import type { MeydanId, RozetId, SonId } from '../data/koleksiyon';
 
 /** Kayıt formatı sürümü. Alanlar değişirse artırılır ve save.ts'e geçiş yazılır. */
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 
 /** Çevrimdışı ilerleme için başlangıç limiti (saniye): 2 saat. Ağaçla uzayacak. */
 export const BASE_OFFLINE_CAP_SECONDS = 2 * 60 * 60;
@@ -340,10 +342,12 @@ export interface HoldingState {
   kartlar: KurulKartId[];
   /** Süren kart etkileri. */
   etkiler: { id: KurulKartId; bitis: number }[];
+  /** Son yoldan beri kazanılan Hisse (yol şartı ve Nişan buna bakar). */
+  donem: number;
 }
 
 export function yeniHolding(): HoldingState {
-  return { sayi: 0, hisse: 0, toplam: 0, agac: {}, sonrakiKurul: 0, kartlar: [], etkiler: [] };
+  return { sayi: 0, hisse: 0, toplam: 0, agac: {}, sonrakiKurul: 0, kartlar: [], etkiler: [], donem: 0 };
 }
 
 export interface Teklif {
@@ -417,6 +421,55 @@ export interface HayatState {
   vicdan: number;
   /** Hayalet otomasyonunun kesirli birikimi (yer -> dokunuş). */
   birikim: Partial<Record<Mekan, number>>;
+  /** Bu hayatın meydan okuması ve bozulup bozulmadığı. */
+  meydan: MeydanId | null;
+  meydanBozuk: boolean;
+}
+
+/** Süren yol projesi (katman sıfırlamalarında da kalır). */
+export interface SurenProje {
+  yol: YolId;
+  bitis: number;
+  /** Sonsuz mod projesi mi. */
+  sonsuz: boolean;
+}
+
+export interface YolState {
+  /** Kaç kez yol kuruldu. */
+  sayi: number;
+  /** Harcanabilir Nişan ve toplam (leaderboard). */
+  nisan: number;
+  toplam: number;
+  secili: YolId | null;
+  /** Şartı bir kez sağlanmış (kalıcı açık) yollar. */
+  acik: Partial<Record<YolId, boolean>>;
+  agac: Partial<Record<YolDugumId, number>>;
+  /** Bitmiş proje sayısı (0–8). */
+  proje: Partial<Record<YolId, number>>;
+  /** Bitmiş sonsuz proje sayısı. */
+  sonsuz: Partial<Record<YolId, number>>;
+  suren: SurenProje | null;
+  /** Ulaşılan final ve sürümü. */
+  final: Partial<Record<YolId, 'iyi' | 'karanlik'>>;
+}
+
+export interface KoleksiyonState {
+  /** Rozet -> kazanıldığı zaman (ms). */
+  rozet: Partial<Record<RozetId, number>>;
+  /** Hikâye sonu -> kaç kez görüldü. */
+  son: Partial<Record<SonId, number>>;
+  /** Meydan okuma -> tamamlandığı zaman (ms). */
+  meydan: Partial<Record<MeydanId, number>>;
+  /** Gösterilmeyi bekleyen sahne anahtarları (dönüm, proje, final, son). */
+  bekleyen: string[];
+}
+
+export function yeniYol(): YolState {
+  return { sayi: 0, nisan: 0, toplam: 0, secili: null, acik: {}, agac: {}, proje: {}, sonsuz: {}, suren: null, final: {} };
+}
+
+export function yeniKoleksiyon(): KoleksiyonState {
+  return { rozet: {}, son: {}, meydan: {}, bekleyen: [] };
 }
 
 export function yeniMiras(): MirasState {
@@ -424,7 +477,7 @@ export function yeniMiras(): MirasState {
 }
 
 export function yeniHayatSayaci(): HayatState {
-  return { bilgi: new Decimal(0), tl: new Decimal(0), kartlar: {}, vicdan: 0, birikim: {} };
+  return { bilgi: new Decimal(0), tl: new Decimal(0), kartlar: {}, vicdan: 0, birikim: {}, meydan: null, meydanBozuk: false };
 }
 
 export interface GameState {
@@ -471,6 +524,8 @@ export interface GameState {
   golge: GolgeState;
   vakif: VakifState;
   holding: HoldingState;
+  yol: YolState;
+  koleksiyon: KoleksiyonState;
 }
 
 export function newGame(now: number, seed = (now ^ 0x5eed) >>> 0): GameState {
@@ -500,5 +555,7 @@ export function newGame(now: number, seed = (now ^ 0x5eed) >>> 0): GameState {
     golge: yeniGolge(),
     vakif: yeniVakif(),
     holding: yeniHolding(),
+    yol: yeniYol(),
+    koleksiyon: yeniKoleksiyon(),
   };
 }

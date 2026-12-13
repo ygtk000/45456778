@@ -1,7 +1,7 @@
 import Decimal from 'break_infinity.js';
 import {
-  GameState, GolgeState, HayatState, HoldingState, IsletmeState, MirasState, SAVE_VERSION, VakifState, newGame, yeniGolge,
-  yeniHayatSayaci, yeniHolding, yeniIsletme, yeniMiras, yeniVakif,
+  GameState, GolgeState, HayatState, HoldingState, IsletmeState, KoleksiyonState, MirasState, SAVE_VERSION, VakifState, YolState,
+  newGame, yeniGolge, yeniHayatSayaci, yeniHolding, yeniIsletme, yeniKoleksiyon, yeniMiras, yeniVakif, yeniYol,
 } from './state';
 
 const KEY = 'idle-mandal-tycoon/save';
@@ -55,6 +55,36 @@ function holdingBirlestir(raw: Partial<HoldingState> | undefined): HoldingState 
     agac: raw.agac ?? v.agac,
     kartlar: Array.isArray(raw.kartlar) ? raw.kartlar : v.kartlar,
     etkiler: Array.isArray(raw.etkiler) ? raw.etkiler : v.etkiler,
+    // Sürüm 8 öncesinde dönem yoktur: bütün Hisse bu döneme sayılır.
+    donem: typeof raw.donem === 'number' ? raw.donem : (raw.toplam ?? 0),
+  };
+}
+
+/** Üç yol (sürüm 8 öncesinde yoktur). */
+function yolBirlestir(raw: Partial<YolState> | undefined): YolState {
+  const v = yeniYol();
+  if (!raw || typeof raw !== 'object') return v;
+  return {
+    ...v,
+    ...raw,
+    acik: raw.acik ?? v.acik,
+    agac: raw.agac ?? v.agac,
+    proje: raw.proje ?? v.proje,
+    sonsuz: raw.sonsuz ?? v.sonsuz,
+    final: raw.final ?? v.final,
+    suren: raw.suren ?? null,
+  };
+}
+
+/** Koleksiyon (sürüm 8 öncesinde yoktur). */
+function koleksiyonBirlestir(raw: Partial<KoleksiyonState> | undefined): KoleksiyonState {
+  const v = yeniKoleksiyon();
+  if (!raw || typeof raw !== 'object') return v;
+  return {
+    rozet: raw.rozet ?? v.rozet,
+    son: raw.son ?? v.son,
+    meydan: raw.meydan ?? v.meydan,
+    bekleyen: Array.isArray(raw.bekleyen) ? raw.bekleyen : v.bekleyen,
   };
 }
 
@@ -75,6 +105,8 @@ function hayatBirlestir(raw: Partial<RawHayat> | undefined, bilgi: Decimal, tl: 
     kartlar: raw.kartlar ?? v.kartlar,
     vicdan: typeof raw.vicdan === 'number' ? raw.vicdan : v.vicdan,
     birikim: raw.birikim ?? v.birikim,
+    meydan: raw.meydan ?? null,
+    meydanBozuk: !!raw.meydanBozuk,
   };
 }
 
@@ -148,6 +180,8 @@ export function deserialize(text: string): GameState | null {
       golge: golgeBirlestir(raw.golge),
       vakif: vakifBirlestir(raw.vakif),
       holding: holdingBirlestir(raw.holding),
+      yol: yolBirlestir(raw.yol),
+      koleksiyon: koleksiyonBirlestir(raw.koleksiyon),
     };
   } catch {
     return null;

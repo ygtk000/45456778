@@ -14,6 +14,66 @@ import {
   BIRLESMELER, BIRLESME_ETKI, BIRLESME_GELIR, KURUL_ETKI, KurulKartId, YONETIM_ETKI, YonetimId,
 } from '../data/holding';
 import { HOLDING_ISLETMELERI } from '../data/isletme';
+import { YOLLAR, YOL_AGAC, YolDugumId, YolEtki, YolId } from '../data/yol';
+import { MEYDANLAR, MEYDAN_ODUL, MeydanId, ROZET_ETKI } from '../data/koleksiyon';
+import { CHAPTERS } from '../data/prolog';
+
+/* ---------------------------------------------------------------- Üç yol ve koleksiyon */
+
+export function yolSv(state: GameState, id: YolDugumId): number {
+  return state.yol.agac[id] ?? 0;
+}
+
+/** Nişan ağacındaki bir etki türünün toplamı (oran, stat puanı ya da saniye). */
+export function yolEtkisi(state: GameState, etki: YolEtki): number {
+  let t = 0;
+  for (const d of YOL_AGAC) if (d.etki === etki) t += d.deger * yolSv(state, d.id);
+  return t;
+}
+
+/** Yolun seviyesi: bitmiş projeler + sonsuz projeler. */
+export function yolSeviyesi(state: GameState, yol: YolId): number {
+  return (state.yol.proje[yol] ?? 0) + (state.yol.sonsuz[yol] ?? 0);
+}
+
+/** Seçili yolun pasifi. */
+export function yolPasifi(state: GameState): { bilgi: number; tl: number } {
+  const y = state.yol.secili;
+  if (!y) return { bilgi: 1, tl: 1 };
+  const d = YOLLAR.find((x) => x.id === y)!;
+  const sv = yolSeviyesi(state, y);
+  return { bilgi: 1 + d.pasif.bilgi * sv, tl: 1 + d.pasif.tl * sv };
+}
+
+export function rozetSayisi(state: GameState): number {
+  return Object.keys(state.koleksiyon.rozet).length;
+}
+
+export function meydanTamam(state: GameState, id: MeydanId): boolean {
+  return !!state.koleksiyon.meydan[id];
+}
+
+/** Bu hayatın süren (bozulmamış) meydan okuması. */
+export function aktifMeydan(state: GameState): MeydanId | null {
+  return state.hayat.meydan && !state.hayat.meydanBozuk ? state.hayat.meydan : null;
+}
+
+/** Rozetler, tamamlanan meydanlar ve Nişan ağacı: kalıcı Bilgi çarpanı. Süren meydanın kuralı da burada. */
+export function koleksiyonBilgiCarpani(state: GameState): number {
+  let c = (1 + ROZET_ETKI * rozetSayisi(state)) * (1 + yolEtkisi(state, 'bilgi')) * yolPasifi(state).bilgi;
+  if (meydanTamam(state, 'temiz-el')) c *= 1 + MEYDAN_ODUL.temizBilgi;
+  if (meydanTamam(state, 'evil')) c *= 1 + MEYDAN_ODUL.evil;
+  const m = aktifMeydan(state);
+  if (m && state.chapter >= CHAPTERS.length) c *= MEYDANLAR.find((x) => x.id === m)!.bilgi;
+  return c;
+}
+
+export function koleksiyonTlCarpani(state: GameState): number {
+  let c = (1 + ROZET_ETKI * rozetSayisi(state)) * (1 + yolEtkisi(state, 'tl')) * yolPasifi(state).tl;
+  if (meydanTamam(state, 'sadece-isletme')) c *= 1 + MEYDAN_ODUL.isletmeTl;
+  if (meydanTamam(state, 'evil')) c *= 1 + MEYDAN_ODUL.evil;
+  return c;
+}
 
 /* ---------------------------------------------------------------- Vakıf ve holding */
 
@@ -45,7 +105,8 @@ export function katmanBilgiCarpani(state: GameState): number {
     emekliCarpani(state) *
     (1 + MEZUN_ETKI.muhendislik * mezunSayisi(state, 'muhendislik')) *
     (1 + YONETIM_ETKI.akademi * yonetimSv(state, 'akademi')) *
-    (kurulEtkisi(state, 'arge-butcesi') ? KURUL_ETKI.argeBilgi : 1)
+    (kurulEtkisi(state, 'arge-butcesi') ? KURUL_ETKI.argeBilgi : 1) *
+    koleksiyonBilgiCarpani(state)
   );
 }
 
@@ -68,7 +129,7 @@ export function katmanTlCarpani(state: GameState, yer: Mekan): number {
   if (kurulEtkisi(state, 'temettu')) c *= KURUL_ETKI.temettuTl;
   if (kurulEtkisi(state, 'kucultme')) c *= KURUL_ETKI.kucultmeTl;
   if (kurulEtkisi(state, 'yeni-pazar') && (HOLDING_ISLETMELERI as Mekan[]).includes(yer)) c *= KURUL_ETKI.yeniPazar;
-  return c;
+  return c * koleksiyonTlCarpani(state);
 }
 
 /** Birleşmenin özel etkisinin büyüklüğü (birleşme yoksa 0). */
@@ -111,7 +172,7 @@ export function prologCarpani(state: GameState): number {
 }
 
 export function cevrimdisiLimit(state: GameState): number {
-  return BASE_OFFLINE_CAP_SECONDS + AGAC_ETKI.uzunNobet * agacSv(state, 'uzun-nobet');
+  return BASE_OFFLINE_CAP_SECONDS + AGAC_ETKI.uzunNobet * agacSv(state, 'uzun-nobet') + yolEtkisi(state, 'cevrimdisi');
 }
 
 export function argeCarpani(state: GameState): number {

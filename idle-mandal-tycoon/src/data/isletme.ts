@@ -421,9 +421,11 @@ export interface Pencere {
 }
 
 export interface MinigameDef {
-  id: 'evrak' | 'servis' | 'bagis' | 'pazarlik';
-  /** Katman şartı: vakıf ya da holding kurulmuş olmalı. */
-  katman?: 'vakif' | 'holding';
+  id: 'evrak' | 'servis' | 'bagis' | 'pazarlik' | 'zirve' | 'hakem' | 'gece';
+  /** Katman şartı: vakıf ya da holding kurulmuş olmalı; yol oyunlarında o yol seçili olmalı. */
+  katman?: 'vakif' | 'holding' | 'yol';
+  /** Yol oyunlarında hangi yolun oyunu olduğu. */
+  yol?: 'uluslararasi' | 'bilim' | 'golge';
   ad: string;
   mekan: Mekan;
   aciklama: string;
@@ -485,6 +487,51 @@ export const MINIGAMES: MinigameDef[] = [
     pencereler: [
       { ad: 'Sabah toplantısı', bas: dk(10), bit: dk(12) },
       { ad: 'Öğleden sonra toplantısı', bas: dk(15), bit: dk(17) },
+    ],
+    bekleme: 45 * 60,
+    sure: 40,
+    odulSaniye: 60,
+  },
+  {
+    id: 'zirve',
+    ad: 'Rektörler zirvesi',
+    mekan: 'rektorluk',
+    katman: 'yol',
+    yol: 'uluslararasi',
+    aciklama: 'Yabancı rektörler sırayla masada. Her birinin ne istediğini anla, doğru anlaşmayı imzala.',
+    pencereler: [
+      { ad: 'Sabah oturumu', bas: dk(10), bit: dk(12) },
+      { ad: 'Öğleden sonra oturumu', bas: dk(15), bit: dk(17) },
+    ],
+    bekleme: 45 * 60,
+    sure: 30,
+    odulSaniye: 40,
+  },
+  {
+    id: 'hakem',
+    ad: 'Hakem masası',
+    mekan: 'rektorluk',
+    katman: 'yol',
+    yol: 'bilim',
+    aciklama: 'Makaleler yığıldı. Kusurlu olanı reddet, sağlam olanı kabul et. Bilim Devleti hakemine güvenir.',
+    pencereler: [
+      { ad: 'Sabah kahvesi', bas: dk(7), bit: dk(9) },
+      { ad: 'Gece okuması', bas: dk(20), bit: dk(24) },
+    ],
+    bekleme: 45 * 60,
+    sure: 30,
+    odulSaniye: 40,
+  },
+  {
+    id: 'gece',
+    ad: 'Gece vardiyası',
+    mekan: 'rektorluk',
+    katman: 'yol',
+    yol: 'golge',
+    aciklama: 'Kasalar bodruma taşınacak. Her kasa göze batmayı artırır; doymadan "Kapat" de, yoksa o parti gider.',
+    pencereler: [
+      { ad: 'Gece yarısı', bas: dk(0), bit: dk(4) },
+      { ad: 'Akşam karanlığı', bas: dk(22), bit: dk(24) },
     ],
     bekleme: 45 * 60,
     sure: 40,

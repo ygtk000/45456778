@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { EVRAK_SAHTE, EVRAK_TEMIZ, MINIGAMES, MinigameDef } from '../data/isletme';
 import { BAGISCILAR, PROJELER } from '../data/vakif';
 import { PAZARLIK, TEMSILCILER } from '../data/holding';
+import { GECE, GECE_FISILTI, HAKEM_KONULAR, HAKEM_KUSURLU, HAKEM_TEMIZ, ZIRVE_ANLASMALAR, ZIRVE_REKTORLERI } from '../data/yol';
 import { puanDegeri, seriPuani } from '../engine/minigame';
 import { tarif } from '../engine/kantin';
 import type { GameState } from '../engine/state';
@@ -54,7 +55,7 @@ export function Minigame({ id, state, onBitir }: Props) {
     setGeri({ n: (geri?.n ?? 0) + 1, ok });
   };
 
-  const birim = id === 'bagis' ? 'Fon' : id === 'pazarlik' || def.mekan !== 'rektorluk' ? 'TL' : 'Bilgi';
+  const birim = id === 'bagis' ? 'Fon' : id === 'gece' ? 'kara TL' : id === 'pazarlik' || def.mekan !== 'rektorluk' ? 'TL' : 'Bilgi';
   const odul = puan * deger.current;
 
   return (
@@ -89,6 +90,12 @@ export function Minigame({ id, state, onBitir }: Props) {
           <Bagis onHamle={hamle} />
         ) : id === 'pazarlik' ? (
           <Pazarlik onHamle={hamle} />
+        ) : id === 'zirve' ? (
+          <Zirve onHamle={hamle} />
+        ) : id === 'hakem' ? (
+          <Hakem onHamle={hamle} />
+        ) : id === 'gece' ? (
+          <Gece onHamle={hamle} />
         ) : (
           <Servis state={state} onHamle={hamle} seri={seri} />
         )}
@@ -278,6 +285,133 @@ function Pazarlik({ onHamle }: { onHamle: (ok: boolean, deger?: number) => void 
         </button>
         <button class="oyun-dugme imzala" onClick={anlas}>
           Anlaş
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- Rektörler zirvesi */
+
+function Zirve({ onHamle }: { onHamle: (ok: boolean) => void }) {
+  const [n, setN] = useState(0);
+  const [r, setR] = useState(() => rastgele(ZIRVE_REKTORLERI));
+  const sec = (a: string) => {
+    onHamle(a === r.anlasma);
+    let y = rastgele(ZIRVE_REKTORLERI);
+    while (y === r) y = rastgele(ZIRVE_REKTORLERI);
+    setR(y);
+    setN((x) => x + 1);
+  };
+  return (
+    <div class="bagis-alan zirve-alan">
+      <article key={n} class="bagisci zirve-rektor">
+        <span class="bagisci-ad">{r.ad}</span>
+        <p>{r.metin}</p>
+      </article>
+      <div class="menu-dugmeler">
+        {ZIRVE_ANLASMALAR.map((a) => (
+          <button key={a.id} class="oyun-dugme menu-secim" onClick={() => sec(a.id)}>
+            {a.ad}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- Hakem masası */
+
+interface Makale {
+  n: number;
+  konu: string;
+  satirlar: string[];
+  kusurlu: boolean;
+}
+
+function yeniMakale(n: number): Makale {
+  const havuz = [...HAKEM_TEMIZ].sort(() => Math.random() - 0.5);
+  const satirlar = havuz.slice(0, 3);
+  const kusurlu = Math.random() < 0.45;
+  if (kusurlu) satirlar[Math.floor(Math.random() * satirlar.length)] = rastgele(HAKEM_KUSURLU);
+  return { n, konu: rastgele(HAKEM_KONULAR), satirlar, kusurlu };
+}
+
+function Hakem({ onHamle }: { onHamle: (ok: boolean) => void }) {
+  const [m, setM] = useState(() => yeniMakale(0));
+  const karar = (kabul: boolean) => {
+    onHamle(kabul !== m.kusurlu);
+    setM(yeniMakale(m.n + 1));
+  };
+  return (
+    <div class="evrak-alan">
+      <article key={m.n} class="belge makale">
+        <header>BİLİM DEVLETİ · HAKEM DEĞERLENDİRMESİ</header>
+        <h3>{m.konu}</h3>
+        {m.satirlar.map((s) => (
+          <p key={s}>{s}</p>
+        ))}
+      </article>
+      <div class="oyun-dugmeler">
+        <button class="oyun-dugme reddet" onClick={() => karar(false)}>
+          Ret
+        </button>
+        <button class="oyun-dugme imzala" onClick={() => karar(true)}>
+          Kabul
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- Gece vardiyası */
+
+function Gece({ onHamle }: { onHamle: (ok: boolean, deger?: number) => void }) {
+  const yeni = (n: number) => ({ n, kasa: 0, toplam: 0, risk: 0, fisilti: rastgele(GECE_FISILTI) });
+  const [m, setM] = useState(() => yeni(0));
+  const [yakalandi, setYakalandi] = useState(false);
+  const arada = (a: number[]) => a[0] + Math.random() * (a[1] - a[0]);
+  const tasi = () => {
+    if (yakalandi) return;
+    const risk = m.risk + arada(GECE.risk);
+    if (risk >= GECE.esik) {
+      onHamle(false);
+      setYakalandi(true);
+      window.setTimeout(() => {
+        setYakalandi(false);
+        setM(yeni(m.n + 1));
+      }, 700);
+      return;
+    }
+    setM({ ...m, kasa: m.kasa + 1, toplam: m.toplam + arada(GECE.kasa), risk, fisilti: rastgele(GECE_FISILTI) });
+  };
+  const kapat = () => {
+    if (yakalandi || m.kasa === 0) return;
+    onHamle(true, m.toplam);
+    setM(yeni(m.n + 1));
+  };
+  return (
+    <div class="pazarlik-alan gece-alan">
+      <article key={m.n} class={`temsilci gece-kart ${yakalandi ? 'kalkti' : ''}`}>
+        <span class="bagisci-ad">Bodrum kat, kasa dairesi</span>
+        <p>{yakalandi ? 'Bekçi feneri yüzüne tuttu. Bu parti gitti.' : m.kasa ? m.fisilti : 'Koridor sessiz. İlk kasayı taşı.'}</p>
+        <div class="teklif">
+          <small>Taşınan</small>
+          <strong>
+            {m.kasa} kasa · ×{m.toplam.toFixed(1).replace('.', ',')}
+          </strong>
+        </div>
+        <div class="sabir gece-risk">
+          <div style={{ width: `${Math.min(1, m.risk / GECE.esik) * 100}%` }} />
+        </div>
+        <small class="sabir-yazi">Göze batma</small>
+      </article>
+      <div class="oyun-dugmeler">
+        <button class="oyun-dugme reddet" onClick={tasi}>
+          Taşı
+        </button>
+        <button class="oyun-dugme imzala" disabled={m.kasa === 0} onClick={kapat}>
+          Kapat
         </button>
       </div>
     </div>

@@ -22,12 +22,13 @@ import { doluluk } from '../engine/yurt';
 import { kalite } from '../engine/seramik';
 import { firlatmaEngeli, pencere } from '../engine/uzay';
 import { sceneActions } from './Sahne';
+import { projeEngeli, yolEngeli } from '../engine/yol';
 
 /** Alttan açılan paneller: masadaki nesneler, oyunun menüleri ve işletme panelleri. */
 export type PanelAdi =
   | 'inbox' | 'telefon' | 'takvim' | 'gelisim' | 'yol'
   | 'portfoy' | 'oyun' | 'miras' | 'tuccar' | 'mutfak' | 'menu' | 'sube' | 'harita' | 'arsa-arge' | 'tarla' | 'hayvan' | 'silo' | 'ciftlik-arge'
-  | 'vakif' | 'holding'
+  | 'vakif' | 'holding' | 'ucyol' | 'koleksiyon'
   | 'yurt-oda' | 'yurt-hizmet' | 'yurt-arge' | 'firin' | 'siparis' | 'seramik-arge' | 'girisim' | 'patent' | 'teknokent-arge'
   | 'hat' | 'firlatma' | 'uzay-arge';
 
@@ -52,6 +53,8 @@ export const PANEL_ADI: Record<PanelAdi, string> = {
   'ciftlik-arge': 'Çiftlik Ar-Ge',
   vakif: 'Vakıf',
   holding: 'Holding',
+  ucyol: 'Üç yol',
+  koleksiyon: 'Koleksiyon',
   'yurt-oda': 'Odalar ve ücret',
   'yurt-hizmet': 'Hizmetler',
   'yurt-arge': 'Yurt Ar-Ge',
@@ -89,7 +92,7 @@ function oyunRozeti(state: GameState, now: number): number {
 /** Miras rozeti: alınabilir ağaç düğümü sayısı, yeni hayat açıksa en az 1. */
 function mirasRozeti(state: GameState): number {
   const n = AGAC.filter((d) => agacAlinabilir(state, d.id)).length;
-  return Math.max(n, yeniHayatAcik(state) ? 1 : 0);
+  return Math.max(n, yeniHayatAcik(state) || yolEngeli(state) === null ? 1 : 0);
 }
 
 function argeRozeti(state: GameState, id: IsletmeId): number {
@@ -131,6 +134,9 @@ export function Kumanda({ state, now, onClick, onFinishChapter, onOpen }: Props)
     if (tanisildi(state)) raf.push({ ad: 'tuccar', ikon: 'tuccar', label: 'Tüccar', n: state.golge.teklifler.length });
     if (state.vakif.sayi > 0) raf.push({ ad: 'vakif', ikon: 'vakif', label: 'Vakıf', n: vakifRozeti(state) });
     if (state.holding.sayi > 0) raf.push({ ad: 'holding', ikon: 'holding', label: 'Holding', n: state.holding.kartlar.length ? 1 : 0 });
+    if (state.yol.sayi > 0) raf.push({ ad: 'ucyol', ikon: 'catal', label: 'Üç yol', n: projeEngeli(state) === null ? 1 : 0 });
+    raf.push({ ad: 'koleksiyon', ikon: 'rozet', label: 'Koleksiyon', n: 0 });
+    raf.push({ ad: 'yol', ikon: 'yol', label: 'Hayat yolu', n: 0 });
   } else {
     raf.push({ ad: 'yol', ikon: 'yol', label: 'Hayat yolu', n: 0 });
     if (state.miras.hayat > 1) raf.push({ ad: 'miras', ikon: 'miras', label: 'Miras', n: mirasRozeti(state) });
@@ -283,7 +289,7 @@ function Satir({ raf, onOpen, children }: { raf: Raf[]; onOpen: (p: PanelAdi) =>
   );
 }
 
-const DAVETKAR = new Set<PanelAdi>(['gelisim', 'oyun', 'miras', 'tuccar', 'holding', 'firlatma']);
+const DAVETKAR = new Set<PanelAdi>(['gelisim', 'oyun', 'miras', 'tuccar', 'holding', 'firlatma', 'ucyol']);
 
 function RafDugme({ ad, ikon, label, n, onOpen }: Raf & { onOpen: (p: PanelAdi) => void }) {
   return (

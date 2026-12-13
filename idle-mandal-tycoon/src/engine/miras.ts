@@ -9,7 +9,9 @@ import {
 } from '../data/miras';
 import { CHAPTERS } from '../data/prolog';
 import { MEZUN_ETKI, MUTEVELLI_ETKI } from '../data/vakif';
-import { agacSv, cevrimdisiLimit, gorevKapasitesi, mezunSayisi, mutevelliSv } from './bonus';
+import { agacSv, cevrimdisiLimit, gorevKapasitesi, meydanTamam, mezunSayisi, mutevelliSv, yolEtkisi } from './bonus';
+import { MEYDAN_ODUL, MeydanId } from '../data/koleksiyon';
+import { meydanAcik, sonuKaydet } from './koleksiyon';
 import { advanceChapter, isChapterComplete, isRector } from './game';
 import { herhangiAcik } from './isletme';
 import { clampStat } from './rektor';
@@ -28,7 +30,7 @@ function parca(x: Decimal, esik: number): number {
 /** Bu hayat şimdi bitse kazanılacak Miras Puanı. */
 export function mirasKazanci(state: GameState): number {
   const ham = parca(state.hayat.bilgi, MP_BILGI_ESIK) + parca(state.hayat.tl, MP_TL_ESIK);
-  return Math.floor(ham * (1 + MUTEVELLI_ETKI.miras * mutevelliSv(state, 'miras')));
+  return Math.floor(ham * (1 + MUTEVELLI_ETKI.miras * mutevelliSv(state, 'miras')) * (1 + yolEtkisi(state, 'mp')));
 }
 
 /** Bir sonraki MP için gereken Bilgi (yalnızca Bilgi tarafı; TL de katkı verir). */
@@ -95,8 +97,9 @@ export function yeniHayalet(state: GameState): Hayalet {
  * Hayatı bitirir: MP ve hayalet eklenir, oyun Eskişehir'den yeniden başlar.
  * Ağaç, hayaletler, görevler, görülmüş sahneler ve kimlik sayaçları kalır.
  */
-export function yeniHayat(state: GameState, now: number): GameState {
-  if (!yeniHayatAcik(state)) return state;
+export function yeniHayat(onceki: GameState, now: number, meydan: MeydanId | null = null): GameState {
+  if (!yeniHayatAcik(onceki)) return onceki;
+  const state = sonuKaydet(onceki);
   const kazanc = mirasKazanci(state);
   const hayalet = yeniHayalet(state);
   const miras = {
@@ -113,6 +116,8 @@ export function yeniHayat(state: GameState, now: number): GameState {
   const base = newGame(now, state.seed);
   const next: GameState = {
     ...base, seenScenes: state.seenScenes, nextUid: state.nextUid, miras, vakif: { ...state.vakif, bagis: 0 }, holding: state.holding,
+    yol: state.yol, koleksiyon: state.koleksiyon,
+    hayat: { ...base.hayat, meydan: meydan && meydanAcik(state) ? meydan : null },
   };
   return {
     ...next,
@@ -123,9 +128,11 @@ export function yeniHayat(state: GameState, now: number): GameState {
 
 export function baslangicStatlari(state: GameState): GameState['stats'] {
   const sosyal = Math.min(MEZUN_ETKI.sosyalTavan, MEZUN_ETKI.sosyal * mezunSayisi(state, 'sosyal'));
+  const akr = yolEtkisi(state, 'stat');
+  const pop = meydanTamam(state, 'populist') ? MEYDAN_ODUL.populistSev : 0;
   return {
-    sevilirlik: clampStat(START_STAT + sosyal + AGAC_ETKI.halkla * agacSv(state, 'halkla')),
-    sayginlik: clampStat(START_STAT + sosyal + AGAC_ETKI.kursu * agacSv(state, 'kursu')),
+    sevilirlik: clampStat(START_STAT + sosyal + akr + pop + AGAC_ETKI.halkla * agacSv(state, 'halkla')),
+    sayginlik: clampStat(START_STAT + sosyal + akr + AGAC_ETKI.kursu * agacSv(state, 'kursu')),
   };
 }
 

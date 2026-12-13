@@ -6,12 +6,13 @@ import {
   KURUL_ETKI, KURUL_KART, KURUL_KARTLARI, KURUL_SURE, KurulKartDef, KurulKartId, YONETIM, YonetimDef, YonetimId,
 } from '../data/holding';
 import type { IsletmeId } from '../data/isletme';
-import { birlesmeVar, kurulEtkisi, yonetimSv } from './bonus';
+import { birlesmeVar, kurulEtkisi, yolEtkisi, yonetimSv } from './bonus';
 import { vicdanEkle } from './golge';
 import { temizGelir } from './gelir';
 import { acikMi, isletmeDef, tlEkle, tlHarca } from './isletme';
 import { mirasKazanci } from './miras';
 import { addNotice, clampStat } from './rektor';
+import { sonuKaydet } from './koleksiyon';
 import { makeRng } from './rng';
 import { GameState, HoldingState, MirasState, yeniVakif } from './state';
 import { emekliyeAyir, fonEkle, katmanSifirla, vakifEngeli, vakifKazanci } from './vakif';
@@ -30,7 +31,7 @@ export function donemVp(state: GameState): number {
 }
 
 export function hisseKazanci(state: GameState): number {
-  return Math.floor(Math.sqrt(HISSE_CARPAN * donemVp(state)));
+  return Math.floor(Math.sqrt(HISSE_CARPAN * donemVp(state)) * (1 + yolEtkisi(state, 'hisse')));
 }
 
 export type HoldingEngeli = 'vakif' | 'puan' | null;
@@ -42,8 +43,9 @@ export function holdingEngeli(state: GameState): HoldingEngeli {
 }
 
 /** Holdingi kurar: vakıf katmanı ve altı sıfırlanır; emekli gücü ve toplamlar kalır; Hisse kazanılır. */
-export function holdingKur(state: GameState, now: number): GameState {
-  if (holdingEngeli(state)) return state;
+export function holdingKur(onceki: GameState, now: number): GameState {
+  if (holdingEngeli(onceki)) return onceki;
+  const state = sonuKaydet(onceki);
   const hisse = hisseKazanci(state);
   const vp = vakifKazanci(state);
   const { emekli } = emekliyeAyir(state, 0);
@@ -64,6 +66,7 @@ export function holdingKur(state: GameState, now: number): GameState {
     sayi: h.sayi + 1,
     hisse: h.hisse + hisse,
     toplam: h.toplam + hisse,
+    donem: h.donem + hisse,
     // İlk holdingde kurul hemen toplanır; sonrakilerde takvimi korunur.
     sonrakiKurul: h.sonrakiKurul || now,
   };
@@ -169,7 +172,7 @@ export function kurulKartSec(state: GameState, id: KurulKartId, now: number): Ga
       break;
     case 'halka-arz':
       s.sayginlik = clampStat(s.sayginlik - KURUL_ETKI.halkaArzStat);
-      next = holdingGuncelle(next, (h) => ({ ...h, hisse: h.hisse + 1, toplam: h.toplam + 1 }));
+      next = holdingGuncelle(next, (h) => ({ ...h, hisse: h.hisse + 1, toplam: h.toplam + 1, donem: h.donem + 1 }));
       break;
     case 'lobi':
       next = { ...next, golge: { ...next.golge, denetim: Math.min(100, next.golge.denetim + KURUL_ETKI.lobiDenetim) } };

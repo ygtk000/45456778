@@ -1,5 +1,5 @@
 import { MINIGAMES, MinigameDef, Pencere, SERI_ARTIS, SERI_TAVAN } from '../data/isletme';
-import { beklemeCarpani, pencereUzatma } from './bonus';
+import { beklemeCarpani, pencereUzatma, yolEtkisi } from './bonus';
 import { earn, isRector, rates } from './game';
 import { acikMi, tlEkle } from './isletme';
 import { BAGIS_OYUN_FON } from '../data/isletme';
@@ -8,6 +8,11 @@ import { temizGelir } from './gelir';
 import { fonEkle } from './vakif';
 import type { GameState } from './state';
 import { gunDakikasi } from './zaman';
+
+/** Yol oyunlarının ödül çarpanı (Zirve hazırlığı, Hakem ağı, Gece mesaisi). */
+export function yolOyunCarpani(state: GameState): number {
+  return 1 + yolEtkisi(state, 'oyun');
+}
 
 export function minigame(id: MinigameDef['id']): MinigameDef {
   return MINIGAMES.find((m) => m.id === id)!;
@@ -33,6 +38,7 @@ export type MinigameDurum =
 export function katmanAcik(state: GameState, def: MinigameDef): boolean {
   if (def.katman === 'vakif') return state.vakif.sayi > 0;
   if (def.katman === 'holding') return state.holding.sayi > 0;
+  if (def.katman === 'yol') return state.yol.secili === def.yol;
   return true;
 }
 
@@ -97,6 +103,8 @@ export function seriPuani(seri: number): number {
 export function puanDegeri(state: GameState, id: MinigameDef['id'], now: number): number {
   const def = minigame(id);
   if (id === 'bagis') return BAGIS_OYUN_FON;
+  if (id === 'gece') return Math.max(1, temizGelir(state, now)) * def.odulSaniye * yolOyunCarpani(state);
+  if (def.katman === 'yol') return rates(state).perSecond.toNumber() * def.odulSaniye * yolOyunCarpani(state);
   if (id === 'pazarlik') return Math.max(1, temizGelir(state, now)) * def.odulSaniye;
   if (def.mekan === 'rektorluk') return rates(state).perSecond.toNumber() * def.odulSaniye;
   return Math.max(1, kantinKarSaniye(state, now)) * def.odulSaniye;
@@ -113,6 +121,14 @@ export function minigameBitir(state: GameState, id: MinigameDef['id'], puan: num
   if (id === 'pazarlik') {
     const odul = puanDegeri(state, id, now) * puan;
     return { state: tlEkle(state, odul), odul };
+  }
+  if (id === 'gece') {
+    const odul = puanDegeri(state, id, now) * puan;
+    return { state: { ...state, golge: { ...state.golge, kara: state.golge.kara + odul } }, odul };
+  }
+  if (def.katman === 'yol') {
+    const odul = rates(state).perSecond.mul(def.odulSaniye * puan * yolOyunCarpani(state));
+    return { state: earn(state, odul), odul: odul.toNumber() };
   }
   if (def.mekan === 'rektorluk') {
     const odul = rates(state).perSecond.mul(def.odulSaniye * puan);

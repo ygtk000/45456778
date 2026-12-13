@@ -48,6 +48,12 @@ import { holdingKur, kurulKartSec, satinAlmaBildirimi } from './engine/holding';
 import { VAKIF_HIKAYESI } from './data/vakif';
 import { HOLDING_HIKAYESI } from './data/holding';
 import { isletmeGeliri } from './engine/gelir';
+import { yolDef, yolKur } from './engine/yol';
+import { YOL_GIRIS, YolId } from './data/yol';
+import { koleksiyonSahnesi, sahneGosterildi } from './engine/koleksiyon';
+import type { MeydanId } from './data/koleksiyon';
+import { CHAPTERS } from './data/prolog';
+import { Koleksiyon, UcYol } from './ui/UcYol';
 
 interface Scene {
   key: string;
@@ -147,6 +153,18 @@ export function App() {
     setKurulAcik(true);
   }, [golgeMesgul, state.holding.kartlar.length, state.chapter]);
 
+  // Kuyruktaki sahneler (dönüm noktaları, yol projeleri, finaller, hikâye sonları) sırayla gösterilir.
+  const bekleyen = state.koleksiyon.bekleyen[0];
+  useEffect(() => {
+    if (!bekleyen || golgeMesgul || kurulAcik || panel) return;
+    const sahne = koleksiyonSahnesi(bekleyen);
+    if (!sahne) {
+      setState((s) => sahneGosterildi(s, bekleyen));
+      return;
+    }
+    setScene({ key: bekleyen, ...sahne, after: (s) => sahneGosterildi(s, bekleyen) });
+  }, [bekleyen, golgeMesgul, kurulAcik, panel]);
+
   const closeScene = () => {
     if (!scene) return;
     const { key, after } = scene;
@@ -168,9 +186,9 @@ export function App() {
     setScene({ key: `${chapter.id}:outro`, title: chapter.title, pages: chapter.outro, after: (s) => kartSec(s, tur) });
   };
 
-  const hayatiTamamla = () => {
+  const hayatiTamamla = (meydan: MeydanId | null) => {
     const n = state.miras.hayat + 1;
-    setState((s) => yeniHayat(s, Date.now()));
+    setState((s) => yeniHayat(s, Date.now(), meydan));
     setPanel(null);
     setScene({ key: `hayat:${n}`, title: `${roma(n)}. hayat`, pages: YENI_HAYAT_HIKAYESI });
   };
@@ -185,6 +203,21 @@ export function App() {
     setState((s) => holdingKur(s, Date.now()));
     setPanel(null);
     setScene({ key: `holding:${state.holding.sayi + 1}`, title: 'Holding', pages: HOLDING_HIKAYESI });
+  };
+
+  const yoluKur = (id: YolId) => {
+    setState((s) => yolKur(s, id, Date.now()));
+    setPanel(null);
+    setScene({ key: `yol:${state.yol.sayi + 1}`, title: yolDef(id).ad, pages: YOL_GIRIS[id] });
+  };
+
+  /** Koleksiyondaki bir anıyı ya da hikâye sonunu yeniden okur. */
+  const aniOku = (key: string) => {
+    const c = CHAPTERS.find((x) => `${x.id}:intro` === key);
+    const sahne = c ? { title: c.title, pages: c.intro } : koleksiyonSahnesi(key);
+    if (!sahne) return;
+    setPanel(null);
+    setScene({ key, ...sahne });
   };
 
   const kurulKarari = (id: Parameters<typeof kurulKartSec>[1]) => {
@@ -365,7 +398,9 @@ export function App() {
           {panel === 'gelisim' && <Gelisim state={state} onBuy={setState} />}
           {panel === 'yol' && <Yol state={state} />}
           {panel === 'portfoy' && <Portfoy state={state} now={now} onAc={isletmeyiAc} onGit={mekanaGit} />}
-          {panel === 'miras' && <Miras state={state} onSet={setState} onYeniHayat={hayatiTamamla} onVakif={vakfiKur} onHolding={holdingiKur} />}
+          {panel === 'miras' && <Miras state={state} onSet={setState} onYeniHayat={hayatiTamamla} onVakif={vakfiKur} onHolding={holdingiKur} onYol={yoluKur} />}
+          {panel === 'ucyol' && <UcYol state={state} now={now} onSet={setState} />}
+          {panel === 'koleksiyon' && <Koleksiyon state={state} onOku={aniOku} />}
           {panel === 'vakif' && <Vakif state={state} now={now} onSet={setState} />}
           {panel === 'holding' && <Holding state={state} now={now} onSet={setState} onAc={isletmeyiAc} onKurul={() => { setPanel(null); setKurulAcik(true); }} />}
           {panel === 'yurt-oda' && <YurtOdalar state={state} now={now} onSet={setState} />}

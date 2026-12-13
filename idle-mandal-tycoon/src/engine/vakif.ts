@@ -8,12 +8,13 @@ import {
   VAKIF_BAGIS_TABAN, VAKIF_BILDIRIM, VAKIF_ESIK, VP_BOLEN,
 } from '../data/vakif';
 import { YONETIM_ETKI } from '../data/holding';
-import { cevrimdisiLimit, mutevelliSv, yonetimSv } from './bonus';
+import { cevrimdisiLimit, mutevelliSv, yolEtkisi, yonetimSv } from './bonus';
 import { isRector } from './game';
 import { temizGelir } from './gelir';
 import { herhangiAcik, tlHarca } from './isletme';
 import { baslangicStatlari, mirasKazanci, yeniHayalet } from './miras';
 import { addNotice } from './rektor';
+import { sonuKaydet } from './koleksiyon';
 import { makeRng } from './rng';
 import { Bursiyer, GameState, Hayalet, MirasState, VakifState, newGame } from './state';
 
@@ -31,7 +32,7 @@ export function donemMp(state: GameState): number {
 }
 
 export function vpCarpani(state: GameState): number {
-  return 1 + YONETIM_ETKI.vakif * yonetimSv(state, 'vakif');
+  return (1 + YONETIM_ETKI.vakif * yonetimSv(state, 'vakif')) * (1 + yolEtkisi(state, 'vp'));
 }
 
 /** Şimdi vakıf kurulsa kazanılacak VP. */
@@ -59,13 +60,16 @@ export function emekliyeAyir(state: GameState, hafiza: number): { emekli: number
 /** Hayat ve Miras katmanını sıfırlar (görülmüş sahneler, toplamlar ve üst katmanlar kalır). */
 export function katmanSifirla(state: GameState, now: number, miras: MirasState, vakif: VakifState, holding = state.holding): GameState {
   const base = newGame(now, state.seed);
-  const next: GameState = { ...base, seenScenes: state.seenScenes, nextUid: state.nextUid, miras, vakif, holding };
+  const next: GameState = {
+    ...base, seenScenes: state.seenScenes, nextUid: state.nextUid, miras, vakif, holding, yol: state.yol, koleksiyon: state.koleksiyon,
+  };
   return { ...next, stats: baslangicStatlari(next), offlineCapSeconds: cevrimdisiLimit(next) };
 }
 
 /** Vakfı kurar: MP, ağaç ve hayaletler sıfırlanır; hayaletler emekli olur; VP kazanılır. */
-export function vakifKur(state: GameState, now: number): GameState {
-  if (vakifEngeli(state)) return state;
+export function vakifKur(onceki: GameState, now: number): GameState {
+  if (vakifEngeli(onceki)) return onceki;
+  const state = sonuKaydet(onceki);
   const vp = vakifKazanci(state);
   const mp = mirasKazanci(state);
   const { emekli, kalan } = emekliyeAyir(state, mutevelliSv(state, 'hafiza'));
