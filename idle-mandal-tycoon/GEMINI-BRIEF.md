@@ -153,6 +153,69 @@ Tıklamada ayrı eylem pozu yok; Hasan zıplar ve kıvılcım çıkar. Yükseltm
 
 Rektörlük görsellerinin çizildiği **aynı sohbette** devam et. Önce aşağıdaki **Prolog kuralları** mesajını gönder, "Ready" gelince evreleri sırayla iste. Çocuk ve genç evrelerde o evrenin `chibi-N` görselini mesajla birlikte yeniden yükle.
 
+### Hepsi tek mesajda
+
+Gemini bir cevapta güvenilir şekilde yalnızca bir görsel çizer. Bu yüzden bütün kurallar ve 16 istek tek mesajda gider, Gemini sırayla her cevapta bir görsel çizer, sen yalnızca "next" yazarsın. Mesajla birlikte şu sırayla 9 görsel yükle: `R-ODA`, sonra `chibi-0-eskisehir` … `chibi-7-tubitak`.
+
+```
+I attached 9 reference images, in this order:
+- Image 1: the rector room (R-ODA) you drew. It is the style reference for every ROOM image.
+- Images 2 to 9: chibi references of Hasan for chapters 0 to 7, in order (image 2 = chibi-0-eskisehir, image 3 = chibi-1-lise, image 4 = chibi-2-odtu, image 5 = chibi-3-newcastle, image 6 = chibi-4-docentlik, image 7 = chibi-5-sabanci, image 8 = chibi-6-yok, image 9 = chibi-7-tubitak). Use the matching one for each -HASAN image.
+
+New rules for the next 16 images (the earlier chapters of Hasan's life, codes 0- to 7-). Each chapter has only TWO images.
+
+A) CHARACTER images (codes ending in -HASAN): same rules as the rector character images. Square 1:1, flat magenta #FF00FF background, only Hasan, centered, body continuing past the bottom edge. Top of the head at 6% of the image height (child: 16%, teenager: 10%), chin at about 42%, shoulders at about 50%. Everything below 62% will be hidden behind a desk, so keep both hands and anything he holds between 15% and 60% of the image height. One cheerful idle pose that reads well at small size.
+
+B) ROOM images (codes ending in -ODA): a complete background scene, NOT on magenta. Portrait 9:16. Same chibi painterly style, thick outlines, camera and lighting as the rector room image (R-ODA) you drew. Straight front view of the room's back wall with the floor in front, and a desk standing in the room facing the viewer, with NO person.
+   - The desk is centered and spans from 3% to 97% of the image width.
+   - The back edge of the desk top is a perfectly straight horizontal line at exactly 70% of the image height. Nothing may stick up from the desk's back edge in the middle of the desk.
+   - The front edge of the desk top is at 76%. The front panel of the desk goes down to 94%, with floor visible below and at the sides.
+   - The desk top between 30% and 70% of the image width stays EMPTY (the character's hands go there). Put the desk objects I list only on the left end (3–28%) and the right end (72–97%) of the desk top, standing on it, nicely sized and clearly separated so a player can tap each one.
+   - The wall area between 25% and 75% of the width and 30% and 70% of the height stays calm and simple (a character will stand in front of it). Put windows, shelves, posters and decorations at the sides and the upper part of the wall.
+   - Warm, inviting, detailed, full of period details. No people, no text, no letters, no logos, no readable writing anywhere.
+
+HOW TO WORK
+- Below are all 16 image requests. Generate them ONE AT A TIME, in the order listed, exactly one image per reply.
+- Start each reply with the code of the image (for example "0-HASAN"), then the image. No other text.
+- After each image, stop and wait. When I write "next", generate the next one in the list. If I write "redo" with a comment, redraw the last image with that change and then wait again.
+- Never combine several images into one picture, never make a collage or a grid.
+- Start now with the first one: 0-HASAN.
+
+THE 16 IMAGES
+
+1. 0-HASAN: Hasan as an 8-year-old boy in 1960s Eskişehir, matching reference image 2 (chibi-0-eskisehir): no mustache, no glasses, chubby cheeks, messy dark-brown curly hair, orange t-shirt. Top of the head at 16%. Pose: both forearms resting forward as if leaning on a table at 60% height, holding a yellow pencil up in his right hand, curious excited grin.
+
+2. 0-ODA: A cozy 1960s Turkish family home kitchen in Eskişehir. Back wall with pale green painted plaster and a lower band of white tiles, a small window with lace curtains on the left showing red-tiled rooftops, a wooden shelf with copper pots and a small samovar-style teapot on the right, an old round wall clock high on the wall, a woven rug on the wooden floor. The desk: a small wooden kitchen table covered with a white lace tablecloth hanging over the front edge. On the left end of the table: a Turkish tulip tea glass on a small saucer and an old 1960s wooden table radio with a fabric speaker grille and two knobs. On the right end: a small pile of colorful glass marbles. Follow the ROOM rules exactly.
+
+3. 1-HASAN: Hasan as a 17-year-old high school student in 1970s Turkey, matching reference image 3 (chibi-1-lise): no mustache, no glasses, thick dark-brown curly hair, navy blue school blazer with a small badge, white shirt, thin red tie. Top of the head at 10%. Pose: a pencil tucked behind his ear, hands clasped in front of him at 56% height, determined frown, slightly tired eyes.
+
+4. 1-ODA: A 1970s Turkish high school classroom. Back wall painted cream above and light green below, a big dark-green chalkboard high on the wall with chalk formulas and geometric drawings (no readable letters or numbers, only shapes and squiggles), a tall window with green frames on the left letting in sunlight, a world map and a bookshelf on the right, a pair of student desks partly visible at the sides, wooden floor. The desk: an old wooden school desk with a slanted top, carved initials and scratches, metal legs. On the left end of the desk: a red twin-bell alarm clock and a zippered fabric pencil case with pencils sticking out. On the right end: a multiple-choice optical answer sheet lying on the desk with filled bubbles. Follow the ROOM rules exactly.
+
+5. 2-HASAN: Hasan as a 21-year-old metallurgical engineering student at METU (ODTÜ), late 1970s, matching reference image 4 (chibi-2-odtu): thin young dark mustache, no glasses, thick dark-brown curly hair, brown hoodie. Top of the head at 6%. Pose: holding long steel tongs with a small glowing orange-hot metal sample at chest height, looking at it with a proud smile.
+
+6. 2-ODA: A late-1970s university metallurgy laboratory. Grey-blue tiled back wall, a big industrial furnace with a glowing orange door on the left side, metal shelves with glass flasks, ingots and sample boxes on the right, a periodic-table-style poster made only of colored squares (no letters), tall factory-style windows high on the wall, grey concrete floor. The desk: a sturdy laboratory bench with a brushed steel top and grey metal cabinet doors on the front. On the left end of the bench: a classic black and white laboratory microscope. On the right end: a small ceramic crucible glowing orange-hot inside and a metal tray holding four small metal and ceramic samples. Follow the ROOM rules exactly.
+
+7. 3-HASAN: Hasan as a 27-year-old PhD student at Newcastle University, England, 1980s, matching reference image 5 (chibi-3-newcastle): full dark mustache, dark-brown curly hair, rectangular dark-framed glasses for the first time, white lab coat over a grey cable-knit sweater, a striped university scarf, clear safety goggles pushed up on his forehead. Top of the head at 6%. Pose: holding a small ceramic sample up to the light at eye level, studying it closely, focused and slightly sleepy.
+
+8. 3-ODA: A 1980s British university postgraduate office in Newcastle. Red brick back wall, a tall sash window on the left with grey rainy sky and a glimpse of old stone buildings and a bridge, a crowded bookshelf with folders and a cork board with pinned papers and photos (no readable text) on the right, a radiator under the window, worn green carpet. The desk: a 1980s light oak office desk with a drawer unit on the right. On the left end of the desk: a big mug of milky English tea and an old beige 1980s desktop computer with a boxy monitor showing green lines (not readable). On the right end: a few small white and grey ceramic samples on a little tray. Follow the ROOM rules exactly.
+
+9. 4-HASAN: Hasan as a 35-year-old associate professor in Turkey, matching reference image 6 (chibi-4-docentlik): full dark mustache, dark curly hair with a few grey strands, rectangular dark-framed glasses, grey tweed blazer with elbow patches, light blue shirt, blue tie. Top of the head at 6%. Pose: holding a wooden pointer stick up to his right as if lecturing, a piece of white chalk in his left hand, confident smile.
+
+10. 4-ODA: A 1990s Turkish university lecture hall seen from the students' side, looking at the front. Wood-panelled back wall, a long green chalkboard high on the wall with diagrams of crystal lattices and arrows (no readable letters or numbers), a pull-down white projection screen rolled up above it, tall windows with beige blinds on the left, a framed portrait-shaped plain frame and a notice board on the right, the first row of wooden lecture seats visible at the very bottom corners. The desk: a plain wooden teacher's desk with a modesty panel on the front. On the left end of the desk: an old grey overhead projector. On the right end: a small open box of white chalk sticks and a stack of exam papers with a red pen on top and red tick marks (no readable text). Follow the ROOM rules exactly.
+
+11. 5-HASAN: Hasan as a 45-year-old vice-rector at Sabancı University, matching reference image 7 (chibi-5-sabanci): dark mustache with some grey, curly hair turning grey at the sides, rectangular dark-framed glasses, dark blue suit, white shirt, red tie. Top of the head at 6%. Pose: raising his left wrist at chest height to check his wristwatch, a leather folder tucked under his right arm, busy but cheerful.
+
+12. 5-ODA: A bright modern 2000s university executive office. A big floor-to-ceiling glass wall behind with a view of a green hilly campus with modern white buildings and a blue sky, light grey wall sections at the sides, a white bookshelf with binders and a small trophy on the left, a tall green plant and a framed abstract art print on the right, light wooden floor. The desk: a modern light oak office desk with clean lines and a white front panel. On the left end of the desk: an open silver laptop with a soft glowing screen (no text) and a grey office desk phone with a coiled cord. On the right end: a small green potted plant in a white pot. Follow the ROOM rules exactly.
+
+13. 6-HASAN: Hasan as a 50-year-old senior official at the Turkish Council of Higher Education (YÖK), matching reference image 8 (chibi-6-yok): mustache mostly grey, curly hair mostly grey, rectangular dark-framed glasses sitting low on his nose, charcoal grey suit, white shirt, blue tie. Top of the head at 6%. Pose: reading a thick regulation book held open in both hands at chest height, looking over his glasses, serious with a hint of a smile.
+
+14. 6-ODA: A formal Turkish state office in Ankara in the 2000s. Dark wood-panelled back wall, heavy burgundy velvet curtains on both sides with gold tassels, a tall Turkish flag on a pole standing in the back left corner, a glass-fronted cabinet full of thick law books on the right, an empty ornate gold frame high in the center of the wall (leave it blank), a dark red patterned carpet. The desk: a large formal government desk in dark walnut with a leather inlay border on the top edge and heavy carved front panels. On the left end of the desk: a small Turkish flag on a chrome desk stand and a Turkish tulip tea glass on a saucer. On the right end: a red ink pad with a wooden rubber stamp next to it. Follow the ROOM rules exactly.
+
+15. 7-HASAN: Hasan as a 55-year-old president of TÜBİTAK, matching reference image 9 (chibi-7-tubitak): grey mustache, salt-and-pepper curly hair, rectangular dark-framed glasses, dark purple-grey suit, white shirt, red tie, a lanyard badge (no readable text). Top of the head at 6%. Pose: holding a small white and red model rocket at shoulder height in his right hand, left hand on his hip, beaming with pride.
+
+16. 7-ODA: A sleek 2010s science agency president's office in Ankara. Dark blue-grey back wall with glowing thin light strips, a large wall screen on the left showing a colorful world map with glowing connection lines (no text), a big window on the right with an evening Ankara skyline and a tall tower, a display shelf with a model of a satellite dish and a few glass awards, a polished dark floor. The desk: a sleek modern executive desk with a thick glass top on a dark metal frame and a frosted glass front panel. On the left end of the desk: a tablet on a small stand showing colorful graphs (no readable text) and a white coffee cup on a saucer. On the right end: a small model of a satellite with solar panels on a stand. Follow the ROOM rules exactly.
+```
+
 ### Prolog kuralları
 
 ```
