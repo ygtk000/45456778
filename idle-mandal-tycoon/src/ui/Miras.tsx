@@ -20,8 +20,12 @@ import type { GameState, Hayalet } from '../engine/state';
 import { Chibi } from './Chibi';
 import { Ikon } from './Ikon';
 import { tl } from './Isletme';
+import { isletmeGorunur } from '../engine/isletme';
+import { HoldingKurSekmesi, VakifKurSekmesi } from './Katman';
 
-const YER_ADI: Record<Mekan, string> = { rektorluk: 'Rektörlük', kantin: 'Kantin', arsa: 'Arsa', ciftlik: 'Çiftlik' };
+export const YER_ADI: Record<Mekan, string> = {
+  rektorluk: 'Rektörlük', kantin: 'Kantin', arsa: 'Arsa', ciftlik: 'Çiftlik', yurt: 'Yurt', seramik: 'Seramik', teknokent: 'Teknokent', uzay: 'Uzay',
+};
 
 const ROMA = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 export function roma(n: number): string {
@@ -44,15 +48,20 @@ export function HayaletPortre({ h, boyut = 56 }: { h: Pick<Hayalet, 'tip' | 'sev
   );
 }
 
-type Sekme = 'hayat' | 'agac' | 'hayalet';
+type Sekme = 'hayat' | 'agac' | 'hayalet' | 'vakif' | 'holding';
 
-export function Miras({ state, onSet, onYeniHayat }: { state: GameState; onSet: (s: GameState) => void; onYeniHayat: () => void }) {
+export function Miras({ state, onSet, onYeniHayat, onVakif, onHolding }: {
+  state: GameState; onSet: (s: GameState) => void; onYeniHayat: () => void; onVakif: () => void; onHolding: () => void;
+}) {
   const [sekme, setSekme] = useState<Sekme>('hayat');
   const sekmeler: [Sekme, string][] = [
-    ['hayat', 'Yeni hayat'],
+    ['hayat', 'Hayat'],
     ['agac', 'Ağaç'],
-    ['hayalet', `Hayaletler ${state.miras.hayaletler.length}`],
+    ['hayalet', `Hayalet ${state.miras.hayaletler.length}`],
   ];
+  // Üst katmanlar: ikinci hayattan sonra vakıf, ilk vakıftan sonra holding görünür.
+  if (state.miras.hayat > 1 || state.miras.toplam > 0 || state.vakif.sayi > 0 || state.holding.sayi > 0) sekmeler.push(['vakif', 'Vakıf']);
+  if (state.vakif.sayi > 0 || state.holding.sayi > 0) sekmeler.push(['holding', 'Holding']);
   return (
     <>
       <div class="miras-ust">
@@ -81,6 +90,8 @@ export function Miras({ state, onSet, onYeniHayat }: { state: GameState; onSet: 
         {sekme === 'hayat' && <YeniHayatSekmesi state={state} onYeniHayat={onYeniHayat} />}
         {sekme === 'agac' && <AgacSekmesi state={state} onSet={onSet} />}
         {sekme === 'hayalet' && <HayaletSekmesi state={state} onSet={onSet} />}
+        {sekme === 'vakif' && <VakifKurSekmesi state={state} onKur={onVakif} />}
+        {sekme === 'holding' && <HoldingKurSekmesi state={state} onKur={onHolding} />}
       </div>
     </>
   );
@@ -242,7 +253,7 @@ function HayaletSekmesi({ state, onSet }: { state: GameState; onSet: (s: GameSta
                   10^{Math.floor(h.bilgiLog)} Bilgi · 10^{Math.floor(h.tlLog)} TL
                 </small>
                 <div class="gorev-secim" role="group" aria-label="Görev yeri">
-                  {GOREV_YERLERI.map((y) => {
+                  {GOREV_YERLERI.filter((y) => y === 'rektorluk' || isletmeGorunur(state, y)).map((y) => {
                     const secili = yer === y;
                     const dolu = !secili && state.miras.gorev[y] !== undefined;
                     const sigmaz = !secili && !yer && !dolu && gorevde >= kap;
@@ -304,6 +315,10 @@ const IS_YAZISI: Record<Mekan, (hiz: string) => string> = {
   kantin: (h) => `${h} servis/sn`,
   arsa: () => 'kirayı toplar',
   ciftlik: () => 'hasadı kaldırır',
+  yurt: (h) => `${h} oda turu/sn`,
+  seramik: (h) => `${h} fırın yükü/sn`,
+  teknokent: (h) => `${h} mentorluk/sn`,
+  uzay: () => 'montaj ve fırlatma',
 };
 
 export function HayaletIzi({ state, mekan, onClick }: { state: GameState; mekan: Mekan; onClick: () => void }) {

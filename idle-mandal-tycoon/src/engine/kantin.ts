@@ -3,7 +3,7 @@ import {
   MENU_EN_FAZLA, MENU_TABAN, MUSTERI_TABAN, SUBE_BEDEL, SUBE_BUYUME, TARIFLER, TEDARIK_INDIRIM, TEDARIK_POPULERLIK,
   TarifDef, UrunId, kantinDalgasi,
 } from '../data/isletme';
-import { fiyatCarpani, salonCarpani, tlCarpani } from './bonus';
+import { BIRLESME_ETKI, birlesmeEtkisi, birlesmeVar, fiyatCarpani, salonCarpani, tlCarpani } from './bonus';
 import { acikMi, argeVar, tlEkle, tlHarca } from './isletme';
 import type { GameState, KantinState } from './state';
 import { saatDakika } from './zaman';
@@ -69,7 +69,7 @@ function menuTarifleri(k: KantinState): TarifDef[] {
 }
 
 /** Porsiyon başına ortalama kâr (TL) ve ortalama popülerlik; tedarik oranları hesaba katılır. */
-export function porsiyon(k: KantinState): { kar: number; populerlik: number; fiyat: number } {
+export function porsiyon(k: KantinState, indirim = TEDARIK_INDIRIM): { kar: number; populerlik: number; fiyat: number } {
   const list = menuTarifleri(k);
   if (!list.length) return { kar: 0, populerlik: 0, fiyat: 0 };
   let kar = 0;
@@ -77,11 +77,16 @@ export function porsiyon(k: KantinState): { kar: number; populerlik: number; fiy
   let fiyat = 0;
   for (const t of list) {
     const oran = k.tedarikOrani[t.id] ?? 0;
-    kar += t.fiyat - t.maliyet * (1 - TEDARIK_INDIRIM * oran);
+    kar += t.fiyat - t.maliyet * (1 - indirim * oran);
     pop += t.populerlik * (1 + TEDARIK_POPULERLIK * oran);
     fiyat += t.fiyat;
   }
   return { kar: kar / list.length, populerlik: pop / list.length, fiyat: fiyat / list.length };
+}
+
+/** Tedarik indirimi: Tedarik zinciri birleşmesiyle tam. */
+export function tedarikIndirimi(state: GameState): number {
+  return birlesmeVar(state, 'tedarik') ? 1 : TEDARIK_INDIRIM;
 }
 
 /** Porsiyon kârının çarpanı: Pazarlıkçı × Ticaret odası × görevdeki hayalet. */
@@ -91,14 +96,15 @@ export function karCarpani(state: GameState): number {
 
 /** Çarpanlarla birlikte porsiyon başı kâr (TL). */
 export function porsiyonKari(state: GameState, k: KantinState = state.isletme.kantin): number {
-  return porsiyon(k).kar * karCarpani(state);
+  return porsiyon(k, tedarikIndirimi(state)).kar * karCarpani(state);
 }
 
 /** Saniyelik müşteri gelişi: taban × dalga × sevilirlik × popülerlik × şube. */
 export function musteriGelisi(state: GameState, now: number): number {
   const k = state.isletme.kantin;
   const [s, d] = saatDakika(now);
-  return MUSTERI_TABAN * kantinDalgasi(s, d).carpan * (0.5 + state.stats.sevilirlik / 100) * porsiyon(k).populerlik * subeCarpani(k);
+  return MUSTERI_TABAN * kantinDalgasi(s, d).carpan * (0.5 + state.stats.sevilirlik / 100) * porsiyon(k).populerlik * subeCarpani(k) *
+    (1 + birlesmeEtkisi(state, 'yemekhane', BIRLESME_ETKI.yemekhane));
 }
 
 /** Şu anki saniyelik kâr tahmini (servis = hız ve gelişin küçüğü). */

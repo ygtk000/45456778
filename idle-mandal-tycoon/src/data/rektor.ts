@@ -60,8 +60,8 @@ export const FIRST_EVENT_DELAY_SECONDS = 20;
 export const MISSED_MEETING_PENALTY = 2;
 
 /** Sosyal medya gönderisi tetikleyici etiketi. */
-/** skandal: yalnızca gölge hat olaylarıyla tetiklenir, rastgele gündemde çıkmaz. */
-export type PostCategory = 'kantin' | 'ders' | 'kampus' | 'rektor' | 'skandal';
+/** skandal, yurt, holding: yalnızca olaylarla tetiklenir, rastgele gündemde çıkmaz. */
+export type PostCategory = 'kantin' | 'ders' | 'kampus' | 'rektor' | 'skandal' | 'yurt' | 'holding';
 
 export interface Effects {
   sevilirlik?: number;

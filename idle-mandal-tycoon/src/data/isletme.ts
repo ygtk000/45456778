@@ -4,15 +4,21 @@
  */
 import type { StatKey } from './prolog';
 
-export type IsletmeId = 'kantin' | 'arsa' | 'ciftlik';
+export type IsletmeId = 'kantin' | 'arsa' | 'ciftlik' | 'yurt' | 'seramik' | 'teknokent' | 'uzay';
+/** Rektörlükte açılan ilk üç işletme. */
+export const ILK_ISLETMELER: IsletmeId[] = ['kantin', 'arsa', 'ciftlik'];
+/** Holding katmanında satın alınan işletmeler. */
+export const HOLDING_ISLETMELERI: IsletmeId[] = ['yurt', 'seramik', 'teknokent', 'uzay'];
 export type Mekan = 'rektorluk' | IsletmeId;
 
 export interface IsletmeDef {
   id: IsletmeId;
   ad: string;
-  /** Açılış ihalesinin adı ve Bilgi bedeli. */
+  /** Açılış ihalesinin adı ve Bilgi bedeli (holding işletmelerinde TL ile satın alma bedeli). */
   ihale: string;
   bedel: number;
+  /** Holding işletmesi: ilk holdingden sonra TL ile satın alınır. */
+  holding?: boolean;
   sart?: { stat: StatKey; min: number };
   /** Açılışta kasaya konan başlangıç sermayesi (TL): ilk alımlar beklemeden yapılabilsin. */
   sermaye: number;
@@ -59,6 +65,61 @@ export const ISLETMELER: IsletmeDef[] = [
     giris: [
       'Öğrenciler "Kantinin domatesi neden plastik tadında?" diye sordu. Hasan Bey cevabı bizzat yetiştirmeye karar verdi.',
       'Arazi tahsis edildi, traktör kiralandı, saman balyaları geldi. Toprak sabırlıdır; Hasan Bey de öyle olmaya çalışacak.',
+    ],
+  },
+  {
+    id: 'yurt',
+    ad: 'Yurt',
+    ihale: 'Özel yurt satın alma',
+    bedel: 200_000,
+    holding: true,
+    sermaye: 20_000,
+    sart: { stat: 'sevilirlik', min: 55 },
+    eylem: 'Oda turu',
+    giris: [
+      'Rakip holdingin yurdu satılıktı: musluklar damlıyor, Wi-Fi yalnızca koridorun ucunda çekiyor.',
+      'Hasan Bey sözleşmeyi imzaladı ve ilk iş olarak bir şikâyet kutusu astı. Kutu ertesi sabah doluydu.',
+    ],
+  },
+  {
+    id: 'seramik',
+    ad: 'Seramik',
+    ihale: 'Seramik fabrikası satın alma',
+    bedel: 1_000_000,
+    holding: true,
+    sermaye: 60_000,
+    eylem: 'Fırını yükle',
+    giris: [
+      'Kırk yıl önce Newcastle\'da bir fırının başında sabahlamıştı. Şimdi fırın onundu.',
+      '"Sıcaklığı ben ayarlarım," dedi ustabaşına. Ustabaşı, bir metalurji profesörüyle tartışmamayı seçti.',
+    ],
+  },
+  {
+    id: 'teknokent',
+    ad: 'Teknokent',
+    ihale: 'Teknokent hisselerinin devri',
+    bedel: 5_000_000,
+    holding: true,
+    sermaye: 200_000,
+    sart: { stat: 'sayginlik', min: 60 },
+    eylem: 'Mentorluk',
+    giris: [
+      'Teknokentin koridorlarında herkes bir şeyi "yeniden tanımlıyordu". Hasan Bey önce kahve makinesini yeniden tanımladı.',
+      'Girişimciler sırayla sunum yaptı. Hepsinin son slaytında aynı grafik vardı: sağa ve yukarı.',
+    ],
+  },
+  {
+    id: 'uzay',
+    ad: 'Uzay',
+    ihale: 'Havacılık ve uzay şirketi satın alma',
+    bedel: 25_000_000,
+    holding: true,
+    sermaye: 1_000_000,
+    sart: { stat: 'sayginlik', min: 65 },
+    eylem: 'Montaj',
+    giris: [
+      'Hangarın kapısı açıldığında içeride yarım bir roket duruyordu. Gerisi "bütçe gelince" yapılacaktı.',
+      'Bütçe geldi. Hasan Bey ilk toplantıda tek bir şey sordu: "Isı kalkanını kim yapıyor?"',
     ],
   },
 ];
@@ -360,7 +421,9 @@ export interface Pencere {
 }
 
 export interface MinigameDef {
-  id: 'evrak' | 'servis';
+  id: 'evrak' | 'servis' | 'bagis' | 'pazarlik';
+  /** Katman şartı: vakıf ya da holding kurulmuş olmalı. */
+  katman?: 'vakif' | 'holding';
   ad: string;
   mekan: Mekan;
   aciklama: string;
@@ -399,7 +462,38 @@ export const MINIGAMES: MinigameDef[] = [
     sure: 30,
     odulSaniye: 30,
   },
+  {
+    id: 'bagis',
+    ad: 'Bağış kampanyası yönetimi',
+    mekan: 'rektorluk',
+    katman: 'vakif',
+    aciklama: 'Bağışçılar sırada. Her birinin gönlünü çalan projeyi bul: burs, laboratuvar, kütüphane, spor ya da yurt.',
+    pencereler: [
+      { ad: 'Öğle yemeği', bas: dk(12), bit: dk(14) },
+      { ad: 'Gala gecesi', bas: dk(19), bit: dk(23) },
+    ],
+    bekleme: 40 * 60,
+    sure: 30,
+    odulSaniye: 0,
+  },
+  {
+    id: 'pazarlik',
+    ad: 'Yönetim kurulu pazarlığı',
+    mekan: 'rektorluk',
+    katman: 'holding',
+    aciklama: 'Rakip holdingin temsilcisi masada. Bastırdıkça teklif yükselir, sabrı azalır. Ne zaman anlaşacağını sen bil.',
+    pencereler: [
+      { ad: 'Sabah toplantısı', bas: dk(10), bit: dk(12) },
+      { ad: 'Öğleden sonra toplantısı', bas: dk(15), bit: dk(17) },
+    ],
+    bekleme: 45 * 60,
+    sure: 40,
+    odulSaniye: 60,
+  },
 ];
+
+/** Bağış oyununda doğru eşleşme başına Fon. */
+export const BAGIS_OYUN_FON = 0.25;
 
 /** Seri bonusu: her doğru seride ödül bu kadar artar (en fazla SERI_TAVAN kat). */
 export const SERI_ARTIS = 0.1;

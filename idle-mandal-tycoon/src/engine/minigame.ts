@@ -2,7 +2,10 @@ import { MINIGAMES, MinigameDef, Pencere, SERI_ARTIS, SERI_TAVAN } from '../data
 import { beklemeCarpani, pencereUzatma } from './bonus';
 import { earn, isRector, rates } from './game';
 import { acikMi, tlEkle } from './isletme';
+import { BAGIS_OYUN_FON } from '../data/isletme';
 import { kantinKarSaniye } from './kantin';
+import { temizGelir } from './gelir';
+import { fonEkle } from './vakif';
 import type { GameState } from './state';
 import { gunDakikasi } from './zaman';
 
@@ -25,6 +28,13 @@ export function etkinMinigame(state: GameState, def: MinigameDef): MinigameDef {
 export type MinigameDurum =
   | { acik: true; pencere: Pencere; pencereBitis: number }
   | { acik: false; neden: 'kapali' | 'bekleme' | 'pencere'; acilis: number; pencere?: Pencere };
+
+/** Vakıf ya da holding oyunlarında katman kurulmuş mu. */
+export function katmanAcik(state: GameState, def: MinigameDef): boolean {
+  if (def.katman === 'vakif') return state.vakif.sayi > 0;
+  if (def.katman === 'holding') return state.holding.sayi > 0;
+  return true;
+}
 
 /** Şu an içinde olunan pencere. */
 export function aktifPencere(def: MinigameDef, now: number): Pencere | undefined {
@@ -54,7 +64,7 @@ export function sonrakiPencere(def: MinigameDef, now: number): { at: number; pen
 export function minigameDurumu(state: GameState, ham: MinigameDef, now: number): MinigameDurum {
   const def = etkinMinigame(state, ham);
   const mekanAcik = def.mekan === 'rektorluk' ? isRector(state) : acikMi(state, def.mekan);
-  if (!mekanAcik) return { acik: false, neden: 'kapali', acilis: 0 };
+  if (!mekanAcik || !katmanAcik(state, def)) return { acik: false, neden: 'kapali', acilis: 0 };
   const beklemeBitis = (state.minigame[def.id] ?? 0) + def.bekleme * 1000;
   const pencere = aktifPencere(def, now);
   if (beklemeBitis > now) {
@@ -86,6 +96,8 @@ export function seriPuani(seri: number): number {
 /** Bir puanın değeri: o anki saniyelik gelirin odulSaniye katı. */
 export function puanDegeri(state: GameState, id: MinigameDef['id'], now: number): number {
   const def = minigame(id);
+  if (id === 'bagis') return BAGIS_OYUN_FON;
+  if (id === 'pazarlik') return Math.max(1, temizGelir(state, now)) * def.odulSaniye;
   if (def.mekan === 'rektorluk') return rates(state).perSecond.toNumber() * def.odulSaniye;
   return Math.max(1, kantinKarSaniye(state, now)) * def.odulSaniye;
 }
@@ -94,6 +106,14 @@ export function puanDegeri(state: GameState, id: MinigameDef['id'], now: number)
 export function minigameBitir(state: GameState, id: MinigameDef['id'], puan: number, now: number): { state: GameState; odul: number } {
   if (!(puan > 0)) return { state, odul: 0 };
   const def = minigame(id);
+  if (id === 'bagis') {
+    const fon = BAGIS_OYUN_FON * puan;
+    return { state: fonEkle(state, fon), odul: fon };
+  }
+  if (id === 'pazarlik') {
+    const odul = puanDegeri(state, id, now) * puan;
+    return { state: tlEkle(state, odul), odul };
+  }
   if (def.mekan === 'rektorluk') {
     const odul = rates(state).perSecond.mul(def.odulSaniye * puan);
     return { state: earn(state, odul), odul: odul.toNumber() };

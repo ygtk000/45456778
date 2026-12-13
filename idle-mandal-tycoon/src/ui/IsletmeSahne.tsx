@@ -17,7 +17,12 @@ import { kuyrukSiniri, tarif } from '../engine/kantin';
 import type { GameState } from '../engine/state';
 import { mevsim, mevsimKalan, saatDakika } from '../engine/zaman';
 import type { PanelAdi } from './Kumanda';
-import { tl } from './Isletme';
+import { saatYaz as saatYazi, tl } from './Isletme';
+import { HATLAR, HAVA_ADI, PARCA_DEPO, YURT_DONEM_ADI } from '../data/isletme2';
+import { donemCarpani, doluluk } from '../engine/yurt';
+import { kalite, seramikUrun } from '../engine/seramik';
+import { telifSaniye, yerSayisi } from '../engine/teknokent';
+import { aktifUydu, firlatmaEngeli, pencere } from '../engine/uzay';
 
 const KATMANLAR = import.meta.glob('../assets/katman/8/hasan-*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const hasan = (ad: string) => KATMANLAR[`../assets/katman/8/hasan-${ad}.webp`];
@@ -181,6 +186,59 @@ export function IsletmeSahne({ state, mekan, now, pulse, gainText, mood, onEylem
 function Duvar({ state, mekan, now, onOpen, oda }: { state: GameState; mekan: IsletmeId; now: number; onOpen: (p: PanelAdi) => void; oda?: boolean }) {
   // Oda görselinde menü tahtası ve harita resmin kendisinde; yalnızca saat ve mevsim levhası kalır.
   if (oda && mekan === 'arsa') return null;
+  if (mekan === 'yurt') {
+    const y = state.isletme.yurt;
+    const ay = new Date(now).getMonth();
+    return (
+      <>
+        <div class={`levha donem-levha ${donemCarpani(now) >= 1.1 ? 'yogun' : ''}`}>
+          <small>Akademik takvim</small>
+          {YURT_DONEM_ADI(ay)}
+          <b>×{String(donemCarpani(now)).replace('.', ',')}</b>
+        </div>
+        <button class={`levha memnuniyet-levha ${y.memnuniyet < 40 ? 'kotu' : y.memnuniyet > 80 ? 'iyi' : ''}`} onClick={() => onOpen('yurt-hizmet')} aria-label="Memnuniyet">
+          <strong>ŞİKÂYET KUTUSU</strong>
+          <span class="memnuniyet-yuz" aria-hidden="true">{y.memnuniyet < 40 ? '☹' : y.memnuniyet > 80 ? '☺' : '•‿•'}</span>
+          <small>Memnuniyet {Math.round(y.memnuniyet)}</small>
+        </button>
+      </>
+    );
+  }
+  if (mekan === 'seramik') {
+    const sr = state.isletme.seramik;
+    const q = kalite(state);
+    return (
+      <button class={`levha isi-levha ${q >= 0.9 ? 'iyi' : q < 0.5 ? 'kotu' : ''}`} onClick={() => onOpen('firin')} aria-label="Fırın sıcaklığı">
+        <small>{seramikUrun(sr.urun).ad}</small>
+        <strong>{sr.sicaklik} °C</strong>
+        <b>Kalite %{Math.round(q * 100)}</b>
+      </button>
+    );
+  }
+  if (mekan === 'teknokent') {
+    const t = state.isletme.teknokent;
+    return (
+      <button class="levha pitch-levha" onClick={() => onOpen('girisim')} aria-label="Girişimler">
+        <strong>DEMO DAY</strong>
+        <span class="pitch-grafik" aria-hidden="true">
+          <i /> <i /> <i /> <i />
+        </span>
+        <small>
+          {t.girisimler.length}/{yerSayisi(state)} girişim · {t.patentler.length} patent
+        </small>
+      </button>
+    );
+  }
+  if (mekan === 'uzay') {
+    const p = pencere(now);
+    return (
+      <button class={`levha pencere-mini ${p.acik ? 'acik' : ''} hava-${p.hava}`} onClick={() => onOpen('firlatma')} aria-label="Fırlatma penceresi">
+        <small>Fırlatma penceresi</small>
+        <strong>{p.acik ? `AÇIK ${formatDuration((p.son - now) / 1000)}` : saatYazi(p.bas)}</strong>
+        <b>{HAVA_ADI[p.hava]}</b>
+      </button>
+    );
+  }
   if (mekan === 'kantin') {
     const [s, d] = saatDakika(now);
     const dalga = kantinDalgasi(s, d);
@@ -238,6 +296,88 @@ function Duvar({ state, mekan, now, onOpen, oda }: { state: GameState; mekan: Is
 
 /** Tezgâhın üstündeki canlı eşyalar. */
 function Tezgah({ state, mekan, now, onOpen }: { state: GameState; mekan: IsletmeId; now: number; onOpen: (p: PanelAdi) => void }) {
+  if (mekan === 'yurt') {
+    const y = state.isletme.yurt;
+    const dol = doluluk(state, now);
+    return (
+      <button class="tezgah-esya yurt-maket" onClick={() => onOpen('yurt-oda')} aria-label="Yurt binaları">
+        <span class="maket" aria-hidden="true">
+          {y.bloklar.map((kat, b) => (
+            <span key={b} class="maket-blok">
+              {Array.from({ length: kat }, (_, k) => (
+                <i key={k} class={(k + 0.5) / kat <= dol ? 'isik' : ''} />
+              ))}
+            </span>
+          ))}
+        </span>
+        <span class="tezgah-etiket">
+          Doluluk %{Math.round(dol * 100)} · {tl(y.fiyat)}/ay
+        </span>
+      </button>
+    );
+  }
+  if (mekan === 'seramik') {
+    const sr = state.isletme.seramik;
+    const q = kalite(state);
+    return (
+      <>
+        <button class="tezgah-esya firinlar" onClick={() => onOpen('firin')} aria-label="Fırınlar">
+          <span class="firin-sirasi" aria-hidden="true" style={{ '--isi': Math.max(0, (sr.sicaklik - 800) / 900) }}>
+            {Array.from({ length: sr.firin }, (_, i) => (
+              <i key={i} class="yanik" />
+            ))}
+          </span>
+          <span class="tezgah-etiket">
+            {sr.firin} fırın · %{Math.round(q * 100)}
+          </span>
+        </button>
+        <button class="tezgah-esya siparis-esya" onClick={() => onOpen('siparis')} aria-label="Siparişler">
+          <span class="siparis-kagit" aria-hidden="true">
+            {sr.aktif.map((a) => (
+              <i key={a.uid} style={{ '--o': Math.min(1, a.teslim / a.adet) }} />
+            ))}
+          </span>
+          <span class="tezgah-etiket">Sipariş {sr.aktif.length}{sr.teklifler.length ? ` · ${sr.teklifler.length} teklif` : ''}</span>
+        </button>
+      </>
+    );
+  }
+  if (mekan === 'teknokent') {
+    const t = state.isletme.teknokent;
+    return (
+      <button class="tezgah-esya girisim-masalari" onClick={() => onOpen('girisim')} aria-label="Girişimler">
+        <span class="girisim-cipleri" aria-hidden="true">
+          {t.girisimler.map((g) => (
+            <i key={g.uid} class={g.bitis === 0 ? 'bekliyor' : ''} style={{ '--o': g.bitis === 0 ? 1 : Math.min(1, 1 - Math.max(0, g.bitis - now) / g.sure) }} />
+          ))}
+          {Array.from({ length: Math.max(0, yerSayisi(state) - t.girisimler.length) }, (_, i) => (
+            <i key={`b${i}`} class="bos" />
+          ))}
+        </span>
+        <span class="tezgah-etiket">Telif {tl(telifSaniye(state))}/sn</span>
+      </button>
+    );
+  }
+  if (mekan === 'uzay') {
+    const u = state.isletme.uzay;
+    const hazir = !firlatmaEngeli(state, now);
+    return (
+      <>
+        <button class="tezgah-esya parcalar" onClick={() => onOpen('hat')} aria-label="Parçalar">
+          <span class="parca-cubuklar" aria-hidden="true">
+            {HATLAR.map((h) => (
+              <i key={h.id} style={{ '--o': Math.min(1, u.parca[h.id] / PARCA_DEPO) }} class={u.parca[h.id] >= 1 ? 'tamam' : ''} />
+            ))}
+          </span>
+          <span class="tezgah-etiket">Parçalar</span>
+        </button>
+        <button class={`tezgah-esya roket-esya ${hazir ? 'hazir' : ''}`} onClick={() => onOpen('firlatma')} aria-label="Fırlatma rampası">
+          <span class="roket-cizim" aria-hidden="true" />
+          <span class="tezgah-etiket">{hazir ? 'HAZIR' : `${aktifUydu(state, now)} uydu`}</span>
+        </button>
+      </>
+    );
+  }
   if (mekan === 'kantin') {
     const k = state.isletme.kantin;
     const n = Math.floor(k.kuyruk);

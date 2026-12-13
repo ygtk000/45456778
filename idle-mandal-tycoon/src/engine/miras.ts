@@ -8,7 +8,8 @@ import {
   MP_TL_ESIK,
 } from '../data/miras';
 import { CHAPTERS } from '../data/prolog';
-import { agacSv, cevrimdisiLimit, gorevKapasitesi } from './bonus';
+import { MEZUN_ETKI, MUTEVELLI_ETKI } from '../data/vakif';
+import { agacSv, cevrimdisiLimit, gorevKapasitesi, mezunSayisi, mutevelliSv } from './bonus';
 import { advanceChapter, isChapterComplete, isRector } from './game';
 import { herhangiAcik } from './isletme';
 import { clampStat } from './rektor';
@@ -26,7 +27,8 @@ function parca(x: Decimal, esik: number): number {
 
 /** Bu hayat şimdi bitse kazanılacak Miras Puanı. */
 export function mirasKazanci(state: GameState): number {
-  return parca(state.hayat.bilgi, MP_BILGI_ESIK) + parca(state.hayat.tl, MP_TL_ESIK);
+  const ham = parca(state.hayat.bilgi, MP_BILGI_ESIK) + parca(state.hayat.tl, MP_TL_ESIK);
+  return Math.floor(ham * (1 + MUTEVELLI_ETKI.miras * mutevelliSv(state, 'miras')));
 }
 
 /** Bir sonraki MP için gereken Bilgi (yalnızca Bilgi tarafı; TL de katkı verir). */
@@ -101,6 +103,7 @@ export function yeniHayat(state: GameState, now: number): GameState {
     ...state.miras,
     puan: state.miras.puan + kazanc,
     toplam: state.miras.toplam + kazanc,
+    donem: state.miras.donem + kazanc,
     hayat: state.miras.hayat + 1,
     hayaletler: [...state.miras.hayaletler, hayalet],
     gorev: { ...state.miras.gorev },
@@ -108,7 +111,9 @@ export function yeniHayat(state: GameState, now: number): GameState {
   // İlk hayalet boşta kalmasın: hiç görev yoksa rektörlüğe gider.
   if (!Object.keys(miras.gorev).length) miras.gorev.rektorluk = hayalet.id;
   const base = newGame(now, state.seed);
-  const next: GameState = { ...base, seenScenes: state.seenScenes, nextUid: state.nextUid, miras };
+  const next: GameState = {
+    ...base, seenScenes: state.seenScenes, nextUid: state.nextUid, miras, vakif: { ...state.vakif, bagis: 0 }, holding: state.holding,
+  };
   return {
     ...next,
     stats: baslangicStatlari(next),
@@ -117,9 +122,10 @@ export function yeniHayat(state: GameState, now: number): GameState {
 }
 
 export function baslangicStatlari(state: GameState): GameState['stats'] {
+  const sosyal = Math.min(MEZUN_ETKI.sosyalTavan, MEZUN_ETKI.sosyal * mezunSayisi(state, 'sosyal'));
   return {
-    sevilirlik: clampStat(START_STAT + AGAC_ETKI.halkla * agacSv(state, 'halkla')),
-    sayginlik: clampStat(START_STAT + AGAC_ETKI.kursu * agacSv(state, 'kursu')),
+    sevilirlik: clampStat(START_STAT + sosyal + AGAC_ETKI.halkla * agacSv(state, 'halkla')),
+    sayginlik: clampStat(START_STAT + sosyal + AGAC_ETKI.kursu * agacSv(state, 'kursu')),
   };
 }
 

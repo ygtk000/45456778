@@ -9,6 +9,74 @@ import {
 import type { Mekan } from '../data/isletme';
 import { BASKIN } from '../data/golge';
 import { BASE_OFFLINE_CAP_SECONDS, GameState, Hayalet } from './state';
+import { EMEKLI_KATKI, MEZUN_ETKI, MUTEVELLI_ETKI, MutevelliId } from '../data/vakif';
+import {
+  BIRLESMELER, BIRLESME_ETKI, BIRLESME_GELIR, KURUL_ETKI, KurulKartId, YONETIM_ETKI, YonetimId,
+} from '../data/holding';
+import { HOLDING_ISLETMELERI } from '../data/isletme';
+
+/* ---------------------------------------------------------------- Vakıf ve holding */
+
+export function mutevelliSv(state: GameState, id: MutevelliId): number {
+  return state.vakif.agac[id] ?? 0;
+}
+
+export function yonetimSv(state: GameState, id: YonetimId): number {
+  return state.holding.agac[id] ?? 0;
+}
+
+/** Süren kurul kartı etkisi (süresi bitenler holding adımında temizlenir). */
+export function kurulEtkisi(state: GameState, id: KurulKartId): boolean {
+  return state.holding.etkiler.some((e) => e.id === id);
+}
+
+export function mezunSayisi(state: GameState, alan: keyof typeof MEZUN_ETKI): number {
+  return (state.vakif.mezun as Record<string, number>)[alan] ?? 0;
+}
+
+/** Emekli hayaletlerin bütün gelire katkısı. */
+export function emekliCarpani(state: GameState): number {
+  return 1 + EMEKLI_KATKI * state.vakif.emekli * (1 + MUTEVELLI_ETKI.emekli * mutevelliSv(state, 'emekli'));
+}
+
+/** Katmanların Bilgi çarpanı: emekliler, mühendis mezunlar, Akademi, Ar-Ge bütçesi kartı. */
+export function katmanBilgiCarpani(state: GameState): number {
+  return (
+    emekliCarpani(state) *
+    (1 + MEZUN_ETKI.muhendislik * mezunSayisi(state, 'muhendislik')) *
+    (1 + YONETIM_ETKI.akademi * yonetimSv(state, 'akademi')) *
+    (kurulEtkisi(state, 'arge-butcesi') ? KURUL_ETKI.argeBilgi : 1)
+  );
+}
+
+/** Birleşmenin özel etki çarpanı (Birleşme uzmanı artırır). */
+export function birlesmeGucu(state: GameState): number {
+  return 1 + YONETIM_ETKI.birlesme * yonetimSv(state, 'birlesme');
+}
+
+export function birlesmeVar(state: GameState, id: string): boolean {
+  return !!state.isletme.birlesme[id];
+}
+
+/** Katmanların TL çarpanı (yer: işletme). */
+export function katmanTlCarpani(state: GameState, yer: Mekan): number {
+  let c = emekliCarpani(state) * (1 + MEZUN_ETKI.isletme * mezunSayisi(state, 'isletme')) * (1 + YONETIM_ETKI.sermaye * yonetimSv(state, 'sermaye'));
+  for (const b of BIRLESMELER) {
+    if (birlesmeVar(state, b.id) && (b.ortaklar as Mekan[]).includes(yer)) c *= 1 + BIRLESME_GELIR * birlesmeGucu(state);
+  }
+  if (kurulEtkisi(state, 'buyume')) c *= KURUL_ETKI.buyumeTl;
+  if (kurulEtkisi(state, 'temettu')) c *= KURUL_ETKI.temettuTl;
+  if (kurulEtkisi(state, 'kucultme')) c *= KURUL_ETKI.kucultmeTl;
+  if (kurulEtkisi(state, 'yeni-pazar') && (HOLDING_ISLETMELERI as Mekan[]).includes(yer)) c *= KURUL_ETKI.yeniPazar;
+  return c;
+}
+
+/** Birleşmenin özel etkisinin büyüklüğü (birleşme yoksa 0). */
+export function birlesmeEtkisi(state: GameState, id: string, deger: number): number {
+  return birlesmeVar(state, id) ? deger * birlesmeGucu(state) : 0;
+}
+
+export { BIRLESME_ETKI };
 
 export function agacSv(state: GameState, id: DugumId): number {
   return state.miras.agac[id] ?? 0;
@@ -21,7 +89,7 @@ export function kartSayisi(state: GameState, tur: KartTur): number {
 /** Bilgi üretim çarpanı: Hızlı okuma × (Eğitim ve Karanlık kartları). */
 export function bilgiCarpani(state: GameState): number {
   const kart = 1 + KART_ETKI.egitimBilgi * kartSayisi(state, 'egitim') + KART_ETKI.karanlikBilgi * kartSayisi(state, 'karanlik');
-  return (1 + AGAC_ETKI.hizliOkuma * agacSv(state, 'hizli-okuma')) * kart;
+  return (1 + AGAC_ETKI.hizliOkuma * agacSv(state, 'hizli-okuma')) * kart * katmanBilgiCarpani(state);
 }
 
 /** Tık çarpanı: Kalem gücü × Mentor kartları. */
@@ -36,7 +104,9 @@ export function sayginlikAgirligi(state: GameState): number {
 
 /** Prolog hedeflerinin çarpanı: her hayatta kısalır, Kestirme yol ayrıca kısaltır. */
 export function prologCarpani(state: GameState): number {
-  const k = PROLOG_KISALMA ** (state.miras.hayat - 1) * (1 - AGAC_ETKI.kestirme * agacSv(state, 'kestirme'));
+  const k =
+    PROLOG_KISALMA ** (state.miras.hayat - 1) * (1 - AGAC_ETKI.kestirme * agacSv(state, 'kestirme')) *
+    (1 - MUTEVELLI_ETKI.kisaYol * mutevelliSv(state, 'kisa-yol'));
   return Math.max(PROLOG_TABAN, k);
 }
 
@@ -45,11 +115,19 @@ export function cevrimdisiLimit(state: GameState): number {
 }
 
 export function argeCarpani(state: GameState): number {
-  return 1 - AGAC_ETKI.arastirma * agacSv(state, 'arastirma');
+  return (1 - AGAC_ETKI.arastirma * agacSv(state, 'arastirma')) * (kurulEtkisi(state, 'transfer') ? KURUL_ETKI.transfer : 1);
 }
 
 export function ihaleCarpani(state: GameState): number {
-  return 1 - AGAC_ETKI.komisyon * agacSv(state, 'komisyon');
+  return (
+    (1 - AGAC_ETKI.komisyon * agacSv(state, 'komisyon')) * (1 - YONETIM_ETKI.ihale * yonetimSv(state, 'ihale')) *
+    (kurulEtkisi(state, 'lobi') ? KURUL_ETKI.lobi : 1)
+  );
+}
+
+/** Holding şirketlerinin satın alma bedeli çarpanı. */
+export function satinAlmaCarpani(state: GameState): number {
+  return (1 - YONETIM_ETKI.satinAlma * yonetimSv(state, 'satin-alma')) * (kurulEtkisi(state, 'lobi') ? KURUL_ETKI.lobi : 1);
 }
 
 export function sermayeCarpani(state: GameState): number {
@@ -85,9 +163,9 @@ export function gorevKapasitesi(state: GameState): number {
   return 1 + agacSv(state, 'ofis');
 }
 
-/** Hayalet eğitimi: bütün hayalet etkilerinin çarpanı. */
+/** Hayalet eğitimi: bütün hayalet etkilerinin çarpanı (Performans primi kartı da). */
 export function hayaletGucu(state: GameState): number {
-  return 1 + AGAC_ETKI.egitim * agacSv(state, 'egitim');
+  return (1 + AGAC_ETKI.egitim * agacSv(state, 'egitim')) * (kurulEtkisi(state, 'prim') ? KURUL_ETKI.prim : 1);
 }
 
 /** Görevdeki hayaletin gelir çarpanı (yoksa 1). */
@@ -123,7 +201,7 @@ export function itibarCarpani(state: GameState): number {
 
 /** Bir işletmenin TL geliri çarpanı: Ticaret odası × görevdeki hayalet × itibar. */
 export function tlCarpani(state: GameState, yer: Mekan): number {
-  return (1 + AGAC_ETKI.ticaret * agacSv(state, 'ticaret')) * hayaletGelir(state, yer) * itibarCarpani(state);
+  return (1 + AGAC_ETKI.ticaret * agacSv(state, 'ticaret')) * hayaletGelir(state, yer) * itibarCarpani(state) * katmanTlCarpani(state, yer);
 }
 
 /* ---------------------------------------------------------------- Gölge dalı */
@@ -136,8 +214,10 @@ export function aklamaKapasiteCarpani(state: GameState): number {
   return 1 + AGAC_ETKI.kayitDisiKapasite * agacSv(state, 'kayit-disi');
 }
 
+/** Denetim artışı çarpanı: Gölge ağacı, hukuk mezunları (bölen) ve Agresif büyüme kartı. */
 export function denetimCarpani(state: GameState): number {
-  return Math.max(0.3, 1 - AGAC_ETKI.denetim * agacSv(state, 'denetim'));
+  const agac = Math.max(0.3, 1 - AGAC_ETKI.denetim * agacSv(state, 'denetim'));
+  return (agac / (1 + MEZUN_ETKI.hukuk * mezunSayisi(state, 'hukuk'))) * (kurulEtkisi(state, 'buyume') ? KURUL_ETKI.buyumeDenetim : 1);
 }
 
 export function riskliGetiriCarpani(state: GameState): number {

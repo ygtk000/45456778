@@ -16,7 +16,7 @@ import { servisEt } from './engine/kantin';
 import { kiraTopla } from './engine/arsa';
 import { hasat } from './engine/ciftlik';
 import { minigameBaslat, minigameBitir } from './engine/minigame';
-import { Arge, Harita, Hayvanlar, Menu, Mutfak, OyunListesi, Portfoy, Silo, Sube, Tarlalar, gelirSaniye, tl } from './ui/Isletme';
+import { Arge, Harita, Hayvanlar, Menu, Mutfak, OyunListesi, Portfoy, Silo, Sube, Tarlalar, tl } from './ui/Isletme';
 import { IsletmeSahne } from './ui/IsletmeSahne';
 import { MekanSeridi } from './ui/MekanSeridi';
 import { Minigame } from './ui/Minigame';
@@ -36,6 +36,17 @@ import { KartTur, YENI_HAYAT_HIKAYESI } from './data/miras';
 import { TUCCAR_ILK_IS, TUCCAR_TANISMA } from './data/golge';
 import { TANISMA_ANAHTARI, baskinGoruldu, tanis, tanisildi, tuccarGelebilir } from './engine/golge';
 import { BaskinEkrani, GolgeSerit, Tuccar, VicdanPerdesi } from './ui/Golge';
+import { Firin, Firlatma, Girisimler, Hatlar, Patentler, Siparisler, YurtHizmet, YurtOdalar } from './ui/Isletme2';
+import { Holding, KurulEkrani, Vakif } from './ui/Katman';
+import { odaTuru } from './engine/yurt';
+import { firiniYukle } from './engine/seramik';
+import { mentorluk } from './engine/teknokent';
+import { firlat, montaj } from './engine/uzay';
+import { vakifKur } from './engine/vakif';
+import { holdingKur, kurulKartSec, satinAlmaBildirimi } from './engine/holding';
+import { VAKIF_HIKAYESI } from './data/vakif';
+import { HOLDING_HIKAYESI } from './data/holding';
+import { isletmeGeliri } from './engine/gelir';
 
 interface Scene {
   key: string;
@@ -80,6 +91,9 @@ export function App() {
   const kazanc = useRef('');
   /** Hayat kararı ekranı açık mı (ikinci hayattan itibaren bölüm sonunda). */
   const [karar, setKarar] = useState(false);
+  /** Yönetim kurulu ekranı: kartlar gelince açılır; "Sonra" denirse o toplantı için kapanır. */
+  const [kurulAcik, setKurulAcik] = useState(false);
+  const kurulErtelendi = useRef(0);
 
   // Her durum değişikliğinde kaydet (tıklama, alım ve zaman ilerlemesi dahil).
   useEffect(() => {
@@ -125,6 +139,13 @@ export function App() {
     setScene({ key: 'tuccar:ilk-is', title: 'Çekmecedeki kasa', pages: TUCCAR_ILK_IS });
   }, [golgeMesgul, state.miras.golgeAcik]);
 
+  // Yönetim kurulu toplandığında ekran kendiliğinden açılır (ertelenen toplantı için bir kez).
+  useEffect(() => {
+    const h = state.holding;
+    if (golgeMesgul || !isRector(state) || !h.kartlar.length || kurulErtelendi.current === h.sonrakiKurul) return;
+    setKurulAcik(true);
+  }, [golgeMesgul, state.holding.kartlar.length, state.chapter]);
+
   const closeScene = () => {
     if (!scene) return;
     const { key, after } = scene;
@@ -151,6 +172,28 @@ export function App() {
     setState((s) => yeniHayat(s, Date.now()));
     setPanel(null);
     setScene({ key: `hayat:${n}`, title: `${roma(n)}. hayat`, pages: YENI_HAYAT_HIKAYESI });
+  };
+
+  const vakfiKur = () => {
+    setState((s) => vakifKur(s, Date.now()));
+    setPanel(null);
+    setScene({ key: `vakif:${state.vakif.sayi + 1}`, title: 'Vakıf', pages: VAKIF_HIKAYESI });
+  };
+
+  const holdingiKur = () => {
+    setState((s) => holdingKur(s, Date.now()));
+    setPanel(null);
+    setScene({ key: `holding:${state.holding.sayi + 1}`, title: 'Holding', pages: HOLDING_HIKAYESI });
+  };
+
+  const kurulKarari = (id: Parameters<typeof kurulKartSec>[1]) => {
+    setState((s) => kurulKartSec(s, id, Date.now()));
+    setKurulAcik(false);
+  };
+
+  const kurulSonra = () => {
+    kurulErtelendi.current = state.holding.sonrakiKurul;
+    setKurulAcik(false);
   };
 
   const onChoose = (uid: number, i: number) => setState((s) => choose(s, uid, i, Date.now()));
@@ -183,6 +226,24 @@ export function App() {
         kazanc.current = r.kazanc > 0 ? `+${tl(r.kazanc)}` : 'Kasa boş';
         return r.state;
       }
+      if (s.mekan === 'yurt') {
+        const r = odaTuru(s, t);
+        kazanc.current = `+${tl(r.kazanc)}`;
+        return r.state;
+      }
+      if (s.mekan === 'seramik') {
+        const r = firiniYukle(s, t);
+        kazanc.current = `+${fmt(new Decimal(r.uretim))} parça`;
+        return r.state;
+      }
+      if (s.mekan === 'teknokent') {
+        kazanc.current = s.isletme.teknokent.girisimler.some((g) => g.bitis > t) ? 'Mentorluk!' : 'Girişim yok';
+        return mentorluk(s, t);
+      }
+      if (s.mekan === 'uzay') {
+        kazanc.current = 'Montaj!';
+        return montaj(s);
+      }
       const r = hasat(s, t);
       kazanc.current = r.toplam > 0 ? `+${fmt(new Decimal(r.toplam))} ürün` : 'Çapa!';
       return r.state;
@@ -192,7 +253,10 @@ export function App() {
   };
 
   const isletmeyiAc = (id: IsletmeId) => {
-    setState((s) => isletmeAc(s, id));
+    setState((s) => {
+      const a = isletmeAc(s, id);
+      return a !== s && isletmeDef(id).holding ? satinAlmaBildirimi(a, id, Date.now()) : a;
+    });
     setPanel(null);
     const d = isletmeDef(id);
     setScene({ key: `isletme:${id}`, title: d.ihale, pages: d.giris });
@@ -218,7 +282,7 @@ export function App() {
   };
 
   const isletmeVar = rector && herhangiAcik(state);
-  const tlSaniye = isletmeVar ? ISLETMELER.reduce((t, i) => t + (state.isletme.acik[i.id] ? gelirSaniye(state, i.id, now) : 0), 0) : 0;
+  const tlSaniye = isletmeVar ? ISLETMELER.reduce((t, i) => t + isletmeGeliri(state, i.id, now), 0) : 0;
 
   return (
     <div class={`oyun oda oda-${chapter.stage} ${isletmeVar ? 'cift-sayac' : ''}`}>
@@ -300,7 +364,21 @@ export function App() {
           {panel === 'gelisim' && <Gelisim state={state} onBuy={setState} />}
           {panel === 'yol' && <Yol state={state} />}
           {panel === 'portfoy' && <Portfoy state={state} now={now} onAc={isletmeyiAc} onGit={mekanaGit} />}
-          {panel === 'miras' && <Miras state={state} onSet={setState} onYeniHayat={hayatiTamamla} />}
+          {panel === 'miras' && <Miras state={state} onSet={setState} onYeniHayat={hayatiTamamla} onVakif={vakfiKur} onHolding={holdingiKur} />}
+          {panel === 'vakif' && <Vakif state={state} now={now} onSet={setState} />}
+          {panel === 'holding' && <Holding state={state} now={now} onSet={setState} onAc={isletmeyiAc} onKurul={() => { setPanel(null); setKurulAcik(true); }} />}
+          {panel === 'yurt-oda' && <YurtOdalar state={state} now={now} onSet={setState} />}
+          {panel === 'yurt-hizmet' && <YurtHizmet state={state} now={now} onSet={setState} />}
+          {panel === 'yurt-arge' && <Arge state={state} isletme="yurt" onSet={setState} />}
+          {panel === 'firin' && <Firin state={state} onSet={setState} />}
+          {panel === 'siparis' && <Siparisler state={state} now={now} onSet={setState} />}
+          {panel === 'seramik-arge' && <Arge state={state} isletme="seramik" onSet={setState} />}
+          {panel === 'girisim' && <Girisimler state={state} now={now} onSet={setState} />}
+          {panel === 'patent' && <Patentler state={state} />}
+          {panel === 'teknokent-arge' && <Arge state={state} isletme="teknokent" onSet={setState} />}
+          {panel === 'hat' && <Hatlar state={state} onSet={setState} />}
+          {panel === 'firlatma' && <Firlatma state={state} now={now} onFirlat={() => setState((s) => firlat(s, Date.now()).state)} />}
+          {panel === 'uzay-arge' && <Arge state={state} isletme="uzay" onSet={setState} />}
           {panel === 'tuccar' && <Tuccar state={state} now={now} onSet={setState} />}
           {panel === 'oyun' && <OyunListesi state={state} now={Date.now()} onOyna={oyna} />}
           {panel === 'mutfak' && <Mutfak state={state} now={now} onSet={setState} />}
@@ -333,6 +411,7 @@ export function App() {
 
       {oyun && <Minigame id={oyun} state={state} onBitir={oyunBitti} />}
       {state.golge.sonBaskin && !scene && <BaskinEkrani state={state} onKapat={() => setState(baskinGoruldu)} />}
+      {kurulAcik && state.holding.kartlar.length > 0 && !scene && <KurulEkrani state={state} onSec={kurulKarari} onSonra={kurulSonra} />}
       {karar && <HayatKarari state={state} onSec={kartSecildi} />}
       {scene && <SceneModal title={scene.title} stage={chapter.stage} pages={scene.pages} onClose={closeScene} />}
     </div>

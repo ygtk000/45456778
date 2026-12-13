@@ -398,6 +398,39 @@ I need 6 more images with the same rules as the chapter images (CHARACTER rules 
 
 ---
 
+## İşletmeler (Aşama 6)
+
+Aşama 3 işletmeleriyle aynı biçim ve aynı sohbet: işletme başına **2 görsel** (`-HASAN` ve `-ODA`). Görseller gelene kadar oyun bu dört mekânı düz renkli duvar ve tezgâhla çiziyor; görsel gelince eşyalar tıklanabilir olur.
+
+| Kod | Ne | Masadaki eşyalar ne açar |
+|---|---|---|
+| Y-HASAN / Y-ODA | Öğrenci yurdu, resepsiyon | Bina maketi: odalar ve ücret. Şikâyet kutusu: hizmetler. Akademik takvim (duvar): dönem |
+| S-HASAN / S-ODA | Seramik fabrikası, fırın başı | Fırın: sıcaklık ve ürün. Sipariş panosu: siparişler. Termometre (duvar): kalite |
+| T-HASAN / T-ODA | Teknokent kuluçka ofisi | Girişim masaları: girişimler. Patent dosyası: patentler. Demo day ekranı (duvar): yatırım |
+| U-HASAN / U-ODA | Uzay şirketi, montaj hangarı | Parça rafı: üretim hatları. Roket maketi: fırlatma. Pencere saati (duvar): fırlatma penceresi |
+
+```
+I need 8 more images with the same rules as before (CHARACTER rules for -HASAN, ROOM rules for -ODA). These are Hasan's bigger businesses, bought later with his holding. In all four -HASAN images he is the same man as the rector images: about 60 years old, salt-and-pepper curly hair, grey-black mustache, rectangular dark-grey glasses, same face, same head size and position (top of the head at 6%). Generate them one at a time, one image per reply, and wait for "next" between them. Start with Y-HASAN.
+
+1. Y-HASAN: Hasan running a student dormitory. Light blue shirt, a navy knitted cardigan, a lanyard with a key card, a big ring of old brass room keys hanging from his belt. Pose: holding up a single brass room key with a round wooden tag in his right hand like a gift, left hand on his chest, warm fatherly smile.
+
+2. Y-ODA: The reception lobby of a cozy Turkish university student dormitory. Back wall with warm beige paint, a wall of small wooden mail cubbies with a few letters and parcels on the left, a cork notice board with colorful pinned flyers (no readable text) and a big wall calendar showing a semester drawn as colored blocks (no letters, no numbers) on the right, a window showing a green campus courtyard with students far away, potted plants, a worn but clean tiled floor. The desk: a light wooden reception counter with a cream front panel. On the left end of the counter: a small white architectural model of three dormitory blocks with tiny lit yellow windows. On the right end: a red metal complaint and suggestion box with a slot on top and a small bell. Follow the ROOM rules exactly.
+
+3. S-HASAN: Hasan as the owner of a ceramics factory, which fits his materials science career. Grey work coat over a white shirt, heat-resistant leather gloves tucked in the pocket, safety goggles pushed up on his forehead. Pose: holding a freshly glazed blue and white Iznik-style tile with tulip patterns at chest height in both hands, eyes sparkling with pride.
+
+4. S-ODA: A traditional ceramics workshop and factory floor. Back wall of exposed orange brick, a big round industrial kiln with a glowing orange-hot open door on the left side, wooden shelves full of drying vases, plates and blue Iznik tiles on the right, a large round analog temperature dial gauge high on the wall (no readable numbers, only tick marks and a red needle), dusty sunlight from high factory windows, concrete floor with clay dust. The desk: a heavy wooden worktable with a thick top dusted with white clay. On the left end of the table: a stack of glazed tiles and a small potter's wheel with an unfinished vase. On the right end: a clipboard with a few order sheets on a metal hook board (no readable text). Follow the ROOM rules exactly.
+
+5. T-HASAN: Hasan as a technopark investor and startup mentor. Dark navy blazer over a black crew-neck t-shirt, white sneakers, a lanyard badge, a smartwatch. Pose: standing with a confident grin, holding a tablet in his left hand showing a green line chart going up, pointing at it with his right index finger.
+
+6. T-ODA: A bright modern technopark startup incubator office. Back wall of white panels and a big glass wall on the left showing other glass-walled offices with whiteboards, a large wall screen on the right showing a colorful bar chart going up (no text), hanging green plants, exposed ceiling pipes and warm pendant lights, light grey floor. The desk: a long white standing desk with a light wooden top. On the left end of the desk: two small laptops facing different directions with sticky notes on them and a small model drone. On the right end: a blue folder with a gold patent seal ribbon on top and a small trophy cup. Follow the ROOM rules exactly.
+
+7. U-HASAN: Hasan as the head of a space company. A white flight-control polo shirt under a dark blue zip-up jacket with a small round mission patch (a crescent and a satellite, no text), a headset with a microphone around his neck. Pose: holding a small rocket model upright in his right hand, saluting playfully with his left hand at his eyebrow, big grin.
+
+8. U-ODA: A spacecraft assembly hangar with a mission control corner. Back wall of large grey metal panels, a tall white rocket standing in a scaffold on the right side behind the glass, a clean-room window on the left showing engineers in white suits far away working on a satellite with golden foil, a big digital countdown wall clock high on the wall with glowing green bars (no readable numbers), yellow and black hazard stripes on the floor, bright white lights. The desk: a sleek dark grey control console with small blinking lights on its front panel. On the left end of the console: a metal parts rack with four small trays holding a rocket body piece, an engine nozzle, a green circuit board and a tiny satellite. On the right end: a small white rocket model on a launch pad stand. Follow the ROOM rules exactly.
+```
+
+---
+
 ## Toplam
 
 | Grup | Görsel |
@@ -405,6 +438,7 @@ I need 6 more images with the same rules as the chapter images (CHARACTER rules 
 | Rektörlük | 5 poz + 1 masa + 2 nesne ızgarası + 1 oda = 9 |
 | Prolog | 8 evre × (1 Hasan + 1 oda) = 16 |
 | İşletmeler | 3 işletme × (1 Hasan + 1 oda) = 6 |
-| **Toplam** | **31 görsel** |
+| Aşama 6 işletmeleri | 4 işletme × (1 Hasan + 1 oda) = 8 |
+| **Toplam** | **39 görsel** |
 
 Gölge hat (kara para) için masanın çekmecesindeki küçük anahtar deliği şimdiden çizildi; Aşama 5'te çekmece açılabilir olacak.

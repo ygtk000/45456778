@@ -1,4 +1,5 @@
 import type { ComponentChildren } from 'preact';
+import { useState } from 'preact/hooks';
 import { MINIGAMES } from '../data/isletme';
 import { bolumHedefi, canBuy, currentChapter, isChapterComplete, isRector, rates } from '../engine/game';
 import { formatNumber } from '../engine/format';
@@ -12,13 +13,23 @@ import { tanisildi } from '../engine/golge';
 import { AGAC } from '../data/miras';
 import type { GameState } from '../engine/state';
 import { Ikon, IkonAdi } from './Ikon';
-import { tl } from './Isletme';
+import { saatYaz, tl } from './Isletme';
+import type { IsletmeId } from '../data/isletme';
+import { HAVA_ADI } from '../data/isletme2';
+import { MUTEVELLI } from '../data/vakif';
+import { kontenjan, mutevelliAlinabilir } from '../engine/vakif';
+import { doluluk } from '../engine/yurt';
+import { kalite } from '../engine/seramik';
+import { firlatmaEngeli, pencere } from '../engine/uzay';
 import { sceneActions } from './Sahne';
 
 /** Alttan açılan paneller: masadaki nesneler, oyunun menüleri ve işletme panelleri. */
 export type PanelAdi =
   | 'inbox' | 'telefon' | 'takvim' | 'gelisim' | 'yol'
-  | 'portfoy' | 'oyun' | 'miras' | 'tuccar' | 'mutfak' | 'menu' | 'sube' | 'harita' | 'arsa-arge' | 'tarla' | 'hayvan' | 'silo' | 'ciftlik-arge';
+  | 'portfoy' | 'oyun' | 'miras' | 'tuccar' | 'mutfak' | 'menu' | 'sube' | 'harita' | 'arsa-arge' | 'tarla' | 'hayvan' | 'silo' | 'ciftlik-arge'
+  | 'vakif' | 'holding'
+  | 'yurt-oda' | 'yurt-hizmet' | 'yurt-arge' | 'firin' | 'siparis' | 'seramik-arge' | 'girisim' | 'patent' | 'teknokent-arge'
+  | 'hat' | 'firlatma' | 'uzay-arge';
 
 export const PANEL_ADI: Record<PanelAdi, string> = {
   inbox: 'Gelen evrak',
@@ -39,6 +50,20 @@ export const PANEL_ADI: Record<PanelAdi, string> = {
   hayvan: 'Kümes ve ahır',
   silo: 'Silo ve pazar',
   'ciftlik-arge': 'Çiftlik Ar-Ge',
+  vakif: 'Vakıf',
+  holding: 'Holding',
+  'yurt-oda': 'Odalar ve ücret',
+  'yurt-hizmet': 'Hizmetler',
+  'yurt-arge': 'Yurt Ar-Ge',
+  firin: 'Fırın',
+  siparis: 'Siparişler',
+  'seramik-arge': 'Seramik Ar-Ge',
+  girisim: 'Girişimler',
+  patent: 'Patentler',
+  'teknokent-arge': 'Teknokent Ar-Ge',
+  hat: 'Üretim hatları',
+  firlatma: 'Fırlatma',
+  'uzay-arge': 'Uzay Ar-Ge',
 };
 
 interface Raf {
@@ -67,8 +92,15 @@ function mirasRozeti(state: GameState): number {
   return Math.max(n, yeniHayatAcik(state) ? 1 : 0);
 }
 
-function argeRozeti(state: GameState, id: 'arsa' | 'ciftlik'): number {
+function argeRozeti(state: GameState, id: IsletmeId): number {
   return tumArge().filter((a) => a.isletme === id && argeAlinabilir(state, a)).length;
+}
+
+/** Vakıf rozeti: boş kontenjan, biten fon ya da alınabilir mütevelli düğümü. */
+function vakifRozeti(state: GameState): number {
+  const v = state.vakif;
+  const bos = Math.max(0, kontenjan(state) - v.bursiyerler.length);
+  return bos + (v.fon <= 0 && v.bursiyerler.length ? 1 : 0) + MUTEVELLI.filter((d) => mutevelliAlinabilir(state, d.id)).length;
 }
 
 /** Sahnenin altı: bölüm hedefi, büyük eylem düğmesi ve menü rafı (mekâna göre değişir). */
@@ -97,6 +129,8 @@ export function Kumanda({ state, now, onClick, onFinishChapter, onOpen }: Props)
     raf.push({ ad: 'oyun', ikon: 'oyun', label: 'Oyunlar', n: oyunRozeti(state, now) });
     raf.push({ ad: 'miras', ikon: 'miras', label: 'Miras', n: mirasRozeti(state) });
     if (tanisildi(state)) raf.push({ ad: 'tuccar', ikon: 'tuccar', label: 'Tüccar', n: state.golge.teklifler.length });
+    if (state.vakif.sayi > 0) raf.push({ ad: 'vakif', ikon: 'vakif', label: 'Vakıf', n: vakifRozeti(state) });
+    if (state.holding.sayi > 0) raf.push({ ad: 'holding', ikon: 'holding', label: 'Holding', n: state.holding.kartlar.length ? 1 : 0 });
   } else {
     raf.push({ ad: 'yol', ikon: 'yol', label: 'Hayat yolu', n: 0 });
     if (state.miras.hayat > 1) raf.push({ ad: 'miras', ikon: 'miras', label: 'Miras', n: mirasRozeti(state) });
@@ -129,7 +163,7 @@ export function Kumanda({ state, now, onClick, onFinishChapter, onOpen }: Props)
   );
 }
 
-function IsletmeKumanda({ state, now, onClick, onOpen, mekan }: { state: GameState; now: number; onClick: () => void; onOpen: (p: PanelAdi) => void; mekan: 'kantin' | 'arsa' | 'ciftlik' }) {
+function IsletmeKumanda({ state, now, onClick, onOpen, mekan }: { state: GameState; now: number; onClick: () => void; onOpen: (p: PanelAdi) => void; mekan: IsletmeId }) {
   const def = isletmeDef(mekan);
   let raf: Raf[];
   let alt: string;
@@ -148,6 +182,37 @@ function IsletmeKumanda({ state, now, onClick, onOpen, mekan }: { state: GameSta
       { ad: 'arsa-arge', ikon: 'arge', label: 'Ar-Ge', n: argeRozeti(state, 'arsa') },
     ];
     alt = `Kasada ${tl(state.isletme.arsa.kasa)}`;
+  } else if (mekan === 'yurt') {
+    raf = [
+      { ad: 'yurt-oda', ikon: 'yurt', label: 'Odalar', n: 0 },
+      { ad: 'yurt-hizmet', ikon: 'kalp', label: 'Hizmet', n: state.isletme.yurt.memnuniyet < 40 ? 1 : 0 },
+      { ad: 'yurt-arge', ikon: 'arge', label: 'Ar-Ge', n: argeRozeti(state, 'yurt') },
+    ];
+    alt = `Doluluk %${Math.round(doluluk(state, now) * 100)} · memnuniyet ${Math.round(state.isletme.yurt.memnuniyet)}`;
+  } else if (mekan === 'seramik') {
+    const sr = state.isletme.seramik;
+    raf = [
+      { ad: 'firin', ikon: 'firin', label: 'Fırın', n: 0 },
+      { ad: 'siparis', ikon: 'inbox', label: 'Sipariş', n: sr.teklifler.length },
+      { ad: 'seramik-arge', ikon: 'arge', label: 'Ar-Ge', n: argeRozeti(state, 'seramik') },
+    ];
+    alt = `${sr.sicaklik} °C · kalite %${Math.round(kalite(state) * 100)}`;
+  } else if (mekan === 'teknokent') {
+    const t = state.isletme.teknokent;
+    raf = [
+      { ad: 'girisim', ikon: 'teknokent', label: 'Girişim', n: t.girisimler.filter((g) => g.bitis === 0).length },
+      { ad: 'patent', ikon: 'yildiz', label: 'Patent', n: 0 },
+      { ad: 'teknokent-arge', ikon: 'arge', label: 'Ar-Ge', n: argeRozeti(state, 'teknokent') },
+    ];
+    alt = `${t.girisimler.filter((g) => g.bitis > now).length} girişim büyüyor`;
+  } else if (mekan === 'uzay') {
+    raf = [
+      { ad: 'hat', ikon: 'uzay', label: 'Hatlar', n: 0 },
+      { ad: 'firlatma', ikon: 'roket', label: 'Fırlat', n: firlatmaEngeli(state, now) ? 0 : 1 },
+      { ad: 'uzay-arge', ikon: 'arge', label: 'Ar-Ge', n: argeRozeti(state, 'uzay') },
+    ];
+    const p = pencere(now);
+    alt = p.acik ? `Pencere açık · ${HAVA_ADI[p.hava]}` : `Pencere ${saatYaz(p.bas)}`;
   } else {
     raf = [
       { ad: 'tarla', ikon: 'tarla', label: 'Tarlalar', n: 0 },
@@ -170,24 +235,52 @@ function IsletmeKumanda({ state, now, onClick, onOpen, mekan }: { state: GameSta
   );
 }
 
+/** Rafta en çok dört düğme durur; fazlası "Daha" düğmesinin açtığı çekmeceye gider. */
+const RAF_EN_FAZLA = 4;
+
 function Satir({ raf, onOpen, children }: { raf: Raf[]; onOpen: (p: PanelAdi) => void; children: ComponentChildren }) {
-  const yarim = Math.ceil(raf.length / 2);
+  const [cekmece, setCekmece] = useState(false);
+  const tasan = raf.length > RAF_EN_FAZLA;
+  const gorunen = tasan ? raf.slice(0, RAF_EN_FAZLA - 1) : raf;
+  const gizli = tasan ? raf.slice(RAF_EN_FAZLA - 1) : [];
+  const yarim = Math.ceil((gorunen.length + (tasan ? 1 : 0)) / 2);
+  const ac = (p: PanelAdi) => {
+    setCekmece(false);
+    onOpen(p);
+  };
+  const daha = tasan ? (
+    <button key="daha" class={`raf-dugme ${cekmece ? 'secili' : ''} ${gizli.some((r) => r.n > 0 && DAVETKAR.has(r.ad)) ? 'davetkar' : ''}`} onClick={() => setCekmece(!cekmece)} aria-label="Daha" aria-expanded={cekmece}>
+      <span class="raf-tas">
+        <Ikon ad="daha" boyut={26} />
+      </span>
+      <span class="raf-ad">Daha</span>
+      {!cekmece && gizli.some((r) => r.n > 0) && <span class="rozet raf-rozet">{gizli.reduce((t, r) => t + r.n, 0)}</span>}
+    </button>
+  ) : null;
+  const ogeler = [...gorunen.map((r) => <RafDugme key={r.ad} {...r} onOpen={ac} />), ...(daha ? [daha] : [])];
   return (
-    <div class={`kumanda-satir ${raf.length >= 4 ? 'raf-sik' : ''}`}>
-      {raf.slice(0, yarim).map((r) => (
-        <RafDugme key={r.ad} {...r} onOpen={onOpen} />
-      ))}
-      {children}
-      {raf.slice(yarim).map((r) => (
-        <RafDugme key={r.ad} {...r} onOpen={onOpen} />
-      ))}
-    </div>
+    <>
+      {cekmece && (
+        <div class="raf-cekmece" role="menu">
+          {gizli.map((r) => (
+            <RafDugme key={r.ad} {...r} onOpen={ac} />
+          ))}
+        </div>
+      )}
+      <div class={`kumanda-satir ${ogeler.length >= 4 ? 'raf-sik' : ''}`}>
+        {ogeler.slice(0, yarim)}
+        {children}
+        {ogeler.slice(yarim)}
+      </div>
+    </>
   );
 }
 
+const DAVETKAR = new Set<PanelAdi>(['gelisim', 'oyun', 'miras', 'tuccar', 'holding', 'firlatma']);
+
 function RafDugme({ ad, ikon, label, n, onOpen }: Raf & { onOpen: (p: PanelAdi) => void }) {
   return (
-    <button class={`raf-dugme ${(ad === 'gelisim' || ad === 'oyun' || ad === 'miras' || ad === 'tuccar') && n > 0 ? 'davetkar' : ''}`} onClick={() => onOpen(ad)} aria-label={label}>
+    <button class={`raf-dugme ${DAVETKAR.has(ad) && n > 0 ? 'davetkar' : ''}`} onClick={() => onOpen(ad)} aria-label={label}>
       <span class="raf-tas">
         <Ikon ad={ikon} boyut={26} />
       </span>

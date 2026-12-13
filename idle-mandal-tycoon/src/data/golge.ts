@@ -63,6 +63,41 @@ export const RISKLI: RiskliDef[] = [
     denetim: 0.008,
     vicdan: 1,
   },
+  {
+    isletme: 'yurt',
+    ad: 'Yangın merdivenine oda',
+    aciklama: 'Yangın merdiveninin sahanlığı camla kapatılır, "ekonomik oda" diye kiralanır. Oda sayısı %15 artar, memnuniyet düşer.',
+    karaOrani: 0.9,
+    denetim: 0.009,
+    stat: { ad: 'sevilirlik', saatlik: 1.5 },
+    vicdan: 2,
+  },
+  {
+    isletme: 'seramik',
+    ad: 'Kurşunlu sır',
+    aciklama: 'Ucuz kurşunlu sır parlak durur. Laboratuvar raporu "kayıp".',
+    karaOrani: 1.1,
+    denetim: 0.01,
+    stat: { ad: 'sayginlik', saatlik: 1 },
+    vicdan: 2,
+  },
+  {
+    isletme: 'teknokent',
+    ad: 'Şişirilmiş değerleme',
+    aciklama: 'Girişimlerin değeri sunumda üçe katlanır; fark yatırımcıdan "danışmanlık" olarak çekilir.',
+    karaOrani: 1.4,
+    denetim: 0.012,
+    stat: { ad: 'sayginlik', saatlik: 1 },
+    vicdan: 2,
+  },
+  {
+    isletme: 'uzay',
+    ad: 'İzinsiz ihracat',
+    aciklama: 'Aviyonik kartlar "yedek parça" faturasıyla gümrükten geçer. Alıcı ülke sorulmaz.',
+    karaOrani: 1.6,
+    denetim: 0.015,
+    vicdan: 3,
+  },
 ];
 
 /* ---------------------------------------------------------------- Tüccar işleri */

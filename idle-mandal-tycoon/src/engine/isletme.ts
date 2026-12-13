@@ -1,6 +1,7 @@
 import Decimal from 'break_infinity.js';
 import { ARGE, ArgeDef, ISLETMELER, IsletmeDef, IsletmeId, TARIFLER } from '../data/isletme';
-import { argeCarpani, ihaleCarpani, sermayeCarpani } from './bonus';
+import { ARGE2 } from '../data/isletme2';
+import { argeCarpani, ihaleCarpani, satinAlmaCarpani, sermayeCarpani } from './bonus';
 import { isRector } from './game';
 import type { GameState, IsletmeState } from './state';
 
@@ -22,10 +23,21 @@ export function sermaye(state: GameState, id: IsletmeId): number {
   return Math.floor(isletmeDef(id).sermaye * sermayeCarpani(state));
 }
 
-/** İşletme açılabilir mi: rektörlükte, stat şartı tamam ve Bilgi yetiyor. */
+/** Holding şirketinin satın alma bedeli (TL; Satın alma ekibi ve Lobi indirir). */
+export function satinAlmaBedeli(state: GameState, id: IsletmeId): number {
+  return Math.floor(isletmeDef(id).bedel * satinAlmaCarpani(state));
+}
+
+/** Holding şirketleri ilk holdingden sonra görünür. */
+export function isletmeGorunur(state: GameState, id: IsletmeId): boolean {
+  return !isletmeDef(id).holding || state.holding.sayi > 0;
+}
+
+/** İşletme açılabilir mi: rektörlükte, stat şartı tamam ve Bilgi (holding şirketinde TL) yetiyor. */
 export function acilabilir(state: GameState, id: IsletmeId): boolean {
   const d = isletmeDef(id);
-  return isRector(state) && !acikMi(state, id) && sartTamam(state, d) && state.bilgi.gte(ihaleBedeli(state, id));
+  if (!isRector(state) || acikMi(state, id) || !sartTamam(state, d) || !isletmeGorunur(state, id)) return false;
+  return d.holding ? state.tl.gte(satinAlmaBedeli(state, id)) : state.bilgi.gte(ihaleBedeli(state, id));
 }
 
 export function sartTamam(state: GameState, d: IsletmeDef): boolean {
@@ -35,10 +47,11 @@ export function sartTamam(state: GameState, d: IsletmeDef): boolean {
 /** İşletmeyi açar (Bilgi harcanır, başlangıç sermayesi TL'ye eklenir) ve o mekâna geçer. */
 export function isletmeAc(state: GameState, id: IsletmeId): GameState {
   if (!acilabilir(state, id)) return state;
+  const holding = isletmeDef(id).holding;
   return {
     ...state,
-    bilgi: state.bilgi.sub(ihaleBedeli(state, id)),
-    tl: state.tl.add(sermaye(state, id)),
+    bilgi: holding ? state.bilgi : state.bilgi.sub(ihaleBedeli(state, id)),
+    tl: (holding ? state.tl.sub(satinAlmaBedeli(state, id)) : state.tl).add(sermaye(state, id)),
     isletme: { ...state.isletme, acik: { ...state.isletme.acik, [id]: true } },
     mekan: id,
   };
@@ -81,7 +94,7 @@ export function tumArge(): ArgeDef[] {
     aciklama: `${t.fiyat} TL, popülerlik ×${t.populerlik}.`,
     bedel: t.arge,
   }));
-  return [...tarifler, ...ARGE];
+  return [...tarifler, ...ARGE, ...ARGE2];
 }
 
 export function argeVar(state: GameState, id: string): boolean {

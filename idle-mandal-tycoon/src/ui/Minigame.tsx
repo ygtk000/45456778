@@ -1,9 +1,12 @@
 /**
- * İki minigame: evrak ve imza yarışı (rektörlük), kantin servis hızı (kantin).
+ * Minigame'ler: evrak ve imza yarışı (rektörlük), kantin servis hızı (kantin), bağış kampanyası
+ * yönetimi (vakıf) ve yönetim kurulu pazarlığı (holding).
  * Oyun 30 saniye sürer; her doğru hamle seri bonusuyla puan verir, ödül oyun sonunda ödenir.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { EVRAK_SAHTE, EVRAK_TEMIZ, MINIGAMES, MinigameDef } from '../data/isletme';
+import { BAGISCILAR, PROJELER } from '../data/vakif';
+import { PAZARLIK, TEMSILCILER } from '../data/holding';
 import { puanDegeri, seriPuani } from '../engine/minigame';
 import { tarif } from '../engine/kantin';
 import type { GameState } from '../engine/state';
@@ -37,12 +40,12 @@ export function Minigame({ id, state, onBitir }: Props) {
     return () => window.clearInterval(t);
   }, [bitti]);
 
-  const hamle = (ok: boolean) => {
+  const hamle = (ok: boolean, deger?: number) => {
     if (bitti) return;
     if (ok) {
       const s = seri + 1;
       setSeri(s);
-      setPuan((p) => p + seriPuani(s));
+      setPuan((p) => p + (deger ?? seriPuani(s)));
       setDogru((n) => n + 1);
     } else {
       setSeri(0);
@@ -51,7 +54,7 @@ export function Minigame({ id, state, onBitir }: Props) {
     setGeri({ n: (geri?.n ?? 0) + 1, ok });
   };
 
-  const birim = def.mekan === 'rektorluk' ? 'Bilgi' : 'TL';
+  const birim = id === 'bagis' ? 'Fon' : id === 'pazarlik' || def.mekan !== 'rektorluk' ? 'TL' : 'Bilgi';
   const odul = puan * deger.current;
 
   return (
@@ -74,7 +77,7 @@ export function Minigame({ id, state, onBitir }: Props) {
               {dogru} doğru, {yanlis} yanlış.
             </p>
             <p class="oyun-odul">
-              +{formatNumber(new Decimal(odul))} {birim}
+              +{id === 'bagis' ? odul.toFixed(2).replace('.', ',') : formatNumber(new Decimal(odul))} {birim}
             </p>
             <button class="altin-dugme" onClick={() => onBitir(puan)}>
               Al
@@ -82,6 +85,10 @@ export function Minigame({ id, state, onBitir }: Props) {
           </div>
         ) : id === 'evrak' ? (
           <Evrak onHamle={hamle} />
+        ) : id === 'bagis' ? (
+          <Bagis onHamle={hamle} />
+        ) : id === 'pazarlik' ? (
+          <Pazarlik onHamle={hamle} />
         ) : (
           <Servis state={state} onHamle={hamle} seri={seri} />
         )}
@@ -191,6 +198,87 @@ function Servis({ state, onHamle, seri }: { state: GameState; onHamle: (ok: bool
             {t!.ad}
           </button>
         ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- Bağış kampanyası */
+
+function Bagis({ onHamle }: { onHamle: (ok: boolean) => void }) {
+  const [n, setN] = useState(0);
+  const [b, setB] = useState(() => rastgele(BAGISCILAR));
+  const sec = (proje: string) => {
+    onHamle(proje === b.proje);
+    let y = rastgele(BAGISCILAR);
+    while (y === b) y = rastgele(BAGISCILAR);
+    setB(y);
+    setN((x) => x + 1);
+  };
+  return (
+    <div class="bagis-alan">
+      <article key={n} class="bagisci">
+        <span class="bagisci-ad">{b.ad}</span>
+        <p>{b.metin}</p>
+      </article>
+      <div class="menu-dugmeler">
+        {PROJELER.map((p) => (
+          <button key={p.id} class="oyun-dugme menu-secim" onClick={() => sec(p.id)}>
+            {p.ad}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- Kurul pazarlığı */
+
+function Pazarlik({ onHamle }: { onHamle: (ok: boolean, deger?: number) => void }) {
+  const yeni = (n: number) => ({ n, kisi: rastgele(TEMSILCILER), teklif: PAZARLIK.acilis, sabir: PAZARLIK.sabir });
+  const [m, setM] = useState(() => yeni(0));
+  const [kalkti, setKalkti] = useState(false);
+  const arada = (a: number[]) => a[0] + Math.random() * (a[1] - a[0]);
+  const bastir = () => {
+    if (kalkti) return;
+    const sabir = m.sabir - arada(PAZARLIK.kayip);
+    if (sabir <= 0) {
+      onHamle(false);
+      setKalkti(true);
+      window.setTimeout(() => {
+        setKalkti(false);
+        setM(yeni(m.n + 1));
+      }, 700);
+      return;
+    }
+    setM({ ...m, teklif: m.teklif + arada(PAZARLIK.artis), sabir });
+  };
+  const anlas = () => {
+    if (kalkti) return;
+    onHamle(true, m.teklif);
+    setM(yeni(m.n + 1));
+  };
+  return (
+    <div class="pazarlik-alan">
+      <article key={m.n} class={`temsilci ${kalkti ? 'kalkti' : ''}`}>
+        <span class="bagisci-ad">{m.kisi.ad}</span>
+        <p>{kalkti ? 'Masadan kalktı. "Bu şartlarla olmaz."' : m.kisi.metin}</p>
+        <div class="teklif">
+          <small>Teklif</small>
+          <strong>×{m.teklif.toFixed(2).replace('.', ',')}</strong>
+        </div>
+        <div class="sabir">
+          <div style={{ width: `${Math.max(0, m.sabir / PAZARLIK.sabir) * 100}%` }} />
+        </div>
+        <small class="sabir-yazi">Sabrı</small>
+      </article>
+      <div class="oyun-dugmeler">
+        <button class="oyun-dugme reddet" onClick={bastir}>
+          Bastır
+        </button>
+        <button class="oyun-dugme imzala" onClick={anlas}>
+          Anlaş
+        </button>
       </div>
     </div>
   );

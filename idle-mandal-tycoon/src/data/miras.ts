@@ -136,13 +136,17 @@ export const HAYALET_BEKLEME_TAVAN = 0.6;
 export const HAYALET_PENCERE_TAVAN = 90;
 
 /** Hayaletin görev alabileceği yerler. */
-export const GOREV_YERLERI: Mekan[] = ['rektorluk', 'kantin', 'arsa', 'ciftlik'];
+export const GOREV_YERLERI: Mekan[] = ['rektorluk', 'kantin', 'arsa', 'ciftlik', 'yurt', 'seramik', 'teknokent', 'uzay'];
 
 export const GOREV_YAZISI: Record<Mekan, string> = {
   rektorluk: 'Evrak imzalar, prologda ders çalışır',
   kantin: 'Kuyruğa servis yapar',
   arsa: 'Kira kasasını toplar',
   ciftlik: 'Olgun tarlaları hasat eder',
+  yurt: 'Oda turuna çıkar, memnuniyeti korur',
+  seramik: 'Fırını yükler',
+  teknokent: 'Girişimlere mentorluk yapar',
+  uzay: 'Montaj hattında çalışır, pencerede fırlatır',
 };
 
 /* ---------------------------------------------------------------- Kalıcı ağaç */

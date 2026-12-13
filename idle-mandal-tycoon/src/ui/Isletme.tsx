@@ -10,7 +10,7 @@ import {
   MinigameDef, PARSEL_SAYISI, TARIFLER, URUNLER, UrunId, kantinDalgasi,
 } from '../data/isletme';
 import {
-  agilKapasitesi, agilSeviyeBedeli, agilYukselt, buyumeSuresi, ciftlikDegerSaniye, ek, ekilebilir, hasatVerimi, hayvanAl,
+  agilKapasitesi, agilSeviyeBedeli, agilYukselt, buyumeSuresi, ek, ekilebilir, hasatVerimi, hayvanAl,
   hayvanBedeli, siloDolu, siloKapasitesi, tarlaAl, tarlaBedeli, tarlaSeviyeBedeli, tarlaYukselt, tekrarDegistir, satisFiyati, urunFiyati, urunSat,
 } from '../engine/ciftlik';
 import {
@@ -18,12 +18,16 @@ import {
   mahalleGelistir, parselAl, parselBul, parselDegeri, parselKira, parselSat, satisDegeri,
 } from '../engine/arsa';
 import { formatDuration, formatNumber } from '../engine/format';
-import { acikMi, acilabilir, argeAl, argeAlinabilir, argeBedeli, argeVar, ihaleBedeli, isletmeDef, sartTamam, sermaye, tlVar, tumArge } from '../engine/isletme';
 import {
-  istasyonBedel, istasyonKapasite, istasyonYukselt, kantinHizi, kantinKarSaniye, kuyrukSiniri, menuDegistir, menuKapasitesi,
+  acikMi, acilabilir, argeAl, argeAlinabilir, argeBedeli, argeVar, ihaleBedeli, isletmeDef, isletmeGorunur, sartTamam, satinAlmaBedeli, sermaye, tlVar,
+  tumArge,
+} from '../engine/isletme';
+import {
+  istasyonBedel, istasyonKapasite, istasyonYukselt, kantinHizi, kuyrukSiniri, menuDegistir, menuKapasitesi,
   musteriGelisi, porsiyon, porsiyonKari, sonrakiEsik, subeAc, subeAcilabilir, subeBedeli, subeIcinTicari, tamamlanmisTicari, tarifAcik, tedarikDegistir,
 } from '../engine/kantin';
-import { minigameDurumu } from '../engine/minigame';
+import { katmanAcik, minigameDurumu } from '../engine/minigame';
+import { isletmeGeliri } from '../engine/gelir';
 import type { GameState } from '../engine/state';
 import { mevsim, mevsimKalan, piyasa, piyasaYukseliyor, saatDakika } from '../engine/zaman';
 import { Ikon } from './Ikon';
@@ -36,17 +40,17 @@ export function tl(n: number): string {
   return `${formatNumber(new Decimal(Math.max(0, n)))} TL`;
 }
 
-function bilgi(n: number): string {
+export function bilgi(n: number): string {
   return formatNumber(new Decimal(n));
 }
 
-function saatYaz(ms: number): string {
+export function saatYaz(ms: number): string {
   const d = new Date(ms);
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
 /** Sağda fiyat düğmesi olan kart; düğme yoksa sağda durum yazısı. */
-function Kart({ baslik, adet, aciklama, etki, children, kilitli, vurgu }: {
+export function Kart({ baslik, adet, aciklama, etki, children, kilitli, vurgu }: {
   baslik: string;
   adet?: string;
   aciklama?: ComponentChildren;
@@ -68,7 +72,7 @@ function Kart({ baslik, adet, aciklama, etki, children, kilitli, vurgu }: {
   );
 }
 
-function TlDugme({ bedel, state, onClick, yazi }: { bedel: number; state: GameState; onClick: () => void; yazi?: string }) {
+export function TlDugme({ bedel, state, onClick, yazi }: { bedel: number; state: GameState; onClick: () => void; yazi?: string }) {
   return (
     <button class="fiyat" disabled={!tlVar(state, bedel)} onClick={onClick}>
       <Ikon ad="tl" boyut={16} /> {yazi ?? tl(bedel)}
@@ -76,7 +80,7 @@ function TlDugme({ bedel, state, onClick, yazi }: { bedel: number; state: GameSt
   );
 }
 
-function BilgiDugme({ bedel, ok, onClick }: { bedel: number; ok: boolean; onClick: () => void }) {
+export function BilgiDugme({ bedel, ok, onClick }: { bedel: number; ok: boolean; onClick: () => void }) {
   return (
     <button class="fiyat" disabled={!ok} onClick={onClick}>
       <Ikon ad="bilgi" boyut={16} /> {bilgi(bedel)}
@@ -84,7 +88,7 @@ function BilgiDugme({ bedel, ok, onClick }: { bedel: number; ok: boolean; onClic
   );
 }
 
-function Ozet({ satirlar }: { satirlar: [string, ComponentChildren][] }) {
+export function Ozet({ satirlar }: { satirlar: [string, ComponentChildren][] }) {
   return (
     <dl class="ozet">
       {satirlar.map(([k, v]) => (
@@ -97,16 +101,14 @@ function Ozet({ satirlar }: { satirlar: [string, ComponentChildren][] }) {
   );
 }
 
-function Baslik({ children }: { children: ComponentChildren }) {
+export function Baslik({ children }: { children: ComponentChildren }) {
   return <h3 class="panel-ara">{children}</h3>;
 }
 
 /* ---------------------------------------------------------------- Portföy */
 
 export function gelirSaniye(state: GameState, id: IsletmeId, now: number): number {
-  if (id === 'kantin') return kantinKarSaniye(state, now);
-  if (id === 'arsa') return arsaKiraSaniye(state, now);
-  return ciftlikDegerSaniye(state, now);
+  return isletmeGeliri(state, id, now);
 }
 
 export function Portfoy({ state, now, onAc, onGit }: { state: GameState; now: number; onAc: (id: IsletmeId) => void; onGit: (id: IsletmeId) => void }) {
@@ -120,7 +122,7 @@ export function Portfoy({ state, now, onAc, onGit }: { state: GameState; now: nu
         ]}
       />
       <ul class="kartlar">
-        {ISLETMELER.map((d) => {
+        {ISLETMELER.filter((d) => isletmeGorunur(state, d.id)).map((d) => {
           const acik = acikMi(state, d.id);
           if (acik) {
             return (
@@ -138,6 +140,10 @@ export function Portfoy({ state, now, onAc, onGit }: { state: GameState; now: nu
                 <div class="kart-kilit">
                   <Ikon ad="kilit" boyut={16} /> {STAT_ADI[d.sart.stat]} en az {d.sart.min}
                 </div>
+              ) : d.holding ? (
+                <button class="fiyat" disabled={!acilabilir(state, d.id)} onClick={() => onAc(d.id)}>
+                  <Ikon ad="tl" boyut={16} /> {tl(satinAlmaBedeli(state, d.id))}
+                </button>
               ) : (
                 <BilgiDugme bedel={ihaleBedeli(state, d.id)} ok={acilabilir(state, d.id)} onClick={() => onAc(d.id)} />
               )}
@@ -545,7 +551,7 @@ export function Silo({ state, now, onSet }: { state: GameState; now: number; onS
 export function OyunListesi({ state, now, onOyna }: { state: GameState; now: number; onOyna: (id: MinigameDef['id']) => void }) {
   return (
     <ul class="kartlar">
-      {MINIGAMES.map((m) => {
+      {MINIGAMES.filter((m) => katmanAcik(state, m)).map((m) => {
         const d = minigameDurumu(state, m, now);
         const pencereler = m.pencereler.map((p) => `${saatYaz(dakikaMs(p.bas))}–${saatYaz(dakikaMs(p.bit))}`).join(', ');
         return (

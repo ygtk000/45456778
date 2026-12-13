@@ -7,15 +7,13 @@ import {
   BAGIS_BUYUME, BAGIS_SANIYE, BASKIN, DENETIM_SOGUMA, DENETIM_SOGUMA_RISKLI, DENETIM_UYARI, GOLGE_BILDIRIM, RISKLI, RiskliDef,
   TEKLIFLER, TEKLIF_ARALIK, TEKLIF_KAPASITE, TEKLIF_OMUR, TeklifDef, VICDAN_EN_AZ, VICDAN_EN_COK,
 } from '../data/golge';
-import { ISLETMELER, IsletmeId } from '../data/isletme';
-import { arsaKiraSaniye } from './arsa';
+import type { IsletmeId } from '../data/isletme';
 import {
   aklamaKapasiteCarpani, aklamaKomisyonCarpani, denetimCarpani, hayaletBul, riskliGetiriCarpani,
 } from './bonus';
-import { ciftlikDegerSaniye } from './ciftlik';
+import { isletmeGeliri, temizGelir } from './gelir';
 import { isRector } from './game';
 import { acikMi, herhangiAcik, tlEkle, tlHarca } from './isletme';
-import { kantinKarSaniye } from './kantin';
 import { addNotice, clampStat } from './rektor';
 import { makeRng } from './rng';
 import { makePost, pushPost } from './sosyal';
@@ -36,17 +34,7 @@ export function teklifDef(id: string): TeklifDef | undefined {
   return TEKLIFLER.find((t) => t.id === id);
 }
 
-/** Bir işletmenin saniyelik temiz geliri (TL). */
-export function isletmeGeliri(state: GameState, id: IsletmeId, now: number): number {
-  if (!acikMi(state, id)) return 0;
-  if (id === 'kantin') return kantinKarSaniye(state, now);
-  if (id === 'arsa') return arsaKiraSaniye(state, now);
-  return ciftlikDegerSaniye(state, now);
-}
-
-export function temizGelir(state: GameState, now: number): number {
-  return ISLETMELER.reduce((t, i) => t + isletmeGeliri(state, i.id, now), 0);
-}
+export { isletmeGeliri, temizGelir };
 
 /** Tüccar gelebilir mi: rektör ve en az bir işletme açık. */
 export function tuccarGelebilir(state: GameState): boolean {

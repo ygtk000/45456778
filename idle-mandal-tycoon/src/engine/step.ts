@@ -3,7 +3,13 @@ import { ciftlikAdim } from './ciftlik';
 import { offlineSeconds, tick } from './game';
 import { golgeAdim } from './golge';
 import { hayaletAdim } from './hayalet';
+import { holdingAdim } from './holding';
 import { kantinAdim } from './kantin';
+import { seramikAdim } from './seramik';
+import { teknokentAdim } from './teknokent';
+import { uzayAdim } from './uzay';
+import { vakifAdim } from './vakif';
+import { yurtAdim } from './yurt';
 import { world } from './rektor';
 import type { GameState } from './state';
 
@@ -24,8 +30,14 @@ export function isletmeAdim(state: GameState, now: number, dtSeconds: number): G
     next = ciftlikAdim(next, t, dt);
     next = kantinAdim(next, t, dt);
     next = arsaAdim(next, t, dt);
+    next = yurtAdim(next, t, dt);
+    next = seramikAdim(next, t, dt);
+    next = teknokentAdim(next, t, dt);
+    next = uzayAdim(next, t, dt);
     next = hayaletAdim(next, t, dt);
     next = golgeAdim(next, t, dt);
+    next = vakifAdim(next, t, dt);
+    next = holdingAdim(next, t);
     kalan -= dt;
   } while (kalan > 1e-9);
   return next;

@@ -13,7 +13,7 @@ import {
   akla, aklamaKalan, aklamaKapasitesi, aklamaKomisyonu, aklamaYenilenme, bagisBedeli, bagisYap,
   riskliAcik, riskliAkis, riskliDegistir, teklifDef, teklifKabul, teklifReddet,
 } from '../engine/golge';
-import { acikMi, isletmeDef } from '../engine/isletme';
+import { acikMi, isletmeDef, isletmeGorunur } from '../engine/isletme';
 import type { GameState } from '../engine/state';
 import { Ikon } from './Ikon';
 import { tl } from './Isletme';
@@ -272,7 +272,7 @@ function Riskli({ state, now, onSet }: { state: GameState; now: number; onSet: (
   return (
     <>
       <ul class="kartlar">
-        {RISKLI.map((r) => {
+        {RISKLI.filter((r) => isletmeGorunur(state, r.isletme)).map((r) => {
           const acikIsletme = acikMi(state, r.isletme);
           const acik = riskliAcik(state, r.isletme);
           const akis = riskliAkis({ ...state, golge: { ...state.golge, riskli: { ...state.golge.riskli, [r.isletme]: true } } }, r.isletme, now);

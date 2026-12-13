@@ -1,5 +1,8 @@
 import Decimal from 'break_infinity.js';
-import { GameState, GolgeState, HayatState, IsletmeState, MirasState, SAVE_VERSION, newGame, yeniGolge, yeniHayatSayaci, yeniIsletme, yeniMiras } from './state';
+import {
+  GameState, GolgeState, HayatState, HoldingState, IsletmeState, MirasState, SAVE_VERSION, VakifState, newGame, yeniGolge,
+  yeniHayatSayaci, yeniHolding, yeniIsletme, yeniMiras, yeniVakif,
+} from './state';
 
 const KEY = 'idle-mandal-tycoon/save';
 
@@ -25,6 +28,33 @@ function mirasBirlestir(raw: Partial<MirasState> | undefined): MirasState {
     gorev: raw.gorev ?? v.gorev,
     golgeAcik: raw.golgeAcik ?? v.golgeAcik,
     karaToplam: typeof raw.karaToplam === 'number' ? raw.karaToplam : v.karaToplam,
+    donem: typeof raw.donem === 'number' ? raw.donem : (raw.toplam ?? 0),
+  };
+}
+
+/** Vakıf (sürüm 7 öncesinde yoktur). */
+function vakifBirlestir(raw: Partial<VakifState> | undefined): VakifState {
+  const v = yeniVakif();
+  if (!raw || typeof raw !== 'object') return v;
+  return {
+    ...v,
+    ...raw,
+    agac: raw.agac ?? v.agac,
+    bursiyerler: Array.isArray(raw.bursiyerler) ? raw.bursiyerler : v.bursiyerler,
+    mezun: raw.mezun ?? v.mezun,
+  };
+}
+
+/** Holding (sürüm 7 öncesinde yoktur). */
+function holdingBirlestir(raw: Partial<HoldingState> | undefined): HoldingState {
+  const v = yeniHolding();
+  if (!raw || typeof raw !== 'object') return v;
+  return {
+    ...v,
+    ...raw,
+    agac: raw.agac ?? v.agac,
+    kartlar: Array.isArray(raw.kartlar) ? raw.kartlar : v.kartlar,
+    etkiler: Array.isArray(raw.etkiler) ? raw.etkiler : v.etkiler,
   };
 }
 
@@ -57,7 +87,16 @@ function isletmeBirlestir(raw: Partial<IsletmeState> | undefined): IsletmeState 
     kantin: { ...v.kantin, ...(raw.kantin ?? {}), istasyon: { ...v.kantin.istasyon, ...(raw.kantin?.istasyon ?? {}) } },
     arsa: { ...v.arsa, ...(raw.arsa ?? {}) },
     ciftlik: { ...v.ciftlik, ...(raw.ciftlik ?? {}) },
+    yurt: { ...v.yurt, ...(raw.yurt ?? {}) },
+    seramik: { ...v.seramik, ...(raw.seramik ?? {}) },
+    teknokent: { ...v.teknokent, ...(raw.teknokent ?? {}) },
+    uzay: {
+      ...v.uzay, ...(raw.uzay ?? {}),
+      hat: { ...v.uzay.hat, ...(raw.uzay?.hat ?? {}) },
+      parca: { ...v.uzay.parca, ...(raw.uzay?.parca ?? {}) },
+    },
     arge: raw.arge ?? v.arge,
+    birlesme: raw.birlesme ?? v.birlesme,
   };
 }
 
@@ -107,6 +146,8 @@ export function deserialize(text: string): GameState | null {
       miras: mirasBirlestir(raw.miras),
       hayat: hayatBirlestir(raw.hayat, bilgi, tl),
       golge: golgeBirlestir(raw.golge),
+      vakif: vakifBirlestir(raw.vakif),
+      holding: holdingBirlestir(raw.holding),
     };
   } catch {
     return null;

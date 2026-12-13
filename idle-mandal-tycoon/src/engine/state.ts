@@ -5,9 +5,12 @@ import {
   AgilId, BinaId, IsletmeId, IstasyonId, MahalleId, Mekan, TARLA_BASLANGIC, UrunId,
 } from '../data/isletme';
 import type { DugumId, HayaletTip, KartTur } from '../data/miras';
+import { HatId, HizmetId, SektorId, SeramikUrunId, YURT_ADIL_FIYAT, YURT_BASLANGIC_KAT } from '../data/isletme2';
+import type { AlanId, MutevelliId } from '../data/vakif';
+import type { KurulKartId, YonetimId } from '../data/holding';
 
 /** Kayıt formatı sürümü. Alanlar değişirse artırılır ve save.ts'e geçiş yazılır. */
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 /** Çevrimdışı ilerleme için başlangıç limiti (saniye): 2 saat. Ağaçla uzayacak. */
 export const BASE_OFFLINE_CAP_SECONDS = 2 * 60 * 60;
@@ -98,13 +101,131 @@ export interface CiftlikState {
   ac: boolean;
 }
 
+export interface YurtState {
+  /** Blok başına kat sayısı. */
+  bloklar: number[];
+  /** Aylık oda ücreti (TL). */
+  fiyat: number;
+  hizmet: Partial<Record<HizmetId, boolean>>;
+  /** 0–100. */
+  memnuniyet: number;
+  /** Son şikâyet ya da övgü gönderisinin zamanı (ms). */
+  sonGonderi: number;
+}
+
+export interface Siparis {
+  uid: number;
+  musteri: string;
+  urun: SeramikUrunId;
+  adet: number;
+  /** En düşük kalite (0–1). */
+  kalite: number;
+  /** Piyasa fiyatının katı. */
+  carpan: number;
+  /** Teklifin geliş zamanı; kabulde son teslim zamanı. */
+  gelis: number;
+  bitis: number;
+  /** Teslim edilen adet. */
+  teslim: number;
+  /** Süre (saat). */
+  saat: number;
+}
+
+export interface SeramikState {
+  firin: number;
+  seviye: number;
+  /** Fırın sıcaklığı (°C). */
+  sicaklik: number;
+  urun: SeramikUrunId;
+  /** Isı kalkanı karosu stoğu (uzay şirketi kullanır). */
+  kalkan: number;
+  teklifler: Siparis[];
+  aktif: Siparis[];
+  sonrakiSiparis: number;
+  /** İstatistik: toplam üretim. */
+  uretilen: number;
+}
+
+export interface Girisim {
+  uid: number;
+  sektor: SektorId;
+  ad: string;
+  /** 0: Tohum, 1: Seri A, 2: Seri B. */
+  asama: number;
+  /** Bugüne kadar yatırılan toplam TL. */
+  yatirim: number;
+  /** Aşamanın bitişi (ms) ve süresi (ms). 0: sıradaki aşamanın yatırımı bekleniyor. */
+  bitis: number;
+  sure: number;
+  muhendis: number;
+}
+
+export interface Patent {
+  sektor: SektorId;
+  ad: string;
+  /** Saniyelik telif (TL). */
+  telif: number;
+}
+
+export interface TeknokentState {
+  girisimler: Girisim[];
+  /** İşe alınmış toplam mühendis. */
+  muhendis: number;
+  patentler: Patent[];
+  cikis: number;
+  batan: number;
+  /** Son olaylar (ekranda kısa bir günlük). */
+  gunluk: { at: number; text: string; iyi: boolean }[];
+}
+
+export interface UzayState {
+  hat: Record<HatId, number>;
+  /** Depodaki parça (kesirli üretim dahil). */
+  parca: Record<HatId, number>;
+  /** Yörüngedeki uyduların bitiş zamanları (ms). */
+  uydular: number[];
+  firlatma: number;
+  basarisiz: number;
+  /** Son fırlatmanın sonucu (ekranda gösterilir). */
+  son: { at: number; basari: boolean; uydu: number } | null;
+}
+
 export interface IsletmeState {
   acik: Partial<Record<IsletmeId, boolean>>;
   kantin: KantinState;
   arsa: ArsaState;
   ciftlik: CiftlikState;
+  yurt: YurtState;
+  seramik: SeramikState;
+  teknokent: TeknokentState;
+  uzay: UzayState;
   /** Alınmış Ar-Ge'ler (tarifler 'tarif-<id>'). */
   arge: Record<string, boolean>;
+  /** Bu hayatta yapılmış birleşmeler. */
+  birlesme: Record<string, boolean>;
+}
+
+export function yeniYurt(): YurtState {
+  return { bloklar: [YURT_BASLANGIC_KAT], fiyat: YURT_ADIL_FIYAT, hizmet: {}, memnuniyet: 60, sonGonderi: 0 };
+}
+
+export function yeniSeramik(): SeramikState {
+  return { firin: 1, seviye: 1, sicaklik: 1000, urun: 'cini', kalkan: 0, teklifler: [], aktif: [], sonrakiSiparis: 0, uretilen: 0 };
+}
+
+export function yeniTeknokent(): TeknokentState {
+  return { girisimler: [], muhendis: 0, patentler: [], cikis: 0, batan: 0, gunluk: [] };
+}
+
+export function yeniUzay(): UzayState {
+  return {
+    hat: { govde: 1, motor: 1, aviyonik: 1, uydu: 1 },
+    parca: { govde: 0, motor: 0, aviyonik: 0, uydu: 0 },
+    uydular: [],
+    firlatma: 0,
+    basarisiz: 0,
+    son: null,
+  };
 }
 
 export function yeniIsletme(): IsletmeState {
@@ -127,7 +248,12 @@ export function yeniIsletme(): IsletmeState {
       agil: { kumes: { seviye: 1, hayvan: 0, birikim: 0 }, ahir: { seviye: 1, hayvan: 0, birikim: 0 } },
       ac: false,
     },
+    yurt: yeniYurt(),
+    seramik: yeniSeramik(),
+    teknokent: yeniTeknokent(),
+    uzay: yeniUzay(),
     arge: {},
+    birlesme: {},
   };
 }
 
@@ -158,6 +284,66 @@ export interface MirasState {
   golgeAcik: boolean;
   /** Bütün hayatlarda aklanan toplam kara para (leaderboard: kara para ilişkisi). */
   karaToplam: number;
+  /** Son vakıftan beri kazanılan MP (vakıf şartı ve VP buna bakar). */
+  donem: number;
+}
+
+export interface Bursiyer {
+  uid: number;
+  ad: string;
+  memleket: string;
+  alan: AlanId;
+  /** Okunan süre (saniye). */
+  okunan: number;
+}
+
+/** Vakıf katmanı (holding kurulunca sıfırlanır; emekli gücü kalır). */
+export interface VakifState {
+  /** Kaç kez vakıf kuruldu (bu holding döneminde). */
+  sayi: number;
+  /** Harcanabilir Vakıf Puanı. */
+  puan: number;
+  /** Bugüne kadar kazanılan toplam VP (leaderboard; hiç sıfırlanmaz). */
+  toplam: number;
+  /** Son holdingden beri kazanılan VP. */
+  donem: number;
+  agac: Partial<Record<MutevelliId, number>>;
+  /** Emekli hayaletlerin toplam seviyesi (holdingde de kalır). */
+  emekli: number;
+  fon: number;
+  bursiyerler: Bursiyer[];
+  mezun: Partial<Record<AlanId, number>>;
+  kampanya: { id: string; bitis: number; fon: number } | null;
+  /** Bu hayatta yapılan bağış sayısı (bedel katlanır). */
+  bagis: number;
+  /** Fon tükendi uyarısı verildi mi. */
+  fonUyari: boolean;
+}
+
+export function yeniVakif(): VakifState {
+  return {
+    sayi: 0, puan: 0, toplam: 0, donem: 0, agac: {}, emekli: 0, fon: 0, bursiyerler: [], mezun: {}, kampanya: null, bagis: 0,
+    fonUyari: false,
+  };
+}
+
+/** Holding katmanı (hiç sıfırlanmaz). */
+export interface HoldingState {
+  sayi: number;
+  /** Harcanabilir Hisse ve toplam (leaderboard). */
+  hisse: number;
+  toplam: number;
+  agac: Partial<Record<YonetimId, number>>;
+  /** Bir sonraki kurul toplantısı (ms); 0: henüz holding yok. */
+  sonrakiKurul: number;
+  /** Seçilmeyi bekleyen kartlar (boşsa toplantı yok). */
+  kartlar: KurulKartId[];
+  /** Süren kart etkileri. */
+  etkiler: { id: KurulKartId; bitis: number }[];
+}
+
+export function yeniHolding(): HoldingState {
+  return { sayi: 0, hisse: 0, toplam: 0, agac: {}, sonrakiKurul: 0, kartlar: [], etkiler: [] };
 }
 
 export interface Teklif {
@@ -234,7 +420,7 @@ export interface HayatState {
 }
 
 export function yeniMiras(): MirasState {
-  return { puan: 0, toplam: 0, hayat: 1, agac: {}, hayaletler: [], gorev: {}, golgeAcik: false, karaToplam: 0 };
+  return { puan: 0, toplam: 0, hayat: 1, agac: {}, hayaletler: [], gorev: {}, golgeAcik: false, karaToplam: 0, donem: 0 };
 }
 
 export function yeniHayatSayaci(): HayatState {
@@ -283,6 +469,8 @@ export interface GameState {
   miras: MirasState;
   hayat: HayatState;
   golge: GolgeState;
+  vakif: VakifState;
+  holding: HoldingState;
 }
 
 export function newGame(now: number, seed = (now ^ 0x5eed) >>> 0): GameState {
@@ -310,5 +498,7 @@ export function newGame(now: number, seed = (now ^ 0x5eed) >>> 0): GameState {
     miras: yeniMiras(),
     hayat: yeniHayatSayaci(),
     golge: yeniGolge(),
+    vakif: yeniVakif(),
+    holding: yeniHolding(),
   };
 }

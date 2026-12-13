@@ -130,4 +130,43 @@ export const POSTS: Record<PostCategory, { olumlu: string[]; olumsuz: string[]; 
       '{bolum} bölümü olarak baskın haberini {saat}\'da öğrendik, final haftasında moral bu',
     ],
   },
+  yurt: {
+    notr: [
+      'yurtta {saat} itibarıyla sıcak su var mı diye soran tek kişi ben miyim {ifade}',
+      'mandal yurdunun kayıt kuyruğu {yerden} görünüyor',
+      'oda arkadaşım {ders} çalışıyor, ben de onu izliyorum, verimli bir akşam',
+    ],
+    olumlu: [
+      'mandal yurdunun etüt salonu gece {saat}\'da bile açık, final haftası kurtarıcısı {ifade}',
+      'yurdun wifisi {ders} slaytlarını bir saniyede indirdi, ağlıyorum {ifade}',
+      'yurt yemekhanesinde {yemek} çıktı, annem yapsa bu kadar olurdu',
+      'yurt müdürü odaya bizzat geldi, musluğu kendisi tamir etti. rektörmüş {ifade}',
+      'spor salonu, çamaşırhane, etüt... burası yurt değil kamp {ifade}',
+    ],
+    olumsuz: [
+      'yurtta sıcak su yine yok, {ders} finaline kokarak gireceğim {ifade}',
+      'mandal yurdu bu ay ücreti {sayi}00 lira artırmış, maaşım mı var {ifade}',
+      'odada {sayi} kişiyiz, ranza üçüncü kata çıktı {ifade}',
+      'yurdun wifisi yalnızca koridorun ucunda çekiyor, orada {sayi} kişi yan yana oturuyoruz',
+      'şikâyet kutusuna yazdım, kutu dolmuş, kutuya şikâyet yazacağım {ifade}',
+      'yurt yemekhanesindeki {yemek} dünkü {yemek} ile aynı tabakta geldi',
+    ],
+  },
+  holding: {
+    notr: [
+      'mandal holding bir şirket daha almış, sırada {kampus} kampüsü mü {ifade}',
+      'teknokentte bir girişim {sayi} milyon dolar değerleme almış, ben hâlâ {ders} tekrarındayım',
+      'hocam roket fırlatmış arkadaşlar, ben ödevi yükleyemedim {ifade}',
+    ],
+    olumlu: [
+      'mandal holdingin uydusu yörüngede, {bolum} bölümü olarak gururluyuz {ifade}',
+      'seramik fabrikası staj ilanı açmış, {bolum} öğrencileri koşun',
+      'teknokentteki girişim halka arz oldu, {ders} hocası da yatırımcıymış {ifade}',
+    ],
+    olumsuz: [
+      'roket {saat}\'da patladı, {yerden} bile göründü {ifade}',
+      'holding toplantısı yüzünden {ders} dersi iptal, bilmem sevinsem mi',
+      'teknokentteki yapay zekâ girişimi batmış, sunumu {ifade} emojisiyle bitirmişler',
+    ],
+  },
 };

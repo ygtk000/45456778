@@ -1,3 +1,4 @@
+import type { IsletmeId } from './isletme';
 /**
  * Ana ekran sahneleri: Hasan masasının arkasında. Bütün sahneler 1000x1000 kare bir çerçevede kurulur;
  * konumlar bu çerçevenin yüzdesidir.
@@ -320,7 +321,7 @@ export const ODA_SAHNELERI: Record<number, OdaSahnesi> = {
  * İşletme odaları (Aşama 3): src/assets/katman/<işletme>/oda.webp ve hasan.webp.
  * Hasan ayakta, iş kıyafetiyle tezgâhının arkasında; eşyaların bir kısmı paneli açar.
  */
-export const ISLETME_ODALARI: Record<'kantin' | 'arsa' | 'ciftlik', OdaSahnesi> = {
+export const ISLETME_ODALARI: Partial<Record<IsletmeId, OdaSahnesi>> = {
   kantin: {
     masa: 0.637,
     masaOn: 0.703,
