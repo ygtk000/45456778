@@ -9,7 +9,19 @@ import { applyOffline, step } from './engine/step';
 import type { Mood } from './ui/Chibi';
 import { Gelisim } from './ui/Gelisim';
 import { Ikon } from './ui/Ikon';
-import { Kumanda, PanelAdi } from './ui/Kumanda';
+import { Kumanda, PANEL_ADI, PanelAdi } from './ui/Kumanda';
+import { ISLETMELER, IsletmeId, MinigameDef } from './data/isletme';
+import { herhangiAcik, isletmeAc, isletmeDef } from './engine/isletme';
+import { servisEt } from './engine/kantin';
+import { kiraTopla } from './engine/arsa';
+import { hasat } from './engine/ciftlik';
+import { minigameBaslat, minigameBitir } from './engine/minigame';
+import { Arge, Harita, Hayvanlar, Menu, Mutfak, OyunListesi, Portfoy, Silo, Sube, Tarlalar, gelirSaniye, tl } from './ui/Isletme';
+import { IsletmeSahne } from './ui/IsletmeSahne';
+import { MekanSeridi } from './ui/MekanSeridi';
+import { Minigame } from './ui/Minigame';
+import { formatNumber as fmt } from './engine/format';
+import Decimal from 'break_infinity.js';
 import { Olaylar } from './ui/Olaylar';
 import { Panel } from './ui/Panel';
 import { Sahne } from './ui/Sahne';
@@ -57,6 +69,9 @@ export function App() {
   /** Ana düğmeye basış sayacı (sahne efekti için) ve her dokunuşta Bilgi sayacının zıplaması. */
   const [pulse, setPulse] = useState(0);
   const [tik, setTik] = useState(0);
+  /** Açık minigame ve işletme eyleminin son kazancı (sahnede yükselen yazı). */
+  const [oyun, setOyun] = useState<MinigameDef['id'] | null>(null);
+  const kazanc = useRef('');
 
   // Her durum değişikliğinde kaydet (tıklama, alım ve zaman ilerlemesi dahil).
   useEffect(() => {
@@ -112,16 +127,61 @@ export function App() {
     setTik((n) => n + 1);
   };
 
-  const panelTitle: Record<PanelAdi, string> = {
-    inbox: 'Gelen evrak',
-    telefon: 'Telefon',
-    takvim: 'Takvim',
-    gelisim: 'Gelişim',
-    yol: 'Hayat yolu',
+  const mekan = rector ? state.mekan : 'rektorluk';
+
+  /** İşletme mekânının ana eylemi: servis, kira, hasat. Kazanç yazısı sahnede yükselir. */
+  const isletmeEylem = () => {
+    setState((s) => {
+      const t = Date.now();
+      if (s.mekan === 'kantin') {
+        const r = servisEt(s);
+        kazanc.current = `+${tl(r.kazanc)}`;
+        return r.state;
+      }
+      if (s.mekan === 'arsa') {
+        const r = kiraTopla(s);
+        kazanc.current = r.kazanc > 0 ? `+${tl(r.kazanc)}` : 'Kasa boş';
+        return r.state;
+      }
+      const r = hasat(s, t);
+      kazanc.current = r.toplam > 0 ? `+${fmt(new Decimal(r.toplam))} ürün` : 'Çapa!';
+      return r.state;
+    });
+    setTik((n) => n + 1);
+    setPulse((n) => n + 1);
   };
 
+  const isletmeyiAc = (id: IsletmeId) => {
+    setState((s) => isletmeAc(s, id));
+    setPanel(null);
+    const d = isletmeDef(id);
+    setScene({ key: `isletme:${id}`, title: d.ihale, pages: d.giris });
+  };
+
+  const mekanaGit = (id: IsletmeId | 'rektorluk') => {
+    setState((s) => ({ ...s, mekan: id }));
+    setPanel(null);
+  };
+
+  const oyna = (id: MinigameDef['id']) => {
+    const s = minigameBaslat(state, id, Date.now());
+    if (!s) return;
+    setState(s);
+    setPanel(null);
+    setOyun(id);
+  };
+
+  const oyunBitti = (puan: number) => {
+    const id = oyun;
+    if (id) setState((s) => minigameBitir(s, id, puan, Date.now()).state);
+    setOyun(null);
+  };
+
+  const isletmeVar = rector && herhangiAcik(state);
+  const tlSaniye = isletmeVar ? ISLETMELER.reduce((t, i) => t + (state.isletme.acik[i.id] ? gelirSaniye(state, i.id, now) : 0), 0) : 0;
+
   return (
-    <div class={`oyun oda oda-${chapter.stage}`}>
+    <div class={`oyun oda oda-${chapter.stage} ${isletmeVar ? 'cift-sayac' : ''}`}>
       <TopBar
         stage={chapter.stage}
         mood={moodOf(state)}
@@ -130,6 +190,8 @@ export function App() {
         perSecond={rates(state).perSecond}
         stats={rector ? state.stats : undefined}
         tik={tik}
+        tl={isletmeVar ? { miktar: state.tl, saniye: tlSaniye } : undefined}
+        tlOnde={mekan !== 'rektorluk'}
       />
       <div class="bildirimler">
         {awayShown && (
@@ -156,6 +218,9 @@ export function App() {
           </button>
         )}
       </div>
+      {mekan !== 'rektorluk' ? (
+        <IsletmeSahne key={mekan} state={state} mekan={mekan} now={now} pulse={pulse} gainText={kazanc.current} mood={moodOf(state)} onEylem={isletmeEylem} onOpen={setPanel} />
+      ) : (
       <Sahne
         key={chapter.stage}
         stage={chapter.stage}
@@ -167,20 +232,40 @@ export function App() {
         onTikla={tap}
         onOpen={setPanel}
       />
-      <Kumanda
-        state={state}
-        onClick={() => {
-          tap();
-          setPulse((n) => n + 1);
-        }}
-        onFinishChapter={finishChapter}
-        onOpen={setPanel}
-      />
+      )}
+      <div class="alt-blok">
+        {rector && <MekanSeridi state={state} onSec={mekanaGit} onKilitli={() => setPanel('portfoy')} />}
+        <Kumanda
+          state={state}
+          now={now}
+          onClick={
+            mekan !== 'rektorluk'
+              ? isletmeEylem
+              : () => {
+                  tap();
+                  setPulse((n) => n + 1);
+                }
+          }
+          onFinishChapter={finishChapter}
+          onOpen={setPanel}
+        />
+      </div>
 
       {panel && (
-        <Panel key={panel} title={panelTitle[panel]} onClose={() => setPanel(null)}>
+        <Panel key={panel} title={PANEL_ADI[panel]} onClose={() => setPanel(null)}>
           {panel === 'gelisim' && <Gelisim state={state} onBuy={setState} />}
           {panel === 'yol' && <Yol state={state} />}
+          {panel === 'portfoy' && <Portfoy state={state} now={now} onAc={isletmeyiAc} onGit={mekanaGit} />}
+          {panel === 'oyun' && <OyunListesi state={state} now={Date.now()} onOyna={oyna} />}
+          {panel === 'mutfak' && <Mutfak state={state} now={now} onSet={setState} />}
+          {panel === 'menu' && <Menu state={state} onSet={setState} />}
+          {panel === 'sube' && <Sube state={state} onSet={setState} />}
+          {panel === 'harita' && <Harita state={state} now={now} onSet={setState} />}
+          {panel === 'arsa-arge' && <Arge state={state} isletme="arsa" onSet={setState} />}
+          {panel === 'tarla' && <Tarlalar state={state} now={now} onSet={setState} />}
+          {panel === 'hayvan' && <Hayvanlar state={state} onSet={setState} />}
+          {panel === 'silo' && <Silo state={state} now={now} onSet={setState} />}
+          {panel === 'ciftlik-arge' && <Arge state={state} isletme="ciftlik" onSet={setState} />}
           {(panel === 'inbox' || panel === 'takvim') && <Olaylar state={state} channel={panel} now={now} onChoose={onChoose} />}
           {panel === 'telefon' && (
             <>
@@ -200,6 +285,7 @@ export function App() {
         </Panel>
       )}
 
+      {oyun && <Minigame id={oyun} state={state} onBitir={oyunBitti} />}
       {scene && <SceneModal title={scene.title} stage={chapter.stage} pages={scene.pages} onClose={closeScene} />}
     </div>
   );

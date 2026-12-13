@@ -23,6 +23,8 @@ Akademi işletmeyi finanse eder: Bilgi, işletmelerin Ar-Ge'sine harcanır. Rekt
 | Arsa | Saygınlık ≥ 55 | 30 trilyon Bilgi ("Emlak şirketi kuruluşu") |
 | Çiftlik | Sevilirlik ≥ 55 | 100 trilyon Bilgi ("Ziraat arazisi tahsisi") |
 
+Açılışta kasaya başlangıç sermayesi girer (kantin 100 TL, arsa 5.000 TL, çiftlik 1.500 TL); böylece hangi işletme önce açılırsa açılsın ilk alım beklemeden yapılır.
+
 ## Mekânlar ve ekran
 
 Her işletme kendi masa sahnesidir (ana tarz): Hasan iş kıyafetiyle kendi tezgâhının arkasında durur. Kantinde tezgâh, arsada emlak masası, çiftlikte çiftlik pazarı tezgâhı. Ekranın üstünde **mekân şeridi** (Rektörlük, Kantin, Arsa, Çiftlik) vardır; kilitli olanlar şartıyla görünür. Rektörün masasındaki dizüstü bilgisayar **Portföy** panelini açar: işletmelerin özeti ve açılış ihaleleri.

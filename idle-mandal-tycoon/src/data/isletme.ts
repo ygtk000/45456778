@@ -14,6 +14,8 @@ export interface IsletmeDef {
   ihale: string;
   bedel: number;
   sart?: { stat: StatKey; min: number };
+  /** Açılışta kasaya konan başlangıç sermayesi (TL): ilk alımlar beklemeden yapılabilsin. */
+  sermaye: number;
   /** Ana eylem düğmesinin yazısı. */
   eylem: string;
   /** Açılışta gösterilen hikâye. */
@@ -26,6 +28,7 @@ export const ISLETMELER: IsletmeDef[] = [
     ad: 'Kantin',
     ihale: 'Kantin ihalesi',
     bedel: 2e12,
+    sermaye: 100,
     eylem: 'Yemek servis et',
     giris: [
       'İhale dosyası tek sayfaydı. Tek teklif de rektörlükten geldi. Komisyon oybirliğiyle karar verdi.',
@@ -37,6 +40,7 @@ export const ISLETMELER: IsletmeDef[] = [
     ad: 'Arsa',
     ihale: 'Emlak şirketi kuruluşu',
     bedel: 3e13,
+    sermaye: 5_000,
     sart: { stat: 'sayginlik', min: 55 },
     eylem: 'Kira topla',
     giris: [
@@ -49,6 +53,7 @@ export const ISLETMELER: IsletmeDef[] = [
     ad: 'Çiftlik',
     ihale: 'Ziraat arazisi tahsisi',
     bedel: 1e14,
+    sermaye: 1_500,
     sart: { stat: 'sevilirlik', min: 55 },
     eylem: 'Hasat et',
     giris: [

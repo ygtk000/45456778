@@ -24,7 +24,8 @@ Preact + Vite + TypeScript. Sebep: küçük çıktı boyutu (PWA için önemli),
 - **Aşama 0:** bitti.
 - **Aşama 1:** bitti. Masa ekranı, üst bar, chibi yer tutucu (8 evre), prolog bölüm 1–2 (Eskişehir, Lise), yükseltmeler, hikâye sahneleri, bölüm geçişi, kayıt geçişi (sürüm 1 → 2). 21 test geçiyor.
 - **Aşama 2:** bitti. Prolog 8 bölüm, chibi 9 görünüm (8 evre + rektör, statlara göre ifade), rektörlük (gelen kutusu, öğrenci DM'leri, süreli takvim), sevilirlik ve saygınlık (çarpan, kilit eşikleri, birbirini dengeleyen seçimler), özel kalem müdürü bildirimleri, kampüs akışı (şablonlu, tekrarsız, olaylara tepki veren), dolan depo ve çevrimdışı olaylar. Kayıt sürümü 3. 45 test geçiyor.
-- **Aşama 3:** sırada.
+- **Aşama 3:** bitti (görseller hariç). TL, kantin (4 istasyonlu darboğaz, saat dalgaları, kuyruk, menü ve tarif Ar-Ge'si, şubeler), arsa (6 mahalle, piyasa endeksi, 4 bina, kira kasası, e-tahsilat, mahalle geliştirme), çiftlik (gerçek zamanlı mevsimler, 6 ekin, kümes ve ahır, yem, silo, pazar, Ar-Ge), sinerjiler (tedarik, ticari bina = şube, kampüs statları), iki minigame (evrak yarışı, kantin servis; bekleme ve pencere), mekân şeridi, portföy (rektör masasındaki dizüstü), işletme panelleri. Kayıt sürümü 4. 79 test geçiyor. İşletme sahneleri Gemini görselleri (K/A/C-HASAN, K/A/C-ODA) gelene kadar CSS yedek sahnede.
+- **Aşama 4:** sırada.
 - **Ertelenen (Aşama 7):** statların hikâyeyi çatallaması (hikâye sonları); "Hepsi ilk girişte görünür ama kilitli" ilk gün akışının tam hali (şu an prolog bölüm listesi görünüyor).
 
 ## Çalışma kuralları

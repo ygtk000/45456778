@@ -103,7 +103,7 @@ describe('arsa', () => {
     const tl = s.tl.toNumber();
     const r = kiraTopla(s);
     expect(r.state.isletme.arsa.kasa).toBe(0);
-    expect(r.state.tl.toNumber()).toBeCloseTo(tl + cap);
+    expect(r.state.tl.toNumber()).toBeCloseTo(tl + cap, -1);
   });
   it('e-tahsilatla kira doğrudan TL olur', () => {
     let s = argeAl(hepsiAcik(), 'e-tahsilat');

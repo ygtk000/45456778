@@ -16,6 +16,7 @@ export type HotspotAction =
   | 'inbox'
   | 'telefon'
   | 'takvim'
+  | 'portfoy' // işletme portföyü (dizüstü bilgisayar)
   | 'lamba'
   | 'tepki'; // yalnızca Hasan'ın kısa bir cümlesi
 
@@ -119,6 +120,7 @@ export const SCENES: Record<number, SceneDef> = {
         lines: ['Konseyin hediyesi. Kupayı neden verdiler, hâlâ bilmiyorum.', 'Simitler de güzeldi.'],
       },
       { id: 'takvim', label: 'Takvim', gorsel: 'takvim', x: 68, alt: 67.5, w: 7, action: 'takvim' },
+      { id: 'laptop', label: 'Portföy (dizüstü bilgisayar)', gorsel: 'laptop', x: 32, alt: 66, w: 10, action: 'portfoy' },
       {
         id: 'cay',
         label: 'Çay',

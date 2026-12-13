@@ -21,12 +21,14 @@ export function sartTamam(state: GameState, d: IsletmeDef): boolean {
   return !d.sart || state.stats[d.sart.stat] >= d.sart.min;
 }
 
-/** İşletmeyi açar (Bilgi harcanır) ve o mekâna geçer. */
+/** İşletmeyi açar (Bilgi harcanır, başlangıç sermayesi TL'ye eklenir) ve o mekâna geçer. */
 export function isletmeAc(state: GameState, id: IsletmeId): GameState {
   if (!acilabilir(state, id)) return state;
+  const d = isletmeDef(id);
   return {
     ...state,
-    bilgi: state.bilgi.sub(isletmeDef(id).bedel),
+    bilgi: state.bilgi.sub(d.bedel),
+    tl: state.tl.add(d.sermaye),
     isletme: { ...state.isletme, acik: { ...state.isletme.acik, [id]: true } },
     mekan: id,
   };

@@ -57,7 +57,7 @@ interface Props {
   /** Sahne dışından (ana düğmeden) gelen dokunuş sayacı; arttıkça efekt oynatılır. */
   pulse: number;
   onTikla: () => void;
-  onOpen: (action: 'inbox' | 'telefon' | 'takvim') => void;
+  onOpen: (action: 'inbox' | 'telefon' | 'takvim' | 'portfoy') => void;
 }
 
 const MAX_EFFECTS = 24;
@@ -204,6 +204,7 @@ export function Sahne({ stage, mood, gainText, badges, owned, pulse, onTikla, on
       case 'inbox':
       case 'telefon':
       case 'takvim':
+      case 'portfoy':
         onOpen(action);
         break;
       case 'lamba':

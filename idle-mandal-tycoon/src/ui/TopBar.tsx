@@ -14,6 +14,10 @@ interface Props {
   stats?: GameState['stats'];
   /** Her dokunuşta artar; Bilgi sayısı kısa bir zıplama yapar. */
   tik?: number;
+  /** İşletme açıldıysa TL kasası ve saniyelik geliri. */
+  tl?: { miktar: Decimal; saniye: number };
+  /** İşletme mekânında TL önde, Bilgi küçük durur. */
+  tlOnde?: boolean;
 }
 
 function Gosterge({ ad, value, label }: { ad: 'kalp' | 'yildiz'; value: number; label: string }) {
@@ -28,7 +32,7 @@ function Gosterge({ ad, value, label }: { ad: 'kalp' | 'yildiz'; value: number; 
 }
 
 /** Oyunun üst göstergeleri: madalyon portre, bölüm şeridi, Bilgi sayacı ve (rektörlükte) statlar. */
-export function TopBar({ stage, mood, chapterTitle, bilgi, perSecond, stats, tik = 0 }: Props) {
+export function TopBar({ stage, mood, chapterTitle, bilgi, perSecond, stats, tik = 0, tl, tlOnde }: Props) {
   return (
     <header class="hud">
       <div class="hud-sol">
@@ -45,16 +49,31 @@ export function TopBar({ stage, mood, chapterTitle, bilgi, perSecond, stats, tik
           )}
         </div>
       </div>
-      <div class="sayac" aria-label="Bilgi">
-        <span class="sayac-tas">
-          <Ikon ad="bilgi" boyut={22} />
-        </span>
-        <div class="sayac-metin">
-          <strong key={tik} class={tik > 0 ? 'sayac-zipla' : ''}>
-            {formatNumber(bilgi)}
-          </strong>
-          <small>{perSecond.gt(0) ? `+${formatNumber(perSecond)}/sn` : 'Bilgi'}</small>
+      <div class={`sayaclar ${tlOnde ? 'tl-onde' : ''}`}>
+        <div class="sayac" aria-label="Bilgi">
+          <span class="sayac-tas">
+            <Ikon ad="bilgi" boyut={22} />
+          </span>
+          <div class="sayac-metin">
+            <strong key={tlOnde ? 0 : tik} class={!tlOnde && tik > 0 ? 'sayac-zipla' : ''}>
+              {formatNumber(bilgi)}
+            </strong>
+            <small>{perSecond.gt(0) ? `+${formatNumber(perSecond)}/sn` : 'Bilgi'}</small>
+          </div>
         </div>
+        {tl && (
+          <div class="sayac sayac-tl" aria-label="TL">
+            <span class="sayac-tas">
+              <Ikon ad="tl" boyut={22} />
+            </span>
+            <div class="sayac-metin">
+              <strong key={tlOnde ? tik : 0} class={tlOnde && tik > 0 ? 'sayac-zipla' : ''}>
+                {formatNumber(tl.miktar)}
+              </strong>
+              <small>{tl.saniye > 0 ? `+${formatNumber(new Decimal(tl.saniye))} TL/sn` : 'TL'}</small>
+            </div>
+          </div>
+        )}
       </div>
     </header>
   );
