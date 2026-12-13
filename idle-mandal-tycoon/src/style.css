@@ -490,3 +490,11 @@ button:disabled { cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) {
   .is-hasan, .is-hasan-eylem, .kuyruk-insanlar i, .dalga-levha.yogun, .belge, .musteri, .oyun-geri, .oyun-kart { animation: none; }
 }
+
+/* İşletme odası (Gemini görseli): canlı bilgiler tezgâhın önünde, yan yana. */
+.is-oda { background: #2a1a10; }
+.is-bilgi { position: absolute; z-index: 3; left: 4%; right: 4%; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 8px; pointer-events: none; }
+.is-bilgi > * { pointer-events: auto; }
+.is-bilgi .levha, .is-bilgi .tezgah-esya { position: static; }
+.is-bilgi .levha { padding: 3px 10px; flex-direction: row; gap: 6px; align-items: baseline; }
+.is-bilgi .dalga-levha b { font-size: .95rem; }

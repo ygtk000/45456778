@@ -206,6 +206,8 @@ export interface OdaNesne {
   w: number;
   h: number;
   lines: string[];
+  /** İşletme odalarında: dokununca açılan panel (yoksa Hasan'ın cümlesi). */
+  panel?: string;
 }
 
 export interface OdaSahnesi {
@@ -310,6 +312,56 @@ export const ODA_SAHNELERI: Record<number, OdaSahnesi> = {
       { id: 'tablet', label: 'Tablet', x: 12, y: 61, w: 14, h: 7.5, lines: ['Grafikler yukarı gidiyor, ben memnunum.', 'Bu çeyrekte proje sayısı rekor.'] },
       { id: 'kahve', label: 'Kahve', x: 25, y: 65, w: 10, h: 5, lines: ['Kahve çay kadar olmasa da idare eder.', 'Kahve bitti, proje bitmedi.'] },
       { id: 'uydu', label: 'Uydu maketi', x: 70, y: 57, w: 22, h: 10.5, lines: ['Bir gün bunun gerçeğini fırlatacağız.', 'Uzayın yolu Ankara\'dan geçer.'] },
+    ],
+  },
+};
+
+/**
+ * İşletme odaları (Aşama 3): src/assets/katman/<işletme>/oda.webp ve hasan.webp.
+ * Hasan ayakta, iş kıyafetiyle tezgâhının arkasında; eşyaların bir kısmı paneli açar.
+ */
+export const ISLETME_ODALARI: Record<'kantin' | 'arsa' | 'ciftlik', OdaSahnesi> = {
+  kantin: {
+    masa: 0.637,
+    masaOn: 0.703,
+    kes: 0.66,
+    bas: 0.02,
+    nesneler: [
+      { id: 'mutfak', label: 'Mutfak', x: 12, y: 12, w: 58, h: 18, panel: 'mutfak', lines: [] },
+      { id: 'tahta', label: 'Menü tahtası', x: 83, y: 11, w: 17, h: 31, panel: 'menu', lines: [] },
+      { id: 'vitrin', label: 'Vitrin', x: 0, y: 36, w: 22, h: 24, lines: ['Simitler sabah altıda geldi. Hâlâ sıcak.', 'Poğaça mı simit mi? İkisi de.', 'Vitrin dolu, gönül rahat.'] },
+      { id: 'kasa', label: 'Yazar kasa', x: 6, y: 58, w: 20, h: 11, panel: 'sube', lines: [] },
+      { id: 'semaver', label: 'Semaver', x: 76, y: 50, w: 18, h: 19, lines: ['Semaver kaynıyor. Kantinin kalbi burada atar.', 'Çay tavşan kanı, bardak ince belli.', 'Bu semaver rektörlükten daha eski.'] },
+      { id: 'bardaklar', label: 'Çay bardakları', x: 64, y: 64, w: 13, h: 6, lines: ['Bir çay da bana, hesaba yaz.', 'Tabaklar hazır, kaşıklar şıngırdıyor.'] },
+    ],
+  },
+  arsa: {
+    masa: 0.675,
+    masaOn: 0.737,
+    kes: 0.66,
+    bas: 0.04,
+    nesneler: [
+      { id: 'harita', label: 'İstanbul haritası', x: 0, y: 13, w: 17, h: 27, panel: 'harita', lines: [] },
+      { id: 'pencere', label: 'Pencere', x: 72, y: 12, w: 28, h: 42, lines: ['Boğaz manzarası. Kira artırmak için iyi bir sebep.', 'Şu vinçlerin yarısı bizim olacak.', 'Köprüye bakınca aklıma yeni bir parsel geliyor.'] },
+      { id: 'raf', label: 'Planlar ve vinç maketi', x: 0, y: 40, w: 20, h: 12, panel: 'arsa-arge', lines: [] },
+      { id: 'saksi', label: 'Saksı', x: 18, y: 43, w: 13, h: 22, lines: ['Bu bitki de kira ödese ne güzel olurdu.', 'Ofise yeşil, cebe yeşil.'] },
+      { id: 'kitaplar', label: 'Tapu defterleri', x: 11, y: 65, w: 20, h: 8, lines: ['Tapu defterleri. Her sayfa bir parsel.', 'İmar kanunu. Okudum, anladım, uyguladım.'] },
+      { id: 'maket', label: 'Bina maketi', x: 69, y: 63, w: 20, h: 9, panel: 'harita', lines: [] },
+    ],
+  },
+  ciftlik: {
+    masa: 0.678,
+    masaOn: 0.765,
+    kes: 0.72,
+    bas: 0.03,
+    nesneler: [
+      { id: 'mevsim', label: 'Mevsim levhası', x: 17, y: 27, w: 14, h: 10, panel: 'tarla', lines: [] },
+      { id: 'kapi', label: 'Tarlalar', x: 65, y: 26, w: 25, h: 27, panel: 'tarla', lines: [] },
+      { id: 'aletler', label: 'Tırmık ve kürek', x: 0, y: 25, w: 9, h: 18, lines: ['Bu kürek akademik kariyerimden daha ağır.', 'Toprak sabırlıdır. Ben de öyle olmaya çalışıyorum.'] },
+      { id: 'tavuklar', label: 'Tavuklar', x: 2, y: 53, w: 24, h: 9, panel: 'hayvan', lines: [] },
+      { id: 'sepet', label: 'Sepet', x: 9, y: 61, w: 24, h: 11, panel: 'silo', lines: [] },
+      { id: 'guguk', label: 'Süt güğümü', x: 70, y: 61, w: 11, h: 10, panel: 'hayvan', lines: [] },
+      { id: 'cuval', label: 'Tahıl çuvalı', x: 79, y: 65, w: 13, h: 9, panel: 'silo', lines: [] },
     ],
   },
 };

@@ -5,7 +5,9 @@
  * levhası, tarlalar; dokununca ilgili paneli açar. Hasan'a ve tezgâha dokunmak ana eylemdir.
  */
 import Decimal from 'break_infinity.js';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { ISLETME_ODALARI } from '../data/sahneler';
+import { UST_PAY, katman, odaYerlesim } from './Sahne';
 import { IsletmeId, MEVSIM_ADI, URUNLER, kantinDalgasi } from '../data/isletme';
 import { kasaKapasitesi } from '../engine/arsa';
 import { buyumeSuresi, ekin, siloDolu, siloKapasitesi } from '../engine/ciftlik';
@@ -73,6 +75,86 @@ export function IsletmeSahne({ state, mekan, now, pulse, gainText, mood, onEylem
   // Dokunuş ana eylemi çağırır; yükselen yazıyı pulse efekti oynatır.
   const dokun = () => onEylem();
 
+  // Oda görseli varsa (Gemini): prolog odaları gibi, Hasan tezgâhın arkasında.
+  const oda = katman(mekan, 'oda') && katman(mekan, 'hasan') ? ISLETME_ODALARI[mekan] : undefined;
+  const cerceve = useRef<HTMLDivElement | null>(null);
+  const [yer, setYer] = useState<ReturnType<typeof odaYerlesim> | null>(null);
+  const [balon, setBalon] = useState<{ id: number; text: string } | null>(null);
+  const satir = useRef<Record<string, number>>({});
+  const balonTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(balonTimer.current), []);
+  useLayoutEffect(() => {
+    const el = cerceve.current;
+    if (!el || !oda) return;
+    const olc = () => {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) setYer(odaYerlesim(r.width, r.height, oda));
+    };
+    olc();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(olc);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [oda]);
+
+  if (oda) {
+    const px = (x: number, y: number, w: number, h: number) =>
+      yer ? { left: `${yer.odaLeft + (x / 100) * yer.odaW}px`, top: `${yer.odaTop + (y / 100) * yer.odaH}px`, width: `${(w / 100) * yer.odaW}px`, height: `${(h / 100) * yer.odaH}px` } : {};
+    const soyle = (id: string, lines: string[]) => {
+      if (!lines.length) return;
+      const i = satir.current[id] ?? 0;
+      satir.current[id] = (i + 1) % lines.length;
+      window.clearTimeout(balonTimer.current);
+      setBalon({ id: fxId++, text: lines[i] });
+      balonTimer.current = window.setTimeout(() => setBalon(null), 2600);
+    };
+    return (
+      <div class={`sahne sahne-odali sahne-prolog is-oda is-${mekan}`} ref={cerceve}>
+        {yer && (
+          <div class="sahne-govde">
+            <img class="oda-resim" src={katman(mekan, 'oda')} alt="" draggable={false} style={{ left: `${yer.odaLeft}px`, top: `${yer.odaTop}px`, width: `${yer.odaW}px`, height: `${yer.odaH}px` }} />
+            <div class="oda-hasan" ref={govde} style={{ left: `${yer.hasanLeft}px`, top: `${yer.hasanTop}px`, width: `${yer.boy}px`, height: `${yer.boy}px`, clipPath: `inset(0 0 ${(1 - oda.kes) * 100}% 0)` }}>
+              <div class="oda-hasan-ic sahne-gir">
+                <img src={katman(mekan, 'hasan')} alt="" draggable={false} />
+              </div>
+            </div>
+            <button
+              class="sicak-nokta sicak-tikla"
+              aria-label="Hasan"
+              style={{ left: `${yer.hasanLeft + yer.boy * 0.25}px`, top: `${yer.hasanTop + yer.boy * oda.bas}px`, width: `${yer.boy * 0.5}px`, height: `${yer.boy * (oda.kes - oda.bas)}px` }}
+              onClick={dokun}
+            />
+            <button class="sicak-nokta sicak-tikla" aria-label="Tezgâh" style={px(4, oda.masa * 100, 92, (oda.masaOn - oda.masa) * 100 + 12)} onClick={dokun} />
+            {oda.nesneler.map((n) => (
+              <button
+                key={n.id}
+                class="sicak-nokta oda-nesne"
+                aria-label={n.label}
+                title={n.label}
+                style={px(n.x, n.y, n.w, n.h)}
+                onClick={() => (n.panel ? onOpen(n.panel as PanelAdi) : soyle(n.id, n.lines))}
+              />
+            ))}
+            <div class="is-bilgi" style={{ top: `${yer.odaTop + oda.masaOn * yer.odaH + 10}px` }}>
+              <Duvar state={state} mekan={mekan} now={now} onOpen={onOpen} oda />
+              <Tezgah state={state} mekan={mekan} now={now} onOpen={onOpen} />
+            </div>
+            {balon && (
+              <div key={balon.id} class="balon" role="status" style={{ top: `${Math.max(UST_PAY + 30, yer.hasanTop + yer.boy * (oda.bas + 0.1))}px`, left: `${Math.min(yer.w * 0.6, yer.hasanLeft + yer.boy * 0.66)}px` }}>
+                {balon.text}
+              </div>
+            )}
+            {fx.map((f) => (
+              <span key={f.id} class="fx-sayi" style={{ left: '50%', top: `${yer.masaY - 30}px` }}>
+                {f.text}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div class={`sahne is-sahne is-${mekan}`}>
       <div class="is-duvar" aria-hidden="true" />
@@ -96,10 +178,21 @@ export function IsletmeSahne({ state, mekan, now, pulse, gainText, mood, onEylem
 }
 
 /** Duvardaki canlı levhalar. */
-function Duvar({ state, mekan, now, onOpen }: { state: GameState; mekan: IsletmeId; now: number; onOpen: (p: PanelAdi) => void }) {
+function Duvar({ state, mekan, now, onOpen, oda }: { state: GameState; mekan: IsletmeId; now: number; onOpen: (p: PanelAdi) => void; oda?: boolean }) {
+  // Oda görselinde menü tahtası ve harita resmin kendisinde; yalnızca saat ve mevsim levhası kalır.
+  if (oda && mekan === 'arsa') return null;
   if (mekan === 'kantin') {
     const [s, d] = saatDakika(now);
     const dalga = kantinDalgasi(s, d);
+    if (oda) {
+      return (
+        <div class={`levha dalga-levha ${dalga.carpan >= 2 ? 'yogun' : ''}`}>
+          <small>{String(s).padStart(2, '0')}:{String(d).padStart(2, '0')}</small>
+          {dalga.ad}
+          <b>×{String(dalga.carpan).replace('.', ',')}</b>
+        </div>
+      );
+    }
     return (
       <>
         <button class="levha menu-tahtasi" onClick={() => onOpen('menu')} aria-label="Menü tahtası">

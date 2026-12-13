@@ -12,7 +12,7 @@ import { Mood, spriteFor } from './Chibi';
 
 const KATMANLAR = import.meta.glob('../assets/katman/*/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
-function katman(stage: number, ad: string): string | undefined {
+export function katman(stage: number | string, ad: string): string | undefined {
   return KATMANLAR[`../assets/katman/${stage}/${ad}.webp`];
 }
 
@@ -64,7 +64,7 @@ const MAX_EFFECTS = 24;
 let nextEffectId = 1;
 
 /** Sahnenin üstünde, üst göstergelerin kapladığı yükseklik (px); Hasan'ın kafası bunun altında kalır. */
-const UST_PAY = 92;
+export const UST_PAY = 92;
 
 /** Kare sahnenin piksel boyu ve konumu: `alan` kutuya sığar, alt kenarı kutunun altına oturur. */
 function fit(w: number, h: number, a: Alan) {
@@ -96,7 +96,7 @@ const ODA_MASA_HEDEF = 0.64;
  * Prolog oda sahnesinin yerleşimi (piksel): oda kutuyu boşluksuz kaplar, masa kutunun alt
  * kısmına gelir; Hasan masanın arkasında ortalanır ve başı üst göstergelerin altında kalır.
  */
-function odaYerlesim(w: number, h: number, o: OdaSahnesi) {
+export function odaYerlesim(w: number, h: number, o: OdaSahnesi) {
   const odaW = Math.max(w, h / ODA_ORAN);
   const odaH = odaW * ODA_ORAN;
   const odaTop = Math.min(0, Math.max(h - odaH, h * ODA_MASA_HEDEF - o.masa * odaH));
