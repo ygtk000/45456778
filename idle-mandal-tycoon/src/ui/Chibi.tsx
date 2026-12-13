@@ -19,6 +19,8 @@ interface Props {
   mood?: Mood;
   /** Zıplama ve göz kırpma. Küçük portrede kapatılabilir. */
   animated?: boolean;
+  /** Yalnızca yüz, yuvarlak kırpılmış (üst bar portresi). Görseli olan evrelerde geçerli. */
+  face?: boolean;
 }
 
 interface Look {
@@ -189,17 +191,17 @@ function OutfitDetail({ look, id }: { look: Look; id: string }) {
 }
 
 /**
- * Yapay zekâyla çizilmiş görseller (src/assets/chibi). Ad biçimi: chibi-<evre>-<ad>.png.
- * Rektör evresinde ruh hâli görseli (chibi-8-yorgun.png gibi) varsa o seçilir.
+ * Yapay zekâyla çizilmiş görseller (src/assets/chibi). Ad biçimi: chibi-<evre>-<ad>.webp.
+ * Rektör evresinde ruh hâli görseli (chibi-8-yorgun.webp gibi) varsa o seçilir.
  * Görseli olmayan evre SVG çizimle gösterilir.
  */
-const SPRITES = import.meta.glob('../assets/chibi/chibi-*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const SPRITES = import.meta.glob('../assets/chibi/chibi-*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
 function spriteFor(stage: number, mood: Mood): string | undefined {
   const files = Object.keys(SPRITES);
-  const exact = files.find((f) => f.endsWith(`/chibi-${stage}-${mood}.png`));
+  const exact = files.find((f) => f.endsWith(`/chibi-${stage}-${mood}.webp`));
   if (exact) return SPRITES[exact];
-  const preferred = stage === 8 ? files.find((f) => f.endsWith('/chibi-8-rektor.png')) : undefined;
+  const preferred = stage === 8 ? files.find((f) => f.endsWith('/chibi-8-rektor.webp')) : undefined;
   const any = preferred ?? files.find((f) => f.includes(`/chibi-${stage}-`));
   return any ? SPRITES[any] : undefined;
 }
@@ -209,6 +211,13 @@ export function Chibi(props: Props) {
   const src = spriteFor(s, props.mood ?? 'mutlu');
   if (!src) return <ChibiSvg {...props} />;
   const size = props.size ?? 160;
+  if (props.face) {
+    return (
+      <span class="chibi yuz-kirp" style={{ width: `${size}px`, height: `${size}px` }}>
+        <img src={src} alt={`Chibi Hasan, evre ${s + 1}`} draggable={false} />
+      </span>
+    );
+  }
   const animated = props.animated ?? true;
   return (
     <span class={animated ? 'chibi chibi-resim chibi-canli' : 'chibi chibi-resim'} style={{ width: `${size}px`, height: `${size * 1.1}px` }}>

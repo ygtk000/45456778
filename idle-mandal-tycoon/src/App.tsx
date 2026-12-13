@@ -13,6 +13,7 @@ import { Panel } from './ui/Panel';
 import { SceneModal } from './ui/SceneModal';
 import { Sosyal } from './ui/Sosyal';
 import { TopBar } from './ui/TopBar';
+import nurtenUrl from './assets/chibi/nurten.webp';
 
 interface Scene {
   key: string;
@@ -113,9 +114,14 @@ export function App() {
       )}
       {unread > 0 && latest && (
         <div class="asistan" onClick={() => setState(markNoticesRead)} role="status">
-          <strong>{ASISTAN}</strong>
-          <span>{latest.text}</span>
-          {unread > 1 && <small> (+{unread - 1} bildirim daha)</small>}
+          <span class="yuz-kirp asistan-yuz">
+            <img src={nurtenUrl} alt="" />
+          </span>
+          <div class="asistan-metin">
+            <strong>{ASISTAN}</strong>
+            <span>{latest.text}</span>
+            {unread > 1 && <small> (+{unread - 1} bildirim daha)</small>}
+          </div>
         </div>
       )}
       <Masa
