@@ -1,0 +1,28 @@
+/**
+ * Sprite başına yuvarlak yüz kırpımı: [sol %, üst %, kenar %] (görselin genişliğine oranla).
+ * scripts/yuz-kirp.py ile kafanın alfa profilinden hesaplanır; her evrede baş dairenin ortasına oturur.
+ */
+export const YUZ_KIRP: Record<string, [number, number, number]> = {
+  'chibi-0-eskisehir.webp': [21.48, -2.72, 58.4],
+  'chibi-1-lise.webp': [23.95, -3.43, 57.38],
+  'chibi-2-odtu.webp': [25.37, -3.75, 61.95],
+  'chibi-3-newcastle.webp': [26.18, -3.38, 56.62],
+  'chibi-4-docentlik.webp': [28.3, -3.4, 56.88],
+  'chibi-5-sabanci.webp': [23.91, -3.4, 56.88],
+  'chibi-6-yok.webp': [26.35, -3.2, 56.88],
+  'chibi-7-tubitak.webp': [26.74, -3.4, 56.88],
+  'chibi-8-gururlu.webp': [27.3, -3.29, 55.35],
+  'chibi-8-mutlu.webp': [27.81, -3.4, 56.88],
+  'chibi-8-sasirmis.webp': [22.67, -3.38, 56.62],
+  'chibi-8-yorgun.webp': [27.13, -3.4, 56.88],
+  'nurten.webp': [17.34, -4.0, 65.51],
+};
+
+/** Kırpımı img stiline çevirir. Görsel kare kabul edilir. */
+export function yuzStili(url: string): Record<string, string> | undefined {
+  const ad = Object.keys(YUZ_KIRP).find((k) => url.includes(k.replace('.webp', '')));
+  if (!ad) return undefined;
+  const [x, y, s] = YUZ_KIRP[ad];
+  const k = 100 / s;
+  return { width: `${k * 100}%`, height: `${k * 100}%`, left: `${-x * k}%`, top: `${-y * k}%` };
+}

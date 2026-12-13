@@ -1,4 +1,5 @@
 import { useId } from 'preact/hooks';
+import { yuzStili } from './yuzKirp';
 
 /**
  * Chibi Hasan, TFT (Teamfight Tactics) chibi tarzında. Tarzın temel özellikleri:
@@ -214,7 +215,7 @@ export function Chibi(props: Props) {
   if (props.face) {
     return (
       <span class="chibi yuz-kirp" style={{ width: `${size}px`, height: `${size}px` }}>
-        <img src={src} alt={`Chibi Hasan, evre ${s + 1}`} draggable={false} />
+        <img src={src} style={yuzStili(src)} alt={`Chibi Hasan, evre ${s + 1}`} draggable={false} />
       </span>
     );
   }

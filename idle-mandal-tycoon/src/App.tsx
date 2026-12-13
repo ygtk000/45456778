@@ -28,6 +28,7 @@ import { Sahne } from './ui/Sahne';
 import { SceneModal } from './ui/SceneModal';
 import { Sosyal } from './ui/Sosyal';
 import { TopBar } from './ui/TopBar';
+import { yuzStili } from './ui/yuzKirp';
 import { Yol } from './ui/Yol';
 import nurtenUrl from './assets/chibi/nurten.webp';
 import { kararGerekli, kartSec, yeniHayat } from './engine/miras';
@@ -313,7 +314,7 @@ export function App() {
         {unread > 0 && latest && (
           <button key={latest.text} class="bildirim" onClick={() => setState(markNoticesRead)} aria-live="polite">
             <span class="yuz-kirp bildirim-yuz">
-              <img src={nurtenUrl} alt="" />
+              <img src={nurtenUrl} style={yuzStili(nurtenUrl)} alt="" />
             </span>
             <span class="bildirim-metin">
               <strong>{ASISTAN}</strong>
