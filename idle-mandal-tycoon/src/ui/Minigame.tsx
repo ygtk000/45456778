@@ -436,12 +436,11 @@ function Gece({ onHamle, risk: riskCarpani }: { onHamle: (ok: boolean, deger?: n
 
 /* ---------------------------------------------------------------- Fırın nöbeti */
 
-const FIRIN_ALT = 700;
-const FIRIN_UST = 1800;
-
 /** Basılı tut: ısıt. Bırak: soğusun. İbre ideal bantta kaldıkça puan birikir. */
 function Firin({ state, sure, onPuan }: { state: GameState; sure: number; onPuan: (d: number) => void }) {
   const urun = seramikUrun(state.isletme.seramik.urun);
+  const FIRIN_ALT = urun.ideal - 400;
+  const FIRIN_UST = urun.ideal + 400;
   const [t, setT] = useState(urun.ideal - 180);
   const [bant, setBant] = useState(urun.ideal);
   const [icerde, setIcerde] = useState(false);

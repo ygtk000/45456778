@@ -584,7 +584,7 @@ export const GECE_PENCERE_RISK = 0.5;
  * Fırın nöbeti: puan = bantta geçen süre oranı × 10. Oran 1 saat boyunca fırına işler:
  * tolerans +%50, ısı kalkanı verimi +%100, yakıt −%50 (oranla ölçeklenir).
  */
-export const FIRIN_NOBET = { puanTavan: 10, sure: 60 * 60, tolerans: 0.5, kalkan: 1, yakit: 0.5, bant: 60 };
+export const FIRIN_NOBET = { puanTavan: 10, sure: 60 * 60, tolerans: 0.5, kalkan: 1, yakit: 0.5, bant: 110 };
 /** Parsel ihalesi: her 4 puanda saygınlık +1 (en çok +3). */
 export const PARSEL_IHALE = { puanSayginlik: 4, sayginlikTavan: 3, dosya: 8 };
 

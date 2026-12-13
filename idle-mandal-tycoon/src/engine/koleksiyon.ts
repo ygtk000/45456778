@@ -4,16 +4,19 @@
  */
 import { MP_ESIKLER, MP_YENI_ESIK } from '../data/miras';
 import {
-  DONUMLER, DONUM_ESIK, DonumId, MEYDANLAR, MEYDAN_HEDEF, MeydanId, ROZETLER, RozetId, SONLAR, SonId,
+  DONUMLER, DONUM_ESIK, DONUM_KAMPUS, DonumId, MEYDANLAR, MEYDAN_HEDEF, MeydanId, ROZETLER, RozetId, SONLAR, SonId,
 } from '../data/koleksiyon';
 import { BIRLESMELER } from '../data/holding';
 import { ISLETMELER } from '../data/isletme';
 import { CHAPTERS } from '../data/prolog';
+import { ONIZLEMELER } from '../data/onizleme';
 import { PROJE_SAYISI, YOLLAR, YOL_FINALLERI, YOL_IDLERI, YOL_PROJELERI, YolId } from '../data/yol';
 import { aktifMeydan } from './bonus';
 import { isRector } from './game';
 import { acikMi } from './isletme';
 import { addNotice } from './rektor';
+import { gunDakikasi } from './zaman';
+import { VICDAN_TERTEMIZ } from '../data/golge';
 import type { GameState, KoleksiyonState } from './state';
 
 function kolGuncelle(state: GameState, fn: (k: KoleksiyonState) => KoleksiyonState): GameState {
@@ -147,7 +150,7 @@ export function meydanAcik(state: GameState): boolean {
 
 /* ---------------------------------------------------------------- Dönüm noktaları */
 
-function donumSarti(state: GameState, id: DonumId): boolean {
+function donumSarti(state: GameState, id: DonumId, now: number): boolean {
   const { sevilirlik: sev, sayginlik: say } = state.stats;
   const v = state.hayat.vicdan;
   switch (id) {
@@ -159,6 +162,14 @@ function donumSarti(state: GameState, id: DonumId): boolean {
     case 'karanlik': return v <= DONUM_ESIK.karanlik;
     case 'aydinlik': return v >= DONUM_ESIK.aydinlik;
     case 'mufettis': return state.golge.denetim >= DONUM_ESIK.mufettis;
+    case 'iki-kahve': return Object.values(state.miras.gorev).filter((x) => x !== undefined).length >= DONUM_KAMPUS.hayalet;
+    case 'gece-caycisi': {
+      const dk = gunDakikasi(now);
+      return (
+        sev >= DONUM_KAMPUS.sevilirlik && v >= VICDAN_TERTEMIZ && acikMi(state, 'kantin') &&
+        state.isletme.kantin.menu.includes('cay') && dk >= DONUM_KAMPUS.geceBas && dk < DONUM_KAMPUS.geceBit
+      );
+    }
   }
 }
 
@@ -200,7 +211,7 @@ export function koleksiyonAdim(state: GameState, now: number): GameState {
   if (isRector(next)) {
     for (const d of DONUMLER) {
       const key = `donum:${d.id}`;
-      if (next.seenScenes[key] || next.koleksiyon.bekleyen.includes(key) || !donumSarti(next, d.id)) continue;
+      if (next.seenScenes[key] || next.koleksiyon.bekleyen.includes(key) || !donumSarti(next, d.id, now)) continue;
       next = sahneEkle(next, key);
     }
   }
@@ -217,6 +228,10 @@ export interface KoleksiyonSahnesi {
 /** Kuyruktaki ya da anılardaki bir sahnenin başlığı ve sayfaları. */
 export function koleksiyonSahnesi(key: string): KoleksiyonSahnesi | null {
   const [tur, a, b] = key.split(':');
+  if (tur === 'onizleme') {
+    const o = ONIZLEMELER.find((x) => x.id === a);
+    return o ? { title: o.ad, pages: o.ani } : null;
+  }
   if (tur === 'son') {
     const s = SONLAR.find((x) => x.id === a);
     return s ? { title: s.ad, pages: s.sayfalar } : null;
@@ -248,7 +263,11 @@ export interface Ani {
 }
 
 export function anilar(): Ani[] {
-  const l: Ani[] = CHAPTERS.map((c) => ({ key: `${c.id}:intro`, ad: c.title, grup: 'Hayat yolu' }));
+  const l: Ani[] = [];
+  for (const c of CHAPTERS) {
+    l.push({ key: `${c.id}:intro`, ad: c.title, grup: 'Hayat yolu' });
+    for (const o of ONIZLEMELER) if (o.bolum === c.id) l.push({ key: `onizleme:${o.id}`, ad: o.ad, grup: 'Hayat yolu' });
+  }
   for (const d of DONUMLER) l.push({ key: `donum:${d.id}`, ad: d.ad, grup: 'Dönüm noktaları' });
   for (const y of YOLLAR) {
     YOL_PROJELERI[y.id].forEach((p, i) => l.push({ key: `proje:${y.id}:${i}`, ad: p.ad, grup: y.kisa }));

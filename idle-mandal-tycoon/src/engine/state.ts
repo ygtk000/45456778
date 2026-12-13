@@ -1,3 +1,4 @@
+import type { EtkinlikHedefId, EtkinlikId } from '../data/kampus';
 import Decimal from 'break_infinity.js';
 import type { StatKey } from '../data/prolog';
 import type { Channel, PostCategory } from '../data/rektor';
@@ -12,7 +13,7 @@ import type { YolDugumId, YolId } from '../data/yol';
 import type { MeydanId, RozetId, SonId } from '../data/koleksiyon';
 
 /** Kayıt formatı sürümü. Alanlar değişirse artırılır ve save.ts'e geçiş yazılır. */
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 /** Çevrimdışı ilerleme için başlangıç limiti (saniye): 2 saat. Ağaçla uzayacak. */
 export const BASE_OFFLINE_CAP_SECONDS = 2 * 60 * 60;
@@ -476,6 +477,23 @@ export interface KoleksiyonState {
   bekleyen: string[];
   /** İlk kez aşılan stat eşikleri (kalıcı): eşik -> zaman. */
   esik: Record<string, number>;
+  /** Bu haftanın kampüs etkinliği (yoksa henüz başlamadı). */
+  haftalik?: HaftalikEtkinlik;
+  /** Tamamlanan kampüs etkinlikleri: etkinlik -> kaç kez. */
+  etkinlik: Partial<Record<EtkinlikId, number>>;
+  /** Özel akış tetiklerinin son çalıştığı gün/mevsim numarası. */
+  tetik: Record<string, number>;
+}
+
+export interface HaftalikEtkinlik {
+  hafta: number;
+  id: EtkinlikId;
+  /** Hedef (işletme açıldığında o anki hızdan ölçeklenir). */
+  hedef: Partial<Record<EtkinlikHedefId, number>>;
+  ilerleme: Partial<Record<EtkinlikHedefId, number>>;
+  /** Sayaçların son okunan değeri (fark buradan alınır). */
+  son: Partial<Record<EtkinlikHedefId, number>>;
+  tamam: boolean;
 }
 
 export function yeniYol(): YolState {
@@ -483,7 +501,7 @@ export function yeniYol(): YolState {
 }
 
 export function yeniKoleksiyon(): KoleksiyonState {
-  return { rozet: {}, son: {}, meydan: {}, bekleyen: [], esik: {} };
+  return { rozet: {}, son: {}, meydan: {}, bekleyen: [], esik: {}, etkinlik: {}, tetik: {} };
 }
 
 export function yeniMiras(): MirasState {

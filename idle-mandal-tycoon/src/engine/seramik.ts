@@ -184,10 +184,9 @@ function suresiGecenler(state: GameState, now: number): GameState {
 
 /** Fabrikayı dt saniye ilerletir. */
 export function seramikAdim(state: GameState, now: number, dt: number): GameState {
-  if (!acikMi(state, 'seramik')) return state;
-  let next = state;
   const nb = state.isletme.seramik.nobet;
-  if (nb && nb.bitis <= now) next = seramikGuncelle(next, (x) => ({ ...x, nobet: undefined }));
+  let next = nb && nb.bitis <= now ? seramikGuncelle(state, (x) => ({ ...x, nobet: undefined })) : state;
+  if (!acikMi(next, 'seramik')) return next;
   if (dt > 0) {
     next = yakitOde(next, yakitGideri(next) * dt);
     next = uretimiDagit(next, uretimHizi(next) * dt, now);

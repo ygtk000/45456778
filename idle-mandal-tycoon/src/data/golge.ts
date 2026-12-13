@@ -206,7 +206,7 @@ export const BAGIS_BUYUME = 1.6;
 
 /** Vicdan seviyesine göre ad (arayüz). */
 export function vicdanAdi(v: number): string {
-  if (v >= 5) return 'Tertemiz';
+  if (v >= VICDAN_TERTEMIZ) return 'Tertemiz';
   if (v >= 0) return 'Temiz';
   if (v > -8) return 'Lekeli';
   if (v > -20) return 'Kirli';
@@ -229,3 +229,6 @@ export const GOLGE_BILDIRIM = {
   isBitti: 'Efendim, şapkalı beyden bir zarf geldi. Kalın bir zarf.',
   isBatti: 'Efendim, şapkalı bey "İş yattı, kimse bir şey sormasın" dedi. Para da yattı.',
 };
+
+/** Tertemiz vicdanın alt sınırı. */
+export const VICDAN_TERTEMIZ = 5;

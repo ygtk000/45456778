@@ -3,6 +3,8 @@
  * Koleksiyon paneli (rozetler, sonlar, eşyalar, anılar, meydan okumalar) ve meydan okuma seçici.
  */
 import { useState } from 'preact/hooks';
+import { ETKINLIKLER } from '../data/kampus';
+import { DONUM_ESYALARI, DonumId } from '../data/koleksiyon';
 import {
   MEYDANLAR, MeydanId, ROZETLER, ROZET_ETKI, ROZET_GRUP_ADI, RozetGrup, SONLAR,
 } from '../data/koleksiyon';
@@ -387,8 +389,33 @@ function Sonlar({ state, onOku }: { state: GameState; onOku: (key: string) => vo
 }
 
 function Esyalar({ state }: { state: GameState }) {
+  const kampus = [
+    ...ETKINLIKLER.map((e) => ({
+      ad: e.esya.ad,
+      metin: `${e.esya.metin} ${e.pasif.isletmeler.length > 2 ? 'Teknoloji işletmeleri' : 'Kantin ve yurt'} +%${Math.round(e.pasif.oran * 100)} (${Math.min(e.pasif.tavan, state.koleksiyon.etkinlik[e.id] ?? 0)}/${e.pasif.tavan}).`,
+      var: (state.koleksiyon.etkinlik[e.id] ?? 0) > 0,
+      ipucu: e.ad,
+    })),
+    ...(Object.entries(DONUM_ESYALARI) as [DonumId, { ad: string; metin: string }][]).map(([id, e]) => ({
+      ad: e.ad,
+      metin: e.metin,
+      var: !!state.seenScenes[`donum:${id}`],
+      ipucu: 'Dönüm noktası',
+    })),
+  ];
   return (
     <div class="esyalar">
+      <section>
+        <h3 class="panel-ara">Kampüs</h3>
+        <ul class="esya-liste">
+          {kampus.map((e) => (
+            <li key={e.ad} class={`esya ${e.var ? 'var' : ''} esya-kampus`}>
+              <strong>{e.var ? e.ad : '???'}</strong>
+              <small>{e.var ? e.metin : e.ipucu}</small>
+            </li>
+          ))}
+        </ul>
+      </section>
       {YOLLAR.map((y) => (
         <section key={y.id}>
           <h3 class="panel-ara">{y.kisa}</h3>

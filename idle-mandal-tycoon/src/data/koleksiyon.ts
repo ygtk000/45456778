@@ -209,7 +209,8 @@ export const SONLAR: SonDef[] = [
 
 /* ---------------------------------------------------------------- Dönüm noktaları */
 
-export type DonumId = 'sevilen' | 'saygin' | 'efsane' | 'yuhalanan' | 'itibarsiz' | 'karanlik' | 'aydinlik' | 'mufettis';
+export type DonumId =
+  | 'sevilen' | 'saygin' | 'efsane' | 'yuhalanan' | 'itibarsiz' | 'karanlik' | 'aydinlik' | 'mufettis' | 'iki-kahve' | 'gece-caycisi';
 
 export interface DonumDef {
   id: DonumId;
@@ -282,6 +283,33 @@ export const DONUMLER: DonumDef[] = [
       'Hasan gülümsedi, çay söyledi. Masanın altında dizleri titriyordu.',
     ],
   },
+  {
+    id: 'iki-kahve',
+    ad: 'İki kahve mi, altı mı?',
+    sayfalar: [
+      'Nurten Hanım kapıyı araladı: "Efendim, misafirleriniz için sade mi orta mı yaptırayım?" Odada Hasan\'dan başka kimse görünmüyordu.',
+      'Hasan masadaki boş sandalyelere baktı. Eski hayatlarından kalan dört, beş Hasan, her biri bir işin başında. "Altı kahve, Nurten Hanım. Biri sade, gerisi orta."',
+      'O günden sonra rektörlük mutfağına altılı bir fincan takımı alındı. Kimse sormadı. Nurten Hanım hepsini sıcak getirdi.',
+    ],
+  },
+  {
+    id: 'gece-caycisi',
+    ad: 'Gece çaycısı',
+    sayfalar: [
+      'Gece yarısını çoktan geçmiş. Kütüphane kapanmış, kantinin ışığı yanıyor. Tezgâhın arkasında önlük giymiş biri çay dolduruyor.',
+      'Sınav haftasının yorgun öğrencisi bardağı aldı, başını kaldırdı ve dondu kaldı. "Hocam... siz misiniz?" Hasan göz kırptı: "Şekerin yanda."',
+      'Ertesi sabah kampüs hesapları bu fotoğrafla doldu. Altına bir öğrenci yazdı: "Rektör değil, gece çaycısı."',
+    ],
+  },
 ];
+
+/** Dönüm noktalarından kazanılan kalıcı eşyalar. */
+export const DONUM_ESYALARI: Partial<Record<DonumId, { ad: string; metin: string }>> = {
+  'iki-kahve': { ad: 'Altılı fincan takımı', metin: 'Biri sade, gerisi orta. Bütün işletme geliri kalıcı olarak %3 fazla.' },
+  'gece-caycisi': { ad: 'Gece çaycısının önlüğü', metin: 'Kantinin çay lekeli önlüğü. Kantin geliri kalıcı olarak %3 fazla.' },
+};
+
+/** İki kahve mi, altı mı: görevdeki hayalet sayısı. Gece çaycısı: sevilirlik, gece saatleri (dakika). */
+export const DONUM_KAMPUS = { hayalet: 4, sevilirlik: 85, geceBas: 0, geceBit: 5 * 60, esyaEtki: 0.03 };
 
 export const DONUM_ESIK = { sevilen: 90, saygin: 90, efsane: 85, yuhalanan: 15, itibarsiz: 15, karanlik: -12, aydinlik: 12, mufettis: 90 };

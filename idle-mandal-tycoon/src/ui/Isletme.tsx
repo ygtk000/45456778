@@ -28,6 +28,8 @@ import {
 } from '../engine/kantin';
 import { katmanAcik, minigameDurumu } from '../engine/minigame';
 import { PENCERE_CARPANI } from '../data/isletme';
+import { etkinlikDef, haftaBitisi, haftaNo, haftaninEtkinligi } from '../engine/kampus';
+import { isRector } from '../engine/game';
 import { isletmeGeliri } from '../engine/gelir';
 import type { GameState } from '../engine/state';
 import { mevsim, mevsimKalan, piyasa, piyasaYukseliyor, saatDakika } from '../engine/zaman';
@@ -549,8 +551,55 @@ export function Silo({ state, now, onSet }: { state: GameState; now: number; onS
 
 /* ---------------------------------------------------------------- Minigame kartları */
 
+/** Bu haftanın kampüs etkinliği: hedefler, ilerleme ve ödül. */
+export function EtkinlikKarti({ state, now }: { state: GameState; now: number }) {
+  const id = state.koleksiyon.haftalik?.hafta === haftaNo(now) ? state.koleksiyon.haftalik.id : haftaninEtkinligi(haftaNo(now));
+  const h = state.koleksiyon.haftalik?.hafta === haftaNo(now) ? state.koleksiyon.haftalik : undefined;
+  const def = etkinlikDef(id);
+  const kez = state.koleksiyon.etkinlik[id] ?? 0;
+  return (
+    <section class={`etkinlik-kart ${h?.tamam ? 'tamam' : ''}`}>
+      <header>
+        <span class="etkinlik-etiket">Bu hafta · {formatDuration(Math.max(0, (haftaBitisi(now) - now) / 1000))} kaldı</span>
+        <strong>{def.ad}</strong>
+      </header>
+      <p>{def.aciklama}</p>
+      <ul class="etkinlik-hedefler">
+        {def.hedefler.map((x) => {
+          const hedef = h?.hedef[x.id];
+          const il = Math.min(hedef ?? 0, h?.ilerleme[x.id] ?? 0);
+          return (
+            <li key={x.id} class={hedef === undefined ? 'kapali' : il >= hedef ? 'bitti' : ''}>
+              <span>{x.ad}</span>
+              {hedef === undefined ? (
+                <small>{isletmeDef(x.isletme).ad} açılınca</small>
+              ) : (
+                <>
+                  <small>
+                    {formatNumber(new Decimal(Math.floor(il)))} / {formatNumber(new Decimal(hedef))} {x.birim}
+                  </small>
+                  <div class="etkinlik-cubuk">
+                    <div style={{ width: `${(il / hedef) * 100}%` }} />
+                  </div>
+                </>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <footer>
+        {h?.tamam ? 'Tamamlandı. ' : 'Ödül: '}
+        <b>{def.esya.ad}</b>, {def.pasif.isletmeler.map((x) => isletmeDef(x).ad).join(', ')} geliri +%{Math.round(def.pasif.oran * 100)}
+        {kez > 0 && ` (şu an ${Math.min(kez, def.pasif.tavan)}/${def.pasif.tavan} kat)`}
+      </footer>
+    </section>
+  );
+}
+
 export function OyunListesi({ state, now, onOyna }: { state: GameState; now: number; onOyna: (id: MinigameDef['id']) => void }) {
   return (
+    <>
+    {isRector(state) && <EtkinlikKarti state={state} now={now} />}
     <ul class="kartlar">
       {MINIGAMES.filter((m) => katmanAcik(state, m)).map((m) => {
         const d = minigameDurumu(state, m, now);
@@ -580,6 +629,7 @@ export function OyunListesi({ state, now, onOyna }: { state: GameState; now: num
         );
       })}
     </ul>
+    </>
   );
 }
 

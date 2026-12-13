@@ -86,6 +86,9 @@ function koleksiyonBirlestir(raw: Partial<KoleksiyonState> | undefined): Koleksi
     meydan: raw.meydan ?? v.meydan,
     bekleyen: Array.isArray(raw.bekleyen) ? raw.bekleyen : v.bekleyen,
     esik: raw.esik ?? v.esik,
+    etkinlik: raw.etkinlik ?? v.etkinlik,
+    tetik: raw.tetik ?? v.tetik,
+    ...(raw.haftalik && typeof raw.haftalik === 'object' ? { haftalik: raw.haftalik } : {}),
   };
 }
 

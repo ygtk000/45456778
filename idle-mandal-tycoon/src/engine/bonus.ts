@@ -2,6 +2,9 @@
  * Kalıcı ağacın, hayat kararlarının ve görevdeki hayaletlerin çarpanları.
  * Saf yardımcılar: yalnızca durumu okur, oyun motorunun geri kalanına bağlı değildir.
  */
+import type { IsletmeId } from '../data/isletme';
+import { ETKINLIKLER } from '../data/kampus';
+import { DONUM_KAMPUS } from '../data/koleksiyon';
 import {
   AGAC_ETKI, DugumId, HAYALET_BEKLEME_TAVAN, HAYALET_DOKUNUS, HAYALET_PENCERE_TAVAN, HAYALET_TIPLERI, KART_ETKI, KartTur,
   PROLOG_KISALMA, PROLOG_TABAN,
@@ -262,7 +265,23 @@ export function itibarCarpani(state: GameState): number {
 
 /** Bir işletmenin TL geliri çarpanı: Ticaret odası × görevdeki hayalet × itibar. */
 export function tlCarpani(state: GameState, yer: Mekan): number {
-  return (1 + AGAC_ETKI.ticaret * agacSv(state, 'ticaret')) * hayaletGelir(state, yer) * itibarCarpani(state) * katmanTlCarpani(state, yer);
+  return (
+    (1 + AGAC_ETKI.ticaret * agacSv(state, 'ticaret')) * hayaletGelir(state, yer) * itibarCarpani(state) *
+    katmanTlCarpani(state, yer) * kampusCarpani(state, yer)
+  );
+}
+
+/** Kampüs eşyalarının pasifi: haftalık etkinlik ödülleri ve dönüm eşyaları (kalıcı). */
+export function kampusCarpani(state: GameState, yer: Mekan): number {
+  let c = 1;
+  const k = state.koleksiyon;
+  for (const e of ETKINLIKLER) {
+    if (!e.pasif.isletmeler.includes(yer as IsletmeId)) continue;
+    c *= 1 + e.pasif.oran * Math.min(e.pasif.tavan, k.etkinlik?.[e.id] ?? 0);
+  }
+  if (state.seenScenes['donum:iki-kahve']) c *= 1 + DONUM_KAMPUS.esyaEtki;
+  if (yer === 'kantin' && state.seenScenes['donum:gece-caycisi']) c *= 1 + DONUM_KAMPUS.esyaEtki;
+  return c;
 }
 
 /* ---------------------------------------------------------------- Gölge dalı */

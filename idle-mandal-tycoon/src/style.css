@@ -1310,3 +1310,37 @@ button:disabled { cursor: not-allowed; }
 .parsel-omur div { height: 100%; background: var(--altin); transition: width .1s linear; }
 .oyun-ek { margin: 0; font-weight: 800; color: var(--vurgu-koyu); }
 @keyframes dosya-kay { from { transform: translateX(40%); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Prolog önizlemeleri */
+.onizleme-etiket { display: block; margin: -4px 0 8px; text-align: center; font-size: .66rem; font-weight: 800; letter-spacing: var(--etiket-aralik); text-transform: uppercase; color: var(--vurgu-koyu); }
+.onizleme-ileride { margin: 0 0 12px; padding: 6px 10px; clip-path: var(--pah); background: rgba(var(--vurgu-rgb), .12); font-size: .82rem; font-style: italic; color: var(--soluk-yazi); }
+.onizleme-kart .oyun-sure { margin-bottom: 10px; }
+.onizleme-secim { display: grid; gap: 8px; }
+.onizleme-mesaj { padding: 10px 12px; clip-path: var(--pah); background: var(--kart); box-shadow: inset 0 0 0 1px rgba(10, 38, 44, .14), inset 3px 0 0 var(--vurgu); }
+.onizleme-mesaj small { font-size: .68rem; font-weight: 800; letter-spacing: var(--etiket-aralik); text-transform: uppercase; color: var(--soluk-yazi); }
+.onizleme-mesaj p { margin: 4px 0 0; font-size: .9rem; line-height: 1.35; }
+.onizleme-secenek { padding: 9px 12px; border: 0; clip-path: var(--pah); background: var(--kagit-koyu); color: var(--murekkep); font: inherit; font-size: .86rem; font-weight: 700; text-align: left; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(10, 38, 44, .16); }
+.onizleme-secenek:hover, .onizleme-secenek:focus-visible { background: var(--altin-acik); }
+.onizleme-firin { display: grid; gap: 10px; justify-items: center; }
+.onizleme-kadran { --isi: 30%; display: grid; place-items: center; width: 100%; height: 70px; clip-path: var(--pah); background: linear-gradient(90deg, #3a1d10, #8a3a14 40%, #e8731c 70%, #ffe0a0); box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, .3); position: relative; }
+.onizleme-kadran::after { content: ''; position: absolute; top: 0; bottom: 0; left: var(--isi); width: 3px; background: #fff; box-shadow: 0 0 6px rgba(0, 0, 0, .6); }
+.onizleme-kadran strong { position: relative; z-index: 1; padding: 0 8px; background: rgba(0, 0, 0, .5); color: #fff; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.onizleme-firin input[type=range] { width: 100%; accent-color: var(--altin-koyu); }
+
+/* Kampüs eşyaları ve haftalık etkinlik */
+.esya-kampus { --yol: var(--altin); }
+.etkinlik-kart { margin: 0 0 12px; padding: 12px 14px; clip-path: var(--pah); background: linear-gradient(180deg, #fff8ec, #fbeed8); color: var(--murekkep); box-shadow: inset 0 0 0 1px rgba(212, 102, 27, .35), inset 0 3px 0 var(--altin); }
+.etkinlik-kart.tamam { background: linear-gradient(180deg, #eefaf6, #dff3ec); box-shadow: inset 0 0 0 1px rgba(var(--vurgu-rgb), .5), inset 0 3px 0 var(--vurgu); }
+.etkinlik-kart header { display: flex; flex-direction: column; gap: 1px; }
+.etkinlik-kart header strong { font-size: 1.1rem; }
+.etkinlik-etiket { font-size: .64rem; font-weight: 800; letter-spacing: var(--etiket-aralik); text-transform: uppercase; color: var(--altin-koyu); }
+.etkinlik-kart p { margin: 4px 0 8px; font-size: .84rem; line-height: 1.3; color: var(--soluk-yazi); }
+.etkinlik-hedefler { display: grid; gap: 6px; margin: 0 0 8px; padding: 0; list-style: none; }
+.etkinlik-hedefler li { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: baseline; font-size: .84rem; font-weight: 700; }
+.etkinlik-hedefler li small { font-size: .74rem; color: var(--soluk-yazi); font-variant-numeric: tabular-nums; }
+.etkinlik-hedefler li.kapali { opacity: .55; }
+.etkinlik-hedefler li.bitti span::after { content: ' ✓'; color: var(--yesil); }
+.etkinlik-cubuk { grid-column: 1 / -1; height: 5px; background: rgba(10, 38, 44, .1); }
+.etkinlik-cubuk div { height: 100%; max-width: 100%; background: linear-gradient(90deg, var(--altin), var(--altin-koyu)); }
+.etkinlik-hedefler li.bitti .etkinlik-cubuk div { background: var(--yesil); }
+.etkinlik-kart footer { font-size: .76rem; color: var(--soluk-yazi); }
