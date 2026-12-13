@@ -1,5 +1,5 @@
 import Decimal from 'break_infinity.js';
-import { GameState, HayatState, IsletmeState, MirasState, SAVE_VERSION, newGame, yeniHayatSayaci, yeniIsletme, yeniMiras } from './state';
+import { GameState, GolgeState, HayatState, IsletmeState, MirasState, SAVE_VERSION, newGame, yeniGolge, yeniHayatSayaci, yeniIsletme, yeniMiras } from './state';
 
 const KEY = 'idle-mandal-tycoon/save';
 
@@ -23,7 +23,16 @@ function mirasBirlestir(raw: Partial<MirasState> | undefined): MirasState {
     agac: raw.agac ?? v.agac,
     hayaletler: Array.isArray(raw.hayaletler) ? raw.hayaletler : v.hayaletler,
     gorev: raw.gorev ?? v.gorev,
+    golgeAcik: raw.golgeAcik ?? v.golgeAcik,
+    karaToplam: typeof raw.karaToplam === 'number' ? raw.karaToplam : v.karaToplam,
   };
+}
+
+/** Gölge hat (sürüm 6 öncesinde yoktur). */
+function golgeBirlestir(raw: Partial<GolgeState> | undefined): GolgeState {
+  const v = yeniGolge();
+  if (!raw || typeof raw !== 'object') return v;
+  return { ...v, ...raw, riskli: raw.riskli ?? v.riskli, hayaletKilit: raw.hayaletKilit ?? v.hayaletKilit };
 }
 
 /** Bu hayatın sayaçları. Eski kayıtta yoksa mevcut Bilgi ve TL'den başlar (hiçbir şey kaybolmaz). */
@@ -97,6 +106,7 @@ export function deserialize(text: string): GameState | null {
       mekan: raw.mekan ?? base.mekan,
       miras: mirasBirlestir(raw.miras),
       hayat: hayatBirlestir(raw.hayat, bilgi, tl),
+      golge: golgeBirlestir(raw.golge),
     };
   } catch {
     return null;

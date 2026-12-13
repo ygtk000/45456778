@@ -8,6 +8,7 @@ import { minigameDurumu } from '../engine/minigame';
 import { olgunTarla } from '../engine/ciftlik';
 import { queue } from '../engine/rektor';
 import { agacAlinabilir, yeniHayatAcik } from '../engine/miras';
+import { tanisildi } from '../engine/golge';
 import { AGAC } from '../data/miras';
 import type { GameState } from '../engine/state';
 import { Ikon, IkonAdi } from './Ikon';
@@ -17,7 +18,7 @@ import { sceneActions } from './Sahne';
 /** Alttan açılan paneller: masadaki nesneler, oyunun menüleri ve işletme panelleri. */
 export type PanelAdi =
   | 'inbox' | 'telefon' | 'takvim' | 'gelisim' | 'yol'
-  | 'portfoy' | 'oyun' | 'miras' | 'mutfak' | 'menu' | 'sube' | 'harita' | 'arsa-arge' | 'tarla' | 'hayvan' | 'silo' | 'ciftlik-arge';
+  | 'portfoy' | 'oyun' | 'miras' | 'tuccar' | 'mutfak' | 'menu' | 'sube' | 'harita' | 'arsa-arge' | 'tarla' | 'hayvan' | 'silo' | 'ciftlik-arge';
 
 export const PANEL_ADI: Record<PanelAdi, string> = {
   inbox: 'Gelen evrak',
@@ -28,6 +29,7 @@ export const PANEL_ADI: Record<PanelAdi, string> = {
   portfoy: 'Portföy',
   oyun: 'Oyunlar',
   miras: 'Miras',
+  tuccar: 'Tüccar',
   mutfak: 'Mutfak',
   menu: 'Menü ve tarifler',
   sube: 'Şubeler',
@@ -94,6 +96,7 @@ export function Kumanda({ state, now, onClick, onFinishChapter, onOpen }: Props)
     if (!inScene.has('portfoy')) raf.push({ ad: 'portfoy', ikon: 'portfoy', label: 'Portföy', n: 0 });
     raf.push({ ad: 'oyun', ikon: 'oyun', label: 'Oyunlar', n: oyunRozeti(state, now) });
     raf.push({ ad: 'miras', ikon: 'miras', label: 'Miras', n: mirasRozeti(state) });
+    if (tanisildi(state)) raf.push({ ad: 'tuccar', ikon: 'tuccar', label: 'Tüccar', n: state.golge.teklifler.length });
   } else {
     raf.push({ ad: 'yol', ikon: 'yol', label: 'Hayat yolu', n: 0 });
     if (state.miras.hayat > 1) raf.push({ ad: 'miras', ikon: 'miras', label: 'Miras', n: mirasRozeti(state) });
@@ -184,7 +187,7 @@ function Satir({ raf, onOpen, children }: { raf: Raf[]; onOpen: (p: PanelAdi) =>
 
 function RafDugme({ ad, ikon, label, n, onOpen }: Raf & { onOpen: (p: PanelAdi) => void }) {
   return (
-    <button class={`raf-dugme ${(ad === 'gelisim' || ad === 'oyun' || ad === 'miras') && n > 0 ? 'davetkar' : ''}`} onClick={() => onOpen(ad)} aria-label={label}>
+    <button class={`raf-dugme ${(ad === 'gelisim' || ad === 'oyun' || ad === 'miras' || ad === 'tuccar') && n > 0 ? 'davetkar' : ''}`} onClick={() => onOpen(ad)} aria-label={label}>
       <span class="raf-tas">
         <Ikon ad={ikon} boyut={26} />
       </span>

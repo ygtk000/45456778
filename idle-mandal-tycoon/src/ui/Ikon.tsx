@@ -3,7 +3,7 @@ export type IkonAdi =
   | 'gelisim' | 'yol' | 'inbox' | 'telefon' | 'takvim' | 'bilgi' | 'kalp' | 'yildiz' | 'kilit' | 'kapat' | 'saat'
   | 'tl' | 'rektorluk' | 'kantin' | 'arsa' | 'ciftlik' | 'portfoy' | 'arge' | 'oyun'
   | 'mutfak' | 'menu' | 'sube' | 'harita' | 'tarla' | 'hayvan' | 'silo'
-  | 'miras' | 'hayalet' | 'agac' | 'dongu';
+  | 'miras' | 'hayalet' | 'agac' | 'dongu' | 'tuccar' | 'kasa';
 
 const YOLLAR: Record<IkonAdi, string> = {
   gelisim: 'M12 3 L20 11 H15 V20 H9 V11 H4 Z',
@@ -36,6 +36,8 @@ const YOLLAR: Record<IkonAdi, string> = {
   hayalet: 'M5 21 V10 a7 7 0 0 1 14 0 V21 L16.7 19 L14.3 21 L12 19 L9.7 21 L7.3 19 Z M9.5 10.5 h.1 M14.5 10.5 h.1',
   agac: 'M12 21 V13 M12 13 L7 9 M12 13 L17 9 M12 13 V5 M7 9 a2 2 0 1 0 -0.1 0 M17 9 a2 2 0 1 0 -0.1 0 M12 5 a2 2 0 1 0 -0.1 0',
   dongu: 'M19 12 a7 7 0 1 1 -2 -5 M17 3 V7 H13',
+  tuccar: 'M2.5 14 C5 12 19 12 21.5 14 C19 15.5 5 15.5 2.5 14 Z M6.5 13 C6.5 7 8.5 4.5 12 4.5 C15.5 4.5 17.5 7 17.5 13 M7 10.5 H17 M9 18.5 C10 20 14 20 15 18.5',
+  kasa: 'M4 6 H20 V19 H4 Z M4 19 V21 M20 19 V21 M12 9.5 a3 3 0 1 1 -0.1 0 M12 12.5 V11 M16.5 10 V15',
 };
 
 /** Dolu çizilen simgeler; diğerleri yalnızca kontur. */

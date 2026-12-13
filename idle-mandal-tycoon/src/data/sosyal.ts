@@ -109,4 +109,25 @@ export const POSTS: Record<PostCategory, { olumlu: string[]; olumsuz: string[]; 
       'açık oturuma rektör gelmedi, yazılı cevap okundu',
     ],
   },
+  skandal: {
+    notr: [
+      'rektörlük önünde {sayi} tane siyah araç var, bir şey mi oluyor {ifade}',
+      '{yerde} biri "müfettiş" yazan yelekle dolaşıyor, kantinci çok gergin',
+      'grupta bir haber linki dönüyor, açmaya korkuyorum {ifade}',
+    ],
+    olumlu: [
+      'baskın haberini okudum, en azından kantinde artık gerçek yağ kullanılır belki {ifade}',
+      'müfettişler gitmiş, {yemek} yine eskisi gibi, demek ki olabiliyormuş',
+    ],
+    olumsuz: [
+      'kantin kasasına el konmuş. simidimi kimden alacağım {ifade}',
+      'rektörlüğe baskın yapılmış arkadaşlar, ben {ders} finali için bile bu kadar şaşırmadım',
+      '"kaçak kat" ne demek diye aradım, kampüsün yanındaki binanın fotoğrafı çıktı {ifade}',
+      'çiftlikten gelen "yerli organik" domatesin üstünde ithal etiketi varmış, gözlerimle gördüm',
+      'kantindeki {yemek} neden plastik tadında, şimdi anlaşıldı {ifade}',
+      'rektörlük açıklama yapacakmış, "ilgili birime iletildi" yazacaklarına {sayi} lira',
+      'mandal hocanın adı gazetede, ama {ders} bölümünde değil {ifade}',
+      '{bolum} bölümü olarak baskın haberini {saat}\'da öğrendik, final haftasında moral bu',
+    ],
+  },
 };

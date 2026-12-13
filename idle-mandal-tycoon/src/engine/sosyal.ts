@@ -32,11 +32,16 @@ function author(rng: Rng): { name: string; handle: string } {
 export function pickTone(state: GameState, category: PostCategory, rng: Rng): 'olumlu' | 'olumsuz' | 'notr' {
   const r = rng.next();
   if (category === 'rektor') {
+    // Vicdanı kararmış rektörün sesi de kararır: gündem ona karşı döner.
+    if (state.hayat.vicdan <= -8) return r < 0.55 ? 'olumsuz' : 'notr';
     const s = state.stats.sevilirlik;
     if (s >= 60) return r < 0.6 ? 'olumlu' : 'notr';
     if (s <= 40) return r < 0.6 ? 'olumsuz' : 'notr';
     return r < 0.2 ? 'olumlu' : r < 0.4 ? 'olumsuz' : 'notr';
   }
+  if (category === 'skandal') return r < 0.75 ? 'olumsuz' : 'notr';
+  // Kaliteden kısılan kantin konuşulur.
+  if (category === 'kantin' && state.golge.riskli.kantin) return r < 0.6 ? 'olumsuz' : 'notr';
   return 'notr';
 }
 

@@ -1,6 +1,7 @@
 import { arsaAdim } from './arsa';
 import { ciftlikAdim } from './ciftlik';
 import { offlineSeconds, tick } from './game';
+import { golgeAdim } from './golge';
 import { hayaletAdim } from './hayalet';
 import { kantinAdim } from './kantin';
 import { world } from './rektor';
@@ -24,6 +25,7 @@ export function isletmeAdim(state: GameState, now: number, dtSeconds: number): G
     next = kantinAdim(next, t, dt);
     next = arsaAdim(next, t, dt);
     next = hayaletAdim(next, t, dt);
+    next = golgeAdim(next, t, dt);
     kalan -= dt;
   } while (kalan > 1e-9);
   return next;

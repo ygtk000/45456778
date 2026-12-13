@@ -7,7 +7,7 @@ import {
 import type { DugumId, HayaletTip, KartTur } from '../data/miras';
 
 /** Kayıt formatı sürümü. Alanlar değişirse artırılır ve save.ts'e geçiş yazılır. */
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 /** Çevrimdışı ilerleme için başlangıç limiti (saniye): 2 saat. Ağaçla uzayacak. */
 export const BASE_OFFLINE_CAP_SECONDS = 2 * 60 * 60;
@@ -154,6 +154,70 @@ export interface MirasState {
   hayaletler: Hayalet[];
   /** Görev yeri -> hayalet id. */
   gorev: Partial<Record<Mekan, number>>;
+  /** Tüccar'la ilk iş yapıldı mı (Gölge dalı açılır; hayatlar arasında kalır). */
+  golgeAcik: boolean;
+  /** Bütün hayatlarda aklanan toplam kara para (leaderboard: kara para ilişkisi). */
+  karaToplam: number;
+}
+
+export interface Teklif {
+  uid: number;
+  id: string;
+  /** Teklif geldiği anda sabitlenen yatırım (TL). */
+  yatirim: number;
+  gelis: number;
+}
+
+export interface SuregenIs {
+  uid: number;
+  id: string;
+  yatirim: number;
+  /** Başarılı olursa gelecek kara para. */
+  getiri: number;
+  bitis: number;
+  /** Kabul anında belirlenir; oyuncu görmez. */
+  batar: boolean;
+}
+
+export interface Baskin {
+  at: number;
+  elKonan: number;
+  /** Kilitlenen hayaletin id'si (varsa). */
+  hayalet?: number;
+}
+
+/** Gölge hat (bu hayat; yeni hayatta sıfırlanır). */
+export interface GolgeState {
+  /** Kara kasa (kayıt dışı TL). */
+  kara: number;
+  /** Denetim ölçeği 0–100; 100'de baskın. */
+  denetim: number;
+  riskli: Partial<Record<IsletmeId, boolean>>;
+  teklifler: Teklif[];
+  isler: SuregenIs[];
+  /** Bir sonraki Tüccar teklifinin zamanı (ms). 0: Tüccar'la henüz tanışılmadı. */
+  sonrakiTeklif: number;
+  /** Aklama penceresinin başlangıcı ve o pencerede aklanan miktar. */
+  aklamaPencere: number;
+  aklanan: number;
+  /** İtibar cezasının bitişi (ms); 0: ceza yok. */
+  itibarBitis: number;
+  /** Hayalet id -> çalışamayacağı sürenin bitişi (ms). */
+  hayaletKilit: Record<number, number>;
+  baskinSayisi: number;
+  /** Henüz gösterilmemiş son baskın. */
+  sonBaskin: Baskin | null;
+  /** Özel kalemin uyardığı en yüksek denetim eşiği. */
+  uyari: number;
+  /** Yapılan burs bağışı sayısı (bedel katlanır). */
+  bagis: number;
+}
+
+export function yeniGolge(): GolgeState {
+  return {
+    kara: 0, denetim: 0, riskli: {}, teklifler: [], isler: [], sonrakiTeklif: 0, aklamaPencere: 0, aklanan: 0,
+    itibarBitis: 0, hayaletKilit: {}, baskinSayisi: 0, sonBaskin: null, uyari: 0, bagis: 0,
+  };
 }
 
 /** Bu hayatın sayaçları ve kararları (yeni hayatta sıfırlanır). */
@@ -170,7 +234,7 @@ export interface HayatState {
 }
 
 export function yeniMiras(): MirasState {
-  return { puan: 0, toplam: 0, hayat: 1, agac: {}, hayaletler: [], gorev: {} };
+  return { puan: 0, toplam: 0, hayat: 1, agac: {}, hayaletler: [], gorev: {}, golgeAcik: false, karaToplam: 0 };
 }
 
 export function yeniHayatSayaci(): HayatState {
@@ -218,6 +282,7 @@ export interface GameState {
   mekan: Mekan;
   miras: MirasState;
   hayat: HayatState;
+  golge: GolgeState;
 }
 
 export function newGame(now: number, seed = (now ^ 0x5eed) >>> 0): GameState {
@@ -244,5 +309,6 @@ export function newGame(now: number, seed = (now ^ 0x5eed) >>> 0): GameState {
     mekan: 'rektorluk',
     miras: yeniMiras(),
     hayat: yeniHayatSayaci(),
+    golge: yeniGolge(),
   };
 }

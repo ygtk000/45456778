@@ -191,9 +191,9 @@ function Dugum({ state, id, onSet }: { state: GameState; id: DugumId; onSet: (s:
           </small>
         </div>
       </div>
-      {d.kilitli ? (
+      {d.golge && !state.miras.golgeAcik ? (
         <div class="kart-kilit">
-          <Ikon ad="kilit" boyut={14} /> Gölge hatla açılır
+          <Ikon ad="kilit" boyut={14} /> Tüccar'la ilk işte açılır
         </div>
       ) : !acik ? (
         <div class="kart-kilit">

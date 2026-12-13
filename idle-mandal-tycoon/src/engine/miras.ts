@@ -167,7 +167,7 @@ export function agacBedeli(state: GameState, id: DugumId): number {
 /** Düğüm açık mı: dalın ilk düğümü hep açık, diğerleri bir öncekinin en az 1 seviyesini ister. */
 export function dugumAcik(state: GameState, id: DugumId): boolean {
   const d = dugum(id);
-  if (d.kilitli) return false;
+  if (d.golge && !state.miras.golgeAcik) return false;
   const dal = AGAC.filter((x) => x.dal === d.dal);
   const i = dal.indexOf(d);
   return i === 0 || agacSv(state, dal[i - 1].id) >= 1;

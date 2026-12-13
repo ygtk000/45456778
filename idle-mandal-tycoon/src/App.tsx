@@ -33,6 +33,9 @@ import nurtenUrl from './assets/chibi/nurten.webp';
 import { kararGerekli, kartSec, yeniHayat } from './engine/miras';
 import { HayatKarari, HayaletIzi, Miras, roma } from './ui/Miras';
 import { KartTur, YENI_HAYAT_HIKAYESI } from './data/miras';
+import { TUCCAR_ILK_IS, TUCCAR_TANISMA } from './data/golge';
+import { TANISMA_ANAHTARI, baskinGoruldu, tanis, tanisildi, tuccarGelebilir } from './engine/golge';
+import { BaskinEkrani, GolgeSerit, Tuccar, VicdanPerdesi } from './ui/Golge';
 
 interface Scene {
   key: string;
@@ -75,6 +78,8 @@ export function App() {
   /** Açık minigame ve işletme eyleminin son kazancı (sahnede yükselen yazı). */
   const [oyun, setOyun] = useState<MinigameDef['id'] | null>(null);
   const kazanc = useRef('');
+  /** Hayat kararı ekranı açık mı (ikinci hayattan itibaren bölüm sonunda). */
+  const [karar, setKarar] = useState(false);
 
   // Her durum değişikliğinde kaydet (tıklama, alım ve zaman ilerlemesi dahil).
   useEffect(() => {
@@ -103,6 +108,23 @@ export function App() {
     }
   }, [state.chapter, state.seenScenes, scene]);
 
+  // Tüccar: rektör bir işletme açınca kapıyı çalar. Sonraki hayatlarda tanışma sahnesi tekrarlanmaz.
+  const golgeMesgul = !!scene || karar || !!oyun;
+  useEffect(() => {
+    if (golgeMesgul || !tuccarGelebilir(state) || tanisildi(state)) return;
+    if (state.seenScenes[TANISMA_ANAHTARI]) {
+      setState((s) => tanis(s, Date.now()));
+      return;
+    }
+    setScene({ key: TANISMA_ANAHTARI, title: 'Şapkalı misafir', pages: TUCCAR_TANISMA, after: (s) => tanis(s, Date.now()) });
+  }, [golgeMesgul, state.chapter, state.isletme.acik, state.golge.sonrakiTeklif]);
+
+  // İlk kirli iş: çekmecedeki kasa.
+  useEffect(() => {
+    if (golgeMesgul || !state.miras.golgeAcik || state.seenScenes['tuccar:ilk-is']) return;
+    setScene({ key: 'tuccar:ilk-is', title: 'Çekmecedeki kasa', pages: TUCCAR_ILK_IS });
+  }, [golgeMesgul, state.miras.golgeAcik]);
+
   const closeScene = () => {
     if (!scene) return;
     const { key, after } = scene;
@@ -113,8 +135,6 @@ export function App() {
     setScene(null);
   };
 
-  /** Hayat kararı ekranı açık mı (ikinci hayattan itibaren bölüm sonunda). */
-  const [karar, setKarar] = useState(false);
 
   const finishChapter = () => {
     if (kararGerekli(state)) return setKarar(true);
@@ -254,7 +274,9 @@ export function App() {
         onOpen={setPanel}
       />
       )}
+      <VicdanPerdesi vicdan={state.hayat.vicdan} />
       <HayaletIzi state={state} mekan={mekan} onClick={() => setPanel('miras')} />
+      {rector && tanisildi(state) && <GolgeSerit state={state} onClick={() => setPanel('tuccar')} />}
       <div class="alt-blok">
         {rector && <MekanSeridi state={state} onSec={mekanaGit} onKilitli={() => setPanel('portfoy')} />}
         <Kumanda
@@ -279,6 +301,7 @@ export function App() {
           {panel === 'yol' && <Yol state={state} />}
           {panel === 'portfoy' && <Portfoy state={state} now={now} onAc={isletmeyiAc} onGit={mekanaGit} />}
           {panel === 'miras' && <Miras state={state} onSet={setState} onYeniHayat={hayatiTamamla} />}
+          {panel === 'tuccar' && <Tuccar state={state} now={now} onSet={setState} />}
           {panel === 'oyun' && <OyunListesi state={state} now={Date.now()} onOyna={oyna} />}
           {panel === 'mutfak' && <Mutfak state={state} now={now} onSet={setState} />}
           {panel === 'menu' && <Menu state={state} onSet={setState} />}
@@ -309,6 +332,7 @@ export function App() {
       )}
 
       {oyun && <Minigame id={oyun} state={state} onBitir={oyunBitti} />}
+      {state.golge.sonBaskin && !scene && <BaskinEkrani state={state} onKapat={() => setState(baskinGoruldu)} />}
       {karar && <HayatKarari state={state} onSec={kartSecildi} />}
       {scene && <SceneModal title={scene.title} stage={chapter.stage} pages={scene.pages} onClose={closeScene} />}
     </div>

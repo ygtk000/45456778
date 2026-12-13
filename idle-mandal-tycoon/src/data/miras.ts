@@ -171,8 +171,8 @@ export interface DugumDef {
   maks: number;
   bedel: number;
   buyume: number;
-  /** Gölge dalı Aşama 5'te açılır. */
-  kilitli?: boolean;
+  /** Gölge dalı: Tüccar'la ilk iş yapılınca (miras.golgeAcik) açılır. */
+  golge?: boolean;
 }
 
 export const AGAC: DugumDef[] = [
@@ -194,9 +194,9 @@ export const AGAC: DugumDef[] = [
   { id: 'pazarlik', dal: 'is', ad: 'Pazarlıkçı', aciklama: 'Kantin ve ürün fiyatı +%10', maks: 10, bedel: 4, buyume: 1.7 },
   { id: 'salon', dal: 'is', ad: 'Geniş salon', aciklama: 'Kuyruk ve kira kasası +%25', maks: 8, bedel: 5, buyume: 1.8 },
 
-  { id: 'kayit-disi', dal: 'golge', ad: 'Kayıt dışı', aciklama: 'Gölge gelirleri vergiden kaçar', maks: 5, bedel: 5, buyume: 2, kilitli: true },
-  { id: 'denetim', dal: 'golge', ad: 'Denetim direnci', aciklama: 'Müfettiş baskını riski azalır', maks: 5, bedel: 8, buyume: 2, kilitli: true },
-  { id: 'tuccar', dal: 'golge', ad: 'Tüccarın güveni', aciklama: 'Tüccar daha iyi fiyat verir', maks: 5, bedel: 12, buyume: 2, kilitli: true },
+  { id: 'kayit-disi', dal: 'golge', ad: 'Kayıt dışı', aciklama: 'Aklama komisyonu −%10, kapasite +%25', maks: 5, bedel: 3, buyume: 1.8, golge: true },
+  { id: 'denetim', dal: 'golge', ad: 'Denetim direnci', aciklama: 'Denetim artışı −%10', maks: 6, bedel: 4, buyume: 1.8, golge: true },
+  { id: 'tuccar', dal: 'golge', ad: 'Tüccarın güveni', aciklama: 'Riskli işlerin getirisi +%15', maks: 10, bedel: 5, buyume: 1.7, golge: true },
 ];
 
 /** Ağaç etkileri, seviye başına. */
@@ -215,6 +215,10 @@ export const AGAC_ETKI = {
   komisyon: 0.15,
   pazarlik: 0.1,
   salon: 0.25,
+  kayitDisiKomisyon: 0.1,
+  kayitDisiKapasite: 0.25,
+  denetim: 0.1,
+  tuccar: 0.15,
 };
 
 export const DALLAR: Dal[] = ['bilgi', 'insan', 'is', 'golge'];

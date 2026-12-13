@@ -7,6 +7,7 @@ import {
   PROLOG_KISALMA, PROLOG_TABAN,
 } from '../data/miras';
 import type { Mekan } from '../data/isletme';
+import { BASKIN } from '../data/golge';
 import { BASE_OFFLINE_CAP_SECONDS, GameState, Hayalet } from './state';
 
 export function agacSv(state: GameState, id: DugumId): number {
@@ -69,9 +70,15 @@ export function hayaletBul(state: GameState, id: number | undefined): Hayalet | 
   return id === undefined ? undefined : state.miras.hayaletler.find((h) => h.id === id);
 }
 
-/** O yerde görevli hayalet. */
+/** Baskından sonra bir süre çalışamayan hayalet mi. */
+export function hayaletKilitli(state: GameState, id: number): boolean {
+  return (state.golge.hayaletKilit[id] ?? 0) > 0;
+}
+
+/** O yerde görevli ve çalışabilen hayalet. */
 export function gorevdeki(state: GameState, yer: Mekan): Hayalet | undefined {
-  return hayaletBul(state, state.miras.gorev[yer]);
+  const h = hayaletBul(state, state.miras.gorev[yer]);
+  return h && !hayaletKilitli(state, h.id) ? h : undefined;
 }
 
 export function gorevKapasitesi(state: GameState): number {
@@ -109,7 +116,30 @@ export function pencereUzatma(state: GameState, yer: Mekan): number {
   return Math.min(HAYALET_PENCERE_TAVAN, Math.floor(HAYALET_TIPLERI[h.tip].pencere * h.seviye * hayaletGucu(state)));
 }
 
-/** Bir işletmenin TL geliri çarpanı: Ticaret odası × görevdeki hayalet. */
+/** Baskın sonrası itibar cezası (ceza yoksa 1). Süresi gölge adımında temizlenir. */
+export function itibarCarpani(state: GameState): number {
+  return state.golge.itibarBitis > 0 ? BASKIN.itibar : 1;
+}
+
+/** Bir işletmenin TL geliri çarpanı: Ticaret odası × görevdeki hayalet × itibar. */
 export function tlCarpani(state: GameState, yer: Mekan): number {
-  return (1 + AGAC_ETKI.ticaret * agacSv(state, 'ticaret')) * hayaletGelir(state, yer);
+  return (1 + AGAC_ETKI.ticaret * agacSv(state, 'ticaret')) * hayaletGelir(state, yer) * itibarCarpani(state);
+}
+
+/* ---------------------------------------------------------------- Gölge dalı */
+
+export function aklamaKomisyonCarpani(state: GameState): number {
+  return 1 - AGAC_ETKI.kayitDisiKomisyon * agacSv(state, 'kayit-disi');
+}
+
+export function aklamaKapasiteCarpani(state: GameState): number {
+  return 1 + AGAC_ETKI.kayitDisiKapasite * agacSv(state, 'kayit-disi');
+}
+
+export function denetimCarpani(state: GameState): number {
+  return Math.max(0.3, 1 - AGAC_ETKI.denetim * agacSv(state, 'denetim'));
+}
+
+export function riskliGetiriCarpani(state: GameState): number {
+  return 1 + AGAC_ETKI.tuccar * agacSv(state, 'tuccar');
 }
