@@ -254,8 +254,8 @@ export function App() {
         onOpen={setPanel}
       />
       )}
+      <HayaletIzi state={state} mekan={mekan} onClick={() => setPanel('miras')} />
       <div class="alt-blok">
-        <HayaletIzi state={state} mekan={mekan} onClick={() => setPanel('miras')} />
         {rector && <MekanSeridi state={state} onSec={mekanaGit} onKilitli={() => setPanel('portfoy')} />}
         <Kumanda
           state={state}
