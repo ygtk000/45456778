@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 # Kullanım: chibi-arkaplan-sil.py <girdi> <çıktı.webp|.png> [sahne]
 # Magenta (#FF00FF) arka planı siler. Varsayılan: kırpar, 512x512 kare. 'sahne': kırpmaz, 1000x1000.
+# 'kare': 'sahne' gibi kırpmaz ama pembe nesneleri (silgi, roket ucu) korumak için ek pembe silme yapmaz.
 import sys, numpy as np
 from PIL import Image, ImageFilter
 src, dst = sys.argv[1], sys.argv[2]
 # 'sahne': kırpmadan, kare çerçeveyi koruyarak 1000x1000 kaydeder (tıklama bölgeleri yüzde olarak sabit kalsın).
-tam = len(sys.argv) > 3 and sys.argv[3] == 'sahne'
+kip = sys.argv[3] if len(sys.argv) > 3 else ''
+tam = kip in ('sahne', 'kare')
 im = np.asarray(Image.open(src).convert('RGB')).astype(np.float32)
 r,g,b = im[...,0],im[...,1],im[...,2]
 # magenta-ness: R and B high, G low
 m = np.minimum(r,b) - g            # ~255 on pure magenta, <=0 on most subjects
 a = 1 - np.clip((m - 60) / (160 - 60), 0, 1)   # soft ramp
-if tam:
+if kip == 'sahne':
     # Sahnelerde lamba ışığı gibi yarı saydam parıltılar magentaya karışır; onları tamamen sil.
     a = 1 - np.clip((m - 30) / 70, 0, 1)
     pembe = (r > g + 20) & (b > g + 10)

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CHAPTERS } from './prolog';
 import { RECTOR_CHAPTER } from './rektor';
-import { NesneDurum, SCENES, YEDEK_SAHNE } from './sahneler';
+import { NesneDurum, ODA_SAHNELERI, SCENES, YEDEK_SAHNE } from './sahneler';
 
 const DOSYALAR = new Set(Object.keys(import.meta.glob('../assets/katman/*/*.webp')));
 const existsSync = (yol: string) => DOSYALAR.has(yol);
@@ -51,6 +51,29 @@ describe('sahneler', () => {
           const ad = typeof n.gorsel === 'string' ? n.gorsel : n.gorsel(d);
           expect(existsSync(`${dir}/${ad}.webp`), `${n.id}: ${ad}`).toBe(true);
         }
+      }
+    });
+  }
+});
+
+describe('prolog oda sahneleri', () => {
+  it('her prolog evresinin oda sahnesi var', () => {
+    for (const c of CHAPTERS) expect(ODA_SAHNELERI[c.stage], `evre ${c.stage}`).toBeDefined();
+  });
+  for (const [stage, o] of Object.entries(ODA_SAHNELERI)) {
+    it(`evre ${stage}: görseller var, eşyalar masanın üstünde, cümleleri var`, () => {
+      expect(existsSync(`../assets/katman/${stage}/oda.webp`)).toBe(true);
+      expect(existsSync(`../assets/katman/${stage}/hasan.webp`)).toBe(true);
+      expect(o.masa).toBeLessThan(o.masaOn);
+      expect(o.bas).toBeLessThan(o.kes);
+      expect(new Set(o.nesneler.map((n) => n.id)).size).toBe(o.nesneler.length);
+      for (const n of o.nesneler) {
+        expect(n.x).toBeGreaterThanOrEqual(0);
+        expect(n.x + n.w).toBeLessThanOrEqual(100);
+        // Eşya masanın üstünde durur: tabanı masanın arka kenarıyla ön kenarı arasında.
+        expect(n.y + n.h).toBeGreaterThan(o.masa * 100);
+        expect(n.y + n.h).toBeLessThanOrEqual(o.masaOn * 100 + 4);
+        expect(n.lines.length).toBeGreaterThan(0);
       }
     });
   }

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { Alan, HotspotAction, Nesne, NesneDurum, SCENES, SceneDef, YEDEK_SAHNE } from '../data/sahneler';
+import { Alan, HotspotAction, Nesne, NesneDurum, ODA_SAHNELERI, OdaSahnesi, SCENES, SceneDef, YEDEK_SAHNE } from '../data/sahneler';
 import { Mood, spriteFor } from './Chibi';
 
 /**
@@ -18,6 +18,12 @@ function katman(stage: number, ad: string): string | undefined {
 
 function katmanliMi(stage: number): boolean {
   return !!SCENES[stage]?.nesneler && !!katman(stage, 'masa') && !!katman(stage, 'hasan-mutlu');
+}
+
+/** Prolog evresinin oda sahnesi: oda ve Hasan görseli varsa. */
+function odaSahnesi(stage: number): OdaSahnesi | undefined {
+  const o = ODA_SAHNELERI[stage];
+  return o && katman(stage, 'oda') && katman(stage, 'hasan') ? o : undefined;
 }
 
 /** Sahnede tıklanabilen panel eylemleri (bunlar için ayrıca düğme gösterilmez). */
@@ -83,7 +89,25 @@ function odaKonumu(box: { size: number; left: number; top: number; w: number; h:
 /** Oda görsellerinin en/boy oranı (yükseklik / genişlik). */
 const ODA_ORAN = 2576 / 1449;
 
+/** Oda sahnesinde masanın arka kenarının kutudaki yeri (yüksekliğin oranı). */
+const ODA_MASA_HEDEF = 0.64;
+
+/**
+ * Prolog oda sahnesinin yerleşimi (piksel): oda kutuyu boşluksuz kaplar, masa kutunun alt
+ * kısmına gelir; Hasan masanın arkasında ortalanır ve başı üst göstergelerin altında kalır.
+ */
+function odaYerlesim(w: number, h: number, o: OdaSahnesi) {
+  const odaW = Math.max(w, h / ODA_ORAN);
+  const odaH = odaW * ODA_ORAN;
+  const odaTop = Math.min(0, Math.max(h - odaH, h * ODA_MASA_HEDEF - o.masa * odaH));
+  const odaLeft = (w - odaW) / 2;
+  const masaY = odaTop + o.masa * odaH;
+  const boy = Math.min(odaW * (o.olcek ?? 0.92), w, Math.max(80, masaY - UST_PAY - 4) / (o.kes - o.bas));
+  return { w, h, odaW, odaH, odaTop, odaLeft, masaY, boy, hasanTop: masaY - o.kes * boy, hasanLeft: w / 2 - boy / 2 };
+}
+
 export function Sahne({ stage, mood, gainText, badges, owned, pulse, onTikla, onOpen }: Props) {
+  const oda = katmanliMi(stage) ? undefined : odaSahnesi(stage);
   const katmanli = katmanliMi(stage);
   const def: SceneDef = katmanli ? SCENES[stage] : YEDEK_SAHNE;
   const [effects, setEffects] = useState<Effect[]>([]);
@@ -91,6 +115,8 @@ export function Sahne({ stage, mood, gainText, badges, owned, pulse, onTikla, on
   const [lampOn, setLampOn] = useState(true);
   const [eylem, setEylem] = useState(false);
   const [box, setBox] = useState<ReturnType<typeof fit> | null>(null);
+  const [yer, setYer] = useState<ReturnType<typeof odaYerlesim> | null>(null);
+  const hasanRef = useRef<HTMLDivElement | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const lineIndex = useRef<Record<string, number>>({});
@@ -103,14 +129,17 @@ export function Sahne({ stage, mood, gainText, badges, owned, pulse, onTikla, on
     if (!el) return;
     const measure = () => {
       const r = el.getBoundingClientRect();
-      if (r.width > 0 && r.height > 0) setBox(fit(r.width, r.height, def.alan));
+      if (r.width > 0 && r.height > 0) {
+        setBox(fit(r.width, r.height, def.alan));
+        setYer(oda ? odaYerlesim(r.width, r.height, oda) : null);
+      }
     };
     measure();
     if (typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [def]);
+  }, [def, oda]);
 
   useEffect(
     () => () => {
@@ -130,8 +159,8 @@ export function Sahne({ stage, mood, gainText, badges, owned, pulse, onTikla, on
     setEffects((list) => [...list, ...made].slice(-MAX_EFFECTS));
     const ids = new Set(made.map((e) => e.id));
     window.setTimeout(() => setEffects((list) => list.filter((e) => !ids.has(e.id))), 950);
-    // Esneme: animasyonu her dokunuşta baştan başlat.
-    const el = bodyRef.current;
+    // Esneme: animasyonu her dokunuşta baştan başlat (oda sahnesinde yalnızca Hasan esner).
+    const el = oda ? hasanRef.current : bodyRef.current;
     if (el) {
       el.classList.remove('sahne-bas');
       void el.offsetWidth;
@@ -147,7 +176,7 @@ export function Sahne({ stage, mood, gainText, badges, owned, pulse, onTikla, on
   const firstPulse = useRef(pulse);
   useEffect(() => {
     if (pulse === firstPulse.current) return;
-    spawn(50, katmanli ? 62 : 30);
+    spawn(50, oda && yer ? (yer.masaY / yer.h) * 100 - 6 : katmanli ? 62 : 30);
   }, [pulse]);
 
   const say = (text: string) => {
@@ -215,6 +244,51 @@ export function Sahne({ stage, mood, gainText, badges, owned, pulse, onTikla, on
 
   let sprite: string | undefined;
   if (!katmanli) sprite = spriteFor(stage, mood);
+
+  if (oda) {
+    const balon = yer && bubble && (
+      <div key={bubble.id} class="balon" role="status" style={{ top: `${Math.max(UST_PAY, yer.hasanTop + yer.boy * (oda.bas + 0.08))}px`, left: `${Math.min(yer.w * 0.6, yer.hasanLeft + yer.boy * 0.66)}px` }}>
+        {bubble.text}
+      </div>
+    );
+    // Oda görselinin yüzdesini kutunun pikseline çevirir.
+    const px = (x: number, y: number, w: number, h: number) =>
+      yer ? { left: `${yer.odaLeft + (x / 100) * yer.odaW}px`, top: `${yer.odaTop + (y / 100) * yer.odaH}px`, width: `${(w / 100) * yer.odaW}px`, height: `${(h / 100) * yer.odaH}px` } : {};
+    return (
+      <div class="sahne sahne-odali sahne-prolog" ref={frameRef}>
+        {balon}
+        {yer && (
+          <div class="sahne-govde" ref={bodyRef}>
+            <img class="oda-resim" src={katman(stage, 'oda')} alt="" draggable={false} style={{ left: `${yer.odaLeft}px`, top: `${yer.odaTop}px`, width: `${yer.odaW}px`, height: `${yer.odaH}px` }} />
+            <div class="oda-hasan" ref={hasanRef} style={{ left: `${yer.hasanLeft}px`, top: `${yer.hasanTop}px`, width: `${yer.boy}px`, height: `${yer.boy}px`, clipPath: `inset(0 0 ${(1 - oda.kes) * 100}% 0)` }}>
+              <div class="oda-hasan-ic sahne-gir">
+                <img src={katman(stage, 'hasan')} alt="" draggable={false} />
+              </div>
+            </div>
+            <button
+              class="sicak-nokta sicak-tikla"
+              aria-label="Hasan"
+              style={{ left: `${yer.hasanLeft + yer.boy * 0.2}px`, top: `${yer.hasanTop + yer.boy * oda.bas}px`, width: `${yer.boy * 0.6}px`, height: `${yer.boy * (oda.kes - oda.bas)}px` }}
+              onClick={(e) => act('hasan', 'tikla', undefined, e as unknown as MouseEvent)}
+            />
+            <button class="sicak-nokta sicak-tikla" aria-label="Masa" style={px(4, oda.masa * 100, 92, (oda.masaOn - oda.masa) * 100 + 14)} onClick={(e) => act('masa', 'tikla', undefined, e as unknown as MouseEvent)} />
+            {oda.nesneler.map((n) => (
+              <button key={n.id} class="sicak-nokta oda-nesne" aria-label={n.label} title={n.label} style={px(n.x, n.y, n.w, n.h)} onClick={(e) => act(n.id, 'tepki', n.lines, e as unknown as MouseEvent)} />
+            ))}
+            {effects.map((fx) =>
+              fx.kind === 'sayi' ? (
+                <span key={fx.id} class="fx-sayi" style={{ left: `${fx.x}%`, top: `${fx.y}%` }}>
+                  {fx.text}
+                </span>
+              ) : (
+                <span key={fx.id} class="fx-kivilcim" style={{ left: `${fx.x}%`, top: `${fx.y}%`, '--dx': `${fx.dx}px`, '--dy': `${fx.dy}px` }} />
+              ),
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div class={`sahne ${lampOn ? '' : 'lamba-kapali'} ${katmanli && katman(stage, 'oda') ? 'sahne-odali' : ''}`} ref={frameRef}>

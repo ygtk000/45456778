@@ -187,3 +187,127 @@ export const YEDEK_SAHNE: SceneDef = {
     { id: 'masa', label: 'Masa', action: 'tikla', x: 6, y: 58, w: 88, h: 36 },
   ],
 };
+
+/**
+ * Prolog evrelerinin oda sahneleri (evre 0–7): her evrede iki görsel var.
+ *   oda.webp   oda ve masası, masadaki eşyalarla tek resim (9:16 dikey)
+ *   hasan.webp Hasan, magenta arka planı silinmiş kare görsel
+ * Hasan, odanın önüne konur ve masanın arka kenarının altı gizlenir; böylece masanın arkasında durur.
+ * Eşyalar resmin parçasıdır; üstlerinde görünmez tıklama bölgeleri vardır.
+ */
+export interface OdaNesne {
+  id: string;
+  label: string;
+  /** Oda görselinin yüzdesi: sol, üst, genişlik, yükseklik. */
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  lines: string[];
+}
+
+export interface OdaSahnesi {
+  /** Masa üstünün arka kenarı: oda görselinin yüksekliğinin oranı. */
+  masa: number;
+  /** Masa üstünün ön kenarı (oran); ana eylem bölgesi buraya kadar uzanır. */
+  masaOn: number;
+  /** Hasan karesinde masanın arka kenarına oturan çizgi (oran); altı gizlenir. */
+  kes: number;
+  /** Hasan karesinde başın tepesi (oran); kafa üst göstergelerin altında kalsın diye. */
+  bas: number;
+  /** Hasan karesinin oda genişliğine oranı (varsayılan 0.92); çocuk daha küçük durur. */
+  olcek?: number;
+  nesneler: OdaNesne[];
+}
+
+export const ODA_SAHNELERI: Record<number, OdaSahnesi> = {
+  0: {
+    masa: 0.6,
+    masaOn: 0.665,
+    kes: 0.72,
+    bas: 0.14,
+    olcek: 0.78,
+    nesneler: [
+      { id: 'radyo', label: 'Radyo', x: 18, y: 52, w: 22, h: 10, lines: ['Radyoda haberler: yine bilim insanları bir şey bulmuş.', 'Bu radyonun içini bir açsam, nasıl konuşuyor anlarım.', 'Ajans saati! Herkes sussun.'] },
+      { id: 'cay', label: 'Çay', x: 10, y: 57, w: 13, h: 8, lines: ['Annemin çayı, demi tam kıvamında.', 'Çay içmeden merak etmek olmaz.'] },
+      { id: 'bilye', label: 'Bilyeler', x: 72, y: 59, w: 15, h: 6.5, lines: ['Camın içindeki renkler oraya nasıl girmiş?', 'Bilyeler neden hep yokuş aşağı kaçar?', 'Mahallenin en iyi bilyecisi benim.'] },
+    ],
+  },
+  1: {
+    masa: 0.649,
+    masaOn: 0.73,
+    kes: 0.7,
+    bas: 0.09,
+    nesneler: [
+      { id: 'saat', label: 'Çalar saat', x: 15, y: 59, w: 13, h: 9, lines: ['Sınava kaç gün kaldı? Sayma, çöz.', 'Bu saat her sabah beşte çalıyor.', 'Beş dakika daha… Hayır, soru çözülecek.'] },
+      { id: 'kalemlik', label: 'Kalem kutusu', x: 21, y: 67, w: 17, h: 6.5, lines: ['Üç kalem, iki silgi. Yedekli gidiyoruz.', 'Kalemin ucu bitti, moral bitmedi.'] },
+      { id: 'optik', label: 'Optik form', x: 66, y: 65.5, w: 24, h: 8, lines: ['Kodlamayı kurşun kalemle yap, tükenmezle değil!', 'Bu daireleri rüyamda görüyorum.', 'Boş bırakmak da bir cevaptır. Ama kötü bir cevap.'] },
+    ],
+  },
+  2: {
+    masa: 0.619,
+    masaOn: 0.7,
+    kes: 0.68,
+    bas: 0.13,
+    nesneler: [
+      { id: 'mikroskop', label: 'Mikroskop', x: 12, y: 51.5, w: 24, h: 16.5, lines: ['Tane sınırları hiç bu kadar güzel görünmemişti.', 'Bir bakayım: çelik mi, şans mı?'] },
+      { id: 'pota', label: 'Pota', x: 65, y: 57.5, w: 13, h: 7.5, lines: ['Bin iki yüz derece. Dokunma!', 'Metal eriyince her şey mümkün.'] },
+      { id: 'numuneler', label: 'Numuneler', x: 70, y: 64.5, w: 22, h: 5.5, lines: ['Bu numuneyi ben döktüm, ben parlattım.', 'Hepsi etiketli, hiçbiri karışmayacak.'] },
+    ],
+  },
+  3: {
+    masa: 0.633,
+    masaOn: 0.7,
+    kes: 0.7,
+    bas: 0.02,
+    nesneler: [
+      { id: 'bilgisayar', label: 'Bilgisayar', x: 15, y: 54.5, w: 24, h: 14.5, lines: ['Hesap bitince sabaha bakarız.', 'Disket doldu, tezin yarısı içinde.', 'Yeşil yazılar gözüme kazındı.'] },
+      { id: 'kupa', label: 'Çay kupası', x: 8, y: 63, w: 11, h: 6.5, lines: ['İngilizler çaya süt koyuyor. Alışıyorum…', 'Bu kupa ince belli bardağın yerini tutmaz.'] },
+      { id: 'seramik', label: 'Seramik numuneler', x: 68, y: 62.5, w: 23, h: 7, lines: ['Seramik kırılgandır ama sabırlı ellerde değil.', 'Fırından çıkınca ne olduğuna bakacağız.', 'Danışmanım bunu görünce çok sevinecek.'] },
+    ],
+  },
+  4: {
+    masa: 0.659,
+    masaOn: 0.7,
+    kes: 0.7,
+    bas: 0.02,
+    nesneler: [
+      { id: 'tepegoz', label: 'Tepegöz', x: 11, y: 54, w: 22, h: 16.5, lines: ['Asetat ters dönmüş, kimse söylemedi mi?', 'Tepegöz ısınınca ders de ısınır.'] },
+      { id: 'tebesir', label: 'Tebeşir kutusu', x: 61, y: 65, w: 12, h: 5.5, lines: ['Tebeşir tozu, hocalığın parfümüdür.', 'Bir kutu daha bitti, bir dönem daha geçti.'] },
+      { id: 'kagitlar', label: 'Sınav kâğıtları', x: 73, y: 65, w: 17, h: 6.5, lines: ['Kırk kâğıt daha. Kırmızı kalem, dayan.', 'Bu cevabı kim kimden kopyaladı acaba?', 'Not itirazı olan kapıya sıra olsun.'] },
+    ],
+  },
+  5: {
+    masa: 0.616,
+    masaOn: 0.69,
+    kes: 0.7,
+    bas: 0.02,
+    nesneler: [
+      { id: 'laptop', label: 'Dizüstü bilgisayar', x: 15, y: 56, w: 23, h: 8.5, lines: ['Toplantı davetleri yağıyor.', 'E-posta kutusu yine taştı.'] },
+      { id: 'telefon', label: 'Masa telefonu', x: 7, y: 62, w: 16, h: 8.5, lines: ['Dekanlık hatta, rektörlük beklemede.', 'Bir toplantı daha mı? Tabii, gelirim.'] },
+      { id: 'bitki', label: 'Saksı bitkisi', x: 76, y: 58, w: 12, h: 8.5, lines: ['Bu bitki ofisin en sakin üyesi.', 'Ben sulamayı unutsam da sekreterim unutmuyor.'] },
+    ],
+  },
+  6: {
+    masa: 0.618,
+    masaOn: 0.67,
+    kes: 0.72,
+    bas: 0.03,
+    nesneler: [
+      { id: 'bayrak', label: 'Masa bayrağı', x: 10, y: 54.5, w: 11, h: 12, lines: ['Devlet ciddiyeti masadan başlar.', 'Bayrak dimdik, mevzuat yerli yerinde.'] },
+      { id: 'cay', label: 'Çay', x: 21, y: 59.5, w: 9, h: 6, lines: ['Ankara\'nın çayı da güzelmiş.', 'Bir çay daha, bir yönetmelik daha.'] },
+      { id: 'muhur', label: 'Istampa ve mühür', x: 70, y: 60, w: 17, h: 6.5, lines: ['Mühürsüz evrak, evrak değildir.', 'Bir mühür, yüz üniversite.', 'Pat! Bir genelge daha yürürlükte.'] },
+    ],
+  },
+  7: {
+    masa: 0.653,
+    masaOn: 0.7,
+    kes: 0.72,
+    bas: 0.03,
+    nesneler: [
+      { id: 'tablet', label: 'Tablet', x: 12, y: 61, w: 14, h: 7.5, lines: ['Grafikler yukarı gidiyor, ben memnunum.', 'Bu çeyrekte proje sayısı rekor.'] },
+      { id: 'kahve', label: 'Kahve', x: 25, y: 65, w: 10, h: 5, lines: ['Kahve çay kadar olmasa da idare eder.', 'Kahve bitti, proje bitmedi.'] },
+      { id: 'uydu', label: 'Uydu maketi', x: 70, y: 57, w: 22, h: 10.5, lines: ['Bir gün bunun gerçeğini fırlatacağız.', 'Uzayın yolu Ankara\'dan geçer.'] },
+    ],
+  },
+};
