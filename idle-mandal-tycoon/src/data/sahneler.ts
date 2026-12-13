@@ -396,7 +396,7 @@ export const ISLETME_ODALARI: Partial<Record<IsletmeId, OdaSahnesi>> = {
   },
   teknokent: {
     masa: 0.623,
-    masaOn: 0.685,
+    masaOn: 0.69,
     kes: 0.75,
     bas: 0.06,
     nesneler: [
