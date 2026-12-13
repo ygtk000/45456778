@@ -104,7 +104,7 @@ export const MEYDANLAR: MeydanDef[] = [
     id: 'evil',
     ad: 'Evil Mandal',
     kural: 'Rektörlük Bilgisi yarı yarıya.',
-    hedef: 'Sevilirlik ve saygınlık 20 ve altı, vicdan −10 ve altı. Korkulan rektör ol.',
+    hedef: 'Sevilirlik ve saygınlık 20 ve altı, vicdan −10 ve altı. Kampüsle açıkça çatışan, korkulan rektör ol.',
     odul: 'Kalıcı Bilgi ve TL +%10',
     bilgi: 0.5,
   },

@@ -85,6 +85,7 @@ function koleksiyonBirlestir(raw: Partial<KoleksiyonState> | undefined): Koleksi
     son: raw.son ?? v.son,
     meydan: raw.meydan ?? v.meydan,
     bekleyen: Array.isArray(raw.bekleyen) ? raw.bekleyen : v.bekleyen,
+    esik: raw.esik ?? v.esik,
   };
 }
 
@@ -107,6 +108,7 @@ function hayatBirlestir(raw: Partial<RawHayat> | undefined, bilgi: Decimal, tl: 
     birikim: raw.birikim ?? v.birikim,
     meydan: raw.meydan ?? null,
     meydanBozuk: !!raw.meydanBozuk,
+    yeniEsik: Array.isArray(raw.yeniEsik) ? raw.yeniEsik : [],
   };
 }
 

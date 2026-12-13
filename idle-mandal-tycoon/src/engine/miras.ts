@@ -5,13 +5,13 @@ import Decimal from 'break_infinity.js';
 import type { Mekan } from '../data/isletme';
 import {
   AGAC, AGAC_ETKI, DugumDef, DugumId, GOREV_YERLERI, KART_ETKI, KART_HAYALET, KART_TURLERI, KartTur, MP_BILGI_ESIK,
-  MP_TL_ESIK,
+  MP_CESITLILIK, MP_TL_ESIK, MP_YENI_ESIK, MP_YENI_SON,
 } from '../data/miras';
 import { CHAPTERS } from '../data/prolog';
 import { MEZUN_ETKI, MUTEVELLI_ETKI } from '../data/vakif';
 import { agacSv, cevrimdisiLimit, gorevKapasitesi, meydanTamam, mezunSayisi, mutevelliSv, yolEtkisi } from './bonus';
 import { MEYDAN_ODUL, MeydanId } from '../data/koleksiyon';
-import { meydanAcik, sonuKaydet } from './koleksiyon';
+import { hayatSonu, meydanAcik, sonuKaydet } from './koleksiyon';
 import { advanceChapter, isChapterComplete, isRector } from './game';
 import { herhangiAcik } from './isletme';
 import { clampStat } from './rektor';
@@ -30,7 +30,25 @@ function parca(x: Decimal, esik: number): number {
 /** Bu hayat şimdi bitse kazanılacak Miras Puanı. */
 export function mirasKazanci(state: GameState): number {
   const ham = parca(state.hayat.bilgi, MP_BILGI_ESIK) + parca(state.hayat.tl, MP_TL_ESIK);
-  return Math.floor(ham * (1 + MUTEVELLI_ETKI.miras * mutevelliSv(state, 'miras')) * (1 + yolEtkisi(state, 'mp')));
+  const taban = Math.floor(
+    ham * cesitlilikCarpani(state) * (1 + MUTEVELLI_ETKI.miras * mutevelliSv(state, 'miras')) * (1 + yolEtkisi(state, 'mp')),
+  );
+  return taban >= 1 ? taban + kesifBonusu(state) : taban;
+}
+
+/** Bu hayatta açık farklı işletme sayısı. */
+export function acikIsletmeSayisi(state: GameState): number {
+  return Object.values(state.isletme.acik).filter(Boolean).length;
+}
+
+export function cesitlilikCarpani(state: GameState): number {
+  return MP_CESITLILIK[Math.min(MP_CESITLILIK.length - 1, acikIsletmeSayisi(state))];
+}
+
+/** Keşif bonusu: ilk kez görülecek hikâye sonu ve bu hayatta ilk kez aşılan eşikler. */
+export function kesifBonusu(state: GameState): number {
+  const yeniSon = state.hayat.yeniSon || (isRector(state) && !(state.koleksiyon.son[hayatSonu(state)] ?? 0)) ? MP_YENI_SON : 0;
+  return yeniSon + MP_YENI_ESIK * state.hayat.yeniEsik.length;
 }
 
 /** Bir sonraki MP için gereken Bilgi (yalnızca Bilgi tarafı; TL de katkı verir). */

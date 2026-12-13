@@ -91,7 +91,7 @@ export function YurtOdalar({ state, now, onSet }: { state: GameState; now: numbe
         satirlar={[
           ['Oda', `${odaSayisi(state)}`],
           ['Doluluk', yuzde(dol)],
-          ['Dönem', `${YURT_DONEM_ADI(ay)} ×${virgul(donemCarpani(now), 2)}`],
+          ['Dönem', `${YURT_DONEM_ADI(ay)} ×${virgul(donemCarpani(now, state), 2)}`],
           ['Kira', `${tl(yurtGelirSaniye(state, now))}/sn`],
           ['Talep', `×${virgul(talep(state, now), 2)}`],
           ['Öğrenci evleri', `+${yuzde(ogrenciEviBonusu(state))}`],

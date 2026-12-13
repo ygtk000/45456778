@@ -173,6 +173,9 @@ export const DENETIM_SOGUMA_RISKLI = 0.001;
 /** Özel kalem müdürü bu eşiklerde uyarır. */
 export const DENETIM_UYARI = [50, 80];
 
+/** Baskından sonra son aklama yapılan işletmeye gelen müfettiş incelemesi (saniye). */
+export const INCELEME_SURE = 12 * 60 * 60;
+
 export const BASKIN = {
   /** Kara kasanın el konan oranı. */
   elKoyma: 0.6,
@@ -208,6 +211,13 @@ export function vicdanAdi(v: number): string {
   if (v > -8) return 'Lekeli';
   if (v > -20) return 'Kirli';
   return 'Kapkara';
+}
+
+/** Kirli ve kapkara vicdan, vakıf kampanyalarının bağış verimini düşürür (bağışçı haberleri okur). */
+export function vicdanKampanyaCarpani(v: number): number {
+  if (v <= -20) return 0.5;
+  if (v <= -8) return 0.75;
+  return 1;
 }
 
 /** Özel kalem müdürü bildirimleri. */

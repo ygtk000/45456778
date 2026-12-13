@@ -8,6 +8,7 @@ import { istasyonYukselt, kantinAdim, kantinHizi, kuyrukKapasitesi, servisEt } f
 import { arsaAdim, binaYap, kasaKapasitesi, kiraTopla, parselAl } from './arsa';
 import { ciftlikAdim, ek, hasat, siloDolu } from './ciftlik';
 import { mevsim } from './zaman';
+import { PENCERE_CARPANI } from '../data/isletme';
 import { minigameBaslat, minigameBitir, minigameDurumu, seriPuani } from './minigame';
 import { isletmeAdim } from './step';
 import { deserialize, serialize } from './save';
@@ -169,12 +170,16 @@ describe('işletme adımı', () => {
 
 describe('minigame', () => {
   const evrak = MINIGAMES.find((m) => m.id === 'evrak')!;
-  it('mesai dışında kapalı, mesaide açık', () => {
+  it('mesai dışında da açık; pencere ödülü katlar', () => {
     const s = hepsiAcik();
     const d = minigameDurumu(s, evrak, saat(20));
-    expect(d.acik).toBe(false);
-    if (!d.acik) expect(d.neden).toBe('pencere');
-    expect(minigameDurumu(s, evrak, saat(10)).acik).toBe(true);
+    expect(d.acik).toBe(true);
+    if (d.acik) expect(d.pencere).toBeUndefined();
+    const m = minigameDurumu(s, evrak, saat(10));
+    expect(m.acik && m.pencere?.ad).toBe('Mesai saatleri');
+    const disarda = minigameBitir(minigameBaslat(s, 'evrak', saat(20))!, 'evrak', 5, saat(20)).odul;
+    const icerde = minigameBitir(minigameBaslat(s, 'evrak', saat(10))!, 'evrak', 5, saat(10)).odul;
+    expect(icerde).toBeCloseTo(disarda * PENCERE_CARPANI);
   });
   it('oynandıktan sonra bekleme süresi işler', () => {
     const s = minigameBaslat(hepsiAcik(), 'evrak', saat(10))!;

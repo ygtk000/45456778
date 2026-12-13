@@ -2,7 +2,7 @@
  * Üç yol (Aşama 7, katman 4): kuruluş, yol seçimi, Nişan ağacı, yol projeleri, finaller ve sonsuz mod.
  */
 import {
-  BILIM_ARGE_ESIK, GOLGE_KARA_ESIK, GOLGE_VICDAN_ESIK, PROJE_BEDEL_US, PROJE_SAYISI, PROJE_SURE_ARTIS, PROJE_SURE_SAAT,
+  BILIM_ARGE_ESIK, GOLGE_KARA_ESIK, GOLGE_VITRIN_ESIK, GOLGE_VICDAN_ESIK, PROJE_BEDEL_US, PROJE_SAYISI, PROJE_SURE_ARTIS, PROJE_SURE_SAAT,
   SONSUZ_BEDEL, SONSUZ_BUYUME, SONSUZ_SAAT, ULUSLARARASI_STAT_ESIK, YOLLAR, YOL_AGAC, YOL_ESIK, YOL_IDLERI, YOL_PROJELERI,
   YolDef, YolDugumDef, YolDugumId, YolId,
 } from '../data/yol';
@@ -61,7 +61,10 @@ export function yolSartiSaglaniyor(state: GameState, id: YolId): boolean {
     case 'bilim':
       return bitenArge(state) >= BILIM_ARGE_ESIK;
     case 'golge':
-      return state.hayat.vicdan <= GOLGE_VICDAN_ESIK || state.miras.karaToplam >= GOLGE_KARA_ESIK;
+      return (
+        state.stats.sayginlik >= GOLGE_VITRIN_ESIK &&
+        (state.hayat.vicdan <= GOLGE_VICDAN_ESIK || state.miras.karaToplam >= GOLGE_KARA_ESIK)
+      );
   }
 }
 

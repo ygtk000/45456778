@@ -1,8 +1,10 @@
-import { MINIGAMES, MinigameDef, Pencere, SERI_ARTIS, SERI_TAVAN } from '../data/isletme';
+import { GECE_PENCERE_RISK, MINIGAMES, MinigameDef, PENCERE_CARPANI, Pencere, SERI_ARTIS, SERI_TAVAN } from '../data/isletme';
 import { beklemeCarpani, pencereUzatma, yolEtkisi } from './bonus';
 import { earn, isRector, rates } from './game';
 import { acikMi, tlEkle } from './isletme';
-import { BAGIS_OYUN_FON } from '../data/isletme';
+import { BAGIS_OYUN_FON, PARSEL_IHALE } from '../data/isletme';
+import { nobetUygula, seramikGelirSaniye } from './seramik';
+import { clampStat } from './rektor';
 import { kantinKarSaniye } from './kantin';
 import { temizGelir } from './gelir';
 import { fonEkle } from './vakif';
@@ -31,8 +33,15 @@ export function etkinMinigame(state: GameState, def: MinigameDef): MinigameDef {
 }
 
 export type MinigameDurum =
-  | { acik: true; pencere: Pencere; pencereBitis: number }
-  | { acik: false; neden: 'kapali' | 'bekleme' | 'pencere'; acilis: number; pencere?: Pencere };
+  | {
+      acik: true;
+      /** İçinde olunan çarpan penceresi (yoksa standart ödül). */
+      pencere?: Pencere;
+      pencereBitis?: number;
+      /** Pencere dışındaysa bir sonraki pencere. */
+      sonraki?: { at: number; pencere: Pencere };
+    }
+  | { acik: false; neden: 'kapali' | 'bekleme'; acilis: number };
 
 /** Vakıf ya da holding oyunlarında katman kurulmuş mu. */
 export function katmanAcik(state: GameState, def: MinigameDef): boolean {
@@ -66,25 +75,32 @@ export function sonrakiPencere(def: MinigameDef, now: number): { at: number; pen
   return { at: dakikaZamani(now, sirali[0].bas, true), pencere: sirali[0] };
 }
 
-/** Minigame oynanabilir mi; değilse neden ve ne zaman açılacağı. */
+/** Minigame oynanabilir mi; değilse neden ve ne zaman açılacağı. Pencere artık kilit değil. */
 export function minigameDurumu(state: GameState, ham: MinigameDef, now: number): MinigameDurum {
   const def = etkinMinigame(state, ham);
   const mekanAcik = def.mekan === 'rektorluk' ? isRector(state) : acikMi(state, def.mekan);
   if (!mekanAcik || !katmanAcik(state, def)) return { acik: false, neden: 'kapali', acilis: 0 };
   const beklemeBitis = (state.minigame[def.id] ?? 0) + def.bekleme * 1000;
+  if (beklemeBitis > now) return { acik: false, neden: 'bekleme', acilis: beklemeBitis };
   const pencere = aktifPencere(def, now);
-  if (beklemeBitis > now) {
-    // Bekleme bittiğinde pencere hâlâ açık mı? Değilse sonraki pencereyi söyle.
-    const sonra = aktifPencere(def, beklemeBitis);
-    if (sonra) return { acik: false, neden: 'bekleme', acilis: beklemeBitis, pencere: sonra };
-    const s = sonrakiPencere(def, beklemeBitis);
-    return { acik: false, neden: 'bekleme', acilis: s.at, pencere: s.pencere };
-  }
-  if (!pencere) {
-    const s = sonrakiPencere(def, now);
-    return { acik: false, neden: 'pencere', acilis: s.at, pencere: s.pencere };
-  }
-  return { acik: true, pencere, pencereBitis: dakikaZamani(now, pencere.bit, false) };
+  if (pencere) return { acik: true, pencere, pencereBitis: dakikaZamani(now, pencere.bit, false) };
+  return { acik: true, sonraki: sonrakiPencere(def, now) };
+}
+
+/** Oyun başlatılırken pencere içinde miydi? (Başlangıç zamanı state.minigame'de durur.) */
+export function pencerede(state: GameState, id: MinigameDef['id']): boolean {
+  const bas = state.minigame[id];
+  return bas !== undefined && !!aktifPencere(etkinMinigame(state, minigame(id)), bas);
+}
+
+/** Pencere ödül çarpanı (gece vardiyasında ödül değil risk değişir). */
+export function pencereCarpani(state: GameState, id: MinigameDef['id']): number {
+  return id !== 'gece' && pencerede(state, id) ? PENCERE_CARPANI : 1;
+}
+
+/** Gece vardiyasında kasa başına risk çarpanı. */
+export function geceRiskCarpani(state: GameState): number {
+  return pencerede(state, 'gece') ? GECE_PENCERE_RISK : 1;
 }
 
 /** Oyunu başlatır: bekleme süresi buradan sayılır (yarıda bırakmak bedava tekrar sağlamaz). */
@@ -105,7 +121,8 @@ export function puanDegeri(state: GameState, id: MinigameDef['id'], now: number)
   if (id === 'bagis') return BAGIS_OYUN_FON;
   if (id === 'gece') return Math.max(1, temizGelir(state, now)) * def.odulSaniye * yolOyunCarpani(state);
   if (def.katman === 'yol') return rates(state).perSecond.toNumber() * def.odulSaniye * yolOyunCarpani(state);
-  if (id === 'pazarlik') return Math.max(1, temizGelir(state, now)) * def.odulSaniye;
+  if (id === 'pazarlik' || id === 'parsel') return Math.max(1, temizGelir(state, now)) * def.odulSaniye;
+  if (id === 'firin') return Math.max(1, seramikGelirSaniye(state)) * def.odulSaniye;
   if (def.mekan === 'rektorluk') return rates(state).perSecond.toNumber() * def.odulSaniye;
   return Math.max(1, kantinKarSaniye(state, now)) * def.odulSaniye;
 }
@@ -114,6 +131,18 @@ export function puanDegeri(state: GameState, id: MinigameDef['id'], now: number)
 export function minigameBitir(state: GameState, id: MinigameDef['id'], puan: number, now: number): { state: GameState; odul: number } {
   if (!(puan > 0)) return { state, odul: 0 };
   const def = minigame(id);
+  const hamPuan = puan;
+  puan *= pencereCarpani(state, id);
+  if (id === 'firin') {
+    const odul = puanDegeri(state, id, now) * puan;
+    return { state: nobetUygula(tlEkle(state, odul), hamPuan, now), odul };
+  }
+  if (id === 'parsel') {
+    const odul = puanDegeri(state, id, now) * puan;
+    const art = Math.min(PARSEL_IHALE.sayginlikTavan, Math.floor(hamPuan / PARSEL_IHALE.puanSayginlik));
+    const next = tlEkle(state, odul);
+    return { state: art > 0 ? { ...next, stats: { ...next.stats, sayginlik: clampStat(next.stats.sayginlik + art) } } : next, odul };
+  }
   if (id === 'bagis') {
     const fon = BAGIS_OYUN_FON * puan;
     return { state: fonEkle(state, fon), odul: fon };

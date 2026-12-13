@@ -27,6 +27,7 @@ import {
   musteriGelisi, porsiyon, porsiyonKari, sonrakiEsik, subeAc, subeAcilabilir, subeBedeli, subeIcinTicari, tamamlanmisTicari, tarifAcik, tedarikDegistir,
 } from '../engine/kantin';
 import { katmanAcik, minigameDurumu } from '../engine/minigame';
+import { PENCERE_CARPANI } from '../data/isletme';
 import { isletmeGeliri } from '../engine/gelir';
 import type { GameState } from '../engine/state';
 import { mevsim, mevsimKalan, piyasa, piyasaYukseliyor, saatDakika } from '../engine/zaman';
@@ -555,19 +556,24 @@ export function OyunListesi({ state, now, onOyna }: { state: GameState; now: num
         const d = minigameDurumu(state, m, now);
         const pencereler = m.pencereler.map((p) => `${saatYaz(dakikaMs(p.bas))}–${saatYaz(dakikaMs(p.bit))}`).join(', ');
         return (
-          <Kart key={m.id} baslik={m.ad} aciklama={m.aciklama} etki={`${pencereler} · ${m.sure} sn · bekleme ${formatDuration(m.bekleme)}`} kilitli={!d.acik}>
+          <Kart key={m.id} baslik={m.ad} aciklama={m.aciklama} etki={`${m.id === 'gece' ? 'Yarı risk' : `×${PENCERE_CARPANI} ödül`}: ${pencereler} · ${m.sure} sn · bekleme ${formatDuration(m.bekleme)}`} kilitli={!d.acik}>
             {d.acik ? (
-              <button class="fiyat oyna" onClick={() => onOyna(m.id)}>
-                Oyna
-              </button>
+              <div class="oyna-kutu">
+                {d.pencere ? (
+                  <span class="pencere-cip acik">{d.pencere.ad} · {m.id === 'gece' ? 'yarı risk' : `×${PENCERE_CARPANI}`}</span>
+                ) : (
+                  d.sonraki && <span class="pencere-cip">{d.sonraki.pencere.ad}: {saatYaz(d.sonraki.at)}</span>
+                )}
+                <button class="fiyat oyna" onClick={() => onOyna(m.id)}>
+                  Oyna
+                </button>
+              </div>
             ) : (
               <div class="kart-kilit">
                 <Ikon ad={d.neden === 'kapali' ? 'kilit' : 'saat'} boyut={16} />
                 {d.neden === 'kapali'
                   ? `${m.mekan === 'rektorluk' ? 'Rektörlük' : isletmeDef(m.mekan).ad} gerekir`
-                  : d.neden === 'bekleme'
-                    ? `Dinleniyor, ${saatYaz(d.acilis)}'de açılır`
-                    : `${d.pencere?.ad ?? 'Pencere'}: ${saatYaz(d.acilis)}`}
+                  : `Dinleniyor, ${saatYaz(d.acilis)}'de açılır`}
               </div>
             )}
           </Kart>

@@ -421,7 +421,7 @@ export interface Pencere {
 }
 
 export interface MinigameDef {
-  id: 'evrak' | 'servis' | 'bagis' | 'pazarlik' | 'zirve' | 'hakem' | 'gece';
+  id: 'evrak' | 'servis' | 'bagis' | 'pazarlik' | 'zirve' | 'hakem' | 'gece' | 'firin' | 'parsel';
   /** Katman şartı: vakıf ya da holding kurulmuş olmalı; yol oyunlarında o yol seçili olmalı. */
   katman?: 'vakif' | 'holding' | 'yol';
   /** Yol oyunlarında hangi yolun oyunu olduğu. */
@@ -461,6 +461,32 @@ export const MINIGAMES: MinigameDef[] = [
       { ad: 'Akşam çıkışı', bas: dk(16, 30), bit: dk(18, 30) },
     ],
     bekleme: 20 * 60,
+    sure: 30,
+    odulSaniye: 30,
+  },
+  {
+    id: 'parsel',
+    ad: 'Parsel ihalesi',
+    mekan: 'arsa',
+    aciklama: 'Parsel dosyaları masadan kayıyor. Piyasa endeksinin altındaki kelepire onay ver, şişirilmiş fiyata pas de.',
+    pencereler: [
+      { ad: 'Tapu mesaisi', bas: dk(10), bit: dk(12) },
+      { ad: 'Öğleden sonra tapu', bas: dk(14), bit: dk(17) },
+    ],
+    bekleme: 30 * 60,
+    sure: 30,
+    odulSaniye: 25,
+  },
+  {
+    id: 'firin',
+    ad: 'Fırın nöbeti',
+    mekan: 'seramik',
+    aciklama: 'İbre oynuyor. Basılı tut ısıt, bırak soğusun; ürünün ideal bandında tut. Parti kalitesi, ısı kalkanı ve yakıt bundan payını alır.',
+    pencereler: [
+      { ad: 'Sabah ateşlemesi', bas: dk(5), bit: dk(8) },
+      { ad: 'Gece ateşi', bas: dk(21), bit: dk(23) },
+    ],
+    bekleme: 30 * 60,
     sure: 30,
     odulSaniye: 30,
   },
@@ -545,6 +571,22 @@ export const BAGIS_OYUN_FON = 0.25;
 /** Seri bonusu: her doğru seride ödül bu kadar artar (en fazla SERI_TAVAN kat). */
 export const SERI_ARTIS = 0.1;
 export const SERI_TAVAN = 2;
+
+/**
+ * Gerçek saat pencereleri kilit değil, çarpandır: oyun her zaman oynanır (bekleme hariç),
+ * pencere içinde başlatılan oyunun ödülü bu kadar katlanır. Gece vardiyasında pencere ödülü
+ * değil riski yarıya indirir.
+ */
+export const PENCERE_CARPANI = 2;
+export const GECE_PENCERE_RISK = 0.5;
+
+/**
+ * Fırın nöbeti: puan = bantta geçen süre oranı × 10. Oran 1 saat boyunca fırına işler:
+ * tolerans +%50, ısı kalkanı verimi +%100, yakıt −%50 (oranla ölçeklenir).
+ */
+export const FIRIN_NOBET = { puanTavan: 10, sure: 60 * 60, tolerans: 0.5, kalkan: 1, yakit: 0.5, bant: 60 };
+/** Parsel ihalesi: her 4 puanda saygınlık +1 (en çok +3). */
+export const PARSEL_IHALE = { puanSayginlik: 4, sayginlikTavan: 3, dosya: 8 };
 
 /** Evrak yarışının şüpheli işaretleri (reddedilmesi gereken evrak). */
 export const EVRAK_SAHTE: string[] = [

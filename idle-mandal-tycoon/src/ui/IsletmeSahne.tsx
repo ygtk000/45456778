@@ -191,10 +191,10 @@ function Duvar({ state, mekan, now, onOpen, oda }: { state: GameState; mekan: Is
     const ay = new Date(now).getMonth();
     return (
       <>
-        <div class={`levha donem-levha ${donemCarpani(now) >= 1.1 ? 'yogun' : ''}`}>
+        <div class={`levha donem-levha ${donemCarpani(now, state) >= 1.1 ? 'yogun' : ''}`}>
           <small>Akademik takvim</small>
           {YURT_DONEM_ADI(ay)}
-          <b>×{String(donemCarpani(now)).replace('.', ',')}</b>
+          <b>×{String(donemCarpani(now, state)).replace('.', ',')}</b>
         </div>
 {!oda && (
         <button class={`levha memnuniyet-levha ${y.memnuniyet < 40 ? 'kotu' : y.memnuniyet > 80 ? 'iyi' : ''}`} onClick={() => onOpen('yurt-hizmet')} aria-label="Memnuniyet">

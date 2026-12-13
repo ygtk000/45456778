@@ -29,6 +29,8 @@ export const YURT_FIYAT_EN_COK = 20_000;
 export const YURT_FIYAT_ADIM = 50;
 
 /** Akademik takvim: ay (0 = Ocak) -> talep çarpanı. */
+/** Yaz okulu Ar-Ge'siyle dönem çarpanının tabanı. */
+export const YURT_YAZ_OKULU_TABAN = 0.85;
 export const YURT_DONEM = [0.95, 0.9, 1, 1, 0.95, 0.8, 0.45, 0.5, 1.15, 1.1, 1, 0.95];
 export const YURT_DONEM_ADI = (ay: number): string =>
   ay === 8 ? 'Kayıt dönemi' : ay === 6 || ay === 7 ? 'Yaz tatili' : ay === 5 ? 'Final haftaları' : 'Dönem içi';
@@ -241,6 +243,7 @@ export const MONTAJ_DAKIKA = 0.15;
 export const ARGE2: ArgeDef[] = [
   { id: 'yurt-akilli', isletme: 'yurt', ad: 'Akıllı yurt', aciklama: 'Memnuniyet hedefi +8.', bedel: 4e15 },
   { id: 'yurt-uygulama', isletme: 'yurt', ad: 'Yurt uygulaması', aciklama: 'Şikâyetler sevilirliği etkilemez.', bedel: 8e15 },
+  { id: 'yurt-yaz-okulu', isletme: 'yurt', ad: 'Yaz okulu ve stajyer misafirhanesi', aciklama: 'Yaz aylarında talep en az %85.', bedel: 6e15 },
 
   { id: 'sinterleme', isletme: 'seramik', ad: 'Sinterleme', aciklama: 'Fırın toleransı ×1,5.', bedel: 6e15 },
   { id: 'porselen', isletme: 'seramik', ad: 'Porselen reçetesi', aciklama: 'Porselen üretimi.', bedel: 4e15 },

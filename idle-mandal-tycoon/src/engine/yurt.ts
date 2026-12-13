@@ -5,7 +5,7 @@
 import {
   AKILLI_YURT, HIZMETLER, HizmetDef, HizmetId, MEMNUNIYET_HIZ, MEMNUNIYET_KALABALIK, MEMNUNIYET_OVGU, MEMNUNIYET_PAHALI,
   MEMNUNIYET_SIKAYET, MEMNUNIYET_TABAN, MEMNUNIYET_UCUZ, ODA_TURU_MEMNUNIYET, ODA_TURU_SANIYE, YURT_ADIL_FIYAT,
-  YURT_AY_SANIYE, YURT_BASLANGIC_KAT, YURT_BLOK_BEDEL, YURT_BLOK_BUYUME, YURT_BLOK_EN_FAZLA, YURT_DONEM, YURT_ESNEKLIK,
+  YURT_AY_SANIYE, YURT_BASLANGIC_KAT, YURT_BLOK_BEDEL, YURT_BLOK_BUYUME, YURT_BLOK_EN_FAZLA, YURT_DONEM, YURT_YAZ_OKULU_TABAN, YURT_ESNEKLIK,
   YURT_FIYAT_ADIM, YURT_FIYAT_EN_AZ, YURT_FIYAT_EN_COK, YURT_GONDERI_ARALIK, YURT_KAT_BEDEL, YURT_KAT_BUYUME,
   YURT_KAT_EN_FAZLA, YURT_ODA_KAT, YURT_OGRENCI_EVI, YURT_OGRENCI_EVI_TAVAN, YURT_SIKAYET_STAT,
 } from '../data/isletme2';
@@ -51,8 +51,9 @@ export function hizmetGideri(state: GameState): number {
 }
 
 /** Gerçek takvimin akademik dönem çarpanı. */
-export function donemCarpani(now: number): number {
-  return YURT_DONEM[new Date(now).getMonth()];
+export function donemCarpani(now: number, state?: GameState): number {
+  const c = YURT_DONEM[new Date(now).getMonth()];
+  return state && argeVar(state, 'yurt-yaz-okulu') ? Math.max(YURT_YAZ_OKULU_TABAN, c) : c;
 }
 
 export function ogrenciEviBonusu(state: GameState): number {
@@ -65,7 +66,7 @@ export function ogrenciEviBonusu(state: GameState): number {
 export function talep(state: GameState, now: number): number {
   const y = state.isletme.yurt;
   return (
-    donemCarpani(now) *
+    donemCarpani(now, state) *
     (0.5 + y.memnuniyet / 100) *
     (0.75 + state.stats.sevilirlik / 200) *
     (1 + ogrenciEviBonusu(state)) *

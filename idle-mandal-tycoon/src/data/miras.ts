@@ -11,6 +11,22 @@ export const MP_BILGI_ESIK = 11;
 /** TL tarafı: ⌊(log10 TL − TL_ESIK)²⌋. */
 export const MP_TL_ESIK = 4;
 
+/**
+ * Çeşitlilik çarpanı: bu hayatta açık olan farklı işletme sayısına göre MP çarpanı
+ * (1 işletme ×1, 2 ×1,4, 3 ×1,9, sonra her biri +0,3). "Kantini aç, hemen yeniden doğ" kestirmesini keser.
+ */
+export const MP_CESITLILIK = [1, 1, 1.4, 1.9, 2.2, 2.5, 2.8, 3.1];
+/** İlk kez görülen hikâye sonu ve ilk kez aşılan stat eşiği başına doğrudan MP. */
+export const MP_YENI_SON = 3;
+export const MP_YENI_ESIK = 2;
+/** Kalıcı ilk-kez eşikleri. */
+export const MP_ESIKLER = [
+  { id: 'sev-80', stat: 'sevilirlik', min: 80 },
+  { id: 'say-80', stat: 'sayginlik', min: 80 },
+  { id: 'sev-95', stat: 'sevilirlik', min: 95 },
+  { id: 'say-95', stat: 'sayginlik', min: 95 },
+] as const;
+
 /** Prolog her yeni hayatta bu oranla kısalır. */
 export const PROLOG_KISALMA = 0.8;
 /** Prolog hedefleri bu orandan aşağı inmez. */

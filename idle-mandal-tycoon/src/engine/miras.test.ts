@@ -1,3 +1,5 @@
+import { MP_YENI_ESIK, MP_YENI_SON } from '../data/miras';
+import { koleksiyonAdim } from './koleksiyon';
 import { describe, expect, it } from 'vitest';
 import Decimal from 'break_infinity.js';
 import { CHAPTERS } from '../data/prolog';
@@ -40,8 +42,24 @@ function hayaletli(h: Partial<Hayalet>, yer: 'rektorluk' | 'kantin' | 'arsa' | '
 }
 
 describe('Miras Puanı', () => {
-  it('formül: (15−11)² + (8−4)² = 32', () => {
-    expect(mirasKazanci(bitmisHayat())).toBe(32);
+  it('formül: (15−11)² + (8−4)² = 32, ilk kez görülen son +3', () => {
+    expect(mirasKazanci(bitmisHayat())).toBe(32 + MP_YENI_SON);
+    const goruldu = { ...bitmisHayat(), koleksiyon: { ...bitmisHayat().koleksiyon, son: { efsane: 1 } } };
+    expect(mirasKazanci(goruldu)).toBe(32);
+  });
+  it('çeşitlilik: üç işletme ×1,9; yeni eşik +2', () => {
+    const s = bitmisHayat();
+    const uc = { ...s, isletme: { ...s.isletme, acik: { kantin: true, arsa: true, ciftlik: true } }, koleksiyon: { ...s.koleksiyon, son: { efsane: 1 } } };
+    expect(mirasKazanci(uc)).toBe(Math.floor(32 * 1.9));
+    const esik = { ...uc, hayat: { ...uc.hayat, yeniEsik: ['sev-80'] } };
+    expect(mirasKazanci(esik)).toBe(Math.floor(32 * 1.9) + MP_YENI_ESIK);
+  });
+  it('eşik ilk kez aşılınca kalıcı kaydedilir, ikinci hayatta bonus vermez', () => {
+    const s = koleksiyonAdim(bitmisHayat(), 5);
+    expect(s.hayat.yeniEsik).toEqual(['sev-80', 'say-80']);
+    expect(s.koleksiyon.esik['sev-80']).toBe(5);
+    const ikinci = koleksiyonAdim({ ...s, hayat: { ...s.hayat, yeniEsik: [] } }, 6);
+    expect(ikinci.hayat.yeniEsik).toEqual([]);
   });
   it('eşiğin altı katkı vermez', () => {
     const s = bitmisHayat();
@@ -74,8 +92,8 @@ describe('yeni hayat', () => {
     expect(s.isletme.acik.kantin).toBeFalsy();
     expect(s.owned).toEqual({});
     expect(s.hayat.bilgi.toNumber()).toBe(0);
-    expect(s.miras.puan).toBe(32);
-    expect(s.miras.toplam).toBe(32);
+    expect(s.miras.puan).toBe(32 + MP_YENI_SON);
+    expect(s.miras.toplam).toBe(32 + MP_YENI_SON);
     expect(s.miras.hayat).toBe(2);
     expect(s.miras.hayaletler).toHaveLength(1);
     expect(s.miras.gorev.rektorluk).toBe(s.miras.hayaletler[0].id);
@@ -232,8 +250,10 @@ describe('hayaletler', () => {
     const p = evrak.pencereler[0];
     const t = hayaletli({ tip: 'talihli', seviye: 3 }, 'rektorluk')(r);
     const sonra = saat(Math.floor((p.bit + 20) / 60), (p.bit + 20) % 60);
-    expect(minigameDurumu(r, evrak, sonra).acik).toBe(false);
-    expect(minigameDurumu(t, evrak, sonra).acik).toBe(true);
+    const dr = minigameDurumu(r, evrak, sonra);
+    const dt = minigameDurumu(t, evrak, sonra);
+    expect(dr.acik && dr.pencere).toBeFalsy();
+    expect(dt.acik && dt.pencere).toBeTruthy();
   });
 });
 

@@ -4,14 +4,14 @@
  */
 import { useState } from 'preact/hooks';
 import {
-  AKLAMA_YOLLARI, BASKIN, BASKIN_HIKAYESI, RISKLI, TEKLIF_OMUR, TUCCAR, VICDAN_EN_COK, vicdanAdi,
+  AKLAMA_YOLLARI, BASKIN, BASKIN_HIKAYESI, INCELEME_SURE, RISKLI, TEKLIF_OMUR, TUCCAR, VICDAN_EN_COK, vicdanAdi,
 } from '../data/golge';
 import { HAYALET_TIPLERI } from '../data/miras';
 import { hayaletBul } from '../engine/bonus';
 import { formatDuration } from '../engine/format';
 import {
   akla, aklamaKalan, aklamaKapasitesi, aklamaKomisyonu, aklamaYenilenme, bagisBedeli, bagisYap,
-  riskliAcik, riskliAkis, riskliDegistir, teklifDef, teklifKabul, teklifReddet,
+  incelemeBitis, riskliAcik, riskliAkis, riskliDegistir, teklifDef, teklifKabul, teklifReddet,
 } from '../engine/golge';
 import { acikMi, isletmeDef, isletmeGorunur } from '../engine/isletme';
 import type { GameState } from '../engine/state';
@@ -240,7 +240,11 @@ function Aklama({ state, now, onSet }: { state: GameState; now: number; onSet: (
                 <small>Komisyon {yuzde(kom)}</small>
               </div>
               <p>{y.metin}</p>
-              {acik ? (
+              {acik && incelemeBitis(state, y.isletme, now) ? (
+                <div class="kart-kilit inceleme">
+                  <Ikon ad="kilit" boyut={14} /> Müfettiş incelemesi · {formatDuration((incelemeBitis(state, y.isletme, now) - now) / 1000)} kaldı
+                </div>
+              ) : acik ? (
                 <div class="aklama-dugmeler">
                   {[0.25, 0.5, 1].map((p) => {
                     const m = azami * p;
@@ -286,7 +290,11 @@ function Riskli({ state, now, onSet }: { state: GameState; now: number; onSet: (
                 <small>{isletmeDef(r.isletme).ad}</small>
               </div>
               <p>{r.aciklama}</p>
-              {acikIsletme ? (
+              {acikIsletme && incelemeBitis(state, r.isletme, now) ? (
+                <div class="kart-kilit inceleme">
+                  <Ikon ad="kilit" boyut={14} /> Müfettiş incelemesi · {formatDuration((incelemeBitis(state, r.isletme, now) - now) / 1000)} kaldı
+                </div>
+              ) : acikIsletme ? (
                 <div class="teklif-alt">
                   <span class="teklif-bedel">
                     +{tl(akis.kara)}/sn kara · denetim +{(akis.denetim * 3600).toFixed(0)}/sa
@@ -345,6 +353,11 @@ export function BaskinEkrani({ state, onKapat }: { state: GameState; onKapat: ()
             Sevilirlik ve saygınlık −{BASKIN.stat}, vicdan −{BASKIN.vicdan}
           </li>
           <li>Bütün riskli seçenekler kapandı</li>
+          {b.inceleme && (
+            <li>
+              {isletmeDef(b.inceleme).ad} {formatDuration(INCELEME_SURE)} müfettiş incelemesinde: aklama ve riskli seçenek kapalı
+            </li>
+          )}
           {h && (
             <li>
               {HAYALET_TIPLERI[h.tip].ad} hayaleti {formatDuration(BASKIN.hayaletSure)} ifade veriyor

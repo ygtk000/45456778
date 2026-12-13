@@ -1,14 +1,16 @@
 /**
  * Minigame'ler: evrak ve imza yarışı (rektörlük), kantin servis hızı (kantin), bağış kampanyası
- * yönetimi (vakıf) ve yönetim kurulu pazarlığı (holding).
+ * yönetimi (vakıf), yönetim kurulu pazarlığı (holding), fırın nöbeti (seramik) ve parsel ihalesi (arsa).
  * Oyun 30 saniye sürer; her doğru hamle seri bonusuyla puan verir, ödül oyun sonunda ödenir.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { EVRAK_SAHTE, EVRAK_TEMIZ, MINIGAMES, MinigameDef } from '../data/isletme';
+import { EVRAK_SAHTE, EVRAK_TEMIZ, FIRIN_NOBET, MAHALLELER, MINIGAMES, MinigameDef, PARSEL_IHALE } from '../data/isletme';
+import { piyasa } from '../engine/zaman';
+import { seramikUrun } from '../engine/seramik';
 import { BAGISCILAR, PROJELER } from '../data/vakif';
 import { PAZARLIK, TEMSILCILER } from '../data/holding';
 import { GECE, GECE_FISILTI, HAKEM_KONULAR, HAKEM_KUSURLU, HAKEM_TEMIZ, ZIRVE_ANLASMALAR, ZIRVE_REKTORLERI } from '../data/yol';
-import { puanDegeri, seriPuani } from '../engine/minigame';
+import { geceRiskCarpani, pencereCarpani, puanDegeri, seriPuani } from '../engine/minigame';
 import { tarif } from '../engine/kantin';
 import type { GameState } from '../engine/state';
 import { formatNumber } from '../engine/format';
@@ -33,7 +35,7 @@ export function Minigame({ id, state, onBitir }: Props) {
   const [geri, setGeri] = useState<{ n: number; ok: boolean } | null>(null);
   const bitti = kalan <= 0;
   // Puan değeri oyun başında sabitlenir: oyun sürerken gelir değişse de ödül tutarlı kalır.
-  const deger = useRef(puanDegeri(state, id, Date.now()));
+  const deger = useRef(puanDegeri(state, id, Date.now()) * pencereCarpani(state, id));
 
   useEffect(() => {
     if (bitti) return;
@@ -54,6 +56,11 @@ export function Minigame({ id, state, onBitir }: Props) {
     }
     setGeri({ n: (geri?.n ?? 0) + 1, ok });
   };
+  /** Sürekli puan (fırın nöbeti): seri ve geri bildirim yok. */
+  const ekle = (d: number) => {
+    if (!bitti) setPuan((p) => Math.min(FIRIN_NOBET.puanTavan, p + d));
+  };
+  const erkenBitir = () => setKalan(0);
 
   const birim = id === 'bagis' ? 'Fon' : id === 'gece' ? 'kara TL' : id === 'pazarlik' || def.mekan !== 'rektorluk' ? 'TL' : 'Bilgi';
   const odul = puan * deger.current;
@@ -75,8 +82,13 @@ export function Minigame({ id, state, onBitir }: Props) {
         {bitti ? (
           <div class="oyun-sonuc">
             <p>
-              {dogru} doğru, {yanlis} yanlış.
+              {id === 'firin'
+                ? `İbre sürenin %${Math.round((puan / FIRIN_NOBET.puanTavan) * 100)} kadarında bantta kaldı. Fırın bir saat bundan payını alır.`
+                : `${dogru} doğru, ${yanlis} yanlış.`}
             </p>
+            {id === 'parsel' && puan >= PARSEL_IHALE.puanSayginlik && (
+              <p class="oyun-ek">Saygınlık +{Math.min(PARSEL_IHALE.sayginlikTavan, Math.floor(puan / PARSEL_IHALE.puanSayginlik))}</p>
+            )}
             <p class="oyun-odul">
               +{id === 'bagis' ? odul.toFixed(2).replace('.', ',') : formatNumber(new Decimal(odul))} {birim}
             </p>
@@ -94,8 +106,12 @@ export function Minigame({ id, state, onBitir }: Props) {
           <Zirve onHamle={hamle} />
         ) : id === 'hakem' ? (
           <Hakem onHamle={hamle} />
+        ) : id === 'firin' ? (
+          <Firin state={state} sure={def.sure} onPuan={ekle} />
+        ) : id === 'parsel' ? (
+          <ParselIhale sure={def.sure} onHamle={hamle} onBitti={erkenBitir} />
         ) : id === 'gece' ? (
-          <Gece onHamle={hamle} />
+          <Gece onHamle={hamle} risk={geceRiskCarpani(state)} />
         ) : (
           <Servis state={state} onHamle={hamle} seri={seri} />
         )}
@@ -366,14 +382,14 @@ function Hakem({ onHamle }: { onHamle: (ok: boolean) => void }) {
 
 /* ---------------------------------------------------------------- Gece vardiyası */
 
-function Gece({ onHamle }: { onHamle: (ok: boolean, deger?: number) => void }) {
+function Gece({ onHamle, risk: riskCarpani }: { onHamle: (ok: boolean, deger?: number) => void; risk: number }) {
   const yeni = (n: number) => ({ n, kasa: 0, toplam: 0, risk: 0, fisilti: rastgele(GECE_FISILTI) });
   const [m, setM] = useState(() => yeni(0));
   const [yakalandi, setYakalandi] = useState(false);
   const arada = (a: number[]) => a[0] + Math.random() * (a[1] - a[0]);
   const tasi = () => {
     if (yakalandi) return;
-    const risk = m.risk + arada(GECE.risk);
+    const risk = m.risk + arada(GECE.risk) * riskCarpani;
     if (risk >= GECE.esik) {
       onHamle(false);
       setYakalandi(true);
@@ -412,6 +428,149 @@ function Gece({ onHamle }: { onHamle: (ok: boolean, deger?: number) => void }) {
         </button>
         <button class="oyun-dugme imzala" disabled={m.kasa === 0} onClick={kapat}>
           Kapat
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- Fırın nöbeti */
+
+const FIRIN_ALT = 700;
+const FIRIN_UST = 1800;
+
+/** Basılı tut: ısıt. Bırak: soğusun. İbre ideal bantta kaldıkça puan birikir. */
+function Firin({ state, sure, onPuan }: { state: GameState; sure: number; onPuan: (d: number) => void }) {
+  const urun = seramikUrun(state.isletme.seramik.urun);
+  const [t, setT] = useState(urun.ideal - 180);
+  const [bant, setBant] = useState(urun.ideal);
+  const [icerde, setIcerde] = useState(false);
+  const basili = useRef(false);
+  const fiz = useRef({ t: urun.ideal - 180, v: 0, faz: Math.random() * 6 });
+  useEffect(() => {
+    const adim = 0.05;
+    const id = window.setInterval(() => {
+      const f = fiz.current;
+      f.v += (basili.current ? 520 : -460) * adim;
+      f.v *= 0.9;
+      f.t = Math.max(FIRIN_ALT, Math.min(FIRIN_UST, f.t + f.v * adim));
+      f.faz += adim * 0.55;
+      const merkez = urun.ideal + Math.sin(f.faz) * 70 + Math.sin(f.faz * 2.3) * 25;
+      const ic = Math.abs(f.t - merkez) <= FIRIN_NOBET.bant / 2;
+      if (ic) onPuan((FIRIN_NOBET.puanTavan * adim) / sure);
+      setT(f.t);
+      setBant(merkez);
+      setIcerde(ic);
+    }, 50);
+    return () => window.clearInterval(id);
+  }, []);
+  const yuzde = (x: number) => ((x - FIRIN_ALT) / (FIRIN_UST - FIRIN_ALT)) * 100;
+  const bas = (v: boolean) => (e: Event) => {
+    e.preventDefault();
+    basili.current = v;
+  };
+  return (
+    <div class="firin-alan">
+      <p class="firin-urun">
+        {urun.ad}: ideal {urun.ideal} °C
+      </p>
+      <div class={`firin-gosterge ${icerde ? 'icerde' : ''}`} aria-label="Fırın sıcaklığı">
+        <div class="firin-bant" style={{ bottom: `${yuzde(bant - FIRIN_NOBET.bant / 2)}%`, height: `${yuzde(FIRIN_ALT + FIRIN_NOBET.bant)}%` }} />
+        <div class="firin-ibre" style={{ bottom: `${yuzde(t)}%` }}>
+          <span>{Math.round(t)} °C</span>
+        </div>
+      </div>
+      <button
+        class="oyun-dugme imzala firin-dugme"
+        onPointerDown={bas(true)}
+        onPointerUp={bas(false)}
+        onPointerLeave={bas(false)}
+        onPointerCancel={bas(false)}
+        onContextMenu={(e) => e.preventDefault()}
+      >
+        Basılı tut: körükle
+      </button>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- Parsel ihalesi */
+
+interface Dosya {
+  n: number;
+  semt: string;
+  metrekare: number;
+  endeks: number;
+  istenen: number;
+  kelepir: boolean;
+}
+
+function yeniDosya(n: number): Dosya {
+  const m = rastgele(MAHALLELER);
+  const endeks = Math.round((m.deger / 100) * piyasa(m, Date.now()));
+  const metrekare = 80 + Math.round(Math.random() * 40) * 10;
+  const kelepir = Math.random() < 0.5;
+  const sapma = kelepir ? 0.62 + Math.random() * 0.28 : 1.15 + Math.random() * 0.4;
+  return { n, semt: m.ad, metrekare, endeks, istenen: Math.round(endeks * metrekare * sapma), kelepir };
+}
+
+const tl = (x: number) => formatNumber(new Decimal(x));
+
+/** Dosyalar kayarak gelir: kelepire onay, şişirilmişe pas. Süresi geçen dosya kaçmış sayılır. */
+function ParselIhale({ sure, onHamle, onBitti }: { sure: number; onHamle: (ok: boolean) => void; onBitti: () => void }) {
+  const omur = sure / PARSEL_IHALE.dosya;
+  const [d, setD] = useState(() => yeniDosya(0));
+  const [kalan, setKalan] = useState(omur);
+  const sonraki = (ok: boolean) => {
+    onHamle(ok);
+    if (d.n + 1 >= PARSEL_IHALE.dosya) {
+      onBitti();
+      return;
+    }
+    setD(yeniDosya(d.n + 1));
+    setKalan(omur);
+  };
+  useEffect(() => {
+    const id = window.setInterval(() => setKalan((k) => k - 0.1), 100);
+    return () => window.clearInterval(id);
+  }, []);
+  useEffect(() => {
+    if (kalan <= 0) sonraki(false);
+  }, [kalan <= 0]);
+  return (
+    <div class="parsel-alan">
+      <p class="parsel-sayac">
+        Dosya {d.n + 1} / {PARSEL_IHALE.dosya}
+      </p>
+      <article key={d.n} class="parsel-dosya">
+        <header>
+          <strong>{d.semt}</strong>
+          <small>{d.metrekare} m²</small>
+        </header>
+        <dl>
+          <div>
+            <dt>Piyasa endeksi</dt>
+            <dd>{tl(d.endeks)} TL/m²</dd>
+          </div>
+          <div class="istenen">
+            <dt>İstenen</dt>
+            <dd>{tl(d.istenen / d.metrekare)} TL/m²</dd>
+          </div>
+          <div>
+            <dt>Toplam</dt>
+            <dd>{tl(d.istenen)} TL</dd>
+          </div>
+        </dl>
+        <div class="parsel-omur">
+          <div style={{ width: `${Math.max(0, kalan / omur) * 100}%` }} />
+        </div>
+      </article>
+      <div class="oyun-dugmeler">
+        <button class="oyun-dugme reddet" onClick={() => sonraki(!d.kelepir)}>
+          Pas
+        </button>
+        <button class="oyun-dugme imzala" onClick={() => sonraki(d.kelepir)}>
+          Onayla
         </button>
       </div>
     </div>

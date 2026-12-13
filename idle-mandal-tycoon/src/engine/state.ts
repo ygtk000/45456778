@@ -146,6 +146,8 @@ export interface SeramikState {
   sonrakiSiparis: number;
   /** İstatistik: toplam üretim. */
   uretilen: number;
+  /** Fırın nöbeti etkisi: bitiş zamanı ve bantta kalma oranı (0–1). */
+  nobet?: { bitis: number; oran: number };
 }
 
 export interface Girisim {
@@ -374,6 +376,8 @@ export interface Baskin {
   elKonan: number;
   /** Kilitlenen hayaletin id'si (varsa). */
   hayalet?: number;
+  /** Müfettiş incelemesine alınan işletme (varsa). */
+  inceleme?: IsletmeId;
 }
 
 /** Gölge hat (bu hayat; yeni hayatta sıfırlanır). */
@@ -401,6 +405,10 @@ export interface GolgeState {
   uyari: number;
   /** Yapılan burs bağışı sayısı (bedel katlanır). */
   bagis: number;
+  /** Son aklamanın yapıldığı işletme (baskında incelemeye alınır). */
+  sonAklama?: IsletmeId;
+  /** İşletme -> müfettiş incelemesinin bitişi (ms): aklama durur, riskli seçenek kapalı. */
+  inceleme?: Partial<Record<IsletmeId, number>>;
 }
 
 export function yeniGolge(): GolgeState {
@@ -424,6 +432,10 @@ export interface HayatState {
   /** Bu hayatın meydan okuması ve bozulup bozulmadığı. */
   meydan: MeydanId | null;
   meydanBozuk: boolean;
+  /** Bu hayatta ilk kez (bütün hayatlar boyunca) aşılan stat eşikleri: MP bonusu verir. */
+  yeniEsik: string[];
+  /** Hayat biterken kaydedilen son ilk kez mi görüldü (keşif bonusu için). */
+  yeniSon?: boolean;
 }
 
 /** Süren yol projesi (katman sıfırlamalarında da kalır). */
@@ -462,6 +474,8 @@ export interface KoleksiyonState {
   meydan: Partial<Record<MeydanId, number>>;
   /** Gösterilmeyi bekleyen sahne anahtarları (dönüm, proje, final, son). */
   bekleyen: string[];
+  /** İlk kez aşılan stat eşikleri (kalıcı): eşik -> zaman. */
+  esik: Record<string, number>;
 }
 
 export function yeniYol(): YolState {
@@ -469,7 +483,7 @@ export function yeniYol(): YolState {
 }
 
 export function yeniKoleksiyon(): KoleksiyonState {
-  return { rozet: {}, son: {}, meydan: {}, bekleyen: [] };
+  return { rozet: {}, son: {}, meydan: {}, bekleyen: [], esik: {} };
 }
 
 export function yeniMiras(): MirasState {
@@ -477,7 +491,7 @@ export function yeniMiras(): MirasState {
 }
 
 export function yeniHayatSayaci(): HayatState {
-  return { bilgi: new Decimal(0), tl: new Decimal(0), kartlar: {}, vicdan: 0, birikim: {}, meydan: null, meydanBozuk: false };
+  return { bilgi: new Decimal(0), tl: new Decimal(0), kartlar: {}, vicdan: 0, birikim: {}, meydan: null, meydanBozuk: false, yeniEsik: [] };
 }
 
 export interface GameState {

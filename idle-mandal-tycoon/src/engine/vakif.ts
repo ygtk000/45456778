@@ -2,6 +2,7 @@
  * Vakıf (Aşama 6, katman 2): Vakıf Puanı, emekli hayaletler, burs fonu, bursiyerler, mezunlar,
  * kampanyalar ve mütevelli heyeti.
  */
+import { vicdanKampanyaCarpani } from '../data/golge';
 import {
   ALANLAR, AlanId, BURSIYER_ADLARI, BURSIYER_MEMLEKET, BURS_FON_SAAT, BURS_SAAT, BURS_UZAMA, KAMPANYALAR, KAMPANYA_TABAN,
   KampanyaDef, KONTENJAN, MUTEVELLI, MUTEVELLI_ETKI, MutevelliDef, MutevelliId, VAKIF_BAGIS_BUYUME, VAKIF_BAGIS_SANIYE,
@@ -165,7 +166,12 @@ export function kampanyaSarti(state: GameState, d: KampanyaDef): boolean {
 /** Kampanyanın getireceği Fon: ilgili stat ve Kampanya ağı. */
 export function kampanyaKazanci(state: GameState, d: KampanyaDef): number {
   const stat = d.stat.reduce((t, s) => t + state.stats[s], 0) / d.stat.length;
-  return Math.round(d.fon * (0.7 + (0.6 * stat) / 100) * (1 + MUTEVELLI_ETKI.kampanya * mutevelliSv(state, 'kampanya')) * 10) / 10;
+  return (
+    Math.round(
+      d.fon * (0.7 + (0.6 * stat) / 100) * (1 + MUTEVELLI_ETKI.kampanya * mutevelliSv(state, 'kampanya')) *
+        vicdanKampanyaCarpani(state.hayat.vicdan) * 10,
+    ) / 10
+  );
 }
 
 export function kampanyaBaslat(state: GameState, id: string, now: number): GameState {

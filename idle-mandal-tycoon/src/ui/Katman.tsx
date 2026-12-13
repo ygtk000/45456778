@@ -2,6 +2,7 @@
  * Üst katmanların arayüzü (Aşama 6): Miras panelindeki Vakıf ve Holding sekmeleri, Vakıf paneli
  * (burs, fon, mütevelli), Holding paneli (şirketler, kurul, yönetim) ve yönetim kurulu ekranı.
  */
+import { vicdanKampanyaCarpani } from '../data/golge';
 import { useState } from 'preact/hooks';
 import { ALANLAR, AlanId, KAMPANYALAR, MEZUN_ETKI, MUTEVELLI, MutevelliId } from '../data/vakif';
 import { BIRLESMELER, KURUL_KARTLARI, YONETIM, YonetimId } from '../data/holding';
@@ -331,7 +332,7 @@ function Fon({ state, now, onSet }: { state: GameState; now: number; onSet: Set 
               key={d.id}
               baslik={d.ad}
               aciklama={d.metin}
-              etki={`${d.saat} saat · +${virgul(kampanyaKazanci(state, d))} Fon`}
+              etki={`${d.saat} saat · +${virgul(kampanyaKazanci(state, d))} Fon${vicdanKampanyaCarpani(state.hayat.vicdan) < 1 ? ` · vicdan ${yuzdeKisa(vicdanKampanyaCarpani(state.hayat.vicdan))}` : ''}`}
               kilitli={!sart || !!k}
             >
               {!sart ? (
@@ -502,4 +503,9 @@ export function KurulEkrani({ state, onSec, onSonra }: { state: GameState; onSec
       </div>
     </div>
   );
+}
+
+/** 0,75 → %75 */
+function yuzdeKisa(x: number): string {
+  return `%${Math.round(x * 100)}`;
 }

@@ -42,8 +42,8 @@ export const YOLLAR: YolDef[] = [
     id: 'golge',
     ad: 'Gölge İmparatorluğu',
     kisa: 'Gölge',
-    aciklama: 'Tüccar artık ortak değil, kâtip. Paravan şirketler, gece vardiyaları, sessiz bir imparatorluk.',
-    sart: 'Vicdan −5 ya da altı, veya hayatlar boyu 1 Mr TL aklanmış',
+    aciklama: 'Kravat düzgün, vitrin tertemiz. Arka odada paravan şirketler, gece vardiyaları ve Tüccar artık kâtip.',
+    sart: 'Vitrin: saygınlık en az 60. Arka oda: vicdan −5 ya da altı, veya hayatlar boyu 1 Mr TL aklanmış',
     pasif: { bilgi: 0, tl: 0.6 },
     pasifYazisi: 'Seviye başına TL +%60',
   },
@@ -52,6 +52,8 @@ export const YOLLAR: YolDef[] = [
 export const BILIM_ARGE_ESIK = 6;
 export const GOLGE_VICDAN_ESIK = -5;
 export const GOLGE_KARA_ESIK = 1e9;
+/** Gölge İmparatorluğu görünmez bir yapıdır: vitrini (saygınlığı) temiz tutmak şart. */
+export const GOLGE_VITRIN_ESIK = 60;
 export const ULUSLARARASI_STAT_ESIK = 60;
 
 /* ---------------------------------------------------------------- Nişan ağacı */

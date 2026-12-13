@@ -4,7 +4,7 @@
  */
 import {
   AKLAMA_DENETIM, AKLAMA_KAPASITE_SANIYE, AKLAMA_KOMISYON, AKLAMA_PENCERE, AKLAMA_TABAN, AKLAMA_YOLLARI, AklamaYoluDef,
-  BAGIS_BUYUME, BAGIS_SANIYE, BASKIN, DENETIM_SOGUMA, DENETIM_SOGUMA_RISKLI, DENETIM_UYARI, GOLGE_BILDIRIM, RISKLI, RiskliDef,
+  BAGIS_BUYUME, BAGIS_SANIYE, BASKIN, INCELEME_SURE, DENETIM_SOGUMA, DENETIM_SOGUMA_RISKLI, DENETIM_UYARI, GOLGE_BILDIRIM, RISKLI, RiskliDef,
   TEKLIFLER, TEKLIF_ARALIK, TEKLIF_KAPASITE, TEKLIF_OMUR, TeklifDef, VICDAN_EN_AZ, VICDAN_EN_COK,
 } from '../data/golge';
 import type { IsletmeId } from '../data/isletme';
@@ -147,11 +147,18 @@ export function riskliAcik(state: GameState, id: IsletmeId): boolean {
   return !!state.golge.riskli[id] && acikMi(state, id);
 }
 
+/** Müfettiş incelemesinin bitişi (ms); inceleme yoksa 0. */
+export function incelemeBitis(state: GameState, id: IsletmeId, now: number): number {
+  const t = state.golge.inceleme?.[id] ?? 0;
+  return t > now ? t : 0;
+}
+
 /** Riskli seçeneği açar ya da kapatır. Her açılış vicdandan götürür. */
-export function riskliDegistir(state: GameState, id: IsletmeId): GameState {
+export function riskliDegistir(state: GameState, id: IsletmeId, now = Date.now()): GameState {
   const d = riskliDef(id);
   if (!d || !acikMi(state, id) || !tanisildi(state)) return state;
   const acik = !state.golge.riskli[id];
+  if (acik && incelemeBitis(state, id, now)) return state;
   let next = golgeGuncelle(state, (g) => ({ ...g, riskli: { ...g.riskli, [id]: acik } }));
   if (acik) next = golgeyiAc(vicdanEkle(next, -d.vicdan));
   return next;
@@ -204,7 +211,7 @@ export function aklamaKomisyonu(state: GameState, yol: AklamaYoluDef): number {
 /** Kara parayı bir işletmenin cirosu üzerinden aklar: komisyon düşülür, kalanı TL olur, denetim artar. */
 export function akla(state: GameState, yolId: string, miktar: number, now: number): { state: GameState; net: number } {
   const yol = aklamaYolu(yolId);
-  if (!yol || !acikMi(state, yol.isletme)) return { state, net: 0 };
+  if (!yol || !acikMi(state, yol.isletme) || incelemeBitis(state, yol.isletme, now)) return { state, net: 0 };
   const kap = aklamaKapasitesi(state, now);
   const m = Math.min(miktar, state.golge.kara, aklamaKalan(state, now));
   if (!(m > 0)) return { state, net: 0 };
@@ -215,6 +222,7 @@ export function akla(state: GameState, yolId: string, miktar: number, now: numbe
     kara: g.kara - m,
     aklamaPencere: yeniPencere ? now : g.aklamaPencere,
     aklanan: (yeniPencere ? 0 : g.aklanan) + m,
+    sonAklama: yol.isletme,
   }));
   next = { ...next, miras: { ...next.miras, karaToplam: next.miras.karaToplam + m } };
   next = denetimEkle(next, AKLAMA_DENETIM * yol.denetim * (m / kap) * denetimCarpani(state));
@@ -230,6 +238,8 @@ export function baskin(state: GameState, now: number): GameState {
   const rng = makeRng(state.seed);
   const gorevde = Object.values(state.miras.gorev).filter((id): id is number => id !== undefined && !(g.hayaletKilit[id] > 0));
   const hayalet = gorevde.length ? rng.pick(gorevde) : undefined;
+  // Müfettiş: son aklamanın yapıldığı işletme (yoksa riskli seçeneği açık ilk işletme) 12 saat incelemede.
+  const inceleme = g.sonAklama ?? (Object.keys(g.riskli) as IsletmeId[]).find((id) => g.riskli[id]);
   let next: GameState = {
     ...state,
     seed: rng.seed,
@@ -242,7 +252,8 @@ export function baskin(state: GameState, now: number): GameState {
       itibarBitis: now + BASKIN.itibarSure * 1000,
       hayaletKilit: hayalet === undefined ? g.hayaletKilit : { ...g.hayaletKilit, [hayalet]: now + BASKIN.hayaletSure * 1000 },
       baskinSayisi: g.baskinSayisi + 1,
-      sonBaskin: { at: now, elKonan, hayalet },
+      sonBaskin: { at: now, elKonan, hayalet, inceleme },
+      inceleme: inceleme ? { ...g.inceleme, [inceleme]: now + INCELEME_SURE * 1000 } : g.inceleme,
       uyari: 0,
     },
   };

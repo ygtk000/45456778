@@ -8,6 +8,7 @@ import {
   PATENT_TOLERANS_TAVAN, SERAMIK_URUNLER, SINTERLEME, SIPARIS_AKTIF, SIPARIS_ARALIK, SIPARIS_CARPAN, SIPARIS_KALITE,
   SIPARIS_KAPASITE, SIPARIS_MUSTERI, SIPARIS_OMUR, SIPARIS_SANIYE, SIPARIS_SURE_SAAT, SeramikUrunDef, SeramikUrunId, TUNEL_FIRIN,
 } from '../data/isletme2';
+import { FIRIN_NOBET } from '../data/isletme';
 import { BIRLESME_ETKI, birlesmeEtkisi, tlCarpani } from './bonus';
 import { acikMi, argeVar, tlEkle, tlHarca } from './isletme';
 import { addNotice, clampStat } from './rektor';
@@ -34,10 +35,16 @@ export function patentSayisi(state: GameState, sektor: string): number {
   return state.isletme.teknokent.patentler.filter((p) => p.sektor === sektor).length;
 }
 
-/** Kalite toleransı (°C): sinterleme, malzeme patentleri ve Ar-Ge kümesi birleşmesi genişletir. */
+/** Etkin fırın nöbeti oranı (0 = yok). Süresi geçen nöbet seramikAdim'de silinir. */
+export function nobetOrani(state: GameState): number {
+  return state.isletme.seramik.nobet?.oran ?? 0;
+}
+
+/** Kalite toleransı (°C): sinterleme, malzeme patentleri, Ar-Ge kümesi birleşmesi ve fırın nöbeti genişletir. */
 export function tolerans(state: GameState): number {
   return (
     FIRIN_TOLERANS *
+    (1 + FIRIN_NOBET.tolerans * nobetOrani(state)) *
     (argeVar(state, 'sinterleme') ? SINTERLEME : 1) *
     (1 + Math.min(PATENT_TOLERANS_TAVAN, PATENT_TOLERANS * patentSayisi(state, 'malzeme'))) *
     (1 + birlesmeEtkisi(state, 'arge-kumesi', BIRLESME_ETKI.tolerans))
@@ -65,7 +72,7 @@ export function birimFiyat(state: GameState): number {
 /** Saniyelik yakıt gideri (TL). */
 export function yakitGideri(state: GameState): number {
   const s = state.isletme.seramik;
-  return s.firin * s.sicaklik * FIRIN_YAKIT;
+  return s.firin * s.sicaklik * FIRIN_YAKIT * (1 - FIRIN_NOBET.yakit * nobetOrani(state));
 }
 
 /** Piyasaya satışın saniyelik net getirisi (sözleşmeler hariç). */
@@ -106,8 +113,10 @@ function uretimiDagit(state: GameState, n: number, now: number): GameState {
   }
   let kalkan = s.kalkan;
   if (s.urun === 'kalkan' && acikMi(state, 'uzay') && kalan > 0) {
-    const al = Math.min(kalan, Math.max(0, KALKAN_DEPO - kalkan));
-    kalkan += al;
+    const bos = Math.max(0, KALKAN_DEPO - kalkan);
+    const verim = 1 + FIRIN_NOBET.kalkan * nobetOrani(state);
+    const al = Math.min(kalan, bos / verim);
+    kalkan += Math.min(bos, al * verim);
     kalan -= al;
   }
   let next = seramikGuncelle(state, (x) => ({ ...x, aktif, kalkan, uretilen: x.uretilen + n }));
@@ -177,6 +186,8 @@ function suresiGecenler(state: GameState, now: number): GameState {
 export function seramikAdim(state: GameState, now: number, dt: number): GameState {
   if (!acikMi(state, 'seramik')) return state;
   let next = state;
+  const nb = state.isletme.seramik.nobet;
+  if (nb && nb.bitis <= now) next = seramikGuncelle(next, (x) => ({ ...x, nobet: undefined }));
   if (dt > 0) {
     next = yakitOde(next, yakitGideri(next) * dt);
     next = uretimiDagit(next, uretimHizi(next) * dt, now);
@@ -236,4 +247,13 @@ export function siparisKabul(state: GameState, uid: number, now: number): GameSt
 
 export function siparisReddet(state: GameState, uid: number): GameState {
   return seramikGuncelle(state, (x) => ({ ...x, teklifler: x.teklifler.filter((y) => y.uid !== uid) }));
+}
+
+/** Fırın nöbeti sonucu: puan = bantta kalma oranı × 10. Etki bir saat sürer (daha iyisi eskisini ezer). */
+export function nobetUygula(state: GameState, puan: number, now: number): GameState {
+  const oran = Math.max(0, Math.min(1, puan / FIRIN_NOBET.puanTavan));
+  if (!(oran > 0)) return state;
+  const eski = state.isletme.seramik.nobet;
+  const yeniOran = eski && eski.bitis > now ? Math.max(eski.oran, oran) : oran;
+  return seramikGuncelle(state, (x) => ({ ...x, nobet: { bitis: now + FIRIN_NOBET.sure * 1000, oran: yeniOran } }));
 }

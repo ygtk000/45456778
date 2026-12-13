@@ -2,6 +2,7 @@
  * Miras koleksiyonu (Aşama 7): rozetler, meydan okumalar, hikâye sonları, dönüm noktaları ve
  * gösterilmeyi bekleyen sahne kuyruğu.
  */
+import { MP_ESIKLER, MP_YENI_ESIK } from '../data/miras';
 import {
   DONUMLER, DONUM_ESIK, DonumId, MEYDANLAR, MEYDAN_HEDEF, MeydanId, ROZETLER, RozetId, SONLAR, SonId,
 } from '../data/koleksiyon';
@@ -51,7 +52,10 @@ export function hayatSonu(state: GameState): SonId {
 export function sonuKaydet(state: GameState): GameState {
   if (!isRector(state)) return state;
   const id = hayatSonu(state);
-  const next = kolGuncelle(state, (k) => ({ ...k, son: { ...k.son, [id]: (k.son[id] ?? 0) + 1 } }));
+  const yeniSon = !(state.koleksiyon.son[id] ?? 0);
+  let next = kolGuncelle(state, (k) => ({ ...k, son: { ...k.son, [id]: (k.son[id] ?? 0) + 1 } }));
+  // Keşif bonusu (MP) sonun kaydından sonra da sayılsın diye işaretlenir.
+  if (yeniSon) next = { ...next, hayat: { ...next.hayat, yeniSon: true } };
   return sahneEkle(next, `son:${id}`);
 }
 
@@ -173,6 +177,16 @@ export function koleksiyonAdim(state: GameState, now: number): GameState {
     next = kolGuncelle(next, (k) => ({ ...k, meydan: { ...k.meydan, [m]: now } }));
     next = addNotice(next, now, `Meydan okuma tamamlandı: ${meydanDef(m).ad}. ${meydanDef(m).odul}.`);
     next = sahneEkle(next, `meydan:${m}`);
+  }
+
+  // İlk kez aşılan stat eşikleri (rektörlükte): kalıcı kayıt + bu hayatın MP bonusu.
+  if (isRector(next)) {
+    for (const e of MP_ESIKLER) {
+      if (next.koleksiyon.esik[e.id] || next.stats[e.stat] < e.min) continue;
+      next = kolGuncelle(next, (k) => ({ ...k, esik: { ...k.esik, [e.id]: now } }));
+      next = { ...next, hayat: { ...next.hayat, yeniEsik: [...next.hayat.yeniEsik, e.id] } };
+      next = addNotice(next, now, `İlk kez ${e.stat === 'sevilirlik' ? 'sevilirlik' : 'saygınlık'} ${e.min}. Bu hayatın Miras Puanına +${MP_YENI_ESIK}.`);
+    }
   }
 
   // Rozetler.
