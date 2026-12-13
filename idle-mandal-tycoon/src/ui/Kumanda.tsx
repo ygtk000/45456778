@@ -139,11 +139,18 @@ export function Kumanda({ state, now, onClick, onFinishChapter, onOpen }: Props)
   return (
     <footer class="kumanda">
       {!chapter.endless && (
-        <div class="hedef" aria-label="Bölüm ilerlemesi">
-          <div class="hedef-dolgu" style={{ width: `${oran * 100}%` }} />
-          <span>
-            {formatNumber(state.chapterEarned.min(bolumHedefi(state)))} / {formatNumber(bolumHedefi(state))}
-          </span>
+        <div class="hedef" role="progressbar" aria-label="Bölüm ilerlemesi" aria-valuenow={Math.round(oran * 100)} aria-valuemin={0} aria-valuemax={100}>
+          <div class="hedef-ust">
+            <small>Bölüm hedefi</small>
+            <span>
+              {formatNumber(state.chapterEarned.min(bolumHedefi(state)))}
+              <i> / </i>
+              {formatNumber(bolumHedefi(state))}
+            </span>
+          </div>
+          <div class="hedef-cubuk">
+            <div class="hedef-dolgu" style={{ width: `${oran * 100}%` }} />
+          </div>
         </div>
       )}
       <Satir raf={raf} onOpen={onOpen}>
