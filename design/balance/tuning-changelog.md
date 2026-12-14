@@ -15,3 +15,9 @@
 **Neden:** B8, `design/balance/2026-12-14-isletme.md`. Tasarım "kârlı satış" diyordu, kod binalı her satışı sayıyordu.
 **Beklenen:** Kampüs Ekonomisi puanı zararına al-sat ile şişirilemez. Kârlı satış piyasa dibinde alıp tepede satmayı gerektirir (konut için mümkün).
 **Kontrol:** Bir sonraki Kampüs Ekonomisi döneminde ilk %10'un puan bileşimi; parsel satışı hâlâ toplamın %80'inden fazlaysa ağırlık 50 → 25.
+
+## 2026-12-14 — İşletme merdiveni: SUBE_CARPAN 3 (yeni), SUBE_BUYUME 12 → 5; tarla verimi ×1,5/sv (en çok 25), seviye bedeli 200×1,6^sv → 20×1,65^sv; holding işletmeleri OLCEK ile (yurt ×1000, seramik ×250, teknokent ×1000, uzay ×2000); PATENT_TELIF 0,0002 → 0,000002; HOLDING_ESIK 30 → 40
+**Neden:** B6, B7, B10–B12, `design/balance/2026-12-14-isletme.md`. Kullanıcı kararı: her yeni işletme öncekini geçsin.
+**Beklenen:** Holding hayatında seramik > yurt ≈ arsa, teknokent ve uzay en üstte; ilk holding 3–4 ay (sim: 116 / 83 / 76 gün).
+**Kontrol:** Oyun testi. Holding açıldıktan sonra yurt bir hayatta karşılanamıyorsa açılış bedeli 100 M → 50 M. Teknokent tek başına TL'nin %90'ını geçerse girişim çarpanı düşürülecek.
+**Eski kayıtlar:** Yurt ücreti yeni alt sınırın altındaysa ×1000.

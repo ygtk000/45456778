@@ -8,7 +8,9 @@ import { istasyonYukselt, kantinAdim, kantinHizi, kuyrukKapasitesi, servisEt } f
 import { arsaAdim, binaYap, kasaKapasitesi, kiraTopla, parselAl, parselKarli, parselSat } from './arsa';
 import { MAHALLELER } from '../data/isletme';
 import { piyasa } from './zaman';
-import { ciftlikAdim, ek, hasat, siloDolu } from './ciftlik';
+import { ciftlikAdim, ek, hasat, hasatVerimi, ekin, siloDolu, siloKapasitesi, tarlaYukselt } from './ciftlik';
+import { subeCarpani } from './kantin';
+import { SUBE_CARPAN, TARLA_SEVIYE_EN_FAZLA, TARLA_VERIM_BUYUME } from '../data/isletme';
 import { mevsim } from './zaman';
 import { PENCERE_CARPANI } from '../data/isletme';
 import { minigameBaslat, minigameBitir, minigameDurumu, seriPuani } from './minigame';
@@ -149,6 +151,26 @@ describe('arsa', () => {
   it('aynı parsel iki kez alınmaz', () => {
     const s = parselAl(hepsiAcik(), 'ayazaga', 0, 0);
     expect(parselAl(s, 'ayazaga', 0, 0)).toBe(s);
+  });
+});
+
+describe('işletme merdiveni', () => {
+  it('her şube kantini katlar', () => {
+    const k = hepsiAcik().isletme.kantin;
+    expect(subeCarpani({ ...k, sube: 0 })).toBe(1);
+    expect(subeCarpani({ ...k, sube: 3 })).toBe(SUBE_CARPAN ** 3);
+  });
+  it('tarla seviyesi verimi katlar, tavanda durur; silo hasatla büyür', () => {
+    let s = hepsiAcik();
+    const e = ekin('bugday')!;
+    const v1 = hasatVerimi(s, e, s.isletme.ciftlik.tarlalar[0]);
+    const silo1 = siloKapasitesi(s);
+    for (let i = 0; i < 40; i++) s = tarlaYukselt(s, 0);
+    const t = s.isletme.ciftlik.tarlalar[0];
+    expect(t.seviye).toBe(TARLA_SEVIYE_EN_FAZLA);
+    expect(hasatVerimi(s, e, t) / v1).toBeCloseTo(TARLA_VERIM_BUYUME ** (TARLA_SEVIYE_EN_FAZLA - 1), -2);
+    expect(siloKapasitesi(s)).toBeGreaterThanOrEqual(3 * hasatVerimi(s, e, t));
+    expect(siloKapasitesi(s)).toBeGreaterThan(silo1);
   });
 });
 

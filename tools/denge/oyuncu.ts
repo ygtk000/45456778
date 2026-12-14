@@ -11,6 +11,9 @@ import { ek, ekilebilir, ekin, hasat, olgunTarla, tarlaAl, tarlaYukselt, urunSat
 import { isletmeGeliri as isletmeGeliriOf, temizGelir } from '../../src/engine/gelir';
 import { blokEkle, hizmetAl, katEkle } from '../../src/engine/yurt';
 import { firinEkle, firiniYukle, seviyeYukselt } from '../../src/engine/seramik';
+import { asamaYatir, girisimKur, girisimKurulabilir } from '../../src/engine/teknokent';
+import { firlat, firlatmaEngeli, hatBedeli, hatYukselt } from '../../src/engine/uzay';
+import { HATLAR } from '../../src/data/isletme2';
 import { subeAc } from '../../src/engine/kantin';
 import { AGAC } from '../../src/data/miras';
 import {
@@ -117,12 +120,16 @@ export interface Alim { ad: string; bedel: number; geri: number; t: number }
 /** En uzun kabul edilen geri ödeme (saniye): bundan uzun yatırımı bekletir, para biriktirir. */
 const GERI_TAVAN = 24 * 3600;
 
+/** Süren inşaatları bitmiş sayan kopya. */
+function bitmisArsa(s: GameState): GameState {
+  const a = s.isletme.arsa;
+  if (!a.parseller.some((p) => p.insaatBitis !== undefined)) return s;
+  return { ...s, isletme: { ...s.isletme, arsa: { ...a, parseller: a.parseller.map(({ insaatBitis: _, ...p }) => p) } } };
+}
+
 /** Gelir ölçümü: süren inşaatlar bitmiş sayılır (kira, inşaat bitince arsaAdim'de başlar). */
 function olcGelir(s: GameState, now: number): number {
-  const a = s.isletme.arsa;
-  if (!a.parseller.some((p) => p.insaatBitis !== undefined)) return temizGelir(s, now);
-  const bitmis = { ...s, isletme: { ...s.isletme, arsa: { ...a, parseller: a.parseller.map((p) => ({ mahalle: p.mahalle, slot: p.slot, bina: p.bina })) } } };
-  return temizGelir(bitmis as GameState, now);
+  return temizGelir(bitmisArsa(s), now);
 }
 
 /**
@@ -142,6 +149,26 @@ function isletmeYonet(s: GameState, now: number, alimlar: Alim[]): GameState {
     });
   }
   if (acikMi(s, 'seramik')) s = firiniYukle(s, now).state;
+  if (acikMi(s, 'teknokent')) {
+    for (const g of s.isletme.teknokent.girisimler) if (g.bitis === 0) s = asamaYatir(s, g.uid, now);
+    while (girisimKurulabilir(s)) {
+      const sonra = girisimKur(s, 'malzeme', now);
+      if (sonra === s) break;
+      s = sonra;
+    }
+  }
+  if (acikMi(s, 'uzay')) {
+    // Hatlar: en ucuz hat, iki saatlik gelirden ucuzsa. Fırlatma: pencere açık ve parça tamamsa.
+    for (let i = 0; i < 40; i++) {
+      const en = HATLAR.map((h) => h.id).sort((a, b) => hatBedeli(s, a) - hatBedeli(s, b))[0];
+      if (hatBedeli(s, en) > temizGelir(s, now) * 7200) break;
+      const sonra = hatYukselt(s, en);
+      if (sonra === s) break;
+      alimlar.push({ ad: `uzay:${en}`, bedel: Math.round(hatBedeli(s, en)), geri: 0, t: now });
+      s = sonra;
+    }
+    if (!firlatmaEngeli(s, now)) s = firlat(s, now).state;
+  }
 
   const sonra = now + 3600_000;
   for (let i = 0; i < 60; i++) {
@@ -157,6 +184,12 @@ function isletmeYonet(s: GameState, now: number, alimlar: Alim[]): GameState {
           const al = p ? s : parselAl(s, m.id, slot, now);
           if (!parselBul(al, m.id, slot) || parselBul(al, m.id, slot)!.bina) continue;
           for (const b of BINALAR) adaylar.push({ ad: `arsa:${m.id}:${b.id}`, sonra: binaYap(al, m.id, slot, b.id, now) });
+          // Ticari bina yeni kantin şubesinin yeri: bina + şube birlikte değerlendirilir.
+          if (acikMi(s, 'kantin')) {
+            const yapildi = binaYap(al, m.id, slot, 'ticari', now);
+            const sube = subeAc(bitmisArsa(yapildi));
+            if (sube !== bitmisArsa(yapildi)) adaylar.push({ ad: 'kantin:sube+ticari', sonra: { ...sube, isletme: { ...sube.isletme, arsa: yapildi.isletme.arsa } } });
+          }
           break;
         }
         adaylar.push({ ad: `arsa:gelistir:${m.id}`, sonra: mahalleGelistir(s, m.id) });
@@ -264,7 +297,7 @@ export function oynat(a: Arketip, tohum: number, gun: number, adim = 2): Sonuc {
     for (let z = 0; z < a.ziyaret; z++) {
       const bas = t0 + (g * GUN + z * aralik) * 1000;
       s = applyOffline(s, bas).state;
-      if (z === 0) gelirKaydi.push({ t: +((bas - t0) / 3600_000).toFixed(1), hayat: s.miras.hayat, gelir: Object.fromEntries(ISLETMELER.filter((d) => acikMi(s, d.id)).map((d) => [d.id, Math.round(isletmeGeliriOf(s, d.id, bas))])), sayac: { ...s.koleksiyon.sayac } });
+      gelirKaydi.push({ t: +((bas - t0) / 3600_000).toFixed(1), hayat: s.miras.hayat, gelir: Object.fromEntries(ISLETMELER.filter((d) => acikMi(s, d.id)).map((d) => [d.id, Math.round(isletmeGeliriOf(s, d.id, bas))])), sayac: { ...s.koleksiyon.sayac } });
       let now = bas;
       for (let t = 0; t < a.sure; t += adim) {
         now += adim * 1000;

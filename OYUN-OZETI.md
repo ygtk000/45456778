@@ -197,7 +197,7 @@ Her katman bir öncekinden çok daha uzun sürer, daha büyük kalıcı güç ve
 - **Mütevelli ağacı (VP):** Kontenjan, hızlı mezuniyet, kampanya ağı, MP çarpanı, emekliler derneği, hayalet hafızası, kısa yol.
 
 ### Katman 3: Holding (aylar)
-- **Şart:** Bu dönemde en az 30 VP.
+- **Şart:** Bu dönemde en az 40 VP.
 - Vakıf katmanı ve altı sıfırlanır. Dört yeni şirket satın alınabilir hâle gelir, birleşmeler açılır.
 - **Yönetim kurulu:** 4 saatte bir toplantı; 3–5 kart gelir, biri seçilir (Agresif büyüme, Temettü, Ar-Ge bütçesi, Küçülme, Sosyal sorumluluk, Halka arz, Lobi, Yeni pazar, Kriz yönetimi, Teknoloji transferi, Birleşme fırsatı, Performans primi).
 - **Yönetim ağacı (Hisse):** Sermaye artırımı, Akademi, Satın alma ekibi, Koltuk, Vakıf bağlantısı, Birleşme uzmanı, Tanıdık ihale.

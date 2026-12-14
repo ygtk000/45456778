@@ -5,7 +5,7 @@
 import type { IsletmeId } from './isletme';
 
 /** Holding kurmak için bu dönemde kazanılmış en az VP. */
-export const HOLDING_ESIK = 30;
+export const HOLDING_ESIK = 40;
 /** Hisse = ⌊√(çarpan × dönem VP) × Hisse çarpanı⌋. */
 export const HISSE_CARPAN = 2;
 

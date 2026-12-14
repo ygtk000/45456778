@@ -4,6 +4,14 @@
  */
 import type { ArgeDef } from './isletme';
 
+/**
+ * İşletme merdiveni: her holding işletmesinin bedelleri ve gelirleri bu çarpanla ölçeklenir, böylece
+ * sırayla açılan her işletme bir öncekini geçer (arsa ~300 bin TL/sn'de doyarken yurt ~0,6 M, seramik ~1,5 M,
+ * uzay uydularıyla birkaç M). Geri ödeme süreleri ölçekten bağımsızdır. Teknokent yatırımı zaten
+ * temiz gelirle ölçeklendiği için yalnızca sabit bedelleri büyür. Denge raporu: design/balance/2026-12-14-isletme.md.
+ */
+export const OLCEK = { yurt: 1000, seramik: 250, teknokent: 1000, uzay: 2000 } as const;
+
 /* ---------------------------------------------------------------- Özel yurt */
 
 /** Kat başına oda; blok ve kat sınırları. */
@@ -13,20 +21,20 @@ export const YURT_KAT_EN_FAZLA = 8;
 /** Başlangıç: bir blok, iki kat. */
 export const YURT_BASLANGIC_KAT = 2;
 /** Kat bedeli: taban × büyüme^(toplam kat − başlangıç). */
-export const YURT_KAT_BEDEL = 60_000;
+export const YURT_KAT_BEDEL = 60_000 * OLCEK.yurt;
 export const YURT_KAT_BUYUME = 1.32;
 /** Yeni blok bedeli: taban × büyüme^(blok − 1). */
-export const YURT_BLOK_BEDEL = 400_000;
+export const YURT_BLOK_BEDEL = 400_000 * OLCEK.yurt;
 export const YURT_BLOK_BUYUME = 3.5;
 
 /** Adil aylık ücret tabanı (TL); hizmetler artırır. Bir oyun ayı bir saattir. */
-export const YURT_ADIL_FIYAT = 900;
+export const YURT_ADIL_FIYAT = 900 * OLCEK.yurt;
 export const YURT_AY_SANIYE = 3600;
 /** Fiyat esnekliği: doluluk = talep × (adil ÷ fiyat)^esneklik. */
 export const YURT_ESNEKLIK = 1.5;
-export const YURT_FIYAT_EN_AZ = 200;
-export const YURT_FIYAT_EN_COK = 20_000;
-export const YURT_FIYAT_ADIM = 50;
+export const YURT_FIYAT_EN_AZ = 200 * OLCEK.yurt;
+export const YURT_FIYAT_EN_COK = 20_000 * OLCEK.yurt;
+export const YURT_FIYAT_ADIM = 50 * OLCEK.yurt;
 
 /** Akademik takvim: ay (0 = Ocak) -> talep çarpanı. */
 /** Yaz okulu Ar-Ge'siyle dönem çarpanının tabanı. */
@@ -67,12 +75,12 @@ export interface HizmetDef {
 }
 
 export const HIZMETLER: HizmetDef[] = [
-  { id: 'wifi', ad: 'Hızlı Wi-Fi', aciklama: 'Ödev teslim gecesi çökmeyen ağ.', bedel: 30_000, memnuniyet: 6, fiyat: 0.05, gider: 0.01 },
-  { id: 'camasirhane', ad: 'Çamaşırhane', aciklama: 'Kurutma makinesi dahil. Çorap kaybolma oranı düşük.', bedel: 80_000, memnuniyet: 5, fiyat: 0.06, gider: 0.02 },
-  { id: 'etut', ad: 'Etüt salonu', aciklama: '24 saat açık. Final haftası dolu.', bedel: 150_000, memnuniyet: 7, fiyat: 0.08, gider: 0.02 },
-  { id: 'yemekhane', ad: 'Yemekhane', aciklama: 'Kantin açıksa yemekler oradan gelir.', bedel: 250_000, memnuniyet: 9, fiyat: 0.12, gider: 0.04 },
-  { id: 'guvenlik', ad: 'Güvenlik ve resepsiyon', aciklama: 'Gece 23:00\'ten sonra misafir yok. Esneyerek.', bedel: 400_000, memnuniyet: 6, fiyat: 0.08, gider: 0.03 },
-  { id: 'spor', ad: 'Spor salonu', aciklama: 'Koşu bandı final haftasında boş kalır.', bedel: 700_000, memnuniyet: 8, fiyat: 0.12, gider: 0.03 },
+  { id: 'wifi', ad: 'Hızlı Wi-Fi', aciklama: 'Ödev teslim gecesi çökmeyen ağ.', bedel: 30_000 * OLCEK.yurt, memnuniyet: 6, fiyat: 0.05, gider: 0.01 },
+  { id: 'camasirhane', ad: 'Çamaşırhane', aciklama: 'Kurutma makinesi dahil. Çorap kaybolma oranı düşük.', bedel: 80_000 * OLCEK.yurt, memnuniyet: 5, fiyat: 0.06, gider: 0.02 },
+  { id: 'etut', ad: 'Etüt salonu', aciklama: '24 saat açık. Final haftası dolu.', bedel: 150_000 * OLCEK.yurt, memnuniyet: 7, fiyat: 0.08, gider: 0.02 },
+  { id: 'yemekhane', ad: 'Yemekhane', aciklama: 'Kantin açıksa yemekler oradan gelir.', bedel: 250_000 * OLCEK.yurt, memnuniyet: 9, fiyat: 0.12, gider: 0.04 },
+  { id: 'guvenlik', ad: 'Güvenlik ve resepsiyon', aciklama: 'Gece 23:00\'ten sonra misafir yok. Esneyerek.', bedel: 400_000 * OLCEK.yurt, memnuniyet: 6, fiyat: 0.08, gider: 0.03 },
+  { id: 'spor', ad: 'Spor salonu', aciklama: 'Koşu bandı final haftasında boş kalır.', bedel: 700_000 * OLCEK.yurt, memnuniyet: 8, fiyat: 0.12, gider: 0.03 },
 ];
 
 /** Oda turu: anında bu kadar saniyelik kira ve memnuniyet artışı. */
@@ -96,11 +104,11 @@ export interface SeramikUrunDef {
 }
 
 export const SERAMIK_URUNLER: SeramikUrunDef[] = [
-  { id: 'cini', ad: 'İznik çinisi', ideal: 1000, fiyat: 60, hiz: 1 },
-  { id: 'vitrifiye', ad: 'Vitrifiye', ideal: 1200, fiyat: 150, hiz: 0.7 },
-  { id: 'porselen', ad: 'Porselen', ideal: 1350, fiyat: 420, hiz: 0.5, arge: 'porselen' },
-  { id: 'kalkan', ad: 'Isı kalkanı karosu', ideal: 1500, fiyat: 1200, hiz: 0.3, arge: 'isi-kalkani' },
-  { id: 'alumina', ad: 'Alümina teknik seramik', ideal: 1600, fiyat: 1800, hiz: 0.25, arge: 'alumina' },
+  { id: 'cini', ad: 'İznik çinisi', ideal: 1000, fiyat: 60 * OLCEK.seramik, hiz: 1 },
+  { id: 'vitrifiye', ad: 'Vitrifiye', ideal: 1200, fiyat: 150 * OLCEK.seramik, hiz: 0.7 },
+  { id: 'porselen', ad: 'Porselen', ideal: 1350, fiyat: 420 * OLCEK.seramik, hiz: 0.5, arge: 'porselen' },
+  { id: 'kalkan', ad: 'Isı kalkanı karosu', ideal: 1500, fiyat: 1200 * OLCEK.seramik, hiz: 0.3, arge: 'isi-kalkani' },
+  { id: 'alumina', ad: 'Alümina teknik seramik', ideal: 1600, fiyat: 1800 * OLCEK.seramik, hiz: 0.25, arge: 'alumina' },
 ];
 
 export const FIRIN_SICAKLIK_EN_AZ = 800;
@@ -112,11 +120,11 @@ export const FIRIN_TOLERANS = 150;
 export const FIRIN_URETIM = 0.5;
 export const FIRIN_SEVIYE_ARTIS = 0.25;
 /** Yakıt gideri: fırın başına saniyede sıcaklık × bu kadar TL. */
-export const FIRIN_YAKIT = 0.004;
+export const FIRIN_YAKIT = 0.004 * OLCEK.seramik;
 export const FIRIN_EN_FAZLA = 8;
-export const FIRIN_BEDEL = 150_000;
+export const FIRIN_BEDEL = 150_000 * OLCEK.seramik;
 export const FIRIN_BUYUME = 3;
-export const FIRIN_SEVIYE_BEDEL = 20_000;
+export const FIRIN_SEVIYE_BEDEL = 20_000 * OLCEK.seramik;
 export const FIRIN_SEVIYE_BUYUME = 1.55;
 /** Fırını yükle: bu kadar saniyelik üretim. */
 export const FIRIN_YUKLE_SANIYE = 5;
@@ -171,16 +179,19 @@ export const ASAMA_SURE_BUYUME = 1.5;
 export const ASAMA_YATIRIM_BUYUME = 2.5;
 export const GIRISIM_YER = 3;
 export const GIRISIM_YER_EN_FAZLA = 8;
-export const GIRISIM_EN_AZ_YATIRIM = 5_000;
+export const GIRISIM_EN_AZ_YATIRIM = 5_000 * OLCEK.teknokent;
 
 /** Mühendis: başarı ve hız katkısı, işe alım bedeli. */
 export const MUHENDIS_BASARI = 0.03;
 export const MUHENDIS_HIZ = 0.15;
-export const MUHENDIS_BEDEL = 25_000;
+export const MUHENDIS_BEDEL = 25_000 * OLCEK.teknokent;
 export const MUHENDIS_BUYUME = 1.3;
 export const BASARI_TAVAN = 0.95;
-/** Patent: çıkış değerinin bu oranı saniyelik telif olur. */
-export const PATENT_TELIF = 0.0002;
+/**
+ * Patent: çıkış değerinin bu oranı saniyelik telif olur. Çıkış değeri ~26.000 saniyelik gelir olduğundan
+ * bir patent gelire ~%5 ekler (eskiden 0,0002 ile ~%500 ekliyor, teknokenti sınırsız büyütüyordu).
+ */
+export const PATENT_TELIF = 0.000002;
 /** Malzeme patenti fırın toleransını, savunma patenti fırlatma başarısını artırır. */
 export const PATENT_TOLERANS = 0.1;
 export const PATENT_TOLERANS_TAVAN = 0.5;
@@ -212,10 +223,10 @@ export interface HatDef {
 }
 
 export const HATLAR: HatDef[] = [
-  { id: 'govde', ad: 'Gövde hattı', hiz: 0.04, bedel: 60_000, buyume: 1.55 },
-  { id: 'motor', ad: 'Motor hattı', hiz: 0.03, bedel: 90_000, buyume: 1.6 },
-  { id: 'aviyonik', ad: 'Aviyonik hattı', hiz: 0.05, bedel: 50_000, buyume: 1.5 },
-  { id: 'uydu', ad: 'Uydu hattı', hiz: 0.025, bedel: 120_000, buyume: 1.6 },
+  { id: 'govde', ad: 'Gövde hattı', hiz: 0.04, bedel: 60_000 * OLCEK.uzay, buyume: 1.55 },
+  { id: 'motor', ad: 'Motor hattı', hiz: 0.03, bedel: 90_000 * OLCEK.uzay, buyume: 1.6 },
+  { id: 'aviyonik', ad: 'Aviyonik hattı', hiz: 0.05, bedel: 50_000 * OLCEK.uzay, buyume: 1.5 },
+  { id: 'uydu', ad: 'Uydu hattı', hiz: 0.025, bedel: 120_000 * OLCEK.uzay, buyume: 1.6 },
 ];
 
 /** Bir parçanın depodaki üst sınırı. */
@@ -232,8 +243,8 @@ export const KALKAN_KULLANIM = 5;
 export const KALKAN_BASARI = 0.02;
 export const FIRLATMA_TAVAN = 0.98;
 /** Görev ödülü (TL, uydu başına) ve uydunun saniyelik geliri, ömrü. */
-export const GOREV_ODULU = 150_000;
-export const UYDU_GELIR = 250;
+export const GOREV_ODULU = 150_000 * OLCEK.uzay;
+export const UYDU_GELIR = 250 * OLCEK.uzay;
 export const UYDU_OMUR = 24 * 60 * 60;
 /** Montaj: her hatta bu kadar dakikalık üretim. */
 export const MONTAJ_DAKIKA = 0.15;

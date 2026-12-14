@@ -27,7 +27,7 @@ import {
   musteriGelisi, porsiyon, porsiyonKari, sonrakiEsik, subeAc, subeAcilabilir, subeBedeli, subeIcinTicari, tamamlanmisTicari, tarifAcik, tedarikDegistir,
 } from '../engine/kantin';
 import { katmanAcik, minigameDurumu } from '../engine/minigame';
-import { PENCERE_CARPANI } from '../data/isletme';
+import { PENCERE_CARPANI, TARLA_SEVIYE_EN_FAZLA } from '../data/isletme';
 import { etkinlikDef, haftaBitisi, haftaNo, haftaninEtkinligi } from '../engine/kampus';
 import { isRector } from '../engine/game';
 import { isletmeGeliri } from '../engine/gelir';
@@ -472,7 +472,11 @@ export function Tarlalar({ state, now, onSet }: { state: GameState; now: number;
                   ))}
                 </div>
               )}
-              <TlDugme bedel={tarlaSeviyeBedeli(t)} state={state} onClick={() => onSet(tarlaYukselt(state, i))} yazi={`Sv+ ${tl(tarlaSeviyeBedeli(t))}`} />
+              {t.seviye < TARLA_SEVIYE_EN_FAZLA ? (
+                <TlDugme bedel={tarlaSeviyeBedeli(t)} state={state} onClick={() => onSet(tarlaYukselt(state, i))} yazi={`Sv+ ${tl(tarlaSeviyeBedeli(t))}`} />
+              ) : (
+                <small class="tavan">Sv {t.seviye} (en yüksek)</small>
+              )}
             </li>
           );
         })}

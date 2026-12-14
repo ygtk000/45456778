@@ -27,6 +27,7 @@ export function isletmeGeliri(state: GameState, id: IsletmeId, now: number): num
   }
 }
 
-export function temizGelir(state: GameState, now: number): number {
-  return ISLETMELER.reduce((t, i) => t + isletmeGeliri(state, i.id, now), 0);
+/** Bütün işletmelerin saniyelik temiz geliri; haric verilirse o işletme sayılmaz (kendini besleyen ölçekler için). */
+export function temizGelir(state: GameState, now: number, haric?: IsletmeId): number {
+  return ISLETMELER.reduce((t, i) => t + (i.id === haric ? 0 : isletmeGeliri(state, i.id, now)), 0);
 }

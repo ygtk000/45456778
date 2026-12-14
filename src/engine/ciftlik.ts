@@ -1,7 +1,7 @@
 import { sayacEkle } from './sayac';
 import {
-  AGILLAR, AgilDef, AgilId, DAMLA_HIZ, EKINLER, EkinDef, ISLAH_VERIM, MEVSIM_DISI_FIYAT, SILO_TABAN, SOGUK_HAVA_SILO,
-  TARLA_BASLANGIC, TARLA_BEDEL, TARLA_BUYUME, TARLA_EN_FAZLA, TARLA_SEVIYE_BEDEL, TARLA_SEVIYE_BUYUME, URUNLER, UrunId,
+  AGILLAR, AgilDef, AgilId, DAMLA_HIZ, EKINLER, EkinDef, ISLAH_VERIM, MEVSIM_DISI_FIYAT, SILO_HASAT, SILO_TABAN, SOGUK_HAVA_SILO,
+  TARLA_BASLANGIC, TARLA_BEDEL, TARLA_BUYUME, TARLA_EN_FAZLA, TARLA_SEVIYE_BEDEL, TARLA_SEVIYE_BUYUME, TARLA_SEVIYE_EN_FAZLA, TARLA_VERIM_BUYUME, URUNLER, UrunId,
   YEM_FABRIKASI, YEM_FIYATI, YEM_URUNLERI,
 } from '../data/isletme';
 import { fiyatCarpani, tlCarpani } from './bonus';
@@ -30,12 +30,21 @@ export function buyumeSuresi(state: GameState, e: EkinDef): number {
 }
 
 export function hasatVerimi(state: GameState, e: EkinDef, t: Tarla): number {
-  return Math.round(e.verim * t.seviye * (argeVar(state, 'islah') ? ISLAH_VERIM : 1));
+  return Math.round(e.verim * verimCarpani(t.seviye) * (argeVar(state, 'islah') ? ISLAH_VERIM : 1));
+}
+
+/** Tarla seviyesinin verim çarpanı. */
+export function verimCarpani(seviye: number): number {
+  return TARLA_VERIM_BUYUME ** (seviye - 1);
 }
 
 export function siloKapasitesi(state: GameState): number {
   const c = state.isletme.ciftlik;
-  return SILO_TABAN * Math.max(1, c.tarlalar.length / 2) * (argeVar(state, 'soguk-hava') ? SOGUK_HAVA_SILO : 1);
+  const taban = SILO_TABAN * Math.max(1, c.tarlalar.length / 2);
+  // Silo tarlalarla büyür: en verimli ekinle SILO_HASAT tam hasat sığar.
+  const enVerim = Math.max(...EKINLER.map((e) => e.verim));
+  const hasatlik = SILO_HASAT * c.tarlalar.reduce((t, x) => t + enVerim * verimCarpani(x.seviye), 0);
+  return Math.max(taban, hasatlik) * (argeVar(state, 'soguk-hava') ? SOGUK_HAVA_SILO : 1);
 }
 
 export function siloDolu(state: GameState): number {
@@ -201,7 +210,7 @@ export function tarlaSeviyeBedeli(t: Tarla): number {
 
 export function tarlaYukselt(state: GameState, i: number): GameState {
   const t = state.isletme.ciftlik.tarlalar[i];
-  if (!t) return state;
+  if (!t || t.seviye >= TARLA_SEVIYE_EN_FAZLA) return state;
   const odendi = tlHarca(state, tarlaSeviyeBedeli(t));
   if (!odendi) return state;
   return ciftlikGuncelle(odendi, (c) => ({ ...c, tarlalar: c.tarlalar.map((x, j) => (j === i ? { ...x, seviye: x.seviye + 1 } : x)) }));

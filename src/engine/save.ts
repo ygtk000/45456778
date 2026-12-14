@@ -1,3 +1,4 @@
+import { OLCEK, YURT_FIYAT_EN_AZ } from '../data/isletme2';
 import Decimal from 'break_infinity.js';
 import {
   GameState, GolgeState, HayatState, HoldingState, IsletmeState, KoleksiyonState, MirasState, SAVE_VERSION, VakifState, YolState,
@@ -122,6 +123,11 @@ function hayatBirlestir(raw: Partial<RawHayat> | undefined, bilgi: Decimal, tl: 
   };
 }
 
+/** Merdiven ölçeğinden önceki kayıtlarda yurt ücreti eski birimdedir (200–20.000 TL): yeni birime taşınır. */
+function yurtBirlestir(y: IsletmeState['yurt']): IsletmeState['yurt'] {
+  return typeof y.fiyat === 'number' && y.fiyat < YURT_FIYAT_EN_AZ ? { ...y, fiyat: y.fiyat * OLCEK.yurt } : y;
+}
+
 /** Eski ya da eksik işletme verisini varsayılanla birleştirir (sürüm 4 öncesinde hiç yoktur). */
 function isletmeBirlestir(raw: Partial<IsletmeState> | undefined): IsletmeState {
   const v = yeniIsletme();
@@ -131,7 +137,7 @@ function isletmeBirlestir(raw: Partial<IsletmeState> | undefined): IsletmeState 
     kantin: { ...v.kantin, ...(raw.kantin ?? {}), istasyon: { ...v.kantin.istasyon, ...(raw.kantin?.istasyon ?? {}) } },
     arsa: { ...v.arsa, ...(raw.arsa ?? {}) },
     ciftlik: { ...v.ciftlik, ...(raw.ciftlik ?? {}) },
-    yurt: { ...v.yurt, ...(raw.yurt ?? {}) },
+    yurt: yurtBirlestir({ ...v.yurt, ...(raw.yurt ?? {}) }),
     seramik: { ...v.seramik, ...(raw.seramik ?? {}) },
     teknokent: { ...v.teknokent, ...(raw.teknokent ?? {}) },
     uzay: {

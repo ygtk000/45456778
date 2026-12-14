@@ -6,7 +6,7 @@ import Decimal from 'break_infinity.js';
 import type { ComponentChildren } from 'preact';
 import {
   ASAMA_ADI, FIRIN_EN_FAZLA, FIRIN_SICAKLIK_EN_AZ, FIRIN_SICAKLIK_EN_COK, HATLAR, HAVA_ADI, HIZMETLER, PARCA_DEPO, SEKTORLER,
-  SERAMIK_URUNLER, SIPARIS_AKTIF, UYDU_GELIR, YURT_BLOK_EN_FAZLA, YURT_DONEM_ADI, YURT_FIYAT_EN_AZ, YURT_FIYAT_EN_COK,
+  SERAMIK_URUNLER, SIPARIS_AKTIF, UYDU_GELIR, YURT_BLOK_EN_FAZLA, YURT_DONEM_ADI, YURT_FIYAT_ADIM, YURT_FIYAT_EN_AZ, YURT_FIYAT_EN_COK,
   YURT_KAT_EN_FAZLA, YURT_ODA_KAT,
 } from '../data/isletme2';
 import { formatDuration, formatNumber } from '../engine/format';
@@ -37,12 +37,14 @@ const virgul = (x: number, n = 1) => x.toFixed(n).replace('.', ',');
 const sayi = (x: number) => formatNumber(new Decimal(x));
 
 /** Büyük değer ve iki yanında adım düğmeleri (form alanı yerine). */
-function Ayar({ etiket, deger, alt, adimlar, onAdim }: {
+function Ayar({ etiket, deger, alt, adimlar, onAdim, yazi = String }: {
   etiket: string;
   deger: ComponentChildren;
   alt?: ComponentChildren;
   adimlar: number[];
   onAdim: (d: number) => void;
+  /** Adım düğmesinin yazısı (büyük tutarlar kısaltılır). */
+  yazi?: (a: number) => string;
 }) {
   const sol = [...adimlar].reverse().map((a) => -a);
   return (
@@ -50,7 +52,7 @@ function Ayar({ etiket, deger, alt, adimlar, onAdim }: {
       <div class="ayar-adimlar">
         {sol.map((a) => (
           <button key={a} class="mini-dugme" onClick={() => onAdim(a)}>
-            {a}
+            −{yazi(-a)}
           </button>
         ))}
       </div>
@@ -62,7 +64,7 @@ function Ayar({ etiket, deger, alt, adimlar, onAdim }: {
       <div class="ayar-adimlar">
         {adimlar.map((a) => (
           <button key={a} class="mini-dugme" onClick={() => onAdim(a)}>
-            +{a}
+            +{yazi(a)}
           </button>
         ))}
       </div>
@@ -102,7 +104,8 @@ export function YurtOdalar({ state, now, onSet }: { state: GameState; now: numbe
         etiket="Aylık ücret"
         deger={tl(y.fiyat)}
         alt={`Adil ücret ${tl(adil)} · ${y.fiyat <= adil ? 'öğrenci dostu' : 'pahalı'}`}
-        adimlar={[50, 500]}
+        adimlar={[YURT_FIYAT_ADIM, YURT_FIYAT_ADIM * 10]}
+        yazi={(a) => tl(a).replace(' TL', '').replace(',00', '')}
         onAdim={(d) => onSet(fiyatAyarla(state, y.fiyat + d))}
       />
       <p class="panel-not">

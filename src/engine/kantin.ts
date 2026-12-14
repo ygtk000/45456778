@@ -1,6 +1,6 @@
 import {
   DOKUNUS_SERVIS_ORANI, ISTASYONLAR, ISTASYON_ESIKLERI, IstasyonDef, IstasyonId, KUYRUK_SEVIYE, KUYRUK_TABAN,
-  MENU_EN_FAZLA, MENU_TABAN, MUSTERI_TABAN, SUBE_BEDEL, SUBE_BUYUME, TARIFLER, TEDARIK_INDIRIM, TEDARIK_POPULERLIK,
+  MENU_EN_FAZLA, MENU_TABAN, MUSTERI_TABAN, SUBE_BEDEL, SUBE_BUYUME, SUBE_CARPAN, TARIFLER, TEDARIK_INDIRIM, TEDARIK_POPULERLIK,
   TarifDef, UrunId, kantinDalgasi,
 } from '../data/isletme';
 import { BIRLESME_ETKI, birlesmeEtkisi, birlesmeVar, fiyatCarpani, salonCarpani, tlCarpani } from './bonus';
@@ -28,7 +28,7 @@ export function sonrakiEsik(seviye: number): number | undefined {
 }
 
 export function subeCarpani(k: KantinState): number {
-  return 1 + k.sube;
+  return SUBE_CARPAN ** k.sube;
 }
 
 /** Kantinin saniyelik porsiyon hızı ve darboğaz istasyonu. */

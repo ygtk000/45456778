@@ -67,7 +67,7 @@ Vakıf kurulunca:
 
 ## Katman 3: Holding
 
-**Şart:** vakıf şartları ve bu dönemde (son holdingden beri) kazanılan VP, şu anki vakfın kazanacağıyla birlikte **en az 30** (2026-12-14 dengesi; önce 20).
+**Şart:** vakıf şartları ve bu dönemde (son holdingden beri) kazanılan VP, şu anki vakfın kazanacağıyla birlikte **en az 40** (2026-12-14 dengesi; önce 20, sonra 30).
 
 **Hisse = ⌊√(2 × dönem VP) × Hisse çarpanı⌋.** 20 VP → 6 Hisse.
 
@@ -78,10 +78,12 @@ Holding kurulunca vakıf katmanı (VP, mütevelli, fon, bursiyerler, mezunlar) v
 
 | Şirket | Bedel | Şart |
 |---|---|---|
-| Özel yurt | 200 bin TL | Sevilirlik 55 |
-| Seramik fabrikası | 1 milyon TL | – |
-| Teknokent | 5 milyon TL | Saygınlık 60 |
-| Havacılık ve uzay | 25 milyon TL | Saygınlık 65 |
+| Özel yurt | 100 milyon TL | Sevilirlik 55 |
+| Seramik fabrikası | 400 milyon TL | – |
+| Teknokent | 2 milyar TL | Saygınlık 60 |
+| Havacılık ve uzay | 20 milyar TL | Saygınlık 65 |
+
+**İşletme merdiveni (2026-12-14 dengesi).** Sırayla açılan her işletme bir öncekini geçer: holding şirketlerinin bütün TL bedelleri ve gelirleri ölçek çarpanıyla büyür (yurt ×1000, seramik ×250, uzay ×2000; teknokent yatırımı zaten gelirle ölçeklenir, yalnızca sabit bedelleri ×1000). Geri ödeme süreleri değişmez. Bir hayatta arsa ~0,5 milyon TL/sn'de doyarken yurt ~0,5, seramik ~1,5, teknokent ve uzay 5–20 milyon TL/sn'ye çıkar. Patent telifi çıkış değerinin saniyede milyonda ikisidir (bir patent geliri ~%5 artırır).
 
 ### Birleşmeler (sinerjiler)
 İki işletme de açıksa bir hayat boyunca birleştirilebilir. Birleşen iki işletmenin TL geliri ×1,25 (Birleşme uzmanı ile artar), ayrıca:

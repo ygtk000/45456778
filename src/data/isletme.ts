@@ -71,9 +71,9 @@ export const ISLETMELER: IsletmeDef[] = [
     id: 'yurt',
     ad: 'Yurt',
     ihale: 'Özel yurt satın alma',
-    bedel: 200_000,
+    bedel: 100_000_000,
     holding: true,
-    sermaye: 20_000,
+    sermaye: 20_000_000,
     sart: { stat: 'sevilirlik', min: 55 },
     eylem: 'Oda turu',
     giris: [
@@ -85,9 +85,9 @@ export const ISLETMELER: IsletmeDef[] = [
     id: 'seramik',
     ad: 'Seramik',
     ihale: 'Seramik fabrikası satın alma',
-    bedel: 1_000_000,
+    bedel: 400_000_000,
     holding: true,
-    sermaye: 60_000,
+    sermaye: 15_000_000,
     eylem: 'Fırını yükle',
     giris: [
       'Kırk yıl önce Newcastle\'da bir fırının başında sabahlamıştı. Şimdi fırın onundu.',
@@ -98,9 +98,9 @@ export const ISLETMELER: IsletmeDef[] = [
     id: 'teknokent',
     ad: 'Teknokent',
     ihale: 'Teknokent hisselerinin devri',
-    bedel: 5_000_000,
+    bedel: 2_000_000_000,
     holding: true,
-    sermaye: 200_000,
+    sermaye: 200_000_000,
     sart: { stat: 'sayginlik', min: 60 },
     eylem: 'Mentorluk',
     giris: [
@@ -112,9 +112,9 @@ export const ISLETMELER: IsletmeDef[] = [
     id: 'uzay',
     ad: 'Uzay',
     ihale: 'Havacılık ve uzay şirketi satın alma',
-    bedel: 25_000_000,
+    bedel: 20_000_000_000,
     holding: true,
-    sermaye: 1_000_000,
+    sermaye: 2_000_000_000,
     sart: { stat: 'sayginlik', min: 65 },
     eylem: 'Montaj',
     giris: [
@@ -215,7 +215,12 @@ export const TEDARIK_POPULERLIK = 0.2;
 
 /** Şube bedeli: taban × büyüme^şube sayısı (TL). İlk şubeden sonra her şube bir ticari bina ister. */
 export const SUBE_BEDEL = 5000;
-export const SUBE_BUYUME = 12;
+export const SUBE_BUYUME = 5;
+/**
+ * Her şube müşteri akışını, istasyon kapasitesini ve kuyruğu bu kadar katlar (çarpan^şube).
+ * 3 ve 5 ile geri ödeme her şubede ×1,67 uzar: 8. şube ~8 saat, kantin ~30 bin TL/sn (arsanın ~%10'u).
+ */
+export const SUBE_CARPAN = 3;
 
 export interface Dalga {
   ad: string;
@@ -350,8 +355,17 @@ export const TARLA_EN_FAZLA = 12;
 export const TARLA_BEDEL = 500;
 export const TARLA_BUYUME = 3;
 /** Tarla seviyesi bedeli: taban × büyüme^seviye. */
-export const TARLA_SEVIYE_BEDEL = 200;
-export const TARLA_SEVIYE_BUYUME = 1.6;
+export const TARLA_SEVIYE_BEDEL = 20;
+export const TARLA_SEVIYE_BUYUME = 1.65;
+/**
+ * Hasat verimi seviyeyle katlanır: verim × büyüme^(seviye − 1). Geri ödeme her seviyede ×1,1 uzar:
+ * ilk seviye ~30 dk, 28. seviye ~8 saat (tarla başına ~2 bin TL/sn).
+ */
+export const TARLA_VERIM_BUYUME = 1.5;
+/** Tarla seviyesi tavanı: verim katlandığı için tavansız çiftlik servetle sınırsız büyür (25. seviye ~560× buğday). */
+export const TARLA_SEVIYE_EN_FAZLA = 25;
+/** Silo en az bu kadar tam hasat alır (tarla başına en verimli ekinle). */
+export const SILO_HASAT = 3;
 
 export type AgilId = 'kumes' | 'ahir';
 

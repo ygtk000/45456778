@@ -51,7 +51,7 @@ Servis edilemeyen müşteriler kuyrukta bekler; kuyruk dolarsa yeni gelenler gid
 
 **Menü ve tarif.** Menüde aynı anda 2 yemek (Ar-Ge ile 5'e çıkar). Her tarifin fiyatı, malzeme maliyeti ve popülerliği var; porsiyon kârı menü ortalamasıdır. Yeni tarifler Bilgi ile Ar-Ge'den açılır: çay, simit, tost, mercimek çorbası, patates kızartması, menemen, sütlaç, tavuk döner.
 
-**Şubeler.** Her şube müşteri akışını ve istasyon kapasitesini bir kat daha artırır. İlk şubeden sonraki her şube için arsada bir **ticari bina** gerekir (Arsa → Kantin).
+**Şubeler.** Her şube müşteri akışını, istasyon kapasitesini ve kuyruğu üç katına çıkarır; şube bedeli 5.000 TL × 5^şube. İlk şubeden sonraki her şube için arsada bir **ticari bina** gerekir (Arsa → Kantin).
 
 **Tedarik (Çiftlik → Kantin).** Tedarik açıkken kantin, tariflerinin ürününü çiftlik silosundan alır. Bir tarifin ürünü karşılandığı oranda malzeme maliyeti %60'a kadar düşer, popülerliği %20'ye kadar artar.
 
@@ -91,7 +91,7 @@ Servis edilemeyen müşteriler kuyrukta bekler; kuyruk dolarsa yeni gelenler gid
 | Çay | 60 dk | Yaz | Çay |
 | Mısır | 35 dk | Yaz | Yem |
 
-**Tarlalar.** 2 tarlayla başlar, TL ile 12'ye kadar. Tarla seviyesi verimi artırır.
+**Tarlalar.** 2 tarlayla başlar, TL ile 12'ye kadar. Her tarla seviyesi verimi 1,5 katına çıkarır (en çok 25. seviye; bedel 20 TL × 1,65^seviye). Silo en az üç tam hasatı alacak kadar büyür.
 
 **Hayvancılık.** Kümes (tavuk → yumurta) ve ahır (inek → süt). Hayvanlar silodaki buğday ve mısırı yem olarak yer; yem yoksa TL ile yem alınır, TL de yoksa üretim durur. Kümes ve ahır seviyesi hayvan kapasitesini belirler.
 

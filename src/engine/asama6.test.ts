@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import Decimal from 'break_infinity.js';
 import { CHAPTERS } from '../data/prolog';
 import { HOLDING_ESIK, KURUL_ARALIK } from '../data/holding';
-import { SIPARIS_AKTIF, YURT_ADIL_FIYAT, YURT_ODA_KAT } from '../data/isletme2';
+import { OLCEK, SIPARIS_AKTIF, YURT_ADIL_FIYAT, YURT_ODA_KAT } from '../data/isletme2';
+import { ISLETMELER } from '../data/isletme';
 import { KONTENJAN, VAKIF_ESIK } from '../data/vakif';
 import { GameState, newGame } from './state';
 import { acilabilir, argeVar, isletmeAc, satinAlmaBedeli, tlEkle, tumArge } from './isletme';
@@ -31,7 +32,7 @@ const SAAT = 3_600_000;
 function rektor(): GameState {
   let s: GameState = { ...newGame(0), chapter: CHAPTERS.length, bilgi: new Decimal(1e20), stats: { sevilirlik: 70, sayginlik: 70 } };
   s = isletmeAc(s, 'kantin');
-  return tlEkle(s, 1e9);
+  return tlEkle(s, 1e13);
 }
 
 /** Holding kurulmuş, dört şirket açık. */
@@ -55,7 +56,7 @@ describe('Holding şirketleri satın alma', () => {
   });
   it('Satın alma ekibi bedeli düşürür', () => {
     const s = { ...rektor(), holding: { ...rektor().holding, sayi: 1, agac: { 'satin-alma': 2 } } };
-    expect(satinAlmaBedeli(s, 'uzay')).toBeLessThan(25_000_000);
+    expect(satinAlmaBedeli(s, 'uzay')).toBeLessThan(ISLETMELER.find((i) => i.id === 'uzay')!.bedel);
   });
   it('Ar-Ge listesi yeni işletmeleri içerir', () => {
     expect(tumArge().some((a) => a.id === 'tunel-firin')).toBe(true);
@@ -63,6 +64,12 @@ describe('Holding şirketleri satın alma', () => {
 });
 
 describe('Özel yurt', () => {
+  it('merdiven öncesi kayıtta yurt ücreti yeni birime taşınır', () => {
+    const s = holdingli();
+    const eski = { ...s, isletme: { ...s.isletme, yurt: { ...s.isletme.yurt, fiyat: 1200 } } };
+    expect(deserialize(serialize(eski))!.isletme.yurt.fiyat).toBe(1200 * OLCEK.yurt);
+    expect(deserialize(serialize(s))!.isletme.yurt.fiyat).toBe(s.isletme.yurt.fiyat);
+  });
   it('kat ve blok oda ekler; fiyat doluluğu düşürür', () => {
     let s = holdingli();
     const oda = odaSayisi(s);
@@ -70,8 +77,8 @@ describe('Özel yurt', () => {
     expect(odaSayisi(s)).toBe(oda + YURT_ODA_KAT);
     s = blokEkle(s);
     expect(s.isletme.yurt.bloklar).toHaveLength(2);
-    const ucuz = doluluk(fiyatAyarla(s, 500), T0);
-    const pahali = doluluk(fiyatAyarla(s, 3000), T0);
+    const ucuz = doluluk(fiyatAyarla(s, 500 * OLCEK.yurt), T0);
+    const pahali = doluluk(fiyatAyarla(s, 3000 * OLCEK.yurt), T0);
     expect(ucuz).toBeGreaterThan(pahali);
   });
   it('hizmetler adil fiyatı artırır; gelir akar; yaz tatilinde talep düşer', () => {
@@ -87,7 +94,7 @@ describe('Özel yurt', () => {
     expect(s.tl.gt(tl)).toBe(true);
   });
   it('pahalı yurt memnuniyeti düşürür, şikâyet akışa düşer ve sevilirlik aşınır', () => {
-    let s = fiyatAyarla(holdingli(), 5000);
+    let s = fiyatAyarla(holdingli(), 5000 * OLCEK.yurt);
     s = { ...s, isletme: { ...s.isletme, yurt: { ...s.isletme.yurt, memnuniyet: 30 } } };
     const sev = s.stats.sevilirlik;
     s = yurtAdim(s, T0, 60);
@@ -141,6 +148,17 @@ describe('Seramik fabrikası', () => {
 });
 
 describe('Teknokent', () => {
+  it('yatırım teknokentin kendi gelir tahminini saymaz (kendini beslemez)', () => {
+    let s = holdingli();
+    // Yörüngedeki uydular gelir verir; yatırım tabanı bu gelirle ölçülür.
+    s = { ...s, isletme: { ...s.isletme, uzay: { ...s.isletme.uzay, uydular: Array.from({ length: 10 }, () => T0 + 10 * SAAT) } } };
+    s = girisimKur(s, 'malzeme', T0);
+    expect(isletmeGeliri(s, 'teknokent', T0)).toBeGreaterThan(0);
+    const ilk = s.isletme.teknokent.girisimler[0].yatirim;
+    // Gelir tahminini büyüten girişimler eklendikçe sonraki tohum yatırımı aynı kalır.
+    for (let i = 0; i < 3; i++) s = girisimKur(s, 'malzeme', T0);
+    expect(s.isletme.teknokent.girisimler.at(-1)!.yatirim).toBe(ilk);
+  });
   it('girişim kurulur, aşamaları geçer ya da batar; mentorluk süreyi kısaltır', () => {
     let s = girisimKur(holdingli(), 'oyun', T0);
     const g = s.isletme.teknokent.girisimler[0];

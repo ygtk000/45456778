@@ -16,8 +16,6 @@ import type { GameState, Girisim, TeknokentState } from './state';
 
 /** Ekrandaki günlükte tutulan en fazla satır. */
 export const GUNLUK_EN_FAZLA = 6;
-/** Süren girişimlerin değerinin saniyelik gelir tahminindeki payı (gölge hattın ölçüsü). */
-export const DEGER_ORANI = 0.0005;
 
 function tkGuncelle(state: GameState, fn: (t: TeknokentState) => TeknokentState): GameState {
   return { ...state, isletme: { ...state.isletme, teknokent: fn(state.isletme.teknokent) } };
@@ -43,7 +41,8 @@ export function bostaMuhendis(state: GameState): number {
 
 /** Bir aşamanın yatırımı (TL). */
 export function asamaYatirimi(state: GameState, id: SektorId, asama: number, now: number): number {
-  const taban = Math.max(GIRISIM_EN_AZ_YATIRIM, temizGelir(state, now) * sektor(id).yatirimSaniye);
+  // Teknokentin kendi geliri sayılmaz: yatırım kendi tahminini büyütüp kendini beslemesin.
+  const taban = Math.max(GIRISIM_EN_AZ_YATIRIM, temizGelir(state, now, 'teknokent') * sektor(id).yatirimSaniye);
   return Math.round(taban * ASAMA_YATIRIM_BUYUME ** asama * (argeVar(state, 'melek') ? MELEK : 1));
 }
 
@@ -76,11 +75,19 @@ export function telifSaniye(state: GameState): number {
   return state.isletme.teknokent.patentler.reduce((t, p) => t + p.telif, 0) * tlCarpani(state, 'teknokent');
 }
 
-/** Saniyelik gelir tahmini: telif ve süren girişimlerin değeri. */
+/**
+ * Saniyelik gelir tahmini: telif ve süren girişimlerin beklenen net kârı, girişimin toplam süresine yayılmış
+ * (çıkış × kalan aşamaların başarı olasılığı − yatırım). Eskiden yatırımın sabit bir oranıydı ve 10 kat şişiyordu.
+ */
 export function teknokentGelirSaniye(state: GameState): number {
   if (!acikMi(state, 'teknokent')) return 0;
-  const deger = state.isletme.teknokent.girisimler.reduce((t, g) => t + g.yatirim * sektor(g.sektor).carpan, 0);
-  return telifSaniye(state) + deger * DEGER_ORANI * tlCarpani(state, 'teknokent');
+  const akis = state.isletme.teknokent.girisimler.reduce((t, g) => {
+    const kalan = ASAMA_ADI.length - g.asama;
+    const beklenen = g.yatirim * sektor(g.sektor).carpan * basariOlasiligi(g) ** kalan;
+    const sure = (ASAMA_ADI.reduce((x, _, k) => x + asamaSuresi(state, g.sektor, k, g.muhendis), 0)) / 1000;
+    return t + Math.max(0, beklenen - g.yatirim) / sure;
+  }, 0);
+  return telifSaniye(state) + akis * tlCarpani(state, 'teknokent');
 }
 
 export function girisimKurulabilir(state: GameState): boolean {
