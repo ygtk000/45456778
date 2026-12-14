@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Alan, HotspotAction, Nesne, NesneDurum, ODA_SAHNELERI, OdaSahnesi, SCENES, SceneDef, YEDEK_SAHNE } from '../data/sahneler';
 import { Mood, spriteFor } from './Chibi';
+import { dokunus } from './dokunus';
 
 /**
  * Ana ekranın kendisi: Hasan, döneminin masasının arkasında. Ekranın büyük kısmını kaplar.
@@ -233,7 +234,9 @@ export function Sahne({ stage, mood, gainText, badges, owned, pulse, onTikla, on
       class={`sicak-nokta sicak-${h.action}`}
       style={{ left: `${h.x}%`, top: `${h.y}%`, width: `${h.w}%`, height: `${h.h}%` }}
       aria-label={h.label}
-      onClick={(e) => act(h.id, h.action, h.lines, e as unknown as MouseEvent)}
+      {...(h.action === 'tikla'
+        ? dokunus<MouseEvent>((e) => act(h.id, h.action, h.lines, e))
+        : { onClick: (e: MouseEvent) => act(h.id, h.action, h.lines, e) })}
     />
   ));
 

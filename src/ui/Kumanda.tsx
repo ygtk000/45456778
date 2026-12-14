@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
+import { dokunus } from './dokunus';
 import { MINIGAMES } from '../data/isletme';
 import { bolumHedefi, canBuy, currentChapter, isChapterComplete, isRector, rates } from '../engine/game';
 import { formatNumber } from '../engine/format';
@@ -169,7 +170,7 @@ export function Kumanda({ state, now, onClick, onFinishChapter, onOpen }: Props)
             <small>Sonraki hayat evresi</small>
           </button>
         ) : (
-          <button class="ana-eylem" onClick={onClick}>
+          <button class="ana-eylem" {...dokunus(onClick)}>
             <span class="ana-eylem-ad">{chapter.clickLabel}</span>
             <small>+{formatNumber(perClick)} Bilgi</small>
           </button>
@@ -242,7 +243,7 @@ function IsletmeKumanda({ state, now, onClick, onOpen, mekan }: { state: GameSta
   return (
     <footer class="kumanda">
       <Satir raf={raf} onOpen={onOpen}>
-        <button class="ana-eylem" onClick={onClick}>
+        <button class="ana-eylem" {...dokunus(onClick)}>
           <span class="ana-eylem-ad">{def.eylem}</span>
           <small>{alt}</small>
         </button>
