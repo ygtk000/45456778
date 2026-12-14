@@ -34,6 +34,7 @@ import { isletmeGeliri } from '../engine/gelir';
 import type { GameState } from '../engine/state';
 import { mevsim, mevsimKalan, piyasa, piyasaYukseliyor, saatDakika } from '../engine/zaman';
 import { Ikon } from './Ikon';
+import { AlimSecici, TopluDugme } from './TopluDugme';
 
 type Set = (s: GameState) => void;
 
@@ -192,6 +193,7 @@ export function Mutfak({ state, now, onSet }: { state: GameState; now: number; o
   const dalga = kantinDalgasi(s, d);
   return (
     <>
+      <AlimSecici />
       <Ozet
         satirlar={[
           ['Saat', `${dalga.ad} ×${dalga.carpan}`],
@@ -215,7 +217,7 @@ export function Mutfak({ state, now, onSet }: { state: GameState; now: number; o
               aciklama={i.id === darbogaz ? 'Darboğaz: kantin bu istasyonun hızında çalışıyor.' : i.aciklama}
               etki={`${formatNumber(new Decimal(istasyonKapasite(i, sv) * 60))} porsiyon/dk${esik ? ` · ${esik}. seviyede ×2` : ''}`}
             >
-              <TlDugme bedel={istasyonBedel(i, sv)} state={state} onClick={() => onSet(istasyonYukselt(state, i.id))} />
+              <TopluDugme state={state} onSet={onSet} birim="tl" adim={(x) => istasyonYukselt(x, i.id)} bedel={(x) => istasyonBedel(i, x.isletme.kantin.istasyon[i.id])} />
             </Kart>
           );
         })}
@@ -286,6 +288,7 @@ export function Sube({ state, onSet }: { state: GameState; onSet: Set }) {
   const yer = olan >= gereken;
   return (
     <>
+      <AlimSecici />
       <Ozet
         satirlar={[
           ['Şube', `${k.sube}`],
@@ -301,7 +304,7 @@ export function Sube({ state, onSet }: { state: GameState; onSet: Set }) {
           kilitli={!yer}
         >
           {yer ? (
-            <TlDugme bedel={subeBedeli(k)} state={state} onClick={() => onSet(subeAc(state))} />
+            <TopluDugme state={state} onSet={onSet} birim="tl" adim={subeAc} bedel={(x) => subeBedeli(x.isletme.kantin)} />
           ) : (
             <div class="kart-kilit">
               <Ikon ad="kilit" boyut={16} /> {acikMi(state, 'arsa') ? `${gereken - olan} ticari bina daha` : 'Arsa işletmesi gerekir'}
@@ -321,6 +324,7 @@ export function Harita({ state, now, onSet }: { state: GameState; now: number; o
   const kap = kasaKapasitesi(state, now);
   return (
     <>
+      <AlimSecici />
       <Ozet
         satirlar={[
           ['Kira', `${tl(arsaKiraSaniye(state, now))}/sn`],
@@ -351,7 +355,7 @@ export function Harita({ state, now, onSet }: { state: GameState; now: number; o
                 Gelişim Sv {gs} · kira +%{gs * 15}
                 {m.kampus ? ' · statlar' : ''}
               </span>
-              <TlDugme bedel={gelisimBedeli(state, m.id)} state={state} onClick={() => onSet(mahalleGelistir(state, m.id))} />
+              <TopluDugme state={state} onSet={onSet} birim="tl" adim={(x) => mahalleGelistir(x, m.id)} bedel={(x) => gelisimBedeli(x, m.id)} />
             </div>
           </section>
         );
@@ -432,6 +436,7 @@ export function Tarlalar({ state, now, onSet }: { state: GameState; now: number;
   const mv = mevsim(now);
   return (
     <>
+      <AlimSecici />
       <Ozet
         satirlar={[
           ['Mevsim', `${MEVSIM_ADI[mv]} · ${formatDuration(mevsimKalan(now) / 1000)} kaldı`],
@@ -473,7 +478,7 @@ export function Tarlalar({ state, now, onSet }: { state: GameState; now: number;
                 </div>
               )}
               {t.seviye < TARLA_SEVIYE_EN_FAZLA ? (
-                <TlDugme bedel={tarlaSeviyeBedeli(t)} state={state} onClick={() => onSet(tarlaYukselt(state, i))} yazi={`Sv+ ${tl(tarlaSeviyeBedeli(t))}`} />
+                <TopluDugme state={state} onSet={onSet} birim="tl" onek="Sv+" adim={(x) => tarlaYukselt(x, i)} bedel={(x) => tarlaSeviyeBedeli(x.isletme.ciftlik.tarlalar[i])} />
               ) : (
                 <small class="tavan">Sv {t.seviye} (en yüksek)</small>
               )}
@@ -482,7 +487,7 @@ export function Tarlalar({ state, now, onSet }: { state: GameState; now: number;
         })}
         {c.tarlalar.length < 12 && (
           <Kart baslik="Yeni tarla" aciklama="Komşu tarla satılık. Toprak iyi, komşu da iyi.">
-            <TlDugme bedel={tarlaBedeli(state)} state={state} onClick={() => onSet(tarlaAl(state))} />
+            <TopluDugme state={state} onSet={onSet} birim="tl" adim={tarlaAl} bedel={tarlaBedeli} />
           </Kart>
         )}
       </ul>
@@ -494,6 +499,7 @@ export function Hayvanlar({ state, onSet }: { state: GameState; onSet: Set }) {
   const c = state.isletme.ciftlik;
   return (
     <>
+      <AlimSecici />
       {c.ac && <p class="panel-uyari">Hayvanlar aç: siloda buğday ya da mısır, kasada da yem parası yok. Üretim durdu.</p>}
       <ul class="kartlar">
         {AGILLAR.map((a) => {
@@ -513,7 +519,7 @@ export function Hayvanlar({ state, onSet }: { state: GameState; onSet: Set }) {
                 <button class="fiyat" disabled={dolu || !tlVar(state, hayvanBedeli(state, a.id))} onClick={() => onSet(hayvanAl(state, a.id))}>
                   <Ikon ad="tl" boyut={16} /> {dolu ? 'Yer yok' : `${a.hayvan} ${tl(hayvanBedeli(state, a.id))}`}
                 </button>
-                <TlDugme bedel={agilSeviyeBedeli(state, a.id)} state={state} onClick={() => onSet(agilYukselt(state, a.id))} yazi={`Genişlet ${tl(agilSeviyeBedeli(state, a.id))}`} />
+                <TopluDugme state={state} onSet={onSet} birim="tl" onek="Genişlet" adim={(x) => agilYukselt(x, a.id)} bedel={(x) => agilSeviyeBedeli(x, a.id)} />
               </div>
             </li>
           );

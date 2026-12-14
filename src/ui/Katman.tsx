@@ -25,6 +25,7 @@ import { HOLDING_ESIK } from '../data/holding';
 import { VAKIF_ESIK } from '../data/vakif';
 import { gorevKalan } from '../engine/miras';
 import { Ikon } from './Ikon';
+import { TekrarDugme } from './TopluDugme';
 import { Baslik, Kart, Ozet, TlDugme, saatYaz, tl } from './Isletme';
 
 type Set = (s: GameState) => void;
@@ -65,9 +66,9 @@ function Dugum({ ad, aciklama, sv, maks, bedel, ok, birim, onAl }: {
       {sv >= maks ? (
         <span class="dugum-tam">Tam</span>
       ) : (
-        <button class="fiyat" disabled={!ok} onClick={onAl}>
+        <TekrarDugme etkin={ok} onAl={onAl}>
           <Ikon ad={birim === 'VP' ? 'vakif' : 'holding'} boyut={15} /> {bedel} {birim}
-        </button>
+        </TekrarDugme>
       )}
     </li>
   );
