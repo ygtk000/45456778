@@ -264,16 +264,53 @@ export function App() {
   const mekan = rector ? state.mekan : 'rektorluk';
 
   /**
-   * Ana ekranda kendi işlevi olmayan her noktaya dokunuş, ana butona basmak gibi sayılır.
-   * Her parmak değişi (pointerdown) ayrı sayılır; sınır ya da bekleme yoktur.
+   * Ana ekranda kendi işlevi olmayan her noktaya dokunuş, ana butona basmak gibi sayılır; hız sınırı yoktur.
+   * Dokunmatik ekranda her parmak touchstart anında sayılır ve tarayıcının hareket algılaması (çift dokunma,
+   * uzun basma, büyüteç) durdurulur: iOS bu algılama sürerken peş peşe dokunuşları yutabiliyor.
+   * Fare ve kalem pointerdown ile sayılır.
    */
-  const bosDokunus = (e: PointerEvent) => {
-    if (mekan !== 'rektorluk' || scene || panel || kurulAcik) return;
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    const hedef = e.target as Element | null;
-    if (!hedef || hedef.closest(OZEL_ISLEVLI)) return;
-    tap();
-  };
+  const kokRef = useRef<HTMLDivElement | null>(null);
+  const bosAcik = useRef(false);
+  bosAcik.current = mekan === 'rektorluk' && !scene && !panel && !kurulAcik;
+  const tapRef = useRef(tap);
+  tapRef.current = tap;
+  const kazancYazi = useRef('');
+  kazancYazi.current = `+${formatNumber(rates(state).perClick)}`;
+  const [bosFx, setBosFx] = useState<{ id: number; x: number; y: number; t: string }[]>([]);
+  const bosFxId = useRef(0);
+  useEffect(() => {
+    const kok = kokRef.current;
+    if (!kok) return;
+    const ozelMi = (t: EventTarget | null) => !(t instanceof Element) || !!t.closest(OZEL_ISLEVLI);
+    const say = (x: number, y: number) => {
+      tapRef.current();
+      const id = ++bosFxId.current;
+      setBosFx((l) => [...l, { id, x, y, t: kazancYazi.current }].slice(-12));
+      window.setTimeout(() => setBosFx((l) => l.filter((f) => f.id !== id)), 900);
+    };
+    const dokun = (e: TouchEvent) => {
+      if (!bosAcik.current) return;
+      let sayildi = false;
+      for (const t of Array.from(e.changedTouches)) {
+        if (ozelMi(t.target)) continue;
+        say(t.clientX, t.clientY);
+        sayildi = true;
+      }
+      if (sayildi && e.cancelable) e.preventDefault();
+    };
+    const bas = (e: PointerEvent) => {
+      if (e.pointerType === 'touch' || !bosAcik.current) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (ozelMi(e.target)) return;
+      say(e.clientX, e.clientY);
+    };
+    kok.addEventListener('touchstart', dokun, { passive: false });
+    kok.addEventListener('pointerdown', bas);
+    return () => {
+      kok.removeEventListener('touchstart', dokun);
+      kok.removeEventListener('pointerdown', bas);
+    };
+  }, []);
 
   /** İşletme mekânının ana eylemi: servis, kira, hasat. Kazanç yazısı sahnede yükselir. */
   const isletmeEylem = () => {
@@ -348,7 +385,12 @@ export function App() {
   const tlSaniye = isletmeVar ? ISLETMELER.reduce((t, i) => t + isletmeGeliri(state, i.id, now), 0) : 0;
 
   return (
-    <div class={`oyun oda oda-${chapter.stage} ${isletmeVar ? 'cift-sayac' : ''}`} onPointerDown={bosDokunus}>
+    <div class={`oyun oda oda-${chapter.stage} ${isletmeVar ? 'cift-sayac' : ''}`} ref={kokRef}>
+      <div class="bos-fx" aria-hidden="true">
+        {bosFx.map((f) => (
+          <span key={f.id} class="fx-sayi" style={{ left: `${f.x}px`, top: `${f.y}px` }}>{f.t}</span>
+        ))}
+      </div>
       <TopBar
         stage={chapter.stage}
         mood={moodOf(state)}
