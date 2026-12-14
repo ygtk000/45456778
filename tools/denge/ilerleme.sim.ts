@@ -7,7 +7,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { it, vi } from 'vitest';
 import { CHAPTERS } from '../../src/data/prolog';
-import { ISLETMELER } from '../../src/data/isletme';
+import { ISLETMELER, MAHALLELER } from '../../src/data/isletme';
 import { ARKETIPLER, oynat } from './oyuncu';
 
 /*
@@ -26,6 +26,14 @@ vi.mock('../../src/data/holding', async (asil) => {
   const m = await asil<typeof import('../../src/data/holding')>();
   return { ...m, HOLDING_ESIK: Number(process.env.HOLDING_ESIK ?? m.HOLDING_ESIK) };
 });
+/** KIRA_ORANI: saniyelik kira oranı, "1/600" ya da sayı. GETIRI: mahalle getirileri, virgülle (Ayazağa'dan Kadıköy'e). */
+vi.mock('../../src/data/isletme', async (asil) => {
+  const m = await asil<typeof import('../../src/data/isletme')>();
+  const k = process.env.KIRA_ORANI;
+  const oran = k ? (k.includes('/') ? Number(k.split('/')[0]) / Number(k.split('/')[1]) : Number(k)) : m.KIRA_ORANI;
+  return { ...m, KIRA_ORANI: oran };
+});
+if (process.env.GETIRI) process.env.GETIRI.split(',').map(Number).forEach((g, i) => (MAHALLELER[i].getiri = g));
 /** HEDEF_CARPAN: prolog bölüm hedefleri çarpanı ("2:3" biçiminde: 2. bölümden itibaren ×3). */
 if (process.env.HEDEF_CARPAN) {
   const [bas, k] = process.env.HEDEF_CARPAN.split(':').map(Number);
@@ -47,7 +55,7 @@ it('ilerleme', () => {
     }
   })();
   const satirlar: string[] = [];
-  const ayar = Object.fromEntries(['MP_BILGI_ESIK', 'MP_TL_ESIK', 'VAKIF_ESIK', 'HOLDING_ESIK', 'HEDEF_CARPAN', 'KANTIN_BEDEL', 'ZIRVE_ORANI', 'REKTOR_BEKLE'].filter((k) => process.env[k]).map((k) => [k, process.env[k]]));
+  const ayar = Object.fromEntries(['MP_BILGI_ESIK', 'MP_TL_ESIK', 'VAKIF_ESIK', 'HOLDING_ESIK', 'HEDEF_CARPAN', 'KANTIN_BEDEL', 'ZIRVE_ORANI', 'REKTOR_BEKLE', 'KIRA_ORANI', 'GETIRI', 'YONET'].filter((k) => process.env[k]).map((k) => [k, process.env[k]]));
   for (const a of ARKETIPLER) {
     for (let tohum = 1; tohum <= TOHUM; tohum++) {
       const bas = Date.now();

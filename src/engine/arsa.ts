@@ -50,7 +50,7 @@ export function parselKira(state: GameState, p: Parsel, now: number): number {
   const b = bina(p.bina);
   const stat = b.stat ? 0.5 + state.stats[b.stat] / 100 : 1;
   return (
-    m.deger * KIRA_ORANI * b.kira * stat * (m.kampus ? KAMPUS_KIRA : 1) * Math.sqrt(piyasa(m, now)) * (1 + GELISIM_KIRA * gelisimSeviyesi(state, p.mahalle))
+    m.deger * KIRA_ORANI * m.getiri * b.kira * stat * (m.kampus ? KAMPUS_KIRA : 1) * Math.sqrt(piyasa(m, now)) * (1 + GELISIM_KIRA * gelisimSeviyesi(state, p.mahalle))
   );
 }
 

@@ -4,7 +4,14 @@
  */
 import { CHAPTERS } from '../../src/data/prolog';
 import { RECTOR_CHAPTER } from '../../src/data/rektor';
-import { ISLETMELER, ISTASYONLAR } from '../../src/data/isletme';
+import { BINALAR, EKINLER, ISLETMELER, ISTASYONLAR, MAHALLELER, PARSEL_SAYISI } from '../../src/data/isletme';
+import { HIZMETLER, YURT_BLOK_EN_FAZLA } from '../../src/data/isletme2';
+import { binaYap, kiraTopla, mahalleGelistir, parselAl, parselBul } from '../../src/engine/arsa';
+import { ek, ekilebilir, ekin, hasat, olgunTarla, tarlaAl, tarlaYukselt, urunSat } from '../../src/engine/ciftlik';
+import { isletmeGeliri as isletmeGeliriOf, temizGelir } from '../../src/engine/gelir';
+import { blokEkle, hizmetAl, katEkle } from '../../src/engine/yurt';
+import { firinEkle, firiniYukle, seviyeYukselt } from '../../src/engine/seramik';
+import { subeAc } from '../../src/engine/kantin';
 import { AGAC } from '../../src/data/miras';
 import {
   advanceChapter, buy, canBuy, click, currentChapter, isChapterComplete, isRector, rates, upgradeCost,
@@ -37,6 +44,8 @@ export interface Arketip {
  */
 export const ZIRVE_ORANI = Number(process.env.ZIRVE_ORANI ?? 0.85);
 /** Rektörlükte en az bu kadar saat kalmadan yeni hayata geçme (0: kural yalnızca zirve). */
+/** 0: eski bot (yalnızca kantin istasyonu). */
+export const YONET = process.env.YONET !== '0';
 export const REKTOR_BEKLE = Number(process.env.REKTOR_BEKLE ?? 0);
 
 export const ARKETIPLER: Arketip[] = [
@@ -99,6 +108,91 @@ function olaylariCevapla(s: GameState, now: number): GameState {
   return s;
 }
 
+/** Bir TL yatırımı: adı, uygulanmış durum. */
+interface Aday { ad: string; sonra: GameState }
+
+/** Yatırım kaydı (simülasyon çıktısı): ne alındı, kaça, kaç saniyede kendini öder. */
+export interface Alim { ad: string; bedel: number; geri: number; t: number }
+
+/** En uzun kabul edilen geri ödeme (saniye): bundan uzun yatırımı bekletir, para biriktirir. */
+const GERI_TAVAN = 24 * 3600;
+
+/** Gelir ölçümü: süren inşaatlar bitmiş sayılır (kira, inşaat bitince arsaAdim'de başlar). */
+function olcGelir(s: GameState, now: number): number {
+  const a = s.isletme.arsa;
+  if (!a.parseller.some((p) => p.insaatBitis !== undefined)) return temizGelir(s, now);
+  const bitmis = { ...s, isletme: { ...s.isletme, arsa: { ...a, parseller: a.parseller.map((p) => ({ mahalle: p.mahalle, slot: p.slot, bina: p.bina })) } } };
+  return temizGelir(bitmis as GameState, now);
+}
+
+/**
+ * İşletme yöneticisi: düzenli işler (kira, hasat, satış, fırın) ve TL yatırımları.
+ * Yatırım adayları gerçek motor fonksiyonlarıyla uygulanır; kazanç farkı motorun kendi gelir tahmininden
+ * (temizGelir) ölçülür, en kısa geri ödemeli olan alınır. İnşaat gibi gecikmeli işler 1 saat sonrasına göre ölçülür.
+ */
+function isletmeYonet(s: GameState, now: number, alimlar: Alim[]): GameState {
+  if (acikMi(s, 'arsa')) s = kiraTopla(s).state;
+  if (acikMi(s, 'ciftlik')) {
+    if (olgunTarla(s, now)) s = hasat(s, now).state;
+    for (const [u, m] of Object.entries(s.isletme.ciftlik.silo)) if ((m ?? 0) >= 1) s = urunSat(s, u as never, Math.floor(m!), now);
+    s.isletme.ciftlik.tarlalar.forEach((t, i) => {
+      if (t.ekin) return;
+      const e = EKINLER.filter((x) => ekilebilir(s, ekin(x.id)!, now)).sort((a, b) => b.verim / b.dakika - a.verim / a.dakika)[0];
+      if (e) s = ek(s, i, e.id, now);
+    });
+  }
+  if (acikMi(s, 'seramik')) s = firiniYukle(s, now).state;
+
+  const sonra = now + 3600_000;
+  for (let i = 0; i < 60; i++) {
+    const adaylar: Aday[] = [];
+    if (acikMi(s, 'kantin')) {
+      for (const d of ISTASYONLAR) adaylar.push({ ad: `kantin:${d.id}`, sonra: istasyonYukselt(s, d.id) });
+      adaylar.push({ ad: 'kantin:sube', sonra: subeAc(s) });
+    }
+    if (acikMi(s, 'arsa')) {
+      for (const m of MAHALLELER) {
+        for (let slot = 0; slot < PARSEL_SAYISI; slot++) {
+          const p = parselBul(s, m.id, slot);
+          const al = p ? s : parselAl(s, m.id, slot, now);
+          if (!parselBul(al, m.id, slot) || parselBul(al, m.id, slot)!.bina) continue;
+          for (const b of BINALAR) adaylar.push({ ad: `arsa:${m.id}:${b.id}`, sonra: binaYap(al, m.id, slot, b.id, now) });
+          break;
+        }
+        adaylar.push({ ad: `arsa:gelistir:${m.id}`, sonra: mahalleGelistir(s, m.id) });
+      }
+    }
+    if (acikMi(s, 'ciftlik')) {
+      adaylar.push({ ad: 'ciftlik:tarla', sonra: tarlaAl(s) });
+      s.isletme.ciftlik.tarlalar.forEach((_, j) => adaylar.push({ ad: 'ciftlik:tarlaSv', sonra: tarlaYukselt(s, j) }));
+    }
+    if (acikMi(s, 'yurt')) {
+      for (let b = 0; b < YURT_BLOK_EN_FAZLA; b++) adaylar.push({ ad: 'yurt:kat', sonra: katEkle(s, b) });
+      adaylar.push({ ad: 'yurt:blok', sonra: blokEkle(s) });
+      for (const h of HIZMETLER) adaylar.push({ ad: `yurt:${h.id}`, sonra: hizmetAl(s, h.id) });
+    }
+    if (acikMi(s, 'seramik')) {
+      adaylar.push({ ad: 'seramik:firin', sonra: firinEkle(s) });
+      adaylar.push({ ad: 'seramik:seviye', sonra: seviyeYukselt(s) });
+    }
+    const once = olcGelir(s, sonra);
+    let en: { a: Aday; bedel: number; geri: number } | null = null;
+    for (const a of adaylar) {
+      if (a.sonra === s) continue;
+      const bedel = s.tl.sub(a.sonra.tl).toNumber();
+      if (!(bedel > 0)) continue;
+      const fark = olcGelir(a.sonra, sonra) - once;
+      if (!(fark > 0)) continue;
+      const geri = bedel / fark;
+      if (!en || geri < en.geri) en = { a, bedel, geri };
+    }
+    if (!en || en.geri > GERI_TAVAN) break;
+    alimlar.push({ ad: en.a.ad, bedel: Math.round(en.bedel), geri: Math.round(en.geri), t: now });
+    s = en.a.sonra;
+  }
+  return s;
+}
+
 /** Kantinin darboğaz istasyonunu TL yettikçe yükseltir. */
 function kantinYatirim(s: GameState): GameState {
   if (!acikMi(s, 'kantin')) return s;
@@ -131,6 +225,8 @@ export interface Sonuc {
   arketip: string;
   tohum: number;
   olaylar: Olay[];
+  alimlar: Alim[];
+  gelirKaydi: { t: number; hayat: number; gelir: Record<string, number> }[];
   son: { hayat: number; mpToplam: number; vakif: number; vpToplam: number; holding: number; gun: number };
 }
 
@@ -147,6 +243,8 @@ export function oynat(a: Arketip, tohum: number, gun: number, adim = 2): Sonuc {
     olaylar.push({ ad, gercek: +((now - t0) / 1000 / SAAT).toFixed(2), etkin: Math.round(etkinSn / 60), ek });
   };
   const goruldu = new Set<string>();
+  const alimlar: Alim[] = [];
+  const gelirKaydi: { t: number; hayat: number; gelir: Record<string, number> }[] = [];
   const birKez = (ad: string, now: number, ek?: Olay['ek']) => {
     if (goruldu.has(ad)) return;
     goruldu.add(ad);
@@ -165,6 +263,7 @@ export function oynat(a: Arketip, tohum: number, gun: number, adim = 2): Sonuc {
     for (let z = 0; z < a.ziyaret; z++) {
       const bas = t0 + (g * GUN + z * aralik) * 1000;
       s = applyOffline(s, bas).state;
+      if (z === 0) gelirKaydi.push({ t: +((bas - t0) / 3600_000).toFixed(1), hayat: s.miras.hayat, gelir: Object.fromEntries(ISLETMELER.filter((d) => acikMi(s, d.id)).map((d) => [d.id, Math.round(isletmeGeliriOf(s, d.id, bas))])) });
       let now = bas;
       for (let t = 0; t < a.sure; t += adim) {
         now += adim * 1000;
@@ -177,7 +276,7 @@ export function oynat(a: Arketip, tohum: number, gun: number, adim = 2): Sonuc {
           s = yukseltmeAl(s, a.tik);
           s = olaylariCevapla(s, now);
           s = isletmeleriAc(s);
-          s = kantinYatirim(s);
+          s = YONET ? isletmeYonet(s, now, alimlar) : kantinYatirim(s);
         }
         while (isChapterComplete(s)) {
           const bolum = CHAPTERS[s.chapter]?.id ?? 'rektor';
@@ -234,5 +333,5 @@ export function oynat(a: Arketip, tohum: number, gun: number, adim = 2): Sonuc {
       }
     }
   }
-  return { arketip: a.ad, tohum, olaylar, son: { hayat: s.miras.hayat, mpToplam: s.miras.toplam, vakif: s.vakif.sayi, vpToplam: s.vakif.toplam, holding: s.holding.sayi, gun } };
+  return { arketip: a.ad, tohum, olaylar, alimlar, gelirKaydi, son: { hayat: s.miras.hayat, mpToplam: s.miras.toplam, vakif: s.vakif.sayi, vpToplam: s.vakif.toplam, holding: s.holding.sayi, gun } };
 }

@@ -247,15 +247,20 @@ export interface MahalleDef {
   evre: number;
   /** İnşaat süresi çarpanı (pahalı mahallede iş uzun sürer). */
   sure: number;
+  /**
+   * Kira getirisi çarpanı: pahalı mahalle daha çok kira getirir ama yatırımı daha geç öder.
+   * Konutun geri ödemesi Ayazağa'da ~1 saat, Kadıköy'de ~6 saat (KIRA_ORANI ile).
+   */
+  getiri: number;
 }
 
 export const MAHALLELER: MahalleDef[] = [
-  { id: 'ayazaga', ad: 'Ayazağa', deger: 2_000, kampus: true, periyot: 9, evre: 0.3, sure: 1 },
-  { id: 'maslak', ad: 'Maslak', deger: 15_000, kampus: true, periyot: 11, evre: 2.1, sure: 1.2 },
-  { id: 'sariyer', ad: 'Sarıyer', deger: 100_000, kampus: false, periyot: 13, evre: 4.0, sure: 1.4 },
-  { id: 'levent', ad: 'Levent', deger: 800_000, kampus: false, periyot: 8, evre: 1.2, sure: 1.6 },
-  { id: 'besiktas', ad: 'Beşiktaş', deger: 6_000_000, kampus: false, periyot: 15, evre: 5.3, sure: 1.8 },
-  { id: 'kadikoy', ad: 'Kadıköy', deger: 50_000_000, kampus: false, periyot: 10, evre: 3.4, sure: 2 },
+  { id: 'ayazaga', ad: 'Ayazağa', deger: 2_000, kampus: true, periyot: 9, evre: 0.3, sure: 1, getiri: 1 },
+  { id: 'maslak', ad: 'Maslak', deger: 15_000, kampus: true, periyot: 11, evre: 2.1, sure: 1.2, getiri: 0.75 },
+  { id: 'sariyer', ad: 'Sarıyer', deger: 100_000, kampus: false, periyot: 13, evre: 4.0, sure: 1.4, getiri: 0.55 },
+  { id: 'levent', ad: 'Levent', deger: 800_000, kampus: false, periyot: 8, evre: 1.2, sure: 1.6, getiri: 0.4 },
+  { id: 'besiktas', ad: 'Beşiktaş', deger: 6_000_000, kampus: false, periyot: 15, evre: 5.3, sure: 1.8, getiri: 0.3 },
+  { id: 'kadikoy', ad: 'Kadıköy', deger: 50_000_000, kampus: false, periyot: 10, evre: 3.4, sure: 2, getiri: 0.22 },
 ];
 
 export const PARSEL_SAYISI = 3;
@@ -296,8 +301,8 @@ export const BINALAR: BinaDef[] = [
   },
 ];
 
-/** Kira: parsel değerinin bu kadarı saniyede (taban). 1/600: on dakikada bir parsel değeri. */
-export const KIRA_ORANI = 1 / 600;
+/** Kira: parsel değerinin bu kadarı saniyede (taban, mahalle getirisiyle çarpılır). 1/1800: yarım saatte bir parsel değeri. */
+export const KIRA_ORANI = 1 / 1800;
 /** Kampüs çevresi kira çarpanı. */
 export const KAMPUS_KIRA = 1.25;
 /** Kira kasası kaç saniyelik kirayı alır. */
