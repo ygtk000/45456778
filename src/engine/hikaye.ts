@@ -120,11 +120,12 @@ function etkiUygula(state: GameState, e: Etki | undefined): GameState {
   }
   next = {
     ...next,
-    hikaye: { ...h, iz, bayrak, tanidik, bolumBilgi: h.bolumBilgi + (e.bilgi ?? 0) },
+    hikaye: { ...h, iz, bayrak, tanidik, bolumBilgi: Math.max(0, h.bolumBilgi + (e.bilgi ?? 0)) },
     koleksiyon: { ...next.koleksiyon, hikaye: { ...next.koleksiyon.hikaye, tanidik: kalici } },
   };
   if (e.vicdan) next = { ...next, hayat: { ...next.hayat, vicdan: next.hayat.vicdan + e.vicdan } };
-  if (e.bilgi) next = earn(next, new Decimal(e.bilgi));
+  if (e.bilgi && e.bilgi > 0) next = earn(next, new Decimal(e.bilgi));
+  else if (e.bilgi && e.bilgi < 0) next = { ...next, bilgi: next.bilgi.add(e.bilgi).max(0) };
   if (e.sevilirlik || e.sayginlik) {
     next = {
       ...next,

@@ -23,3 +23,9 @@ function yerTutucu(bolum: string, intro: string[], outro: string[]): BolumHikaye
 export const BOLUM_SAHNELERI: Record<string, BolumHikaye> = Object.fromEntries(
   CHAPTERS.map((c) => [c.id, yerTutucu(c.id, c.intro, c.outro)]),
 );
+
+/**
+ * İçeriği yazılmış (yer tutucu olmayan) bölümler. Doğrulayıcı bu bölümlere boyut ve sayı kurallarını da uygular;
+ * her içerik görevi bölümünü buraya ekler.
+ */
+export const ICERIK_HAZIR: string[] = [];
