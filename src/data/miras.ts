@@ -7,7 +7,13 @@ import type { Mekan } from './isletme';
 /* ---------------------------------------------------------------- Miras Puanı */
 
 /** Bilgi tarafı: ⌊(log10 Bilgi − BILGI_ESIK)²⌋. */
-export const MP_BILGI_ESIK = 11;
+export const MP_BILGI_ESIK = 14;
+/**
+ * Rektörlük görev süresi (saat, gerçek zaman; çevrimdışı da sayılır): rektör olduktan sonra bu süre
+ * dolmadan hayat bitirilemez, vakıf da kurulamaz. Hayatların dakikalara inmesini önler
+ * (denge raporu 2026-12-14, B3).
+ */
+export const GOREV_SURESI_SAAT = 36;
 /** TL tarafı: ⌊(log10 TL − TL_ESIK)²⌋. */
 export const MP_TL_ESIK = 4;
 

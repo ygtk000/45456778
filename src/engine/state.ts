@@ -437,6 +437,8 @@ export interface HayatState {
   yeniEsik: string[];
   /** Hayat biterken kaydedilen son ilk kez mi görüldü (keşif bonusu için). */
   yeniSon?: boolean;
+  /** Bu hayatta rektörlüğün başladığı an (görev süresi buradan sayılır). */
+  rektorBas?: number;
 }
 
 /** Süren yol projesi (katman sıfırlamalarında da kalır). */

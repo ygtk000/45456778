@@ -11,7 +11,8 @@ import {
 } from '../data/miras';
 import { CHAPTERS } from '../data/prolog';
 import { gorevKapasitesi, gorevdeki, hayaletGelir, hayaletHizi, prologCarpani } from '../engine/bonus';
-import { formatNumber } from '../engine/format';
+import { formatDuration, formatNumber } from '../engine/format';
+import { gorevKalan } from '../engine/miras';
 import {
   agacAl, agacAlinabilir, agacBedeli, dugum, dugumAcik, gorevVer, hayaletYeri, mirasKazanci, sansTl, sonrakiMpBilgisi,
   sonrakiMpTl, yeniHayalet, yeniHayatEngeli,
@@ -35,11 +36,12 @@ export function roma(n: number): string {
   return n < ROMA.length ? ROMA[n] : String(n);
 }
 
-const ENGEL_YAZISI = {
+const ENGEL_YAZISI = (state: GameState) => ({
   rektor: 'Yeni hayat için önce rektör ol.',
   isletme: 'En az bir işletme aç: hayatın izi kasada da kalmalı.',
+  gorev: `Rektörlük görev süresi sürüyor: hayat ${formatDuration(Math.ceil(gorevKalan(state) / 1000))} sonra bitirilebilir. Bu sürede biriken her şey Miras Puanına yazılır.`,
   puan: 'Bu hayat henüz Miras Puanı etmiyor. Biraz daha Bilgi ve TL biriktir.',
-};
+});
 
 /** Hayaletin portresi: rektör Hasan, tipine göre renk tonu. */
 export function HayaletPortre({ h, boyut = 56 }: { h: Pick<Hayalet, 'tip' | 'seviye'>; boyut?: number }) {
@@ -157,7 +159,7 @@ function YeniHayatSekmesi({ state, onYeniHayat }: { state: GameState; onYeniHaya
       <MeydanSecici state={state} secim={meydan} onSec={setMeydan} />
 
       {engel ? (
-        <p class="panel-not">{ENGEL_YAZISI[engel]}</p>
+        <p class="panel-not">{ENGEL_YAZISI(state)[engel]}</p>
       ) : onay ? (
         <div class="onay-satir">
           <button class="ikincil-dugme" onClick={() => setOnay(false)}>

@@ -13,7 +13,7 @@ import { cevrimdisiLimit, mutevelliSv, yolEtkisi, yonetimSv } from './bonus';
 import { isRector } from './game';
 import { temizGelir } from './gelir';
 import { herhangiAcik, tlHarca } from './isletme';
-import { baslangicStatlari, mirasKazanci, yeniHayalet } from './miras';
+import { baslangicStatlari, gorevKalan, mirasKazanci, yeniHayalet } from './miras';
 import { addNotice } from './rektor';
 import { sonuKaydet } from './koleksiyon';
 import { makeRng } from './rng';
@@ -41,11 +41,12 @@ export function vakifKazanci(state: GameState): number {
   return Math.floor(Math.sqrt(donemMp(state) / VP_BOLEN) * vpCarpani(state));
 }
 
-export type VakifEngeli = 'rektor' | 'isletme' | 'puan' | null;
+export type VakifEngeli = 'rektor' | 'isletme' | 'gorev' | 'puan' | null;
 
 export function vakifEngeli(state: GameState): VakifEngeli {
   if (!isRector(state)) return 'rektor';
   if (!herhangiAcik(state)) return 'isletme';
+  if (gorevKalan(state) > 0) return 'gorev';
   if (donemMp(state) < VAKIF_ESIK) return 'puan';
   return null;
 }

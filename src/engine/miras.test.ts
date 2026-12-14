@@ -1,4 +1,4 @@
-import { MP_YENI_ESIK, MP_YENI_SON } from '../data/miras';
+import { GOREV_SURESI_SAAT, MP_YENI_ESIK, MP_YENI_SON } from '../data/miras';
 import { koleksiyonAdim } from './koleksiyon';
 import { describe, expect, it } from 'vitest';
 import Decimal from 'break_infinity.js';
@@ -10,8 +10,10 @@ import { isletmeAc, tlEkle, ihaleBedeli, sermaye } from './isletme';
 import { kantinAdim, porsiyonKari, kuyrukSiniri } from './kantin';
 import {
   agacAl, agacAlinabilir, agacBedeli, dugumAcik, gorevVer, hayaletSeviyesi, hayaletTipi, kararGerekli, kartSec,
-  mirasKazanci, sansTl, yeniHayat, yeniHayatEngeli,
+  gorevKalan, mirasKazanci, sansTl, yeniHayat, yeniHayatEngeli,
 } from './miras';
+import { vakifEngeli } from './vakif';
+import { world } from './rektor';
 import { beklemeCarpani, gorevKapasitesi, hayaletHizi, prologCarpani, tlCarpani } from './bonus';
 import { hayaletAdim } from './hayalet';
 import { minigameDurumu } from './minigame';
@@ -22,7 +24,7 @@ function saat(h: number, m = 0): number {
   return new Date(2026, 0, 1, h, m).getTime();
 }
 
-/** Rektör, kantin açık, hayatta 1e15 Bilgi ve 1e8 TL kazanılmış. */
+/** Rektör, kantin açık, hayatta 1e18 Bilgi ve 1e8 TL kazanılmış. */
 function bitmisHayat(): GameState {
   let s: GameState = {
     ...newGame(0),
@@ -31,7 +33,7 @@ function bitmisHayat(): GameState {
     stats: { sevilirlik: 80, sayginlik: 80 },
   };
   s = isletmeAc(s, 'kantin');
-  return { ...s, hayat: { ...s.hayat, bilgi: new Decimal(1e15), tl: new Decimal(1e8) } };
+  return { ...s, hayat: { ...s.hayat, bilgi: new Decimal(1e18), tl: new Decimal(1e8) } };
 }
 
 function hayaletli(h: Partial<Hayalet>, yer: 'rektorluk' | 'kantin' | 'arsa' | 'ciftlik'): (s: GameState) => GameState {
@@ -42,7 +44,7 @@ function hayaletli(h: Partial<Hayalet>, yer: 'rektorluk' | 'kantin' | 'arsa' | '
 }
 
 describe('Miras Puanı', () => {
-  it('formül: (15−11)² + (8−4)² = 32, ilk kez görülen son +3', () => {
+  it('formül: (18−14)² + (8−4)² = 32, ilk kez görülen son +3', () => {
     expect(mirasKazanci(bitmisHayat())).toBe(32 + MP_YENI_SON);
     const goruldu = { ...bitmisHayat(), koleksiyon: { ...bitmisHayat().koleksiyon, son: { efsane: 1 } } };
     expect(mirasKazanci(goruldu)).toBe(32);
@@ -83,6 +85,23 @@ describe('Miras Puanı', () => {
 });
 
 describe('yeni hayat', () => {
+  it('rektörlük görev süresi dolmadan hayat bitmez, vakıf kurulmaz', () => {
+    const bas = 1_000_000;
+    const s = { ...bitmisHayat(), lastSeen: bas + 10 * 3600_000, hayat: { ...bitmisHayat().hayat, rektorBas: bas } };
+    expect(gorevKalan(s)).toBe((GOREV_SURESI_SAAT - 10) * 3600_000);
+    expect(yeniHayatEngeli(s)).toBe('gorev');
+    expect(yeniHayat(s, s.lastSeen)).toBe(s);
+    expect(vakifEngeli(s)).toBe('gorev');
+    const doldu = { ...s, lastSeen: bas + GOREV_SURESI_SAAT * 3600_000 };
+    expect(yeniHayatEngeli(doldu)).toBeNull();
+    // Eski kayıtlarda başlangıç bilinmez: süre dolmuş sayılır.
+    expect(gorevKalan(bitmisHayat())).toBe(0);
+  });
+  it('rektörlüğe geçişte görev süresi başlar ve kayıtta korunur', () => {
+    const s = world(bitmisHayat(), 5000);
+    expect(s.hayat.rektorBas).toBe(5000);
+    expect(deserialize(serialize(s))?.hayat.rektorBas).toBe(5000);
+  });
   it('sıfırlar, MP ve hayalet ekler, kalıcıları tutar', () => {
     const once = { ...bitmisHayat(), seenScenes: { 'eskisehir:intro': true } };
     const s = yeniHayat(once, 1000);
@@ -105,8 +124,8 @@ describe('yeni hayat', () => {
     expect(hayaletTipi(s)).toBe('oncu');
     const k = { ...s, hayat: { ...s.hayat, kartlar: { a: 'sans', b: 'egitim', c: 'sans' } as GameState['hayat']['kartlar'] } };
     expect(hayaletTipi(k)).toBe('talihli');
-    // ⌊15⌋ − 10 + ⌊8 / 3⌋ = 7
-    expect(hayaletSeviyesi(s)).toBe(7);
+    // ⌊18⌋ − 10 + ⌊8 / 3⌋ = 10
+    expect(hayaletSeviyesi(s)).toBe(10);
   });
   it('ağaç bonusları yeni hayatın başlangıcına uygulanır', () => {
     const s0 = bitmisHayat();

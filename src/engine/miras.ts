@@ -4,7 +4,7 @@
 import Decimal from 'break_infinity.js';
 import type { Mekan } from '../data/isletme';
 import {
-  AGAC, AGAC_ETKI, DugumDef, DugumId, GOREV_YERLERI, KART_ETKI, KART_HAYALET, KART_TURLERI, KartTur, MP_BILGI_ESIK,
+  AGAC, AGAC_ETKI, DugumDef, DugumId, GOREV_SURESI_SAAT, GOREV_YERLERI, KART_ETKI, KART_HAYALET, KART_TURLERI, KartTur, MP_BILGI_ESIK,
   MP_CESITLILIK, MP_TL_ESIK, MP_YENI_ESIK, MP_YENI_SON,
 } from '../data/miras';
 import { CHAPTERS } from '../data/prolog';
@@ -62,11 +62,19 @@ export function sonrakiMpTl(state: GameState): Decimal {
   return Decimal.pow(10, MP_TL_ESIK + Math.sqrt(simdi + 1));
 }
 
-export type YeniHayatEngeli = 'rektor' | 'isletme' | 'puan' | null;
+export type YeniHayatEngeli = 'rektor' | 'isletme' | 'gorev' | 'puan' | null;
+
+/** Görev süresinin dolmasına kalan süre (ms; 0: doldu). Rektörlük başlangıcı bilinmiyorsa (eski kayıt) 0. */
+export function gorevKalan(state: GameState, now: number = state.lastSeen): number {
+  const bas = state.hayat.rektorBas;
+  if (!isRector(state) || bas === undefined) return 0;
+  return Math.max(0, bas + GOREV_SURESI_SAAT * 3600_000 - now);
+}
 
 export function yeniHayatEngeli(state: GameState): YeniHayatEngeli {
   if (!isRector(state)) return 'rektor';
   if (!herhangiAcik(state)) return 'isletme';
+  if (gorevKalan(state) > 0) return 'gorev';
   if (mirasKazanci(state) < 1) return 'puan';
   return null;
 }

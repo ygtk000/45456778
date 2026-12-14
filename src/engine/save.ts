@@ -118,6 +118,7 @@ function hayatBirlestir(raw: Partial<RawHayat> | undefined, bilgi: Decimal, tl: 
     meydan: raw.meydan ?? null,
     meydanBozuk: !!raw.meydanBozuk,
     yeniEsik: Array.isArray(raw.yeniEsik) ? raw.yeniEsik : [],
+    ...(typeof raw.rektorBas === 'number' ? { rektorBas: raw.rektorBas } : {}),
   };
 }
 

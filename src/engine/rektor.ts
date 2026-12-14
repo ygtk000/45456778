@@ -131,7 +131,7 @@ export function world(state: GameState, now: number): GameState {
   let next = state;
   if (next.nextAt.inbox === 0) {
     const first = now + FIRST_EVENT_DELAY_SECONDS * 1000;
-    next = { ...next, nextAt: { inbox: first, dm: first + 10_000, takvim: first + 30_000, post: now } };
+    next = { ...next, nextAt: { inbox: first, dm: first + 10_000, takvim: first + 30_000, post: now }, hayat: { ...next.hayat, rektorBas: now } };
     next = addNotice(next, now, 'Rektörlüğünüz hayırlı olsun efendim. İlk yazılar birazdan gelir.');
   }
   next = expireMeetings(next, now);

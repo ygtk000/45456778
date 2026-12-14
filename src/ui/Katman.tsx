@@ -21,6 +21,9 @@ import {
 } from '../engine/vakif';
 import type { GameState } from '../engine/state';
 import type { KurulKartId } from '../data/holding';
+import { HOLDING_ESIK } from '../data/holding';
+import { VAKIF_ESIK } from '../data/vakif';
+import { gorevKalan } from '../engine/miras';
 import { Ikon } from './Ikon';
 import { Baslik, Kart, Ozet, TlDugme, saatYaz, tl } from './Isletme';
 
@@ -72,11 +75,12 @@ function Dugum({ ad, aciklama, sv, maks, bedel, ok, birim, onAl }: {
 
 /* ---------------------------------------------------------------- Miras panelindeki katman sekmeleri */
 
-const VAKIF_ENGEL = {
+const VAKIF_ENGEL = (state: GameState) => ({
   rektor: 'Vakıf için önce rektör ol.',
   isletme: 'En az bir işletme aç.',
-  puan: 'Bu dönemde en az 100 Miras Puanı gerekir (önceki hayatlar ve bu hayat birlikte).',
-};
+  gorev: `Rektörlük görev süresi dolmadan vakıf kurulamaz: ${formatDuration(Math.ceil(gorevKalan(state) / 1000))} kaldı.`,
+  puan: `Bu dönemde en az ${VAKIF_ESIK} Miras Puanı gerekir (önceki hayatlar ve bu hayat birlikte).`,
+});
 
 export function VakifKurSekmesi({ state, onKur }: { state: GameState; onKur: () => void }) {
   const [onay, setOnay] = useState(false);
@@ -88,14 +92,14 @@ export function VakifKurSekmesi({ state, onKur }: { state: GameState; onKur: () 
     <div class="yeni-hayat katman-kur">
       <Ozet
         satirlar={[
-          ['Bu dönemin MP\'si', `${mp} / 100`],
+          ['Bu dönemin MP\'si', `${mp} / ${VAKIF_ESIK}`],
           ['Kazanılacak VP', `${vp}`],
           ['Emekli gücü', `${state.vakif.emekli} → ${state.vakif.emekli + emekli}`],
           ['Kurulan vakıf', `${state.vakif.sayi}`],
         ]}
       />
       <div class="ilerleme ilerleme-altin">
-        <div style={{ width: `${Math.min(1, mp / 100) * 100}%` }} />
+        <div style={{ width: `${Math.min(1, mp / VAKIF_ESIK) * 100}%` }} />
       </div>
       <ul class="miras-liste">
         <li>
@@ -113,7 +117,7 @@ export function VakifKurSekmesi({ state, onKur }: { state: GameState; onKur: () 
         </li>
       </ul>
       {engel ? (
-        <p class="panel-not">{VAKIF_ENGEL[engel]}</p>
+        <p class="panel-not">{VAKIF_ENGEL(state)[engel]}</p>
       ) : onay ? (
         <div class="onay-satir">
           <button class="ikincil-dugme" onClick={() => setOnay(false)}>
@@ -133,8 +137,8 @@ export function VakifKurSekmesi({ state, onKur }: { state: GameState; onKur: () 
 }
 
 const HOLDING_ENGEL = {
-  vakif: 'Holding için vakıf şartları da tamam olmalı (rektörlük, işletme, dönem MP 100).',
-  puan: 'Bu dönemde en az 20 Vakıf Puanı gerekir (önceki vakıflar ve şimdi kurulacak olan birlikte).',
+  vakif: `Holding için vakıf şartları da tamam olmalı (rektörlük, işletme, görev süresi, dönem MP ${VAKIF_ESIK}).`,
+  puan: `Bu dönemde en az ${HOLDING_ESIK} Vakıf Puanı gerekir (önceki vakıflar ve şimdi kurulacak olan birlikte).`,
 };
 
 export function HoldingKurSekmesi({ state, onKur }: { state: GameState; onKur: () => void }) {
@@ -144,9 +148,9 @@ export function HoldingKurSekmesi({ state, onKur }: { state: GameState; onKur: (
   const vp = donemVp(state);
   return (
     <div class="yeni-hayat katman-kur">
-      <Ozet satirlar={[['Bu dönemin VP\'si', `${vp} / 20`], ['Kazanılacak Hisse', `${hisse}`], ['Holding', `${state.holding.sayi}`], ['Toplam Hisse', `${state.holding.toplam}`]]} />
+      <Ozet satirlar={[['Bu dönemin VP\'si', `${vp} / ${HOLDING_ESIK}`], ['Kazanılacak Hisse', `${hisse}`], ['Holding', `${state.holding.sayi}`], ['Toplam Hisse', `${state.holding.toplam}`]]} />
       <div class="ilerleme ilerleme-altin">
-        <div style={{ width: `${Math.min(1, vp / 20) * 100}%` }} />
+        <div style={{ width: `${Math.min(1, vp / HOLDING_ESIK) * 100}%` }} />
       </div>
       <ul class="miras-liste">
         <li>
