@@ -261,6 +261,8 @@ export interface Sonuc {
   olaylar: Olay[];
   alimlar: Alim[];
   gelirKaydi: { t: number; hayat: number; gelir: Record<string, number>; sayac: Record<string, number> }[];
+  /** Rektörlüğe ilk varışta (hayat başına bir kez) çarpansız ham prolog değerleri. tik: taban 1 + tıklama yükseltmeleri. */
+  prologSonu: { hayat: number; gercekSaat: number; bilgiSn: number; tik: number; bilgi: number }[];
   son: { hayat: number; mpToplam: number; vakif: number; vpToplam: number; holding: number; gun: number };
 }
 
@@ -276,6 +278,9 @@ export function oynat(a: Arketip, tohum: number, gun: number, adim = 2): Sonuc {
   const kayit = (ad: string, now: number, ek?: Olay['ek']) => {
     olaylar.push({ ad, gercek: +((now - t0) / 1000 / SAAT).toFixed(2), etkin: Math.round(etkinSn / 60), ek });
   };
+  const prologSonu: Sonuc['prologSonu'] = [];
+  let rektordaKayitli = false;
+  const prologYukseltmeler = CHAPTERS.flatMap((c) => c.upgrades);
   const goruldu = new Set<string>();
   const alimlar: Alim[] = [];
   const gelirKaydi: { t: number; hayat: number; gelir: Record<string, number>; sayac: Record<string, number> }[] = [];
@@ -317,7 +322,19 @@ export function oynat(a: Arketip, tohum: number, gun: number, adim = 2): Sonuc {
           s = kararGerekli(s) ? kartSec(s, 'egitim') : advanceChapter(s);
           kayit(`bolum:${bolum}`, now, { hayat: s.miras.hayat });
           if (isRector(s)) kayit('rektor', now, { hayat: s.miras.hayat });
+          if (isRector(s) && !rektordaKayitli) {
+            let bilgiSn = 0;
+            let tik = 1;
+            for (const u of prologYukseltmeler) {
+              const n = s.owned[u.id] ?? 0;
+              if (u.kind === 'click') tik += u.amount * n;
+              else bilgiSn += u.amount * n;
+            }
+            rektordaKayitli = true;
+            prologSonu.push({ hayat: s.miras.hayat, gercekSaat: +((now - hayatBas) / 1000 / SAAT).toFixed(2), bilgiSn, tik, bilgi: s.bilgi.toNumber() });
+          }
         }
+        if (!isRector(s)) rektordaKayitli = false;
         for (const d of ISLETMELER) if (acikMi(s, d.id)) birKez(`ac:${d.id}:h${s.miras.hayat}`, now);
         if (isRector(s) && !rektorBas) rektorBas = now;
         if (yeniHayatAcik(s)) {
@@ -367,5 +384,5 @@ export function oynat(a: Arketip, tohum: number, gun: number, adim = 2): Sonuc {
       }
     }
   }
-  return { arketip: a.ad, tohum, olaylar, alimlar, gelirKaydi, son: { hayat: s.miras.hayat, mpToplam: s.miras.toplam, vakif: s.vakif.sayi, vpToplam: s.vakif.toplam, holding: s.holding.sayi, gun } };
+  return { arketip: a.ad, tohum, olaylar, alimlar, gelirKaydi, prologSonu, son: { hayat: s.miras.hayat, mpToplam: s.miras.toplam, vakif: s.vakif.sayi, vpToplam: s.vakif.toplam, holding: s.holding.sayi, gun } };
 }
