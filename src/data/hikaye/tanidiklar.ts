@@ -131,7 +131,7 @@ export const TANIDIKLAR: Record<TanidikId, TanidikDef> = {
       {
         id: 'tanidik-kemal-teknokent-makale', channel: 'inbox', from: 'İTÜ ARI Teknokent',
         kosul: { tanidik: { labArkadasi: 2 }, bayrak: ['docentlik.kemal_makale'] },
-        text: "Ertan Malzeme Ltd. teknokentte yer talep etmektedir. 'Referans' kısmına 'Fırını sabah yedide açan kişi' yazılmış, ortak makalemizin bir kopyası da eklenmiştir.",
+        text: "Ertan Malzeme Ltd. teknokentte yer talep etmektedir. 'Referans' kısmına 'Fırını sabah yedide açan kişi' yazılmış, Kemal Ertan ile ortak makalenizin bir kopyası da eklenmiştir.",
         choices: [
           { label: 'Uygun görülmüştür', effects: { gelirSaniye: 240, sevilirlik: 2 } },
           { label: 'Komisyon değerlendirsin', effects: { sayginlik: 2 } },
@@ -258,7 +258,7 @@ export const TANIDIKLAR: Record<TanidikId, TanidikDef> = {
       {
         id: 'tanidik-demirsoy-bagis-panel', channel: 'inbox', from: 'Demirsoy Seramik ve Refrakter A.Ş.',
         kosul: { tanidik: { mutevelli: 2 }, bayrak: ['tubitak.panel_puani'] },
-        text: "İTÜ Metalurji'ye bir fırın laboratuvarı bağışlanması teklif edilir. Laboratuvara şirketimizin adı rica olunur; panel puanınızla da hak ettiğimizi düşünüyoruz.",
+        text: "İTÜ Metalurji'ye bir fırın laboratuvarı bağışlanması teklif edilir; laboratuvara şirketimizin adı rica olunur. Bu kez sıra değil, panel puanı; bunu da hesaba kattık.",
         choices: [
           { label: 'Kabul, ad verilsin', effects: { gelirSaniye: 300, sayginlik: -1 } },
           { label: 'Kabul, ad verilmesin', effects: { sayginlik: 3, gelirSaniye: 120 } },
@@ -348,8 +348,17 @@ export const TANIDIKLAR: Record<TanidikId, TanidikDef> = {
       },
       {
         id: 'tanidik-defne-lab', channel: 'dm', from: "Defne Hoca'nın öğrencileri",
-        kosul: { bayrak: ['tubitak.defne_kaldi'], tanidik: { gencArastirmaci: 2 } },
+        kosul: { bayrak: ['tubitak.defne_kaldi'], bayrakYok: ['tubitak.defne_on'], tanidik: { gencArastirmaci: 2 } },
         text: "Hocam, Defne Hoca'nın laboratuvarı iki oda, biz on dört kişiyiz. Kraker stokumuz yeterli, oda yetmiyor.",
+        choices: [
+          { label: 'Boş derslik laboratuvara verilsin', effects: { sevilirlik: 6, gelirSaniye: -30, post: { category: 'ders', tone: 'olumlu' } } },
+          { label: 'Dekanlık baksın', effects: { sevilirlik: -2 } },
+        ],
+      },
+      {
+        id: 'tanidik-defne-lab-fotograf', channel: 'dm', from: "Defne Hoca'nın öğrencileri",
+        kosul: { bayrak: ['tubitak.defne_kaldi', 'tubitak.defne_on'], tanidik: { gencArastirmaci: 2 } },
+        text: "Hocam, Defne Hoca'nın laboratuvarı iki oda, biz on dört kişiyiz. Avrupa fonu fotoğrafı duvarda; kraker stokumuz yeterli, oda yetmiyor.",
         choices: [
           { label: 'Boş derslik laboratuvara verilsin', effects: { sevilirlik: 6, gelirSaniye: -30, post: { category: 'ders', tone: 'olumlu' } } },
           { label: 'Dekanlık baksın', effects: { sevilirlik: -2 } },

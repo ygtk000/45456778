@@ -217,7 +217,12 @@ export function App() {
     setScene({ key: `yol:${state.yol.sayi + 1}`, title: yolDef(id).ad, pages: YOL_GIRIS[id] });
   };
 
-  /** Koleksiyondaki bir anıyı ya da hikâye sonunu yeniden okur. */
+  /**
+   * Koleksiyondaki bir anıyı ya da hikâye sonunu yeniden okur.
+   * Rektörlük girişi (`rektor:intro`) Anılar'da listelenmez. Listelenirse varsayılan metin
+   * (`RECTOR_CHAPTER.intro`) gösterilmeli: hangi Nurten varyantının görüldüğü kayıtta tutulmuyor,
+   * `rektorGirisi` de yalnız bu hayatın izleri ve bayraklarıyla hesaplanabilir.
+   */
   const aniOku = (key: string) => {
     const c = CHAPTERS.find((x) => `${x.id}:intro` === key);
     const sahne = c ? { title: c.title, pages: c.intro } : koleksiyonSahnesi(key);

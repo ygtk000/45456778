@@ -2,7 +2,7 @@
  * Hikâye ekranının saf yardımcıları: konuşanın adı, etki etiketleri, hayalet işareti,
  * sahne sırası ve bölüm sonu "Hayat defteri" özeti. Bileşenden ayrı tutulur ki test edilebilsin.
  */
-import { HAYALET_TIPLERI } from '../data/miras';
+import { HAYALET_FIIL, HAYALET_TIPLERI } from '../data/miras';
 import { TANIDIKLAR, TanidikDef } from '../data/hikaye/tanidiklar';
 import type { BolumHikaye, Etki, IzId, Kademe, Sahne, TanidikId } from '../data/hikaye/tipler';
 import type { GameState } from '../engine/state';
@@ -74,14 +74,14 @@ export function etkiEtiketleri(e: Etki | undefined): Etiket[] {
 
 /**
  * Hayalet işareti: en son hayaletin (yolu kayıtlı olanların en yeni hayatı) bu sahnede seçtiği
- * seçenek. "<Tip> hayaletin burada «…» demişti". Kayıt yoksa ya da seçenek artık yoksa null.
+ * seçenek. "<Tip> hayaletin burada '…' <fiil>." (fiil tipe göre, `HAYALET_FIIL`). Kayıt yoksa ya da seçenek artık yoksa null.
  */
 export function hayaletIsareti(state: GameState, s: Sahne): { secenek: string; metin: string } | null {
   const h = [...state.miras.hayaletler].filter((x) => x.yol).sort((a, b) => b.hayat - a.hayat || b.id - a.id)[0];
   const secim = h?.yol?.secim[s.id];
   const sec = secim ? s.secenekler?.find((x) => x.id === secim) : undefined;
   if (!h || !sec) return null;
-  return { secenek: sec.id, metin: `${HAYALET_TIPLERI[h.tip].ad} hayaletin burada «${sec.metin}» demişti` };
+  return { secenek: sec.id, metin: `${HAYALET_TIPLERI[h.tip].ad} hayaletin burada '${sec.metin}' ${HAYALET_FIIL[h.tip]}.` };
 }
 
 /** Sahnenin bölüm girişinden en kısa uzaklığı + 1 (bölüm ilerleme çubuğu için). Bulunamazsa 1. */

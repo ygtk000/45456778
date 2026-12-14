@@ -18,8 +18,8 @@ import * as mirasVeri from '../data/miras';
 import * as onizlemeMod from './onizleme';
 import { hayaletTipi, yeniHayalet } from './miras';
 import { choose, eventDef, olayHavuzu, rektorGirisi } from './rektor';
-import { ASISTAN, EVENTS, RECTOR_CHAPTER } from '../data/rektor';
-import { TANIDIKLAR } from '../data/hikaye/tanidiklar';
+import { ASISTAN, EVENTS, NURTEN_BAS, NURTEN_VARSAYILAN, RECTOR_CHAPTER } from '../data/rektor';
+import { TANIDIKLAR, TANIDIK_KARTLARI } from '../data/hikaye/tanidiklar';
 import { secenekUyarisi } from './uyari';
 import { aniGoruldu, anilar, koleksiyonAdim } from './koleksiyon';
 import { step } from './step';
@@ -583,6 +583,44 @@ describe('bağlantılar', () => {
     expect(yeni.hikaye.bayrak).toEqual([]);
   });
 
+  it('bir kanalda aynı anda en çok bir tanıdık kartı bekler', () => {
+    const kartMi = (id: string) => TANIDIK_KARTLARI.some((k) => k.id === id);
+    const dost = izli(rektorS(), {}, {
+      tanidik: { ogretmen: 2, burokrat: 2, labArkadasi: 2, mutevelli: 2, rakip: 2 },
+      bayrak: ['lise.mektup_sozu', 'lise.zarf_ihbar', 'yok.torpil_listesi', 'newcastle.veri_temizligi', 'sabanci.kemal_proje'],
+    });
+    expect(olayHavuzu(dost, 'inbox').filter((e) => kartMi(e.id)).length).toBeGreaterThan(5);
+    let enCok = 0;
+    for (let seed = 1; seed < 60; seed++) {
+      let w = world({ ...dost, seed }, 1_000_000);
+      w = world(w, 1_000_000 + 3 * 3600_000);
+      for (const ch of ['inbox', 'dm', 'takvim'] as const) {
+        enCok = Math.max(enCok, w.events.filter((e) => e.channel === ch && kartMi(e.defId)).length);
+      }
+    }
+    expect(enCok).toBe(1);
+  });
+
+  it('süresi dolan tanıdık toplantısı da bu hayatta bir daha gelmez', () => {
+    const s0 = world(izli(rektorS(), {}, { tanidik: { danisman: 2 } }), 1_000_000);
+    expect(olayHavuzu(s0, 'takvim').some((e) => e.id === 'tanidik-whitfield-ders')).toBe(true);
+    const s = {
+      ...s0, nextAt: { ...s0.nextAt, takvim: 1_000_000 + 999 * 3600_000 },
+      events: [{ uid: 900, defId: 'tanidik-whitfield-ders', channel: 'takvim' as const, createdAt: 1_000_000, expiresAt: 1_000_000 + 60_000 }],
+    };
+    const sonra = world(s, 1_000_000 + 120_000);
+    expect(sonra.events.some((e) => e.uid === 900)).toBe(false);
+    expect(sonra.hikaye.bayrak).toContain('rektor.tanidik-whitfield-ders');
+    expect(olayHavuzu(sonra, 'takvim').some((e) => e.id === 'tanidik-whitfield-ders')).toBe(false);
+  });
+
+  it('Defne laboratuvar kartının fotoğraflı varyantı', () => {
+    const lab = (b: string[]) => olayHavuzu(izli(rektorS(), {}, { tanidik: { gencArastirmaci: 2 }, bayrak: b }), 'dm')
+      .filter((e) => e.id.startsWith('tanidik-defne-lab')).map((e) => e.id);
+    expect(lab(['tubitak.defne_kaldi'])).toEqual(['tanidik-defne-lab']);
+    expect(lab(['tubitak.defne_kaldi', 'tubitak.defne_on'])).toEqual(['tanidik-defne-lab-fotograf']);
+  });
+
   it('Temiz el sürerken vicdanı eksiye düşürecek seçenek uyarı taşır, seçilince meydan bozulur', () => {
     const b = FIKSTUR[CHAPTERS[0].id];
     let s = hikayeBaslat(newGame(0), b);
@@ -614,6 +652,7 @@ describe('bağlantılar', () => {
       return p[1];
     };
     expect(rektorGirisi(s)).toEqual(RECTOR_CHAPTER.intro);
+    expect(RECTOR_CHAPTER.intro[1]).toBe(`${NURTEN_BAS} ${NURTEN_VARSAYILAN}"`);
     const varyant = new Set([
       son(izli(s, { merak: 3 })),
       son(izli(s, { cevre: 3 })),

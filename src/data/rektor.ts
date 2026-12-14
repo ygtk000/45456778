@@ -7,6 +7,10 @@ import type { IzId, Kosul } from './hikaye/tipler';
 
 export const ASISTAN = 'Özel Kalem Müdürü Nurten Hanım';
 
+/** Nurten Hanım'ın giriş sayfasının değişmeyen başı ve varsayılan son cümlesi (bkz. `NURTEN_CUMLELERI`). */
+export const NURTEN_BAS = `${ASISTAN} kapıyı çalar: "Hoş geldiniz efendim. Gelen kutunuz, telefonunuz ve takviminiz hazır.`;
+export const NURTEN_VARSAYILAN = 'Üçü de dolmaya meyilli.';
+
 export const RECTOR_CHAPTER: ChapterDef = {
   id: 'rektor',
   title: 'İTÜ Rektörlüğü',
@@ -16,7 +20,7 @@ export const RECTOR_CHAPTER: ChapterDef = {
   endless: true,
   intro: [
     'Ayazağa Yerleşkesi, Rektörlük binası. Masa geniş, evrak yığını daha geniş.',
-    `${ASISTAN} kapıyı çalar: "Hoş geldiniz efendim. Gelen kutunuz, telefonunuz ve takviminiz hazır. Üçü de dolmaya meyilli."`,
+    `${NURTEN_BAS} ${NURTEN_VARSAYILAN}"`,
   ],
   outro: [],
   upgrades: [
@@ -38,8 +42,6 @@ export const RECTOR_CHAPTER: ChapterDef = {
  * Nurten Hanım'ın giriş cümlesi (hikâye defteri 6.2): rektörlük girişinin ikinci sayfasının başı aynı
  * kalır, son cümlesi yaşanan yola göre değişir. İlk uyan seçilir; hiçbiri uymazsa `NURTEN_VARSAYILAN`.
  */
-export const NURTEN_BAS = `${ASISTAN} kapıyı çalar: "Hoş geldiniz efendim. Gelen kutunuz, telefonunuz ve takviminiz hazır.`;
-export const NURTEN_VARSAYILAN = 'Üçü de dolmaya meyilli.';
 
 export interface NurtenCumlesi {
   id: string;

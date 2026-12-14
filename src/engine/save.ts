@@ -171,7 +171,13 @@ const ESKI_PROLOG_YUKSELTMELERI = [
   'genelge', 'rektorler', 'istatistik', 'hakem', 'cagri', 'ar-ge',
 ];
 
-/** Eski hayat kartı -> kişilik izi. Karanlık kartın vicdan etkisi zaten uygulanmıştır. */
+/**
+ * Eski hayat kartı -> kişilik izi. Karanlık kartın vicdan etkisi zaten uygulanmıştır.
+ * Uç durum: eskiden hayalet tipi en çok seçilen karttan gelirdi (karanlık -> Gölge). Artık Gölge
+ * vicdan −4 ve altını ister; karanlık kart ize çevrilmediği için, en çok karanlık seçmiş ama
+ * vicdanı −3'te ya da üstünde kalan eski bir hayatın hayaleti kalan kartların en yükseğinden
+ * (ör. şans -> Talihli), hiç kalmadıysa Öncü olur.
+ */
 const KART_IZ: Record<KartTur, IzId | null> = { egitim: 'merak', mentor: 'cevre', sans: 'hirs', karanlik: null };
 
 /**

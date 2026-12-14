@@ -73,8 +73,20 @@ describe('hikâye ekranı yardımcıları', () => {
         ],
       },
     };
-    expect(hayaletIsareti(g, B.sahneler[0])).toEqual({ secenek: 'x', metin: 'Rehber hayaletin burada «Şartı sor» demişti' });
+    expect(hayaletIsareti(g, B.sahneler[0])).toEqual({ secenek: 'x', metin: "Rehber hayaletin burada 'Şartı sor' önermişti." });
     expect(hayaletIsareti(g, B.sahneler[2])).toBeNull();
+  });
+
+  it('hayalet işaretinin fiili tipe göre değişir', () => {
+    const s = newGame(0);
+    const tek = (tip: 'hoca' | 'rehber' | 'talihli' | 'oncu' | 'golge') => hayaletIsareti({
+      ...s, miras: { ...s.miras, hayaletler: [{ id: 1, hayat: 1, tip, seviye: 1, bilgiLog: 0, tlLog: 0, yol: { secim: { a: 'x' }, kademe: {} } }] },
+    }, B.sahneler[0])!.metin;
+    expect(tek('hoca')).toBe("Hoca hayaletin burada 'Şartı sor' demişti.");
+    expect(tek('rehber')).toBe("Rehber hayaletin burada 'Şartı sor' önermişti.");
+    expect(tek('talihli')).toBe("Talihli hayaletin burada 'Şartı sor' seçmişti.");
+    expect(tek('oncu')).toBe("Öncü hayaletin burada 'Şartı sor' yazmıştı.");
+    expect(tek('golge')).toBe("Gölge hayaletin burada 'Şartı sor' fısıldamıştı.");
   });
 
   it('iz tarifi', () => {

@@ -77,6 +77,11 @@ export const HAYALET_TIPLERI: Record<HayaletTip, HayaletTipDef> = {
   golge: { id: 'golge', ad: 'Gölge', aciklama: 'Karanlık yolun hatırası. Geliri artırır, ama sessizce.', hiz: 1, gelir: 0.15, bekleme: 0.06, pencere: 0 },
 };
 
+/** Prologdaki hayalet işaretinin fiili (hikâye defteri 6.1): "<Tip> hayaletin burada '…' <fiil>." */
+export const HAYALET_FIIL: Record<HayaletTip, string> = {
+  hoca: 'demişti', rehber: 'önermişti', talihli: 'seçmişti', oncu: 'yazmıştı', golge: 'fısıldamıştı',
+};
+
 /** Hayalet tipi en yüksek izden (tasarım 7.2). */
 export const IZ_HAYALET: Record<IzId, HayaletTip> = { merak: 'hoca', cevre: 'rehber', hirs: 'talihli', disiplin: 'oncu' };
 /** Vicdan bu değer ya da altındaysa hayalet Gölge olur (−3'ün altı: en az dört karanlık seçim). */
@@ -91,7 +96,7 @@ export const HAYALET_PENCERE_TAVAN = 90;
 export const GOREV_YERLERI: Mekan[] = ['rektorluk', 'kantin', 'arsa', 'ciftlik', 'yurt', 'seramik', 'teknokent', 'uzay'];
 
 export const GOREV_YAZISI: Record<Mekan, string> = {
-  rektorluk: 'Evrak imzalar, prologda ders çalışır',
+  rektorluk: 'Evrak imzalar; prologda eski seçimlerini hatırlatır',
   kantin: 'Kuyruğa servis yapar',
   arsa: 'Kira kasasını toplar',
   ciftlik: 'Olgun tarlaları hasat eder',

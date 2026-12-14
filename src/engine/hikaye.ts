@@ -15,7 +15,7 @@ import { CHAPTERS } from '../data/prolog';
 import { MUTEVELLI_ETKI } from '../data/vakif';
 import { agacSv, mutevelliSv } from './bonus';
 import { earn, isRector } from './game';
-import { clampStat } from './rektor';
+import { clampStat } from './sayi';
 import type { GameState } from './state';
 
 /** Ortalama bir yolla `bolumSayisi` bölüm bitirmiş birinin kariyer birikimi (sekiz bölümde ölçülmüş tabana eşit). */
