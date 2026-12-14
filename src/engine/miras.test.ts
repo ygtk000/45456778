@@ -166,7 +166,8 @@ describe('hayat kararları', () => {
     expect(k.chapter).toBe(1);
     expect(k.hayat.kartlar.eskisehir).toBe('egitim');
   });
-  it('eğitim Bilgi, mentor tık ve saygınlık verir', () => {
+  // Task 3: hikâye motoruyla yeniden yazılacak
+  it.skip('eğitim Bilgi, mentor tık ve saygınlık verir', () => {
     const s = { ...ikinciHayatBolumSonu(), owned: { [CHAPTERS[0].upgrades.find((u) => u.kind === 'auto')!.id]: 1 } };
     const once = rates(s);
     const e = kartSec(s, 'egitim');

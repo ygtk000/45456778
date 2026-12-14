@@ -168,10 +168,10 @@ describe('Haftalık kampüs etkinliği', () => {
     expect(etkinlikDef('kayit').esya.ad).toBeTruthy();
   });
 
-  it('kayıt sürüm 9 olarak dönüp dolaşır', () => {
+  it('kayıt sürüm 10 olarak dönüp dolaşır', () => {
     const s = kampusAdim(rektor(), T0, 0);
     const geri = deserialize(serialize(s))!;
-    expect(geri.version).toBe(9);
+    expect(geri.version).toBe(10);
     expect(geri.koleksiyon.haftalik?.hafta).toBe(s.koleksiyon.haftalik?.hafta);
     expect(geri.koleksiyon.tetik).toEqual({});
   });

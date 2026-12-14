@@ -1,8 +1,13 @@
 import { OLCEK, YURT_FIYAT_EN_AZ } from '../data/isletme2';
 import Decimal from 'break_infinity.js';
+import type { HikayeKalici, HikayeState, IzId } from '../data/hikaye/tipler';
+import type { KartTur } from '../data/miras';
+import { CHAPTERS } from '../data/prolog';
+import { ortalamaBirikim } from './hikaye';
 import {
   GameState, GolgeState, HayatState, HoldingState, IsletmeState, KoleksiyonState, MirasState, SAVE_VERSION, VakifState, YolState,
-  newGame, yeniGolge, yeniHayatSayaci, yeniHolding, yeniIsletme, yeniKoleksiyon, yeniMiras, yeniVakif, yeniYol,
+  newGame, yeniGolge, yeniHayatSayaci, yeniHikaye, yeniHikayeKalici, yeniHolding, yeniIsletme, yeniKoleksiyon, yeniMiras, yeniVakif,
+  yeniYol,
 } from './state';
 
 const KEY = 'idle-mandal-tycoon/save';
@@ -95,8 +100,67 @@ function koleksiyonBirlestir(raw: Partial<KoleksiyonState> | undefined): Koleksi
     hiz: raw.hiz ?? v.hiz,
     golgeRekor: typeof raw.golgeRekor === 'number' ? raw.golgeRekor : v.golgeRekor,
     sunucu: { ...v.sunucu, ...(raw.sunucu ?? {}) },
+    hikaye: hikayeKaliciBirlestir(raw.hikaye),
     ...(raw.haftalik && typeof raw.haftalik === 'object' ? { haftalik: raw.haftalik } : {}),
   };
+}
+
+/** Hikâyenin kalıcı kaydı (sürüm 10 öncesinde yoktur). */
+function hikayeKaliciBirlestir(raw: Partial<HikayeKalici> | undefined): HikayeKalici {
+  const v = yeniHikayeKalici();
+  if (!raw || typeof raw !== 'object') return v;
+  return {
+    gorulen: raw.gorulen ?? v.gorulen,
+    kapanis: raw.kapanis ?? v.kapanis,
+    tanidik: raw.tanidik ?? v.tanidik,
+    sonYol: raw.sonYol ?? null,
+  };
+}
+
+/** Bu hayatın hikâye durumu (sürüm 10 ve sonrası). */
+function hikayeBirlestir(raw: Partial<HikayeState> | undefined): HikayeState {
+  const v = yeniHikaye();
+  if (!raw || typeof raw !== 'object') return v;
+  return {
+    sahne: typeof raw.sahne === 'string' ? raw.sahne : null,
+    iz: { ...v.iz, ...(raw.iz ?? {}) },
+    bayrak: Array.isArray(raw.bayrak) ? raw.bayrak : v.bayrak,
+    tanidik: raw.tanidik ?? v.tanidik,
+    yol: { secim: raw.yol?.secim ?? {}, kademe: raw.yol?.kademe ?? {} },
+    bolumBilgi: typeof raw.bolumBilgi === 'number' ? raw.bolumBilgi : v.bolumBilgi,
+    birikim: { ...v.birikim, ...(raw.birikim ?? {}) },
+    geciliyor: !!raw.geciliyor,
+  };
+}
+
+/** Sürüm 10 öncesi tıklamalı prologun yükseltme id'leri (artık prolog yükseltmesi yoktur). */
+const ESKI_PROLOG_YUKSELTMELERI = [
+  'defter', 'kutuphane', 'ansiklopedi', 'soru-bankasi', 'etut', 'deneme', 'lab-onlugu', 'asistan-notu', 'gece-lab',
+  'firin-ayari', 'danisman', 'makale-taslagi', 'yuksek-lisans', 'proje-butcesi', 'patent', 'gundem', 'komisyon', 'sanayi',
+  'genelge', 'rektorler', 'istatistik', 'hakem', 'cagri', 'ar-ge',
+];
+
+/** Eski hayat kartı -> kişilik izi. Karanlık kartın vicdan etkisi zaten uygulanmıştır. */
+const KART_IZ: Record<KartTur, IzId | null> = { egitim: 'merak', mentor: 'cevre', sans: 'hirs', karanlik: null };
+
+/**
+ * Tıklamalı prologun ortasındaki eski kayıt: prolog yükseltmeleri silinir, Bilgi kalır,
+ * bölüm girişinden başlanır, hayat kartları ize çevrilir ve biten bölümler için ortalama
+ * kariyer birikimi yazılır. Rektörlükteki ya da ilerideki kayıtta hiçbir şey değişmez.
+ */
+function eskiPrologTasi(
+  chapter: number, owned: Record<string, number>, kartlar: Record<string, KartTur>,
+): { owned: Record<string, number>; hikaye: HikayeState } {
+  const hikaye = yeniHikaye();
+  if (chapter >= CHAPTERS.length) return { owned, hikaye };
+  const kalan = { ...owned };
+  for (const id of ESKI_PROLOG_YUKSELTMELERI) delete kalan[id];
+  for (const kart of Object.values(kartlar)) {
+    const iz = KART_IZ[kart];
+    if (iz) hikaye.iz[iz] += 1;
+  }
+  hikaye.birikim = ortalamaBirikim(chapter);
+  return { owned: kalan, hikaye };
 }
 
 /** Gölge hat (sürüm 6 öncesinde yoktur). */
@@ -172,10 +236,15 @@ export function deserialize(text: string): GameState | null {
     const base = newGame(typeof raw.lastSeen === 'number' ? raw.lastSeen : Date.now());
     const bilgi = new Decimal(raw.bilgi ?? 0);
     const tl = new Decimal(raw.tl ?? 0);
+    const chapter = typeof raw.chapter === 'number' ? raw.chapter : base.chapter;
+    const hayat = hayatBirlestir(raw.hayat, bilgi, tl);
+    const { owned, hikaye } = raw.version < 10
+      ? eskiPrologTasi(chapter, raw.owned ?? base.owned, hayat.kartlar)
+      : { owned: raw.owned ?? base.owned, hikaye: hikayeBirlestir(raw.hikaye) };
     return {
       ...base,
-      chapter: typeof raw.chapter === 'number' ? raw.chapter : base.chapter,
-      owned: raw.owned ?? base.owned,
+      chapter,
+      owned,
       seenScenes: raw.seenScenes ?? base.seenScenes,
       offlineCapSeconds: raw.offlineCapSeconds ?? base.offlineCapSeconds,
       stats: raw.stats ?? base.stats,
@@ -194,7 +263,8 @@ export function deserialize(text: string): GameState | null {
       minigame: raw.minigame ?? base.minigame,
       mekan: raw.mekan ?? base.mekan,
       miras: mirasBirlestir(raw.miras),
-      hayat: hayatBirlestir(raw.hayat, bilgi, tl),
+      hayat,
+      hikaye,
       golge: golgeBirlestir(raw.golge),
       vakif: vakifBirlestir(raw.vakif),
       holding: holdingBirlestir(raw.holding),

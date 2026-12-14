@@ -11,9 +11,10 @@ import type { AlanId, MutevelliId } from '../data/vakif';
 import type { KurulKartId, YonetimId } from '../data/holding';
 import type { YolDugumId, YolId } from '../data/yol';
 import type { MeydanId, RozetId, SonId } from '../data/koleksiyon';
+import type { HikayeKalici, HikayeState, YolKaydi } from '../data/hikaye/tipler';
 
 /** Kayıt formatı sürümü. Alanlar değişirse artırılır ve save.ts'e geçiş yazılır. */
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 
 /** Çevrimdışı ilerleme için başlangıç limiti (saniye): 2 saat. Ağaçla uzayacak. */
 export const BASE_OFFLINE_CAP_SECONDS = 2 * 60 * 60;
@@ -273,6 +274,8 @@ export interface Hayalet {
   /** O hayatın Bilgi ve TL toplamlarının log10'u (gösterim için). */
   bilgiLog: number;
   tlLog: number;
+  /** O hayatın prologda izlediği yol (sürüm 10 öncesindeki hayaletlerde yoktur). */
+  yol?: YolKaydi;
 }
 
 /** Hayatlar arasında kalan her şey. */
@@ -497,6 +500,8 @@ export interface KoleksiyonState {
   golgeRekor: number;
   /** Sunucudan gelen ödüller ve dönem geçmişi. */
   sunucu: SunucuOdul;
+  /** Hikâyeli prologun hayatlar boyunca kalan kaydı. */
+  hikaye: HikayeKalici;
 }
 
 export interface SunucuOdul {
@@ -539,8 +544,25 @@ export function yeniYol(): YolState {
 export function yeniKoleksiyon(): KoleksiyonState {
   return {
     rozet: {}, son: {}, meydan: {}, bekleyen: [], esik: {}, etkinlik: {}, tetik: {},
-    sayac: {}, sayacSon: {}, gecis: {}, hiz: {}, golgeRekor: 0, sunucu: yeniSunucuOdul(),
+    sayac: {}, sayacSon: {}, gecis: {}, hiz: {}, golgeRekor: 0, sunucu: yeniSunucuOdul(), hikaye: yeniHikayeKalici(),
   };
+}
+
+export function yeniHikaye(): HikayeState {
+  return {
+    sahne: null,
+    iz: { merak: 0, disiplin: 0, cevre: 0, hirs: 0 },
+    bayrak: [],
+    tanidik: {},
+    yol: { secim: {}, kademe: {} },
+    bolumBilgi: 0,
+    birikim: { bilgiSn: 0, tik: 0 },
+    geciliyor: false,
+  };
+}
+
+export function yeniHikayeKalici(): HikayeKalici {
+  return { gorulen: {}, kapanis: {}, tanidik: {}, sonYol: null };
 }
 
 export function yeniMiras(): MirasState {
@@ -592,6 +614,8 @@ export interface GameState {
   mekan: Mekan;
   miras: MirasState;
   hayat: HayatState;
+  /** Hikâyeli prologun bu hayattaki durumu. */
+  hikaye: HikayeState;
   golge: GolgeState;
   vakif: VakifState;
   holding: HoldingState;
@@ -623,6 +647,7 @@ export function newGame(now: number, seed = (now ^ 0x5eed) >>> 0): GameState {
     mekan: 'rektorluk',
     miras: yeniMiras(),
     hayat: yeniHayatSayaci(),
+    hikaye: yeniHikaye(),
     golge: yeniGolge(),
     vakif: yeniVakif(),
     holding: yeniHolding(),
