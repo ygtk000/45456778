@@ -16,7 +16,7 @@ Bütün katmanlarda kalanlar: görülmüş sahneler, toplam MP, toplam VP, topla
 
 ## Katman 2: Vakıf
 
-**Şart:** rektörlük, en az bir açık işletme ve bu dönemde (son vakıftan beri) kazanılan MP, şu anki hayatın MP'siyle birlikte **en az 100**.
+**Şart:** rektörlük, en az bir açık işletme ve bu dönemde (son vakıftan beri) kazanılan MP, şu anki hayatın MP'siyle birlikte **en az 300** (2026-12-14 dengesi; önce 100). Rektörlük görev süresi (36 saat) dolmuş olmalı.
 
 **VP = ⌊√(dönem MP ÷ 10) × VP çarpanı⌋.** 100 MP → 3 VP, 400 MP → 6 VP, 1000 MP → 10 VP.
 
@@ -67,7 +67,7 @@ Vakıf kurulunca:
 
 ## Katman 3: Holding
 
-**Şart:** vakıf şartları ve bu dönemde (son holdingden beri) kazanılan VP, şu anki vakfın kazanacağıyla birlikte **en az 20**.
+**Şart:** vakıf şartları ve bu dönemde (son holdingden beri) kazanılan VP, şu anki vakfın kazanacağıyla birlikte **en az 30** (2026-12-14 dengesi; önce 20).
 
 **Hisse = ⌊√(2 × dönem VP) × Hisse çarpanı⌋.** 20 VP → 6 Hisse.
 

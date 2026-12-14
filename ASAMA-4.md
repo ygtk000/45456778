@@ -7,12 +7,12 @@ Rektörlüğe ulaşıp en az bir işletme açan oyuncu hayatını **Miras Puanı
 Bir hayatın değeri iki sayaçtan ölçülür: o hayatta kazanılan toplam Bilgi ve kasaya giren toplam TL (servis, kira, ürün satışı, minigame, parsel satışı; açılış sermayesi ve şans kartı sayılmaz).
 
 ```
-MP = ⌊(log10(Bilgi) − 11)²⌋ + ⌊(log10(TL) − 4)²⌋      (negatif kısım 0)
+MP = ⌊(log10(Bilgi) − 14)²⌋ + ⌊(log10(TL) − 4)²⌋      (negatif kısım 0)
 ```
 
-2 trilyon Bilgi ile kantini açan ilk hayat 1–3 MP getirir; 10¹⁵ Bilgi ve 10⁸ TL'lik bir hayat 32 MP. Toplam kazanılan MP ileride leaderboard'un "Toplam Miras" ölçütüdür.
+Prolog tek başına MP getirmez: puan rektörlükte birikir. 10¹⁸ Bilgi ve 10⁸ TL'lik bir hayat 32 MP. (Eşik 2026-12-14 dengesinde 11'den 14'e çıktı; bkz. design/balance/2026-12-14-ilerleme.md.) Toplam kazanılan MP ileride leaderboard'un "Toplam Miras" ölçütüdür.
 
-**Şart:** Rektörlük + en az bir açık işletme + kazanç ≥ 1 MP.
+**Şart:** Rektörlük + en az bir açık işletme + **rektörlük görev süresi** (rektör olduktan sonra 36 saat, gerçek zaman; çevrimdışı da sayılır) + kazanç ≥ 1 MP.
 
 ## Ne sıfırlanır, ne kalır
 

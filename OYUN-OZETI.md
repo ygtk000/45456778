@@ -180,7 +180,7 @@ Temiz para yavaş akar. Gölge hat isteğe bağlı, hızlı ve riskli ikinci bir
 Her katman bir öncekinden çok daha uzun sürer, daha büyük kalıcı güç ve yeni mekanik verir. Her katman kendinden alttakileri sıfırlar.
 
 ### Katman 1: Yeni hayat (günler)
-- **Şart:** Rektörlük + en az bir işletme + en az 1 Miras Puanı.
+- **Şart:** Rektörlük + en az bir işletme + en az 1 Miras Puanı + dolmuş rektörlük görev süresi (rektör olduktan sonra 36 saat). Prolog tek başına MP getirmez; puan rektörlükte birikir.
 - **MP:** O hayatta kazanılan Bilgi ve TL'nin logaritmasından hesaplanır.
 - **Sıfırlanır:** Bilgi, bölüm, yükseltmeler, statlar, TL, işletmeler. **Kalır:** MP ve ağaç, hayaletler, görülmüş sahneler.
 - **Prolog kısalır:** Her hayatta bölüm hedefleri küçülür (ikinci hayatta %20, beşincide %59 kısa).
@@ -190,14 +190,14 @@ Her katman bir öncekinden çok daha uzun sürer, daha büyük kalıcı güç ve
 - **Meydan okuma seçimi:** Yeni hayata başlarken bir meydan okuma seçilebilir (bkz. 11).
 
 ### Katman 2: Vakıf (haftalar)
-- **Şart:** Bu dönemde en az 100 MP.
+- **Şart:** Bu dönemde en az 300 MP ve dolmuş bir rektörlük görev süresi.
 - Miras Puanı, ağaç ve hayaletler sıfırlanır. Hayaletler **emekli** olur ve kalıcı bir "emekli gücü" bırakır (bütün gelire çarpan).
 - **Burs fonu ve bursiyerler:** Dört alanda öğrenci okutulur (Mühendislik, İşletme, Sosyal bilimler, Hukuk). Mezunlar kalıcı bonus verir (Bilgi, TL, başlangıç statları, denetim direnci).
 - **Fon kaynakları:** Bağış, dört kampanya (sosyal medya kampanyası, mezunlar gecesi, sanayici turu, yıldızlar gecesi), bağış minigame'i.
 - **Mütevelli ağacı (VP):** Kontenjan, hızlı mezuniyet, kampanya ağı, MP çarpanı, emekliler derneği, hayalet hafızası, kısa yol.
 
 ### Katman 3: Holding (aylar)
-- **Şart:** Bu dönemde en az 20 VP.
+- **Şart:** Bu dönemde en az 30 VP.
 - Vakıf katmanı ve altı sıfırlanır. Dört yeni şirket satın alınabilir hâle gelir, birleşmeler açılır.
 - **Yönetim kurulu:** 4 saatte bir toplantı; 3–5 kart gelir, biri seçilir (Agresif büyüme, Temettü, Ar-Ge bütçesi, Küçülme, Sosyal sorumluluk, Halka arz, Lobi, Yeni pazar, Kriz yönetimi, Teknoloji transferi, Birleşme fırsatı, Performans primi).
 - **Yönetim ağacı (Hisse):** Sermaye artırımı, Akademi, Satın alma ekibi, Koltuk, Vakıf bağlantısı, Birleşme uzmanı, Tanıdık ihale.
@@ -295,7 +295,7 @@ Prolog evrelerini yüz portreleriyle bir yol olarak gösterir; altında "Rektör
 
 ## 17. Üzerine düşünmen istenen sorular
 
-1. **Denge:** Katman süreleri hedeflere (yeni hayat 2–3 günde bir, vakıf haftalar, holding aylar) nasıl oturtulur? Hangi oyuncu davranışı en kârlı strateji olur ve bu istenen bir şey mi?
+1. **Denge** (ilk tur yapıldı, bkz. `design/balance/2026-12-14-ilerleme.md`)**:** Katman süreleri hedeflere (yeni hayat 2–3 günde bir, vakıf haftalar, holding aylar) nasıl oturtulur? Hangi oyuncu davranışı en kârlı strateji olur ve bu istenen bir şey mi?
 2. **Leaderboard:** Hangi tablolar adil ve ilginç olur? Sezon ne kadar sürmeli, sezonun teması ne olabilir? Hile önleme için hangi sınırlar mantıklı?
 3. **Öğrenci gönderileri:** Oyuncu gönderileri oyun dünyasına nasıl bağlanır (ör. gönderiler rektörün sevilirliğini etkiler mi, oylanır mı)? Moderasyon nasıl hafif tutulur?
 4. **Gölge hat:** Kötü yol cazip ama "op" değil mi? Evil Mandal meydan okuması ve Gölge İmparatorluğu yeterince farklı mı?
