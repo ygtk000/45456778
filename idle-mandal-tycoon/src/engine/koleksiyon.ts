@@ -2,6 +2,7 @@
  * Miras koleksiyonu (Aşama 7): rozetler, meydan okumalar, hikâye sonları, dönüm noktaları ve
  * gösterilmeyi bekleyen sahne kuyruğu.
  */
+import { sunucuRozetSarti } from './cevrimici';
 import { MP_ESIKLER, MP_YENI_ESIK } from '../data/miras';
 import {
   DONUMLER, DONUM_ESIK, DONUM_KAMPUS, DonumId, MEYDANLAR, MEYDAN_HEDEF, MeydanId, ROZETLER, RozetId, SONLAR, SonId,
@@ -100,6 +101,7 @@ export function rozetSarti(state: GameState, id: RozetId): boolean {
     case 'meydan': return Object.keys(k.meydan).length > 0;
     case 'dort-meydan': return MEYDANLAR.every((m) => k.meydan[m.id]);
     case 'tum-sonlar': return SONLAR.every((s) => (k.son[s.id] ?? 0) > 0);
+    default: return sunucuRozetSarti(k.sunucu, id);
   }
 }
 

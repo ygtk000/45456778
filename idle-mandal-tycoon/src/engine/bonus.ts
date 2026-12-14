@@ -2,6 +2,7 @@
  * Kalıcı ağacın, hayat kararlarının ve görevdeki hayaletlerin çarpanları.
  * Saf yardımcılar: yalnızca durumu okur, oyun motorunun geri kalanına bağlı değildir.
  */
+import { SUNUCU_ETKI, sesBonusuVar } from './cevrimici';
 import type { IsletmeId } from '../data/isletme';
 import { ETKINLIKLER } from '../data/kampus';
 import { DONUM_KAMPUS } from '../data/koleksiyon';
@@ -66,6 +67,7 @@ export function koleksiyonBilgiCarpani(state: GameState): number {
   let c = (1 + ROZET_ETKI * rozetSayisi(state)) * (1 + yolEtkisi(state, 'bilgi')) * yolPasifi(state).bilgi;
   if (meydanTamam(state, 'temiz-el')) c *= 1 + MEYDAN_ODUL.temizBilgi;
   if (meydanTamam(state, 'evil')) c *= 1 + MEYDAN_ODUL.evil;
+  if (sesBonusuVar(state)) c *= 1 + SUNUCU_ETKI.bilgi;
   const m = aktifMeydan(state);
   if (m && state.chapter >= CHAPTERS.length) c *= MEYDANLAR.find((x) => x.id === m)!.bilgi;
   return c;

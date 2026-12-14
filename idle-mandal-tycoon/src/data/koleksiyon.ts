@@ -9,7 +9,8 @@ export type RozetId =
   | 'yol' | 'uc-yol' | 'final' | 'uc-final' | 'sonsuz'
   | 'imparatorluk' | 'birlesme' | 'tum-birlesme' | 'mezun-10'
   | 'kara-mr' | 'temiz-vicdan' | 'karanlik' | 'populer' | 'saygin'
-  | 'trilyon' | 'bilgi-dev' | 'meydan' | 'dort-meydan' | 'tum-sonlar';
+  | 'trilyon' | 'bilgi-dev' | 'meydan' | 'dort-meydan' | 'tum-sonlar'
+  | 'donem-birincisi' | 'istikrarli' | 'cok-yonlu' | 'kampusun-sesi';
 
 export type RozetGrup = 'kariyer' | 'katman' | 'isletme' | 'karakter' | 'koleksiyon';
 
@@ -59,6 +60,10 @@ export const ROZETLER: RozetDef[] = [
   { id: 'meydan', grup: 'koleksiyon', ad: 'Meydan okuyan', aciklama: 'Bir meydan okumayı tamamla' },
   { id: 'dort-meydan', grup: 'koleksiyon', ad: 'Dört meydan', aciklama: 'Dört meydan okumanın hepsini tamamla' },
   { id: 'tum-sonlar', grup: 'koleksiyon', ad: 'Bütün hayatlar', aciklama: 'Sekiz hikâye sonunun hepsini gör' },
+  { id: 'donem-birincisi', grup: 'kariyer', ad: 'Dönem birincisi', aciklama: 'Bir Akademik Dönemde şubende birinci ol' },
+  { id: 'istikrarli', grup: 'kariyer', ad: 'İstikrarlı yönetim', aciklama: 'Üç dönem üst üste şubende ilk %20' },
+  { id: 'cok-yonlu', grup: 'kariyer', ad: 'Çok yönlü rektör', aciklama: 'Üç farklı dönem temasında ilk %25' },
+  { id: 'kampusun-sesi', grup: 'karakter', ad: 'Kampüsün sesi', aciklama: 'Panodaki bir gönderin günün ilk üçüne girsin' },
 ];
 
 /* ---------------------------------------------------------------- Meydan okumalar */

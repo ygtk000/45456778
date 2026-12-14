@@ -1,3 +1,4 @@
+import { sayacEkle } from './sayac';
 import { GECE_PENCERE_RISK, MINIGAMES, MinigameDef, PENCERE_CARPANI, Pencere, SERI_ARTIS, SERI_TAVAN } from '../data/isletme';
 import { beklemeCarpani, pencereUzatma, yolEtkisi } from './bonus';
 import { earn, isRector, rates } from './game';
@@ -132,6 +133,7 @@ export function minigameBitir(state: GameState, id: MinigameDef['id'], puan: num
   if (!(puan > 0)) return { state, odul: 0 };
   const def = minigame(id);
   const hamPuan = puan;
+  state = sayacEkle(state, 'minigame');
   puan *= pencereCarpani(state, id);
   if (id === 'firin') {
     const odul = puanDegeri(state, id, now) * puan;

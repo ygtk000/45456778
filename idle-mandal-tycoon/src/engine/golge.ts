@@ -2,6 +2,7 @@
  * Gölge hat (Aşama 5): Tüccar ve teklifleri, riskli seçenekler, kara kasa, aklama, denetim,
  * baskın ve vicdan. Kara para TL değildir: harcanamaz, yalnızca aklanınca kasaya girer.
  */
+import { sayacEkle } from './sayac';
 import {
   AKLAMA_DENETIM, AKLAMA_KAPASITE_SANIYE, AKLAMA_KOMISYON, AKLAMA_PENCERE, AKLAMA_TABAN, AKLAMA_YOLLARI, AklamaYoluDef,
   BAGIS_BUYUME, BAGIS_SANIYE, BASKIN, INCELEME_SURE, DENETIM_SOGUMA, DENETIM_SOGUMA_RISKLI, DENETIM_UYARI, GOLGE_BILDIRIM, RISKLI, RiskliDef,
@@ -134,7 +135,7 @@ function isleriBitir(state: GameState, now: number): GameState {
       next = denetimEkle(next, (teklifDef(i.id)?.denetim ?? 0) * denetimCarpani(next));
       next = addNotice(next, now, GOLGE_BILDIRIM.isBatti);
     } else {
-      next = golgeGuncelle(next, (g) => ({ ...g, kara: g.kara + i.getiri }));
+      next = sayacEkle(golgeGuncelle(next, (g) => ({ ...g, kara: g.kara + i.getiri })), 'tuccar');
       next = addNotice(next, now, GOLGE_BILDIRIM.isBitti);
     }
   }

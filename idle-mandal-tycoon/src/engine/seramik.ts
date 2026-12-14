@@ -2,6 +2,7 @@
  * Seramik ve malzeme fabrikası (Aşama 6): fırın sıcaklığı ve kalite, ürünler, yakıt, sözleşmeler.
  * Hasan Bey'in uzmanlık alanı: sıcaklığı doğru ayarlayan çok kazanır.
  */
+import { sayacEkle } from './sayac';
 import {
   FIRIN_BEDEL, FIRIN_BUYUME, FIRIN_EN_FAZLA, FIRIN_SEVIYE_ARTIS, FIRIN_SEVIYE_BEDEL, FIRIN_SEVIYE_BUYUME, FIRIN_SICAKLIK_ADIM,
   FIRIN_SICAKLIK_EN_AZ, FIRIN_SICAKLIK_EN_COK, FIRIN_TOLERANS, FIRIN_URETIM, FIRIN_YAKIT, FIRIN_YUKLE_SANIYE, PATENT_TOLERANS,
@@ -122,6 +123,7 @@ function uretimiDagit(state: GameState, n: number, now: number): GameState {
   let next = seramikGuncelle(state, (x) => ({ ...x, aktif, kalkan, uretilen: x.uretilen + n }));
   next = tlEkle(next, odeme + kalan * birimFiyat(state));
   for (const b of bitenler) next = addNotice(next, now, `Efendim, ${b.musteri} siparişi teslim edildi. Fatura kesildi.`);
+  next = sayacEkle(next, 'sozlesme', bitenler.length);
   return next;
 }
 

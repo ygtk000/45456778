@@ -1,3 +1,4 @@
+import { sayacEkle } from './sayac';
 import type { StatKey } from '../data/prolog';
 import {
   CHANNELS, Channel, EVENTS, EventDef, FIRST_EVENT_DELAY_SECONDS, MISSED_MEETING_PENALTY,
@@ -165,5 +166,5 @@ export function choose(state: GameState, uid: number, choiceIndex: number, now: 
     next = pushPost(next, makePost(next, rng, now, fx.post.category, fx.post.tone));
     next = { ...next, seed: rng.seed };
   }
-  return next;
+  return sayacEkle(next, 'karar');
 }

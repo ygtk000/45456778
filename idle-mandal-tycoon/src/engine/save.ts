@@ -88,6 +88,12 @@ function koleksiyonBirlestir(raw: Partial<KoleksiyonState> | undefined): Koleksi
     esik: raw.esik ?? v.esik,
     etkinlik: raw.etkinlik ?? v.etkinlik,
     tetik: raw.tetik ?? v.tetik,
+    sayac: raw.sayac ?? v.sayac,
+    sayacSon: raw.sayacSon ?? v.sayacSon,
+    gecis: raw.gecis ?? v.gecis,
+    hiz: raw.hiz ?? v.hiz,
+    golgeRekor: typeof raw.golgeRekor === 'number' ? raw.golgeRekor : v.golgeRekor,
+    sunucu: { ...v.sunucu, ...(raw.sunucu ?? {}) },
     ...(raw.haftalik && typeof raw.haftalik === 'object' ? { haftalik: raw.haftalik } : {}),
   };
 }

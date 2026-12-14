@@ -483,6 +483,38 @@ export interface KoleksiyonState {
   etkinlik: Partial<Record<EtkinlikId, number>>;
   /** Özel akış tetiklerinin son çalıştığı gün/mevsim numarası. */
   tetik: Record<string, number>;
+  /** Kalıcı sayaçlar (dönem puanları) ve fark izlemesi için son okunan ham değerler. */
+  sayac: Record<string, number>;
+  sayacSon: Record<string, number>;
+  /** Katmanlara ilk ulaşma zamanları (sağlık paketi). */
+  gecis: Record<string, number>;
+  /** Meydan okuma -> en kısa gerçek süre (sn). Gölge: baskın yemeden tek hayatta en çok aklanan. */
+  hiz: Partial<Record<MeydanId, number>>;
+  golgeRekor: number;
+  /** Sunucudan gelen ödüller ve dönem geçmişi. */
+  sunucu: SunucuOdul;
+}
+
+export interface SunucuOdul {
+  /** Dönem Şilti derecesi (ilk %10 ya da ilk 3 sayısı). */
+  derece: number;
+  birinci: boolean;
+  /** Üst üste ilk %20 sayısı ve en son işlenen dönem. */
+  ustUste: number;
+  sonDonem: number;
+  /** İlk %25'e girilen temalar. */
+  temalar: string[];
+  /** Kampüsün Sesi seçildi mi; Bilgi +%5 bitişi. */
+  ses: boolean;
+  sesBitis: number;
+  /** Geçici stat bonusları: bitince geri alınır. */
+  gecici: { stat: StatKey; miktar: number; bitis: number }[];
+  /** Dönem puanının taban değeri (katılınan dönem ve o andaki puan). */
+  baz?: { donem: number; tema: string; sayac: Record<string, number> };
+}
+
+export function yeniSunucuOdul(): SunucuOdul {
+  return { derece: 0, birinci: false, ustUste: 0, sonDonem: -1, temalar: [], ses: false, sesBitis: 0, gecici: [] };
 }
 
 export interface HaftalikEtkinlik {
@@ -501,7 +533,10 @@ export function yeniYol(): YolState {
 }
 
 export function yeniKoleksiyon(): KoleksiyonState {
-  return { rozet: {}, son: {}, meydan: {}, bekleyen: [], esik: {}, etkinlik: {}, tetik: {} };
+  return {
+    rozet: {}, son: {}, meydan: {}, bekleyen: [], esik: {}, etkinlik: {}, tetik: {},
+    sayac: {}, sayacSon: {}, gecis: {}, hiz: {}, golgeRekor: 0, sunucu: yeniSunucuOdul(),
+  };
 }
 
 export function yeniMiras(): MirasState {

@@ -1,3 +1,4 @@
+import { sayacEkle } from './sayac';
 import {
   AGILLAR, AgilDef, AgilId, DAMLA_HIZ, EKINLER, EkinDef, ISLAH_VERIM, MEVSIM_DISI_FIYAT, SILO_TABAN, SOGUK_HAVA_SILO,
   TARLA_BASLANGIC, TARLA_BEDEL, TARLA_BUYUME, TARLA_EN_FAZLA, TARLA_SEVIYE_BEDEL, TARLA_SEVIYE_BUYUME, URUNLER, UrunId,
@@ -83,7 +84,8 @@ function hasatEt(state: GameState, now: number, cokTur: boolean): { state: GameS
     }
     return x;
   });
-  return { state: ciftlikGuncelle(state, (c) => ({ ...c, tarlalar, silo })), toplam };
+  const next = ciftlikGuncelle(state, (c) => ({ ...c, tarlalar, silo }));
+  return { state: toplam > 0 ? sayacEkle(next, 'hasat') : next, toplam };
 }
 
 export function olgunTarla(state: GameState, now: number): number {

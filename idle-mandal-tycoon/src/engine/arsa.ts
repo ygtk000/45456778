@@ -1,3 +1,4 @@
+import { sayacEkle } from './sayac';
 import {
   BINALAR, BINA_SATIS_ORANI, BinaDef, BinaId, GELISIM_BEDEL, GELISIM_BUYUME, GELISIM_DEGER, GELISIM_KIRA,
   KAMPUS_KIRA, KASA_SANIYE, KIRA_ORANI, MAHALLELER, MahalleDef, MahalleId, PARSEL_SAYISI,
@@ -130,7 +131,9 @@ export function parselSat(state: GameState, id: MahalleId, slot: number, now: nu
   const p = parselBul(state, id, slot);
   if (!p) return state;
   const deger = satisDegeri(state, p, now);
-  return tlEkle(arsaGuncelle(state, (a) => ({ ...a, parseller: a.parseller.filter((x) => x !== p) })), deger);
+  const satildi = tlEkle(arsaGuncelle(state, (a) => ({ ...a, parseller: a.parseller.filter((x) => x !== p) })), deger);
+  // Kârlı satış: üstünde bina olan parsel (alış fiyatının üstünde satılır).
+  return p.bina ? sayacEkle(satildi, 'arsaSatis') : satildi;
 }
 
 export function gelisimBedeli(state: GameState, id: MahalleId): number {
