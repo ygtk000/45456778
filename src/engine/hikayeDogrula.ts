@@ -2,7 +2,7 @@
  * Bölüm grafiği doğrulayıcısı: yapı kuralları, bütün yolların yürütülmesi ve içerik ölçüleri.
  * Hata iletileri `[etiket] ...` biçimindedir; boş liste: bölüm sağlam.
  */
-import type { BolumHikaye, Sahne } from '../data/hikaye/tipler';
+import type { BolumHikaye, IzId, Kademe, Kosul, Sahne, TanidikId } from '../data/hikaye/tipler';
 import { acikSecenekler, aktifSahne, devam, secimYap, sinavBitir } from './hikaye';
 import { GameState, newGame } from './state';
 
@@ -15,57 +15,84 @@ export const SINAV_ENAZ = 1;
 export const KAPANIS_ENAZ = 3;
 
 export interface YolSonucu {
+  /** Çıkışa varan yol sayısı (sayı çok büyüyebilir; aynı durumlar bir kez genişletilir). */
   yollar: number;
   ulasilan: Set<string>;
+  /** Bir yolda açık olan seçenekler: `sahneId/seçenekId`. */
+  acilan: Set<string>;
   takilan: string[];
-  /** Çıkışa varan yollardaki görülen sahne sayısının en azı/çoğu. */
+  /**
+   * Çıkışa varan yollardaki görülen sahne sayısının en azı/çoğu. Giriş ve çıkış sahnesi dahil sayılır
+   * (giriş -> çıkış: 2).
+   */
   uzunluk: { en: number; cok: number };
-  /** `sinir` aşıldığı için yürüyüş yarıda kaldı. */
+  /** Genişletilen durum sayısı `sinir`i aştığı için yürüyüş yarıda kaldı. */
   kesildi: boolean;
 }
 
 const KADEMELER = ['parlak', 'yeterli', 'zayif'] as const;
 
+interface Kalan {
+  n: number;
+  en: number;
+  cok: number;
+}
+const OLU: Kalan = { n: 0, en: Infinity, cok: 0 };
+
+function durumAnahtari(s: GameState): string {
+  const h = s.hikaye;
+  return JSON.stringify([
+    h.sahne, h.iz.merak, h.iz.disiplin, h.iz.cevre, h.iz.hirs, [...h.bayrak].sort(),
+    Object.entries(h.tanidik).sort(), Object.entries(h.yol.kademe).sort(), s.hayat.vicdan,
+  ]);
+}
+
 /**
  * Bölümün bütün yollarını (her seçimde açık seçenekler, her sınavda üç kademe) giriş sahnesinden yürür.
- * Çıkışa varan her yol sayılır; çıkışa varamayanlar (çıkışsız sahne, eksik hedef, döngü) `takilan`a yazılır.
+ * Koşulları etkileyen durum (sahne, iz, bayrak, tanıdık, kademe, vicdan) aynı olan kollar bir kez
+ * genişletilir (bellekleme); böylece yol sayısı üstel olsa da maliyet durum sayısıyla sınırlı kalır.
+ * Çıkışa varamayanlar (çıkışsız sahne, eksik hedef, döngü) `takilan`a yazılır. `sinir`: genişletilecek
+ * en çok durum sayısı; aşılırsa `kesildi` olur.
  */
 export function butunYollar(b: BolumHikaye, baslangic: GameState, sinir = 20000): YolSonucu {
-  const sonuc: YolSonucu = { yollar: 0, ulasilan: new Set(), takilan: [], uzunluk: { en: Infinity, cok: 0 }, kesildi: false };
-  const takilanKume = new Set<string>();
-  const tak = (m: string) => {
-    if (!takilanKume.has(m)) {
-      takilanKume.add(m);
-      sonuc.takilan.push(m);
-    }
+  const sonuc: YolSonucu = {
+    yollar: 0, ulasilan: new Set(), acilan: new Set(), takilan: [], uzunluk: { en: Infinity, cok: 0 }, kesildi: false,
   };
+  const tak = (m: string) => {
+    if (!sonuc.takilan.includes(m)) sonuc.takilan.push(m);
+  };
+  const bellek = new Map<string, Kalan>();
+  const yigin = new Set<string>();
   let say = 0;
-  const yuru = (s: GameState, gorulen: string[]): void => {
-    if (sonuc.kesildi) return;
-    if (++say > sinir * 50) {
-      sonuc.kesildi = true;
-      return;
-    }
+  const yuru = (s: GameState): Kalan => {
+    const anahtar = durumAnahtari(s);
+    const kayitli = bellek.get(anahtar);
+    if (kayitli) return kayitli;
     const sahne = aktifSahne(s, b);
     if (!sahne) {
       tak(`eksik sahne: ${s.hikaye.sahne}`);
-      return;
+      return OLU;
     }
-    if (gorulen.includes(sahne.id)) {
+    if (yigin.has(sahne.id)) {
       tak(`döngü: ${sahne.id}`);
-      return;
+      return OLU;
+    }
+    if (++say > sinir) {
+      sonuc.kesildi = true;
+      return OLU;
     }
     sonuc.ulasilan.add(sahne.id);
-    const yol = [...gorulen, sahne.id];
     if (sahne.cikis) {
-      if (++sonuc.yollar >= sinir) sonuc.kesildi = true;
-      sonuc.uzunluk.en = Math.min(sonuc.uzunluk.en, yol.length);
-      sonuc.uzunluk.cok = Math.max(sonuc.uzunluk.cok, yol.length);
-      return;
+      const r = { n: 1, en: 1, cok: 1 };
+      bellek.set(anahtar, r);
+      return r;
     }
     const dallar: GameState[] = [];
     if (sahne.secenekler?.length) {
-      for (const sec of acikSecenekler(s, sahne)) dallar.push(secimYap(s, sec.id, b));
+      for (const sec of acikSecenekler(s, sahne)) {
+        sonuc.acilan.add(`${sahne.id}/${sec.id}`);
+        dallar.push(secimYap(s, sec.id, b));
+      }
     } else if (sahne.sinav) {
       for (const k of KADEMELER) dallar.push(sinavBitir(s, k, b));
     } else if (sahne.sonraki) {
@@ -73,18 +100,58 @@ export function butunYollar(b: BolumHikaye, baslangic: GameState, sinir = 20000)
     }
     if (!dallar.length) {
       tak(`çıkışsız: ${sahne.id}`);
-      return;
+      bellek.set(anahtar, OLU);
+      return OLU;
     }
+    yigin.add(sahne.id);
+    const r: Kalan = { n: 0, en: Infinity, cok: 0 };
     for (const d of dallar) {
       if (d === s) {
         tak(`ilerlemiyor: ${sahne.id}`);
         continue;
       }
-      yuru(d, yol);
+      const k = yuru(d);
+      if (!k.n) continue;
+      r.n += k.n;
+      r.en = Math.min(r.en, k.en + 1);
+      r.cok = Math.max(r.cok, k.cok + 1);
     }
+    yigin.delete(sahne.id);
+    const sakla = r.n ? r : OLU;
+    if (!sonuc.kesildi) bellek.set(anahtar, sakla);
+    return sakla;
   };
-  yuru({ ...baslangic, hikaye: { ...baslangic.hikaye, sahne: b.giris } }, []);
+  const kok = yuru({ ...baslangic, hikaye: { ...baslangic.hikaye, sahne: b.giris } });
+  sonuc.yollar = kok.n;
+  if (kok.n) sonuc.uzunluk = { en: kok.en, cok: kok.cok };
   return sonuc;
+}
+
+/** Önceki bölümlerden taşınan durumu temsil eden başlangıç tohumu (yalnızca verilen alanlar değişir). */
+export interface Tohum {
+  iz?: Partial<Record<IzId, number>>;
+  bayrak?: string[];
+  tanidik?: Partial<Record<TanidikId, number>>;
+  kademe?: Record<string, Kademe>;
+  vicdan?: number;
+  /** `miras.hayat` (kaçıncı hayat). */
+  hayat?: number;
+}
+
+export function tohumdanDurum(t: Tohum): GameState {
+  const s = newGame(0);
+  return {
+    ...s,
+    hayat: { ...s.hayat, vicdan: t.vicdan ?? s.hayat.vicdan },
+    miras: { ...s.miras, hayat: t.hayat ?? s.miras.hayat },
+    hikaye: {
+      ...s.hikaye,
+      iz: { ...s.hikaye.iz, ...t.iz },
+      bayrak: [...(t.bayrak ?? [])],
+      tanidik: { ...t.tanidik },
+      yol: { secim: {}, kademe: { ...t.kademe } },
+    },
+  };
 }
 
 /** Doğrulayıcının yürüttüğü başlangıç iz profilleri: notr, merak 5, hırs 5 + vicdan −3. */
@@ -101,8 +168,37 @@ function cikisYolu(s: Sahne): number {
   return (s.secenekler ? 1 : 0) + (s.sinav ? 1 : 0) + (s.sonraki !== undefined ? 1 : 0);
 }
 
-/** Durum gerektirmeyen yapı kuralları (yer tutucular dahil bütün bölümler için). */
-export function yapiHatalari(b: BolumHikaye): string[] {
+/** Bütün bölümler üzerinden toplanan bilgiler: hiçbir yerde kurulmayan bayrak ve sınav kimlikleri ölü koşuldur. */
+export interface Kuresel {
+  bayraklar: Set<string>;
+  /** Sınav kimliği -> kaç sahnede tanımlı. */
+  sinavlar: Map<string, number>;
+}
+
+export function kureselKume(bolumler: BolumHikaye[]): Kuresel {
+  const k: Kuresel = { bayraklar: new Set(), sinavlar: new Map() };
+  for (const b of bolumler) {
+    for (const s of b.sahneler) {
+      if (s.sinav) k.sinavlar.set(s.sinav.id, (k.sinavlar.get(s.sinav.id) ?? 0) + 1);
+      for (const x of s.secenekler ?? []) for (const f of x.etki?.bayrak ?? []) k.bayraklar.add(f);
+    }
+  }
+  return k;
+}
+
+function koşullar(b: BolumHikaye): { yer: string; kosul: Kosul }[] {
+  return b.sahneler.flatMap((s) => [
+    ...(s.kosul ? [{ yer: s.id, kosul: s.kosul }] : []),
+    ...(s.secenekler ?? []).flatMap((x) => (x.kosul ? [{ yer: `${s.id}/${x.id}`, kosul: x.kosul }] : [])),
+  ]);
+}
+
+/**
+ * Durum gerektirmeyen yapı kuralları (yer tutucular dahil bütün bölümler için). `kuresel` verilmezse
+ * yalnızca bu bölümün kendisi sayılır; sınav kimliği tekilliği ve ölü koşullar bölümler arası bakılırsa
+ * `kureselKume(Object.values(BOLUM_SAHNELERI))` verilmeli.
+ */
+export function yapiHatalari(b: BolumHikaye, kuresel: Kuresel = kureselKume([b])): string[] {
   const h: string[] = [];
   const idler = b.sahneler.map((s) => s.id);
   const var_ = new Set(idler);
@@ -119,11 +215,14 @@ export function yapiHatalari(b: BolumHikaye): string[] {
     if (!s.id.startsWith(`${b.bolum}.`)) h.push(`[onek] ${s.id} "${b.bolum}." ile başlamıyor`);
     if (s.cikis) {
       if (cikisYolu(s)) h.push(`[cikis-yolu] ${s.id}: çıkış sahnesi seçenek/sınav/sonraki taşımamalı`);
+      if (!b.kapanis.includes(s.id)) h.push(`[cikis-kapanis-disi] ${s.id}: çıkış sahnesi kapanış listesinde değil`);
     } else if (cikisYolu(s) !== 1) {
       h.push(`[cikis-yolu] ${s.id}: tam olarak biri olmalı: secenekler, sinav, sonraki`);
     }
+    if (s.kosul && !b.kapanis.includes(s.id)) h.push(`[sahne-kosul] ${s.id}: Sahne.kosul yalnızca kapanış sahnelerinde işler`);
     if (s.secenekler) {
-      if (!s.secenekler.length || !s.secenekler.some((x) => !x.kosul)) h.push(`[kilit] ${s.id}: koşulsuz seçenek yok`);
+      if (!s.secenekler.length) h.push(`[kilit] ${s.id}: secenekler boş dizi (seçenek yok)`);
+      else if (!s.secenekler.some((x) => !x.kosul)) h.push(`[kilit] ${s.id}: bütün seçenekler koşullu, koşulsuz seçenek yok`);
       const sid = s.secenekler.map((x) => x.id);
       if (new Set(sid).size !== sid.length) h.push(`[secenek-tekil] ${s.id}: yinelenen seçenek kimliği`);
       for (const x of s.secenekler) {
@@ -131,8 +230,16 @@ export function yapiHatalari(b: BolumHikaye): string[] {
         if ((x.etki?.bilgi ?? 0) < 0) h.push(`[bilgi-negatif] ${s.id}/${x.id}`);
       }
     }
-    if (s.sinav) for (const k of KADEMELER) hedefVar(`${s.id}/sinav.${k}`, s.sinav.sonraki[k]);
+    if (s.sinav) {
+      for (const k of KADEMELER) hedefVar(`${s.id}/sinav.${k}`, s.sinav.sonraki[k]);
+      if ((kuresel.sinavlar.get(s.sinav.id) ?? 0) > 1) h.push(`[sinav-tekil] ${s.sinav.id}: birden çok sahnede tanımlı`);
+      if (!s.sinav.id.startsWith(`${b.bolum}.`)) h.push(`[sinav-tekil] ${s.sinav.id}: "${b.bolum}." ile başlamıyor`);
+    }
     if (s.sonraki !== undefined) hedefVar(s.id, s.sonraki);
+  }
+  for (const { yer, kosul } of koşullar(b)) {
+    if (kosul.kademe && !kuresel.sinavlar.has(kosul.kademe.sinav)) h.push(`[olu-kosul] ${yer}: bilinmeyen sınav ${kosul.kademe.sinav}`);
+    for (const f of kosul.bayrak ?? []) if (!kuresel.bayraklar.has(f)) h.push(`[olu-kosul] ${yer}: bayrak "${f}" hiçbir yerde kurulmuyor`);
   }
   return h;
 }
@@ -156,20 +263,38 @@ export function boyutHatalari(b: BolumHikaye, yol: YolSonucu): string[] {
   if (yol.yollar > 0 && (yol.uzunluk.en < YOL_SAHNE.en || yol.uzunluk.cok > YOL_SAHNE.cok)) {
     h.push(`[yol-uzunlugu] yollar ${yol.uzunluk.en}–${yol.uzunluk.cok} sahne (${YOL_SAHNE.en}–${YOL_SAHNE.cok})`);
   }
+  for (const s of b.sahneler) {
+    if (!yol.ulasilan.has(s.id)) continue;
+    for (const x of s.secenekler ?? []) {
+      if (!yol.acilan.has(`${s.id}/${x.id}`)) h.push(`[olu-secenek] ${s.id}/${x.id}: hiçbir yolda açık değil`);
+    }
+  }
   return h;
+}
+
+export interface DogrulaSecenek {
+  /** Önceki bölümlerden taşınan durumu temsil eden ek başlangıç profilleri. */
+  ekProfiller?: Tohum[];
+  /** `butunYollar` durum sınırı. */
+  sinir?: number;
+  /** Bölümler arası bayrak/sınav bilgisi (verilmezse yalnızca bu bölüm). */
+  kuresel?: Kuresel;
 }
 
 /**
  * Bölümün bütün hatalarını döndürür. `icerikHazir` yanlışsa (yer tutucu) boyut/sayı kuralları atlanır;
- * yapı, takılma ve erişilebilirlik kuralları her zaman uygulanır.
+ * yapı, takılma ve erişilebilirlik kuralları her zaman uygulanır. Üç temel profile `ekProfiller` eklenir.
  */
-export function bolumHatalari(b: BolumHikaye, icerikHazir: boolean): string[] {
-  const h = yapiHatalari(b);
-  const ulasilan = new Set<string>();
-  const birlesik: YolSonucu = { yollar: 0, ulasilan, takilan: [], uzunluk: { en: Infinity, cok: 0 }, kesildi: false };
-  for (const p of baslangicProfilleri()) {
-    const y = butunYollar(b, p);
-    y.ulasilan.forEach((x) => ulasilan.add(x));
+export function bolumHatalari(b: BolumHikaye, icerikHazir: boolean, secenek: DogrulaSecenek = {}): string[] {
+  const h = yapiHatalari(b, secenek.kuresel);
+  const birlesik: YolSonucu = {
+    yollar: 0, ulasilan: new Set(), acilan: new Set(), takilan: [], uzunluk: { en: Infinity, cok: 0 }, kesildi: false,
+  };
+  const profiller = [...baslangicProfilleri(), ...(secenek.ekProfiller ?? []).map(tohumdanDurum)];
+  for (const p of profiller) {
+    const y = butunYollar(b, p, secenek.sinir);
+    y.ulasilan.forEach((x) => birlesik.ulasilan.add(x));
+    y.acilan.forEach((x) => birlesik.acilan.add(x));
     for (const t of y.takilan) if (!birlesik.takilan.includes(t)) birlesik.takilan.push(t);
     birlesik.yollar += y.yollar;
     birlesik.uzunluk.en = Math.min(birlesik.uzunluk.en, y.uzunluk.en);
@@ -177,9 +302,9 @@ export function bolumHatalari(b: BolumHikaye, icerikHazir: boolean): string[] {
     birlesik.kesildi ||= y.kesildi;
   }
   for (const t of birlesik.takilan) h.push(`[takilan] ${t}`);
-  if (birlesik.kesildi) h.push('[sinir] yol sayısı sınırı aşıldı');
+  if (birlesik.kesildi) h.push('[sinir] durum sınırı aşıldı, yürüyüş yarım kaldı');
   for (const s of b.sahneler) {
-    if (ulasilan.has(s.id)) continue;
+    if (birlesik.ulasilan.has(s.id)) continue;
     h.push(b.kapanis.includes(s.id) ? `[kapanis-secilmez] ${s.id}` : `[erisilmez] ${s.id}`);
   }
   if (icerikHazir) h.push(...boyutHatalari(b, birlesik));

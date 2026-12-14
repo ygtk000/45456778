@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { CHAPTERS } from '../prolog';
-import { BOLUM_SAHNELERI, ICERIK_HAZIR } from '.';
+import { BOLUM_SAHNELERI, BOLUM_TOHUMLARI, ICERIK_HAZIR } from '.';
 import type { BolumHikaye, Sahne } from './tipler';
-import { hikayeBaslat, prologuGec, secimYap } from '../../engine/hikaye';
-import { baslangicProfilleri, bolumHatalari, butunYollar, yapiHatalari } from '../../engine/hikayeDogrula';
+import { aktifSahne, acikSecenekler, bolumBitir, devam, hikayeBaslat, kariyerBirikimi, secimYap, sinavBitir } from '../../engine/hikaye';
+import { baslangicProfilleri, bolumHatalari, butunYollar, kureselKume, yapiHatalari } from '../../engine/hikayeDogrula';
 import { mirasKazanci } from '../../engine/miras';
 import { isRector } from '../../engine/game';
 import { GameState, newGame } from '../../engine/state';
@@ -16,7 +16,10 @@ describe('bölüm grafikleri', () => {
 
   for (const c of CHAPTERS) {
     it(`${c.id}: doğrulayıcı hata bulmaz`, () => {
-      expect(bolumHatalari(BOLUM_SAHNELERI[c.id], ICERIK_HAZIR.includes(c.id))).toEqual([]);
+      expect(bolumHatalari(BOLUM_SAHNELERI[c.id], ICERIK_HAZIR.includes(c.id), {
+        ekProfiller: BOLUM_TOHUMLARI[c.id] ?? [],
+        kuresel: kureselKume(Object.values(BOLUM_SAHNELERI)),
+      })).toEqual([]);
     });
   }
 
@@ -43,14 +46,16 @@ function saglam(): BolumHikaye {
     kapanis: ['k.son1', 'k.son2'],
     sahneler: [
       sg('k.giris', { secenekler: [{ id: 'a', metin: 'A', sonraki: 'k.sinav' }, { id: 'b', metin: 'B', sonraki: 'k.sinav' }] }),
-      sg('k.sinav', { sinav: { id: 'k', tur: 'hafiza', parametre: {}, sonraki: { parlak: 'k.son1', yeterli: 'k.son1', zayif: 'k.son2' } } }),
-      sg('k.son1', { cikis: true, kosul: { kademe: { sinav: 'k', kademe: ['parlak', 'yeterli'] } } }),
+      sg('k.sinav', { sinav: { id: 'k.s1', tur: 'hafiza', parametre: {}, sonraki: { parlak: 'k.son1', yeterli: 'k.son1', zayif: 'k.son2' } } }),
+      sg('k.son1', { cikis: true, kosul: { kademe: { sinav: 'k.s1', kademe: ['parlak', 'yeterli'] } } }),
       sg('k.son2', { cikis: true }),
     ],
   };
 }
 
-const etiketler = (b: BolumHikaye) => bolumHatalari(b, false).map((h) => h.slice(0, h.indexOf(']') + 1));
+const etiketler2 = (b: BolumHikaye, hazir: boolean, ek: Parameters<typeof bolumHatalari>[2] = {}) =>
+  bolumHatalari(b, hazir, ek).map((h) => h.slice(0, h.indexOf(']') + 1));
+const etiketler = (b: BolumHikaye) => etiketler2(b, false);
 
 describe('doğrulayıcı kendisi', () => {
   it('sağlam bölümde hata yok ve bütün yollar sayılır', () => {
@@ -140,6 +145,149 @@ describe('doğrulayıcı kendisi', () => {
   });
 });
 
+
+const sinavSahne = (id: string, hedef: string) =>
+  sg(id, { sinav: { id: `${id}.sinav`, tur: 'hafiza', parametre: {}, sonraki: { parlak: hedef, yeterli: hedef, zayif: hedef } } });
+
+describe('doğrulayıcı: ek kurallar ve sınırlar', () => {
+  it('sınır aşılınca kesildi ve [sinir] bildirir', () => {
+    expect(butunYollar(saglam(), newGame(0), 2).kesildi).toBe(true);
+    expect(butunYollar(saglam(), newGame(0)).kesildi).toBe(false);
+    expect(etiketler2(saglam(), false, { sinir: 2 })).toContain('[sinir]');
+  });
+
+  it('içerik hazırsa sınavsız bölüm [sinav-yok] alır', () => {
+    const b: BolumHikaye = { bolum: 'k', giris: 'k.giris', kapanis: ['k.son'], sahneler: [sg('k.giris', { sonraki: 'k.son' }), sg('k.son', { cikis: true })] };
+    expect(etiketler2(b, true)).toContain('[sinav-yok]');
+    expect(etiketler2(b, false)).not.toContain('[sinav-yok]');
+  });
+
+  it('kapanış çıkış sahnesi değilse [kapanis-cikis]', () => {
+    const b = saglam();
+    b.kapanis = ['k.son1', 'k.sinav'];
+    expect(etiketler(b)).toContain('[kapanis-cikis]');
+  });
+
+  it('çıkış kapanış listesinde değilse [cikis-kapanis-disi], kapanış dışı sahne koşulu [sahne-kosul]', () => {
+    const b = saglam();
+    b.kapanis = ['k.son1'];
+    expect(etiketler(b)).toContain('[cikis-kapanis-disi]');
+    const c = saglam();
+    c.sahneler[1].kosul = { bayrak: ['x'] };
+    expect(etiketler(c)).toContain('[sahne-kosul]');
+  });
+
+  /** n sahnelik düz zincir (son sahne çıkış, kapanış listesi 3 ad doldurmaz). */
+  const zincir = (n: number): BolumHikaye => ({
+    bolum: 'k', giris: 'k.s0', kapanis: [`k.s${n - 1}`],
+    sahneler: Array.from({ length: n }, (_, i) => (i === n - 1 ? sg(`k.s${i}`, { cikis: true }) : sg(`k.s${i}`, { sonraki: `k.s${i + 1}` }))),
+  });
+
+  it('çok sahne [sahne-sayisi], uzun yol [yol-uzunlugu]', () => {
+    expect(etiketler2(zincir(31), true)).toContain('[sahne-sayisi]');
+    expect(etiketler2(zincir(13), true)).toContain('[yol-uzunlugu]');
+    expect(butunYollar(zincir(13), newGame(0)).uzunluk).toEqual({ en: 13, cok: 13 });
+  });
+
+  it('koşullu zincir: merak profili bayrağı açar, sonraki seçim o bayrağa bağlıdır', () => {
+    const b: BolumHikaye = {
+      bolum: 'k', giris: 'k.giris', kapanis: ['k.son1', 'k.son2'],
+      sahneler: [
+        sg('k.giris', { secenekler: [
+          { id: 'a', metin: 'A', kosul: { iz: { merak: 5 } }, etki: { bayrak: ['x'] }, sonraki: 'k.m1' },
+          { id: 'b', metin: 'B', sonraki: 'k.m1' },
+        ] }),
+        sg('k.m1', { secenekler: [
+          { id: 'c', metin: 'C', kosul: { bayrak: ['x'] }, sonraki: 'k.son1' },
+          { id: 'd', metin: 'D', sonraki: 'k.son1' },
+        ] }),
+        sg('k.son1', { cikis: true, kosul: { bayrak: ['x'] } }),
+        sg('k.son2', { cikis: true }),
+      ],
+    };
+    const [notr, merak] = baslangicProfilleri();
+    const yn = butunYollar(b, notr);
+    const ym = butunYollar(b, merak);
+    expect([...yn.ulasilan].sort()).toEqual(['k.giris', 'k.m1', 'k.son2']);
+    expect(yn.acilan.has('k.m1/c')).toBe(false);
+    expect([...ym.ulasilan].sort()).toEqual(['k.giris', 'k.m1', 'k.son1', 'k.son2']);
+    expect(ym.acilan.has('k.m1/c')).toBe(true);
+    expect(etiketler(b)).toEqual([]);
+  });
+
+  /** Önceki bölümden gelen tanıdığa bağlı seçenekli bölüm. */
+  function tanidikli(): BolumHikaye {
+    return {
+      bolum: 'k', giris: 'k.giris', kapanis: ['k.son1', 'k.son2'],
+      sahneler: [
+        sg('k.giris', { secenekler: [
+          { id: 'a', metin: 'A', sonraki: 'k.gizli' },
+          { id: 'b', metin: 'B', kosul: { tanidik: { ogretmen: 1 } }, sonraki: 'k.ozel' },
+        ] }),
+        sg('k.gizli', { sonraki: 'k.son1' }),
+        sg('k.ozel', { sonraki: 'k.son2' }),
+        sg('k.son1', { cikis: true, kosul: { tanidik: { ogretmen: 1 } } }),
+        sg('k.son2', { cikis: true }),
+      ],
+    };
+  }
+
+  it('önceki bölüm tohumu olmadan [erisilmez], tohumla temiz', () => {
+    expect(etiketler2(tanidikli(), false)).toContain('[erisilmez]');
+    expect(etiketler2(tanidikli(), false, { ekProfiller: [{ tanidik: { ogretmen: 1 } }] })).toEqual([]);
+    expect(etiketler2(tanidikli(), true).includes('[olu-secenek]')).toBe(true);
+    expect(etiketler2(tanidikli(), true, { ekProfiller: [{ tanidik: { ogretmen: 1 } }] }).includes('[olu-secenek]')).toBe(false);
+  });
+
+  it('[olu-kosul]: bilinmeyen sınav ve hiçbir yerde kurulmayan bayrak', () => {
+    const b = saglam();
+    b.sahneler[0].secenekler![0].kosul = { bayrak: ['hic'] };
+    expect(etiketler(b)).toContain('[olu-kosul]');
+    const c = saglam();
+    c.sahneler[2].kosul = { kademe: { sinav: 'baska.s', kademe: ['parlak'] } };
+    expect(etiketler(c)).toContain('[olu-kosul]');
+    // Başka bölümde kurulan bayrak küresel kümeyle geçerlidir.
+    const diger: BolumHikaye = { bolum: 'o', giris: 'o.g', kapanis: ['o.c'], sahneler: [
+      sg('o.g', { secenekler: [{ id: 'a', metin: 'A', etki: { bayrak: ['hic'] }, sonraki: 'o.c' }] }), sg('o.c', { cikis: true }),
+    ] };
+    expect(yapiHatalari(b, kureselKume([b, diger])).some((x) => x.startsWith('[olu-kosul]'))).toBe(false);
+  });
+
+  it('[sinav-tekil]: bölümler arası yinelenen ve önekssiz sınav kimliği', () => {
+    const a = saglam();
+    const b2 = { ...saglam(), bolum: 'k' };
+    expect(yapiHatalari(a, kureselKume([a, b2])).some((x) => x.startsWith('[sinav-tekil]'))).toBe(true);
+    const c = saglam();
+    c.sahneler[1].sinav!.id = 'baska.s1';
+    expect(etiketler(c)).toContain('[sinav-tekil]');
+  });
+
+  it('boş seçenek dizisinin iletisi açık', () => {
+    const b = saglam();
+    b.sahneler[0].secenekler = [];
+    expect(yapiHatalari(b).find((x) => x.startsWith('[kilit]'))).toContain('boş dizi');
+  });
+
+  it('yoğun bölüm (25 sahne, 5 seçenek, 2 sınav) beş saniyenin çok altında biter', () => {
+    const sahneler: Sahne[] = [];
+    for (let i = 0; i < 24; i++) {
+      const id = `k.s${i}`;
+      const sonra = `k.s${i + 1}`;
+      if (i === 8 || i === 16) sahneler.push(sinavSahne(id, sonra));
+      else sahneler.push(sg(id, { secenekler: [0, 1, 2, 3, 4].map((j) => ({ id: `o${j}`, metin: 'M', etki: { iz: { merak: j % 3 } }, sonraki: sonra })) }));
+    }
+    sahneler.push(sg('k.s24', { cikis: true }));
+    const b: BolumHikaye = { bolum: 'k', giris: 'k.s0', kapanis: ['k.s24'], sahneler };
+    const t0 = Date.now();
+    const y = butunYollar(b, newGame(0));
+    expect(Date.now() - t0).toBeLessThan(2000);
+    expect(y.takilan).toEqual([]);
+    expect(y.kesildi).toBe(false);
+    expect(y.yollar).toBeGreaterThan(1e12);
+    expect(y.uzunluk).toEqual({ en: 25, cok: 25 });
+  });
+});
+
 /* ---------------------------------------------------------------- Motor kuralları */
 
 describe('Bilgi tabanı ve Kestirme + Kısa yol', () => {
@@ -160,17 +308,30 @@ describe('Bilgi tabanı ve Kestirme + Kısa yol', () => {
 
   it('prologu en iyi yoldan geçen taze oyun, Kestirme ve Kısa yol en üstteyken de MP kazanmaz', () => {
     const s0 = newGame(0);
-    const iyi: GameState = {
+    let s: GameState = {
       ...s0,
       miras: { ...s0.miras, agac: { kestirme: 8 } },
       vakif: { ...s0.vakif, agac: { 'kisa-yol': 6 } },
       hikaye: { ...s0.hikaye, iz: { merak: 10, disiplin: 10, cevre: 10, hirs: 10 } },
-      koleksiyon: { ...s0.koleksiyon, hikaye: { ...s0.koleksiyon.hikaye, sonYol: { secim: {}, kademe: Object.fromEntries(
-        CHAPTERS.map((c) => [c.id, 'parlak']),
-      ) } } },
     };
-    const r = prologuGec(iyi);
-    expect(isRector(r)).toBe(true);
-    expect(mirasKazanci(r)).toBe(0);
+    // Gerçek sınavların hepsi parlak; her seçimde kariyer birikimini (Bilgi) en çok artıran açık seçenek.
+    const puan = (g: GameState) => kariyerBirikimi(g).bilgi;
+    for (let adim = 0; adim < 5000 && !isRector(s); adim++) {
+      let g = s;
+      if (!aktifSahne(g)) g = hikayeBaslat(g);
+      const sahne = aktifSahne(g)!;
+      if (sahne.cikis) g = bolumBitir(g);
+      else if (sahne.secenekler?.length) {
+        const en = acikSecenekler(g, sahne)
+          .map((x) => secimYap(g, x.id))
+          .reduce((a, b) => (puan(b) > puan(a) ? b : a));
+        g = en;
+      } else if (sahne.sinav) g = sinavBitir(g, 'parlak');
+      else g = devam(g);
+      expect(g).not.toBe(s);
+      s = g;
+    }
+    expect(isRector(s)).toBe(true);
+    expect(mirasKazanci(s)).toBe(0);
   });
 });

@@ -5,6 +5,7 @@
  */
 import { CHAPTERS } from '../prolog';
 import type { BolumHikaye } from './tipler';
+import type { Tohum } from '../../engine/hikayeDogrula';
 
 function yerTutucu(bolum: string, intro: string[], outro: string[]): BolumHikaye {
   const giris = `${bolum}.giris`;
@@ -29,3 +30,9 @@ export const BOLUM_SAHNELERI: Record<string, BolumHikaye> = Object.fromEntries(
  * her içerik görevi bölümünü buraya ekler.
  */
 export const ICERIK_HAZIR: string[] = [];
+
+/**
+ * Bölüm başına ek doğrulama başlangıçları: önceki bölümlerden gelen bayrak, tanıdık, kademe, iz ya da
+ * hayat sırası gerektiren seçenek/sahneler bunlarla erişilebilir sayılır. İçerik görevleri doldurur.
+ */
+export const BOLUM_TOHUMLARI: Record<string, Tohum[]> = {};
