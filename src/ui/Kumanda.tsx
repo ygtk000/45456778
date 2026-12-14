@@ -2,7 +2,11 @@ import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { dokunus } from './dokunus';
 import { MINIGAMES } from '../data/isletme';
-import { bolumHedefi, canBuy, currentChapter, isChapterComplete, isRector, rates } from '../engine/game';
+import { bolumHedefi, canBuy, currentChapter, isRector, rates } from '../engine/game';
+import { BOLUM_SAHNELERI } from '../data/hikaye';
+import { CHAPTERS } from '../data/prolog';
+import { aktifSahne } from '../engine/hikaye';
+import { TAHMINI_SAHNE, sahneIlerlemesi } from './hikayeYardim';
 import { formatNumber } from '../engine/format';
 import { argeAlinabilir, isletmeDef, tumArge } from '../engine/isletme';
 import { dokunusPorsiyon, porsiyonKari } from '../engine/kantin';
@@ -83,7 +87,6 @@ interface Props {
   state: GameState;
   now: number;
   onClick: () => void;
-  onFinishChapter: () => void;
   onOpen: (panel: PanelAdi) => void;
 }
 
@@ -110,8 +113,9 @@ function vakifRozeti(state: GameState): number {
 }
 
 /** Sahnenin altı: bölüm hedefi, büyük eylem düğmesi ve menü rafı (mekâna göre değişir). */
-export function Kumanda({ state, now, onClick, onFinishChapter, onOpen }: Props) {
-  const mekan = isRector(state) ? state.mekan : 'rektorluk';
+export function Kumanda({ state, now, onClick, onOpen }: Props) {
+  if (!isRector(state)) return <PrologKumanda state={state} onOpen={onOpen} />;
+  const mekan = state.mekan;
   if (mekan !== 'rektorluk') return <IsletmeKumanda state={state} now={now} onClick={onClick} onOpen={onOpen} mekan={mekan} />;
 
   const chapter = currentChapter(state);
@@ -119,7 +123,6 @@ export function Kumanda({ state, now, onClick, onFinishChapter, onOpen }: Props)
   const rector = isRector(state);
   const inScene = sceneActions(chapter.stage);
   const alinabilir = chapter.upgrades.filter((u) => canBuy(state, u)).length;
-  const done = !chapter.endless && isChapterComplete(state);
   const oran = chapter.endless ? 0 : Math.min(1, state.chapterEarned.div(bolumHedefi(state)).toNumber());
 
   const raf: Raf[] = [{ ad: 'gelisim', ikon: 'gelisim', label: 'Gelişim', n: alinabilir }];
@@ -141,9 +144,6 @@ export function Kumanda({ state, now, onClick, onFinishChapter, onOpen }: Props)
     raf.push({ ad: 'koleksiyon', ikon: 'rozet', label: 'Koleksiyon', n: 0 });
     raf.push({ ad: 'siralama', ikon: 'kupa', label: 'Sıralama', n: 0 });
     raf.push({ ad: 'yol', ikon: 'yol', label: 'Hayat yolu', n: 0 });
-  } else {
-    raf.push({ ad: 'yol', ikon: 'yol', label: 'Hayat yolu', n: 0 });
-    if (state.miras.hayat > 1) raf.push({ ad: 'miras', ikon: 'miras', label: 'Miras', n: mirasRozeti(state) });
   }
 
   return (
@@ -164,18 +164,40 @@ export function Kumanda({ state, now, onClick, onFinishChapter, onOpen }: Props)
         </div>
       )}
       <Satir raf={raf} onOpen={onOpen}>
-        {done ? (
-          <button class="ana-eylem bitir" onClick={onFinishChapter}>
-            <span class="ana-eylem-ad">Bölümü bitir</span>
-            <small>Sonraki hayat evresi</small>
-          </button>
-        ) : (
-          <button class="ana-eylem" {...dokunus(onClick)}>
-            <span class="ana-eylem-ad">{chapter.clickLabel}</span>
-            <small>+{formatNumber(perClick)} Bilgi</small>
-          </button>
-        )}
+        <button class="ana-eylem" {...dokunus(onClick)}>
+          <span class="ana-eylem-ad">{chapter.clickLabel}</span>
+          <small>+{formatNumber(perClick)} Bilgi</small>
+        </button>
       </Satir>
+    </footer>
+  );
+}
+
+/**
+ * Prologda kumanda: ana eylem düğmesi, bölüm hedefi ve yükseltme rafı yoktur. Bölüm hedefinin yerinde
+ * sahne ilerlemesi ("Sahne n / m", aynı eğik çizgili altın çubuk) ve yanında Hayat yolu / Miras durur.
+ */
+function PrologKumanda({ state, onOpen }: { state: GameState; onOpen: (p: PanelAdi) => void }) {
+  const c = CHAPTERS[state.chapter];
+  const bolum = c ? BOLUM_SAHNELERI[c.id] : undefined;
+  const s = aktifSahne(state);
+  const { n, m } = bolum && s ? sahneIlerlemesi(bolum, s) : { n: 0, m: TAHMINI_SAHNE };
+  const raf: Raf[] = [{ ad: 'yol', ikon: 'yol', label: 'Hayat yolu', n: 0 }];
+  if (state.miras.hayat > 1) raf.push({ ad: 'miras', ikon: 'miras', label: 'Miras', n: mirasRozeti(state) });
+  return (
+    <footer class="kumanda kumanda-prolog">
+      <div class="hedef" role="progressbar" aria-label="Bölüm ilerlemesi" aria-valuenow={n} aria-valuemin={0} aria-valuemax={m}>
+        <div class="hedef-ust">
+          <small>{c?.title ?? 'Prolog'}</small>
+          <span>{s ? `Sahne ${n} / ${m}` : 'Bölüm kapısı'}</span>
+        </div>
+        <div class="hedef-cubuk">
+          <div class="hedef-dolgu" style={{ width: `${(n / m) * 100}%` }} />
+        </div>
+      </div>
+      {raf.map((r) => (
+        <RafDugme key={r.ad} {...r} onOpen={onOpen} />
+      ))}
     </footer>
   );
 }

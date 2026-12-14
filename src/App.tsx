@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { ASISTAN } from './data/rektor';
-import { advanceChapter, click, currentChapter, isRector, markSeen, rates } from './engine/game';
+import { click, currentChapter, isRector, markSeen, rates } from './engine/game';
 import { formatDuration, formatNumber } from './engine/format';
 import { choose, markNoticesRead, queue, unreadNotices } from './engine/rektor';
 import { loadFromStorage, saveToStorage } from './engine/save';
@@ -34,9 +34,11 @@ import { TopBar } from './ui/TopBar';
 import { yuzStili } from './ui/yuzKirp';
 import { Yol } from './ui/Yol';
 import nurtenUrl from './assets/chibi/nurten.webp';
-import { kararGerekli, kartSec, yeniHayat } from './engine/miras';
-import { HayatKarari, HayaletIzi, Miras, roma } from './ui/Miras';
-import { KartTur, YENI_HAYAT_HIKAYESI } from './data/miras';
+import { yeniHayat } from './engine/miras';
+import { HayaletIzi, Miras, roma } from './ui/Miras';
+import { Hikaye } from './ui/Hikaye';
+import { aktifSahne } from './engine/hikaye';
+import { YENI_HAYAT_HIKAYESI } from './data/miras';
 import { TUCCAR_ILK_IS, TUCCAR_TANISMA } from './data/golge';
 import { TANISMA_ANAHTARI, baskinGoruldu, tanis, tanisildi, tuccarGelebilir } from './engine/golge';
 import { BaskinEkrani, GolgeSerit, Tuccar, VicdanPerdesi } from './ui/Golge';
@@ -71,7 +73,11 @@ interface Scene {
 
 /** Chibi ifadesi statlara bağlı: sevilen rektör gülümser, saygın rektör gururlu, ikisi de düşükse yorgun. */
 function moodOf(state: GameState): Mood {
-  if (!isRector(state)) return 'mutlu';
+  if (!isRector(state)) {
+    // Prologda Hasan'ın ifadesi sahnenin ruh hâlini izler.
+    const ruh = aktifSahne(state)?.ruh;
+    return ruh === 'saskin' ? 'sasirmis' : ruh ?? 'mutlu';
+  }
   const { sevilirlik, sayginlik } = state.stats;
   if (sevilirlik < 35 && sayginlik < 35) return 'yorgun';
   if (sayginlik >= 70) return 'gururlu';
@@ -105,8 +111,6 @@ export function App() {
   /** Açık minigame ve işletme eyleminin son kazancı (sahnede yükselen yazı). */
   const [oyun, setOyun] = useState<MinigameDef['id'] | null>(null);
   const kazanc = useRef('');
-  /** Hayat kararı ekranı açık mı (ikinci hayattan itibaren bölüm sonunda). */
-  const [karar, setKarar] = useState(false);
   /** Yönetim kurulu ekranı: kartlar gelince açılır; "Sonra" denirse o toplantı için kapanır. */
   const [kurulAcik, setKurulAcik] = useState(false);
   const kurulErtelendi = useRef(0);
@@ -137,16 +141,16 @@ export function App() {
   const chapter = currentChapter(state);
   const now = state.lastSeen;
 
-  // Bölüm girişi sahnesi: görülmediyse göster.
+  // Rektörlük girişi sahnesi: görülmediyse göster. Prolog bölümleri hikâye ekranında (Hikaye) oynanır.
   useEffect(() => {
     const key = `${chapter.id}:intro`;
-    if (chapter.ready && !state.seenScenes[key] && !scene) {
+    if (isRector(state) && chapter.ready && !state.seenScenes[key] && !scene) {
       setScene({ key, title: chapter.title, pages: chapter.intro });
     }
   }, [state.chapter, state.seenScenes, scene]);
 
   // Tüccar: rektör bir işletme açınca kapıyı çalar. Sonraki hayatlarda tanışma sahnesi tekrarlanmaz.
-  const golgeMesgul = !!scene || karar || !!oyun;
+  const golgeMesgul = !!scene || !!oyun;
   useEffect(() => {
     if (golgeMesgul || !tuccarGelebilir(state) || tanisildi(state)) return;
     if (state.seenScenes[TANISMA_ANAHTARI]) {
@@ -190,17 +194,6 @@ export function App() {
       return after ? after(seen) : seen;
     });
     setScene(null);
-  };
-
-
-  const finishChapter = () => {
-    if (kararGerekli(state)) return setKarar(true);
-    setScene({ key: `${chapter.id}:outro`, title: chapter.title, pages: chapter.outro, after: advanceChapter });
-  };
-
-  const kartSecildi = (tur: KartTur) => {
-    setKarar(false);
-    setScene({ key: `${chapter.id}:outro`, title: chapter.title, pages: chapter.outro, after: (s) => kartSec(s, tur) });
   };
 
   const hayatiTamamla = (meydan: MeydanId | null) => {
@@ -271,7 +264,7 @@ export function App() {
    */
   const kokRef = useRef<HTMLDivElement | null>(null);
   const bosAcik = useRef(false);
-  bosAcik.current = mekan === 'rektorluk' && !scene && !panel && !kurulAcik;
+  bosAcik.current = rector && mekan === 'rektorluk' && !scene && !panel && !kurulAcik;
   const tapRef = useRef(tap);
   tapRef.current = tap;
   const kazancYazi = useRef('');
@@ -442,14 +435,15 @@ export function App() {
         key={chapter.stage}
         stage={chapter.stage}
         mood={moodOf(state)}
-        gainText={`+${formatNumber(rates(state).perClick)}`}
+        gainText={rector ? `+${formatNumber(rates(state).perClick)}` : ''}
         badges={counts}
         owned={state.owned}
         pulse={pulse}
-        onTikla={tap}
+        onTikla={rector ? tap : () => {}}
         onOpen={setPanel}
       />
       )}
+      {!rector && <Hikaye state={state} setState={setState} />}
       <VicdanPerdesi vicdan={state.hayat.vicdan} />
       <HayaletIzi state={state} mekan={mekan} onClick={() => setPanel('miras')} />
       {rector && tanisildi(state) && <GolgeSerit state={state} onClick={() => setPanel('tuccar')} />}
@@ -466,7 +460,6 @@ export function App() {
                   setPulse((n) => n + 1);
                 }
           }
-          onFinishChapter={finishChapter}
           onOpen={setPanel}
         />
       </div>
@@ -528,7 +521,6 @@ export function App() {
       {oyun && <Minigame id={oyun} state={state} onBitir={oyunBitti} />}
       {state.golge.sonBaskin && !scene && <BaskinEkrani state={state} onKapat={() => setState(baskinGoruldu)} />}
       {kurulAcik && state.holding.kartlar.length > 0 && !scene && <KurulEkrani state={state} onSec={kurulKarari} onSonra={kurulSonra} />}
-      {karar && <HayatKarari state={state} onSec={kartSecildi} />}
       {bekleyen?.startsWith('onizleme:') && !golgeMesgul && !kurulAcik && !panel && onizlemeDef(bekleyen.slice(9)) && (
         <Onizleme
           key={bekleyen}

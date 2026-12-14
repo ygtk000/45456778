@@ -1,0 +1,282 @@
+/**
+ * Sınav anlarının hazırlığı: parametre (bkz. `src/data/hikaye/sinavParametre.ts`) → havuzdan
+ * tohumlu seçim → disiplinle kolaylaştırılmış ayarlar; ve her türün sonucundan kademe.
+ * Puanlama `sinav.ts`'teki *Oran fonksiyonlarına bırakılır; burada yalnızca bağlanır.
+ * Arayüz şıkları ve maddeleri buradan (karistir / karistirSoru ile) karışık alır.
+ */
+import {
+  ESKISEHIR_PARCALARI, GundemSeti, HAKEM_ESLESMELERI, HakemEslesme, LISE_SORULARI, MEVZUAT_TASLAKLARI, MevzuatTaslagi,
+  NEWCASTLE_JURI, ODTU_HEDEFLERI, SABANCI_GUNDEMLERI, SecmeliSoru, SicaklikHedefi, Sik, TUBITAK_SETLERI, TubitakProjesi,
+  TubitakSeti,
+} from '../data/hikaye/sinav';
+import { SINAV_VARSAYILAN, SinavParametreleri } from '../data/hikaye/sinavParametre';
+import type { Kademe } from '../data/hikaye/tipler';
+import { makeRng } from './rng';
+import {
+  butceOran, cokluSecimOran, disiplinCarpani, eslestirOran, hafizaOran, kademe, karistir, karistirSoru, mevzuatOran,
+  savunmaOran, sicaklikOran, siralaOran,
+} from './sinav';
+
+const tam = (x: unknown, varsayilan: number, min = 1, maks = Infinity): number =>
+  typeof x === 'number' && Number.isFinite(x) ? Math.max(min, Math.min(maks, Math.round(x))) : varsayilan;
+const sayi = (x: unknown, varsayilan: number): number => (typeof x === 'number' && Number.isFinite(x) && x > 0 ? x : varsayilan);
+
+/** Parametredeki tohum, yoksa verilen yedek tohum (arayüz her açılışta yenisini verir). */
+export function tohumu(p: { tohum?: number } | undefined, yedek: number): number {
+  return typeof p?.tohum === 'number' && Number.isFinite(p.tohum) ? p.tohum : yedek;
+}
+
+/* ---------------------------------------------------------------- Hafıza */
+
+export interface HafizaHazirlik {
+  /** Tezgâhtaki parçalar (düğmeler). */
+  parcalar: string[];
+  /** Tam dizi; tur n'de ilk n parça gösterilir. */
+  dizi: string[];
+  /** İlk turun uzunluğu. */
+  baslangic: number;
+  hedef: number;
+  /** Parça başına gösterim (ms), disiplinle uzar. */
+  gosterimMs: number;
+}
+
+export function hafizaHazirla(p: SinavParametreleri['hafiza'], tohum: number, disiplin: number): HafizaHazirlik {
+  const hedef = tam(p?.hedef, SINAV_VARSAYILAN.hafiza.hedef, 3, 12);
+  const parcalar = karistir(ESKISEHIR_PARCALARI, tohum).slice(0, 6);
+  const rng = makeRng(tohum ^ 0x5bd1e995);
+  const dizi: string[] = [];
+  for (let i = 0; i < hedef; i++) {
+    // Peş peşe aynı parça gelmesin: göstermede ayırt edilemez.
+    let x = rng.pick(parcalar);
+    if (x === dizi[i - 1]) x = parcalar[(parcalar.indexOf(x) + 1) % parcalar.length];
+    dizi.push(x);
+  }
+  const gosterim = sayi(p?.gosterim, SINAV_VARSAYILAN.hafiza.gosterim);
+  return { parcalar, dizi, baslangic: Math.min(3, hedef), hedef, gosterimMs: Math.round(gosterim * 1000 * disiplinCarpani(disiplin)) };
+}
+
+/** `dogruUzunluk`: eksiksiz tekrarlanan en uzun dizi. */
+export function hafizaKademe(dogruUzunluk: number, hedef: number): Kademe {
+  return kademe(hafizaOran(dogruUzunluk, hedef));
+}
+
+/* ---------------------------------------------------------------- Çoktan seçmeli ve savunma */
+
+export interface HazirSoru {
+  id: string;
+  soru: string;
+  ders?: SecmeliSoru['ders'];
+  siklar: Sik[];
+  dogruIndeks: number;
+}
+
+function sorular(havuz: readonly SecmeliSoru[], adet: number, tohum: number, dengeli: boolean): HazirSoru[] {
+  let secilen = karistir(havuz, tohum);
+  if (dengeli) {
+    // Dersler sırayla gelsin (matematik, fizik, Türkçe, ...).
+    const gruplar = new Map<string, SecmeliSoru[]>();
+    for (const s of secilen) gruplar.set(s.ders ?? '', [...(gruplar.get(s.ders ?? '') ?? []), s]);
+    const kuyruklar = [...gruplar.values()];
+    const sirali: SecmeliSoru[] = [];
+    for (let i = 0; sirali.length < secilen.length; i++) for (const k of kuyruklar) if (k[i]) sirali.push(k[i]);
+    secilen = sirali;
+  }
+  return secilen.slice(0, Math.min(adet, havuz.length)).map((s, i) => ({ id: s.id, soru: s.soru, ders: s.ders, ...karistirSoru(s, tohum + 101 * (i + 1)) }));
+}
+
+export interface CokluSecimHazirlik {
+  sorular: HazirSoru[];
+  /** Toplam süre (sn), disiplinle uzar. */
+  sure: number;
+}
+
+export function cokluSecimHazirla(p: SinavParametreleri['cokluSecim'], tohum: number, disiplin: number): CokluSecimHazirlik {
+  const newcastle = p?.havuz === 'newcastle';
+  const havuz = newcastle ? NEWCASTLE_JURI : LISE_SORULARI;
+  const adet = tam(p?.adet, SINAV_VARSAYILAN.cokluSecim.adet, 1, havuz.length);
+  const s = sorular(havuz, adet, tohum, !newcastle);
+  const sure = sayi(p?.sure, s.length * SINAV_VARSAYILAN.cokluSecim.sureSoruBasi);
+  return { sorular: s, sure: Math.round(sure * disiplinCarpani(disiplin)) };
+}
+
+/** Boş bırakılan soru ne doğru ne yanlıştır. */
+export function cokluSecimKademe(dogru: number, yanlis: number, toplam: number): Kademe {
+  return kademe(cokluSecimOran(dogru, yanlis, toplam));
+}
+
+export interface SavunmaHazirlik {
+  sorular: HazirSoru[];
+  /** Soru başına süre sınırı (sn), disiplinle uzar. Sınırın iki katında soru yanlış sayılıp geçilir. */
+  sinir: number;
+}
+
+export function savunmaHazirla(p: SinavParametreleri['savunma'], tohum: number, disiplin: number): SavunmaHazirlik {
+  const adet = tam(p?.adet, SINAV_VARSAYILAN.savunma.adet, 1, NEWCASTLE_JURI.length);
+  return {
+    sorular: sorular(NEWCASTLE_JURI, adet, tohum, false),
+    sinir: Math.round(sayi(p?.sure, SINAV_VARSAYILAN.savunma.sure) * disiplinCarpani(disiplin) * 10) / 10,
+  };
+}
+
+export function savunmaKademe(cevaplar: { dogru: boolean; sure: number }[], sinir: number): Kademe {
+  return kademe(savunmaOran(cevaplar, sinir));
+}
+
+/* ---------------------------------------------------------------- Sıcaklık */
+
+export interface SicaklikTuru extends SicaklikHedefi {
+  /** Disiplinle genişlemiş tolerans (±°C); puan buna göre hesaplanır. */
+  etkinTolerans: number;
+}
+
+export interface SicaklikHazirlik {
+  turlar: SicaklikTuru[];
+  /** Bir turun en uzun süresi (sn). */
+  sure: number;
+}
+
+export function sicaklikHazirla(p: SinavParametreleri['sicaklik'], tohum: number, disiplin: number): SicaklikHazirlik {
+  const istenen = (p?.hedefler ?? []).map((id) => ODTU_HEDEFLERI.find((h) => h.id === id)).filter((h): h is SicaklikHedefi => !!h);
+  const adet = tam(p?.adet, SINAV_VARSAYILAN.sicaklik.adet, 1, ODTU_HEDEFLERI.length);
+  const hedefler = istenen.length ? istenen : karistir(ODTU_HEDEFLERI, tohum).slice(0, adet);
+  const c = disiplinCarpani(disiplin);
+  return {
+    turlar: hedefler.map((h) => ({ ...h, etkinTolerans: Math.round(h.tolerans * c * 10) / 10 })),
+    sure: sayi(p?.sure, SINAV_VARSAYILAN.sicaklik.sure),
+  };
+}
+
+/**
+ * Fırının t saniyedeki sıcaklığı: oda sıcaklığından hızla (yumuşak) `hedef − 8×tolerans`'a çıkar
+ * (sürenin %40'ı), sonra saniyede 3×tolerans sabit hızla yükselmeye devam eder. Hız temel
+ * toleransa bağlıdır; disiplin yalnızca puanlanan bandı genişletir.
+ */
+export function firinSicakligi(h: Pick<SicaklikHedefi, 'hedef' | 'tolerans'>, sure: number, t: number): number {
+  const oda = 20;
+  const esik = h.hedef - 8 * h.tolerans;
+  const t1 = 0.4 * sure;
+  if (t <= 0) return oda;
+  if (t < t1) {
+    const x = t / t1;
+    return oda + (esik - oda) * (1 - (1 - x) * (1 - x));
+  }
+  return esik + 3 * h.tolerans * (Math.min(t, sure) - t1);
+}
+
+/** Her tur kendi hedef ve toleransıyla puanlanır; oran turların ortalamasıdır. */
+export function sicaklikKademe(turlar: Pick<SicaklikTuru, 'hedef' | 'etkinTolerans'>[], olculen: number[]): Kademe {
+  if (!turlar.length) return 'zayif';
+  const oran = turlar.reduce((t, h, i) => t + (i < olculen.length ? sicaklikOran(h.hedef, h.etkinTolerans, [olculen[i]]) : 0), 0) / turlar.length;
+  return kademe(oran);
+}
+
+/* ---------------------------------------------------------------- Eşleştirme */
+
+export interface EslestirHazirlik {
+  ciftler: HakemEslesme[];
+  /** Düzeltmelerin gösterim sırası (karışık). */
+  duzeltmeler: HakemEslesme[];
+  sure: number;
+}
+
+export function eslestirHazirla(p: SinavParametreleri['eslestir'], tohum: number, disiplin: number): EslestirHazirlik {
+  const adet = tam(p?.adet, SINAV_VARSAYILAN.eslestir.adet, 2, HAKEM_ESLESMELERI.length);
+  const ciftler = karistir(HAKEM_ESLESMELERI, tohum).slice(0, adet);
+  return {
+    ciftler,
+    duzeltmeler: karisikSira(ciftler, tohum + 7),
+    sure: Math.round(sayi(p?.sure, SINAV_VARSAYILAN.eslestir.sure) * disiplinCarpani(disiplin)),
+  };
+}
+
+export function eslestirKademe(dogru: number, toplam: number): Kademe {
+  return kademe(eslestirOran(dogru, toplam));
+}
+
+/* ---------------------------------------------------------------- Sıralama */
+
+/** Karıştırılmış sıra; doğru sırayla aynı çıkarsa bir kaydırılır (iki ve daha uzun dizilerde). */
+function karisikSira<T>(dizi: readonly T[], tohum: number): T[] {
+  const k = karistir(dizi, tohum);
+  if (k.length > 1 && k.every((x, i) => x === dizi[i])) k.push(k.shift()!);
+  return k;
+}
+
+function setSec<T extends { id: string }>(havuz: readonly T[], id: string | undefined, tohum: number): T {
+  return havuz.find((x) => x.id === id) ?? havuz[Math.abs(Math.floor(tohum)) % havuz.length];
+}
+
+export interface SiralaHazirlik {
+  set: GundemSeti;
+  /** Maddelerin gösterim sırası (karışık). */
+  gosterim: GundemSeti['maddeler'];
+  sure: number;
+}
+
+export function siralaHazirla(p: SinavParametreleri['sirala'], tohum: number, disiplin: number): SiralaHazirlik {
+  const set = setSec(SABANCI_GUNDEMLERI, p?.set, tohum);
+  return {
+    set,
+    gosterim: karisikSira(set.maddeler, tohum + 3),
+    sure: Math.round(sayi(p?.sure, SINAV_VARSAYILAN.sirala.sure) * disiplinCarpani(disiplin)),
+  };
+}
+
+/** Süre biterse sıralanmamış maddeler gösterildikleri sırayla sona eklenir. */
+export function siralaKademe(set: GundemSeti, verilen: string[]): Kademe {
+  return kademe(siralaOran(set.maddeler.map((m) => m.id), verilen));
+}
+
+/* ---------------------------------------------------------------- Mevzuat */
+
+export interface MevzuatHazirlik {
+  taslak: MevzuatTaslagi;
+  sure: number;
+}
+
+export function mevzuatHazirla(p: SinavParametreleri['mevzuat'], tohum: number, disiplin: number): MevzuatHazirlik {
+  return {
+    taslak: setSec(MEVZUAT_TASLAKLARI, p?.taslak, tohum),
+    sure: Math.round(sayi(p?.sure, SINAV_VARSAYILAN.mevzuat.sure) * disiplinCarpani(disiplin)),
+  };
+}
+
+/** İki madde birbirini çeliyor mu (sıra fark etmez). */
+export function celiskiMi(t: MevzuatTaslagi, a: number, b: number): boolean {
+  const [x, y] = a < b ? [a, b] : [b, a];
+  return t.celiskiler.some(([p, q]) => p === x && q === y);
+}
+
+/** Oyuncu madde çiftleri işaretler: doğru çift bir çelişki bulur, yanlış çift yarım doğru götürür. */
+export function mevzuatKademe(t: MevzuatTaslagi, ciftler: [number, number][]): Kademe {
+  const dogru = new Set(ciftler.filter(([a, b]) => celiskiMi(t, a, b)).map(([a, b]) => `${Math.min(a, b)}-${Math.max(a, b)}`)).size;
+  const yanlis = ciftler.filter(([a, b]) => !celiskiMi(t, a, b)).length;
+  return kademe(mevzuatOran(dogru, yanlis, t.celiskiler.length));
+}
+
+/* ---------------------------------------------------------------- Bütçe */
+
+/** Dağıtılacak bütçe birimi (her biri %10) ve proje başına en çok birim. */
+export const BUTCE_BIRIM = 10;
+export const BUTCE_PROJE_TAVAN = 4;
+
+export interface ButceHazirlik {
+  set: TubitakSeti;
+  /** Projelerin gösterim sırası (karışık). */
+  projeler: TubitakProjesi[];
+  sure: number;
+}
+
+export function butceHazirla(p: SinavParametreleri['butce'], tohum: number, disiplin: number): ButceHazirlik {
+  const set = setSec(TUBITAK_SETLERI, p?.set, tohum);
+  return {
+    set,
+    projeler: karistir(set.projeler, tohum + 5),
+    sure: Math.round(sayi(p?.sure, SINAV_VARSAYILAN.butce.sure) * disiplinCarpani(disiplin)),
+  };
+}
+
+/** `dagitim`: gösterilen projelerin sırasıyla birim sayıları. Hiç dağıtılmamışsa zayıf. */
+export function butceKademe(projeler: TubitakProjesi[], dagitim: number[]): Kademe {
+  return kademe(butceOran(projeler.map((p) => p.kalite), dagitim));
+}

@@ -1,26 +1,20 @@
 /**
- * Yeni hayat arayüzü (Aşama 4): Miras paneli (yeni hayat, ağaç, hayaletler), hayat kararı kartları
- * ve görevdeki hayaletin sahnedeki izi.
+ * Yeni hayat arayüzü (Aşama 4): Miras paneli (yeni hayat, ağaç, hayaletler) ve görevdeki hayaletin sahnedeki izi.
  */
 import Decimal from 'break_infinity.js';
 import { useState } from 'preact/hooks';
 import type { Mekan } from '../data/isletme';
-import {
-  AGAC, DALLAR, DAL_ADI, DugumId, GOREV_YAZISI, GOREV_YERLERI, HAYALET_TIPLERI, HAYAT_KARARLARI, KART_ADI,
-  KART_ETKI_YAZISI, KART_TURLERI, KartTur,
-} from '../data/miras';
-import { CHAPTERS } from '../data/prolog';
+import { AGAC, DALLAR, DAL_ADI, DugumId, GOREV_YAZISI, GOREV_YERLERI, HAYALET_TIPLERI } from '../data/miras';
 import { gorevKapasitesi, gorevdeki, hayaletGelir, hayaletHizi } from '../engine/bonus';
 import { formatDuration, formatNumber } from '../engine/format';
 import { gorevKalan } from '../engine/miras';
 import {
-  agacAl, agacAlinabilir, agacBedeli, dugum, dugumAcik, gorevVer, hayaletYeri, mirasKazanci, sansTl, sonrakiMpBilgisi,
+  agacAl, agacAlinabilir, agacBedeli, dugum, dugumAcik, gorevVer, hayaletYeri, mirasKazanci, sonrakiMpBilgisi,
   sonrakiMpTl, yeniHayalet, yeniHayatEngeli,
 } from '../engine/miras';
 import type { GameState, Hayalet } from '../engine/state';
 import { Chibi } from './Chibi';
 import { Ikon } from './Ikon';
-import { tl } from './Isletme';
 import { isletmeGorunur } from '../engine/isletme';
 import { HoldingKurSekmesi, VakifKurSekmesi } from './Katman';
 import { MeydanDurumu, MeydanSecici, YolKurSekmesi } from './UcYol';
@@ -287,35 +281,6 @@ function HayaletSekmesi({ state, onSet }: { state: GameState; onSet: (s: GameSta
         })}
       </ul>
     </>
-  );
-}
-
-/* ---------------------------------------------------------------- Hayat kararı */
-
-export function HayatKarari({ state, onSec }: { state: GameState; onSec: (t: KartTur) => void }) {
-  const bolum = CHAPTERS[state.chapter];
-  const kartlar = HAYAT_KARARLARI[bolum.id];
-  return (
-    <div class="modal karar-modal" role="dialog" aria-modal="true" aria-label="Hayat kararı">
-      <div class="karar">
-        <header class="karar-baslik">
-          <small>{roma(state.miras.hayat)}. hayat · hayat kararı</small>
-          <h2>{bolum.title}</h2>
-        </header>
-        <div class="karar-kartlar">
-          {KART_TURLERI.map((t, i) => (
-            <button key={t} class={`karar-kart karar-${t}`} style={{ animationDelay: `${i * 70}ms` }} onClick={() => onSec(t)}>
-              <span class="karar-tur">{KART_ADI[t]}</span>
-              <strong>{kartlar[t].baslik}</strong>
-              <p>{kartlar[t].metin}</p>
-              <span class="karar-etki">
-                {t === 'sans' ? `+${tl(sansTl(state.chapter))}, sevilirlik +3` : KART_ETKI_YAZISI[t]}
-              </span>
-            </button>
-          ))}
-        </div>
-      </div>
-    </div>
   );
 }
 

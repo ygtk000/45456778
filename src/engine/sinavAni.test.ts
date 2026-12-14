@@ -1,0 +1,122 @@
+import { describe, expect, it } from 'vitest';
+import {
+  HAKEM_ESLESMELERI, LISE_SORULARI, MEVZUAT_TASLAKLARI, NEWCASTLE_JURI, ODTU_HEDEFLERI, SABANCI_GUNDEMLERI, TUBITAK_SETLERI,
+} from '../data/hikaye/sinav';
+import {
+  butceHazirla, butceKademe, celiskiMi, cokluSecimHazirla, cokluSecimKademe, eslestirHazirla, eslestirKademe, firinSicakligi,
+  hafizaHazirla, hafizaKademe, mevzuatHazirla, mevzuatKademe, savunmaHazirla, savunmaKademe, sicaklikHazirla, sicaklikKademe,
+  siralaHazirla, siralaKademe, tohumu,
+} from './sinavAni';
+
+describe('sınav anı: parametre → havuz → kademe', () => {
+  it('tohum: parametredeki önce, yoksa yedek', () => {
+    expect(tohumu({ tohum: 7 }, 99)).toBe(7);
+    expect(tohumu({}, 99)).toBe(99);
+    expect(tohumu(undefined, 99)).toBe(99);
+  });
+
+  it('hafıza: aynı tohum aynı dizi; disiplin gösterimi uzatır; kademe hedefe oranla', () => {
+    const a = hafizaHazirla({ hedef: 8 }, 42, 0);
+    expect(hafizaHazirla({ hedef: 8 }, 42, 0)).toEqual(a);
+    expect(a.dizi).toHaveLength(8);
+    expect(a.parcalar).toHaveLength(6);
+    a.dizi.forEach((x, i) => {
+      expect(a.parcalar).toContain(x);
+      if (i) expect(x).not.toBe(a.dizi[i - 1]);
+    });
+    expect(hafizaHazirla({ hedef: 8 }, 42, 10).gosterimMs).toBeGreaterThan(a.gosterimMs);
+    expect(hafizaKademe(8, 8)).toBe('parlak');
+    expect(hafizaKademe(4, 8)).toBe('yeterli');
+    expect(hafizaKademe(0, 8)).toBe('zayif');
+  });
+
+  it('çoktan seçmeli: havuz seçimi, adet, karışık şıklar, dersler sırayla, disiplinle süre', () => {
+    const l = cokluSecimHazirla({ havuz: 'lise', adet: 6 }, 3, 0);
+    expect(l.sorular).toHaveLength(6);
+    expect(l.sorular.slice(0, 3).map((s) => s.ders).sort()).toEqual(['fizik', 'matematik', 'turkce']);
+    for (const s of l.sorular) {
+      const asil = LISE_SORULARI.find((x) => x.id === s.id)!;
+      expect(s.siklar[s.dogruIndeks]).toEqual(asil.siklar.find((k) => k.dogru));
+    }
+    expect(cokluSecimHazirla({ havuz: 'lise', adet: 6 }, 3, 10).sure).toBeGreaterThan(l.sure);
+    const n = cokluSecimHazirla({ havuz: 'newcastle', adet: 99 }, 3, 0);
+    expect(n.sorular).toHaveLength(NEWCASTLE_JURI.length);
+    expect(cokluSecimKademe(6, 0, 6)).toBe('parlak');
+    expect(cokluSecimKademe(3, 4, 6)).toBe('zayif');
+  });
+
+  it('şıklar tohumla karışır: bütün sorularda doğru cevap aynı yerde durmaz', () => {
+    const l = cokluSecimHazirla({ havuz: 'lise', adet: 20 }, 11, 0);
+    expect(new Set(l.sorular.map((s) => s.dogruIndeks)).size).toBeGreaterThan(1);
+  });
+
+  it('savunma: soru başına sınır disiplinle uzar; geç cevap yarım', () => {
+    const s = savunmaHazirla({ adet: 3, sure: 10 }, 5, 0);
+    expect(s.sinir).toBe(10);
+    expect(savunmaHazirla({ adet: 3, sure: 10 }, 5, 5).sinir).toBe(13);
+    expect(savunmaKademe([{ dogru: true, sure: 3 }, { dogru: true, sure: 4 }, { dogru: true, sure: 15 }], 10)).toBe('parlak');
+    expect(savunmaKademe([{ dogru: true, sure: 13 }, { dogru: true, sure: 14 }, { dogru: false, sure: 2 }], 10)).toBe('zayif');
+  });
+
+  it('sıcaklık: hedefler id ya da tohumla; disiplin toleransı genişletir; fırın hedefe tırmanır', () => {
+    const h = sicaklikHazirla({ hedefler: ['d2-tem'] }, 1, 10);
+    expect(h.turlar.map((t) => t.id)).toEqual(['d2-tem']);
+    expect(h.turlar[0].etkinTolerans).toBeCloseTo(8 * 1.6);
+    expect(sicaklikHazirla({ adet: 3 }, 1, 0).turlar).toHaveLength(3);
+    const t = ODTU_HEDEFLERI[0];
+    expect(firinSicakligi(t, 14, 0)).toBe(20);
+    expect(firinSicakligi(t, 14, 14)).toBeGreaterThan(t.hedef);
+    // Monoton artar.
+    let once = -Infinity;
+    for (let x = 0; x <= 14; x += 0.5) {
+      const v = firinSicakligi(t, 14, x);
+      expect(v).toBeGreaterThanOrEqual(once);
+      once = v;
+    }
+    const tur = [{ hedef: 845, etkinTolerans: 10 }];
+    expect(sicaklikKademe(tur, [848])).toBe('parlak');
+    expect(sicaklikKademe(tur, [900])).toBe('zayif');
+    expect(sicaklikKademe(tur, [])).toBe('zayif');
+  });
+
+  it('eşleştirme: adet çift, düzeltmeler karışık ama aynı küme', () => {
+    const e = eslestirHazirla({ adet: 5 }, 9, 0);
+    expect(e.ciftler).toHaveLength(5);
+    expect(e.duzeltmeler.map((x) => x.id).sort()).toEqual(e.ciftler.map((x) => x.id).sort());
+    expect(e.duzeltmeler.map((x) => x.id)).not.toEqual(e.ciftler.map((x) => x.id));
+    expect(e.ciftler.every((c) => HAKEM_ESLESMELERI.includes(c))).toBe(true);
+    expect(eslestirKademe(5, 5)).toBe('parlak');
+    expect(eslestirKademe(2, 5)).toBe('zayif');
+  });
+
+  it('sıralama: set id ile, gösterim doğru sıradan farklı; doğru sıra parlak', () => {
+    const s = siralaHazirla({ set: 'g2' }, 0, 0);
+    expect(s.set.id).toBe('g2');
+    expect(s.gosterim.map((m) => m.id)).not.toEqual(s.set.maddeler.map((m) => m.id));
+    expect(siralaKademe(s.set, s.set.maddeler.map((m) => m.id))).toBe('parlak');
+    expect(siralaKademe(s.set, [...s.set.maddeler].reverse().map((m) => m.id))).toBe('zayif');
+    expect(SABANCI_GUNDEMLERI).toContain(siralaHazirla({}, 12345, 0).set);
+  });
+
+  it('mevzuat: çift işaretleme; yanlış çift yarım götürür, tekrar sayılmaz', () => {
+    const { taslak } = mevzuatHazirla({ taslak: 'y1' }, 0, 0);
+    expect(taslak).toBe(MEVZUAT_TASLAKLARI[0]);
+    expect(celiskiMi(taslak, 3, 1)).toBe(true);
+    expect(celiskiMi(taslak, 1, 2)).toBe(false);
+    expect(mevzuatKademe(taslak, taslak.celiskiler)).toBe('parlak');
+    expect(mevzuatKademe(taslak, [[1, 3], [3, 1], [4, 5]])).toBe('yeterli');
+    expect(mevzuatKademe(taslak, [[1, 3], [1, 2], [2, 4]])).toBe('zayif');
+  });
+
+  it('bütçe: set seçimi, karışık projeler; kaliteye göre dağıtım parlak, tersi zayıf', () => {
+    const b = butceHazirla({ set: 'p1' }, 4, 0);
+    expect(b.set).toBe(TUBITAK_SETLERI[0]);
+    expect(b.projeler).toHaveLength(6);
+    const sira = [...b.projeler].sort((x, y) => y.kalite - x.kalite);
+    const iyi = b.projeler.map((p) => (p === sira[0] ? 4 : p === sira[1] ? 4 : p === sira[2] ? 2 : 0));
+    const kotu = b.projeler.map((p) => (p === sira[5] ? 4 : p === sira[4] ? 4 : p === sira[3] ? 2 : 0));
+    expect(butceKademe(b.projeler, iyi)).toBe('parlak');
+    expect(butceKademe(b.projeler, kotu)).toBe('zayif');
+    expect(butceKademe(b.projeler, [0, 0, 0, 0, 0, 0])).toBe('zayif');
+  });
+});

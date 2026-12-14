@@ -1,0 +1,166 @@
+/**
+ * Hikâye ekranının saf yardımcıları: konuşanın adı, etki etiketleri, hayalet işareti,
+ * sahne sırası ve bölüm sonu "Hayat defteri" özeti. Bileşenden ayrı tutulur ki test edilebilsin.
+ */
+import { HAYALET_TIPLERI } from '../data/miras';
+import type { BolumHikaye, Etki, IzId, Kademe, Sahne, TanidikId } from '../data/hikaye/tipler';
+import type { GameState } from '../engine/state';
+
+/** Bölüm kapısı kartı: yer ve dönem. */
+export const BOLUM_KAPISI: Record<string, { yer: string; yil: string }> = {
+  eskisehir: { yer: 'Eskişehir', yil: "1960'lar" },
+  lise: { yer: 'Eskişehir', yil: "1970'ler" },
+  odtu: { yer: 'Ankara, ODTÜ', yil: "1970'lerin sonu" },
+  newcastle: { yer: 'Newcastle upon Tyne', yil: "1980'ler" },
+  docentlik: { yer: 'Eskişehir', yil: "1990'lar" },
+  sabanci: { yer: 'İstanbul, Tuzla', yil: "2000'ler" },
+  yok: { yer: 'Ankara, Bilkent', yil: "2000'ler" },
+  tubitak: { yer: 'Ankara, Kavaklıdere', yil: "2010'lar" },
+};
+
+/**
+ * Konuşan kişinin görünen adı. Task 5 bunu TANIDIKLAR'a bağlar; şimdilik yerel tablo,
+ * bilinmeyen kimlikte ham değer.
+ */
+const KISI_ADI: Record<TanidikId | 'hasan', string> = {
+  hasan: 'Hasan',
+  cocukluk: 'Çocukluk arkadaşı',
+  ogretmen: 'Fizik öğretmeni',
+  labArkadasi: 'Laboratuvar arkadaşı',
+  danisman: 'Danışman',
+  rakip: 'Rakip akademisyen',
+  mutevelli: 'Mütevelli üyesi',
+  burokrat: 'Bakanlık bürokratı',
+  gencArastirmaci: 'Genç araştırmacı',
+};
+
+export function kisiAdi(kisi: string): string {
+  return (KISI_ADI as Record<string, string>)[kisi] ?? kisi;
+}
+
+/** Portre yoksa çerçevede gösterilen baş harfler (en çok iki). */
+export function basHarfler(ad: string): string {
+  return ad
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w.charAt(0).toLocaleUpperCase('tr'))
+    .join('');
+}
+
+export const IZ_ADI: Record<IzId, string> = { merak: 'Merak', disiplin: 'Disiplin', cevre: 'Çevre', hirs: 'Hırs' };
+export const KADEME_ADI: Record<Kademe, string> = { parlak: 'Parlak', yeterli: 'Yeterli', zayif: 'Zayıf' };
+
+export interface Etiket {
+  metin: string;
+  /** Renk: artı, eksi ya da nötr. */
+  yon: 'arti' | 'eksi' | 'notr';
+}
+
+const isaret = (v: number) => (v > 0 ? '+' : '−');
+
+/** Bir seçimin etkisinden küçük etiketler: "Merak +", "Çevre: Fizik öğretmeni seni hatırlayacak", "+500 Bilgi". */
+export function etkiEtiketleri(e: Etki | undefined): Etiket[] {
+  if (!e) return [];
+  const l: Etiket[] = [];
+  for (const [iz, v] of Object.entries(e.iz ?? {}) as [IzId, number][]) {
+    if (v) l.push({ metin: `${IZ_ADI[iz]} ${isaret(v).repeat(Math.min(3, Math.abs(v)))}`, yon: v > 0 ? 'arti' : 'eksi' });
+  }
+  for (const [t, v] of Object.entries(e.tanidik ?? {}) as [TanidikId, number][]) {
+    if (v > 0) l.push({ metin: `Çevre: ${kisiAdi(t)} seni hatırlayacak`, yon: 'arti' });
+    else if (v < 0) l.push({ metin: `${kisiAdi(t)} bunu unutmayacak`, yon: 'eksi' });
+  }
+  if (e.vicdan) l.push({ metin: `Vicdan ${isaret(e.vicdan)}`, yon: e.vicdan > 0 ? 'arti' : 'eksi' });
+  if (e.bilgi) l.push({ metin: `${e.bilgi > 0 ? '+' : '−'}${Math.abs(e.bilgi).toLocaleString('tr-TR')} Bilgi`, yon: e.bilgi > 0 ? 'arti' : 'eksi' });
+  if (e.sevilirlik) l.push({ metin: `Sevilirlik ${isaret(e.sevilirlik)}`, yon: e.sevilirlik > 0 ? 'arti' : 'eksi' });
+  if (e.sayginlik) l.push({ metin: `Saygınlık ${isaret(e.sayginlik)}`, yon: e.sayginlik > 0 ? 'arti' : 'eksi' });
+  if (e.tl) l.push({ metin: `${e.tl > 0 ? '+' : '−'}${Math.abs(e.tl).toLocaleString('tr-TR')} TL`, yon: e.tl > 0 ? 'arti' : 'eksi' });
+  return l;
+}
+
+/**
+ * Hayalet işareti: en son hayaletin (yolu kayıtlı olanların en yeni hayatı) bu sahnede seçtiği
+ * seçenek. "<Tip> hayaletin burada «…» demişti". Kayıt yoksa ya da seçenek artık yoksa null.
+ */
+export function hayaletIsareti(state: GameState, s: Sahne): { secenek: string; metin: string } | null {
+  const h = [...state.miras.hayaletler].filter((x) => x.yol).sort((a, b) => b.hayat - a.hayat || b.id - a.id)[0];
+  const secim = h?.yol?.secim[s.id];
+  const sec = secim ? s.secenekler?.find((x) => x.id === secim) : undefined;
+  if (!h || !sec) return null;
+  return { secenek: sec.id, metin: `${HAYALET_TIPLERI[h.tip].ad} hayaletin burada «${sec.metin}» demişti` };
+}
+
+/** Sahnenin bölüm girişinden en kısa uzaklığı + 1 (bölüm ilerleme çubuğu için). Bulunamazsa 1. */
+export function sahneSirasi(bolum: BolumHikaye, id: string): number {
+  const komsu = (s: Sahne): string[] => [
+    ...(s.secenekler ?? []).map((x) => x.sonraki),
+    ...(s.sinav ? Object.values(s.sinav.sonraki) : []),
+    ...(s.sonraki ? [s.sonraki] : []),
+  ];
+  const harita = new Map(bolum.sahneler.map((s) => [s.id, s]));
+  const uzak = new Map<string, number>([[bolum.giris, 0]]);
+  const kuyruk = [bolum.giris];
+  while (kuyruk.length) {
+    const x = kuyruk.shift()!;
+    const s = harita.get(x);
+    if (!s) continue;
+    for (const y of komsu(s)) {
+      // Kapanışa giden yol, kapanış varyantlarının hepsine gider.
+      for (const z of bolum.kapanis.includes(y) ? bolum.kapanis : [y]) {
+        if (!uzak.has(z)) {
+          uzak.set(z, uzak.get(x)! + 1);
+          kuyruk.push(z);
+        }
+      }
+    }
+  }
+  return (uzak.get(id) ?? 0) + 1;
+}
+
+/** Bölüm ilerleme çubuğunun tahmini sahne sayısı (spec: sabit 10 yeterli). */
+export const TAHMINI_SAHNE = 10;
+
+/** "Sahne n / m": çıkış sahnesinde çubuk dolar. */
+export function sahneIlerlemesi(bolum: BolumHikaye, s: Sahne): { n: number; m: number } {
+  if (s.cikis) {
+    const n = Math.max(TAHMINI_SAHNE, sahneSirasi(bolum, s.id));
+    return { n, m: n };
+  }
+  const n = sahneSirasi(bolum, s.id);
+  return { n, m: Math.max(TAHMINI_SAHNE, n + 1) };
+}
+
+/** İzlerin kaba tarifi ("Meraklı, çevresi geniş"); en yüksek iki pozitif iz. */
+export function izTarifi(iz: Record<IzId, number>): string {
+  const SIFAT: Record<IzId, string> = { merak: 'meraklı', disiplin: 'disiplinli', cevre: 'çevresi geniş', hirs: 'hırslı' };
+  const sira: IzId[] = ['merak', 'cevre', 'hirs', 'disiplin'];
+  const en = sira.filter((k) => iz[k] > 0).sort((a, b) => iz[b] - iz[a]).slice(0, 2).map((k) => SIFAT[k]);
+  if (!en.length) return 'Henüz kendini arıyor';
+  const s = en.join(', ');
+  return s.charAt(0).toLocaleUpperCase('tr') + s.slice(1);
+}
+
+export interface BolumOzeti {
+  kararlar: { sahne: string; metin: string }[];
+  sinavlar: { id: string; kademe: Kademe }[];
+  tanidiklar: TanidikId[];
+  bilgi: number;
+  tarif: string;
+}
+
+/** Bölüm sonu "Hayat defteri": bu bölümde verilen kararlar, sınav kademeleri, tanışılanlar, kazanılan Bilgi. */
+export function bolumOzeti(state: GameState, bolum: BolumHikaye): BolumOzeti {
+  const yol = state.hikaye.yol;
+  const kararlar: BolumOzeti['kararlar'] = [];
+  const tanidiklar: TanidikId[] = [];
+  const sinavlar: BolumOzeti['sinavlar'] = [];
+  for (const s of bolum.sahneler) {
+    const sec = s.secenekler?.find((x) => x.id === yol.secim[s.id]);
+    if (sec) {
+      kararlar.push({ sahne: s.id, metin: sec.metin });
+      for (const [t, v] of Object.entries(sec.etki?.tanidik ?? {}) as [TanidikId, number][]) if (v !== undefined && !tanidiklar.includes(t)) tanidiklar.push(t);
+    }
+    if (s.sinav && yol.kademe[s.sinav.id]) sinavlar.push({ id: s.sinav.id, kademe: yol.kademe[s.sinav.id] });
+  }
+  return { kararlar, sinavlar, tanidiklar, bilgi: state.hikaye.bolumBilgi, tarif: izTarifi(state.hikaye.iz) };
+}
