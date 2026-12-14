@@ -33,11 +33,6 @@ export const MP_ESIKLER = [
   { id: 'say-95', stat: 'sayginlik', min: 95 },
 ] as const;
 
-/** Prolog her yeni hayatta bu oranla kısalır. */
-export const PROLOG_KISALMA = 0.8;
-/** Prolog hedefleri bu orandan aşağı inmez. */
-export const PROLOG_TABAN = 0.15;
-
 /* ---------------------------------------------------------------- Hayat kararları */
 
 export type KartTur = 'egitim' | 'mentor' | 'sans' | 'karanlik';
@@ -203,7 +198,7 @@ export interface DugumDef {
 
 export const AGAC: DugumDef[] = [
   { id: 'hizli-okuma', dal: 'bilgi', ad: 'Hızlı okuma', aciklama: 'Bilgi üretimi +%25', maks: 20, bedel: 1, buyume: 1.6 },
-  { id: 'kestirme', dal: 'bilgi', ad: 'Kestirme yol', aciklama: 'Prolog hedefleri −%8', maks: 8, bedel: 2, buyume: 1.8 },
+  { id: 'kestirme', dal: 'bilgi', ad: 'Kestirme yol', aciklama: 'Kariyer birikimi +%8', maks: 8, bedel: 2, buyume: 1.8 },
   { id: 'uzun-nobet', dal: 'bilgi', ad: 'Uzun nöbet', aciklama: 'Çevrimdışı limit +1 saat', maks: 10, bedel: 2, buyume: 1.7 },
   { id: 'kalem', dal: 'bilgi', ad: 'Kalem gücü', aciklama: 'Tık gücü +%50', maks: 20, bedel: 3, buyume: 1.6 },
   { id: 'arastirma', dal: 'bilgi', ad: 'Araştırma bütçesi', aciklama: 'Ar-Ge bedeli −%10', maks: 5, bedel: 5, buyume: 2 },

@@ -89,7 +89,7 @@ export const MUTEVELLI: MutevelliDef[] = [
   { id: 'kampanya', ad: 'Kampanya ağı', aciklama: 'Kampanya Fon\'u +%25', maks: 8, bedel: 1, buyume: 1.6 },
   { id: 'emekli', ad: 'Emekliler derneği', aciklama: 'Emekli bonusu +%50', maks: 5, bedel: 3, buyume: 1.8 },
   { id: 'hafiza', ad: 'Hayalet hafızası', aciklama: 'Vakıf kurulurken en güçlü hayalet kalır (+1)', maks: 3, bedel: 5, buyume: 2.5 },
-  { id: 'kisa-yol', ad: 'Kısa yol', aciklama: 'Prolog hedefleri −%5', maks: 6, bedel: 2, buyume: 1.8 },
+  { id: 'kisa-yol', ad: 'Kısa yol', aciklama: 'Kariyer birikimi +%5', maks: 6, bedel: 2, buyume: 1.8 },
 ];
 
 export const MUTEVELLI_ETKI = { miras: 0.15, hizli: 0.1, kampanya: 0.25, emekli: 0.5, kisaYol: 0.05 };

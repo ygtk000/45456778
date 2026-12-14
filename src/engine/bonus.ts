@@ -8,7 +8,6 @@ import { ETKINLIKLER } from '../data/kampus';
 import { DONUM_KAMPUS } from '../data/koleksiyon';
 import {
   AGAC_ETKI, DugumId, HAYALET_BEKLEME_TAVAN, HAYALET_DOKUNUS, HAYALET_PENCERE_TAVAN, HAYALET_TIPLERI, KART_ETKI, KartTur,
-  PROLOG_KISALMA, PROLOG_TABAN,
 } from '../data/miras';
 import type { Mekan } from '../data/isletme';
 import { BASKIN } from '../data/golge';
@@ -166,14 +165,6 @@ export function tikCarpani(state: GameState): number {
 /** Saygınlığın Bilgi çarpanındaki ağırlığı. */
 export function sayginlikAgirligi(state: GameState): number {
   return 1 + AGAC_ETKI.fenomen * agacSv(state, 'fenomen');
-}
-
-/** Prolog hedeflerinin çarpanı: her hayatta kısalır, Kestirme yol ayrıca kısaltır. */
-export function prologCarpani(state: GameState): number {
-  const k =
-    PROLOG_KISALMA ** (state.miras.hayat - 1) * (1 - AGAC_ETKI.kestirme * agacSv(state, 'kestirme')) *
-    (1 - MUTEVELLI_ETKI.kisaYol * mutevelliSv(state, 'kisa-yol'));
-  return Math.max(PROLOG_TABAN, k);
 }
 
 export function cevrimdisiLimit(state: GameState): number {

@@ -5,7 +5,7 @@ import Decimal from 'break_infinity.js';
 import { CHAPTERS } from '../data/prolog';
 import { MINIGAMES } from '../data/isletme';
 import { BASE_OFFLINE_CAP_SECONDS, GameState, Hayalet, newGame } from './state';
-import { bolumHedefi, click, isChapterComplete, isRector, rates } from './game';
+import { click, isChapterComplete, isRector, rates } from './game';
 import { isletmeAc, tlEkle, ihaleBedeli, sermaye } from './isletme';
 import { kantinAdim, porsiyonKari, kuyrukSiniri } from './kantin';
 import {
@@ -14,7 +14,7 @@ import {
 } from './miras';
 import { vakifEngeli } from './vakif';
 import { world } from './rektor';
-import { beklemeCarpani, gorevKapasitesi, hayaletHizi, prologCarpani, tlCarpani } from './bonus';
+import { beklemeCarpani, gorevKapasitesi, hayaletHizi, tlCarpani } from './bonus';
 import { hayaletAdim } from './hayalet';
 import { minigameDurumu } from './minigame';
 import { step } from './step';
@@ -136,19 +136,6 @@ describe('yeni hayat', () => {
   });
 });
 
-describe('prolog kısalması', () => {
-  it('her hayatta %20 kısalır, Kestirme yol ekler, tabanın altına inmez', () => {
-    const s = newGame(0);
-    expect(prologCarpani(s)).toBe(1);
-    const iki = { ...s, miras: { ...s.miras, hayat: 2 } };
-    expect(prologCarpani(iki)).toBeCloseTo(0.8);
-    expect(bolumHedefi(iki).toNumber()).toBe(Math.ceil(CHAPTERS[0].goal * 0.8));
-    const kes = { ...iki, miras: { ...iki.miras, agac: { kestirme: 2 } } };
-    expect(prologCarpani(kes)).toBeCloseTo(0.8 * 0.84);
-    expect(prologCarpani({ ...s, miras: { ...s.miras, hayat: 40 } })).toBe(0.15);
-  });
-});
-
 describe('hayat kararları', () => {
   function ikinciHayatBolumSonu(): GameState {
     const s = newGame(0);
@@ -166,9 +153,10 @@ describe('hayat kararları', () => {
     expect(k.chapter).toBe(1);
     expect(k.hayat.kartlar.eskisehir).toBe('egitim');
   });
-  // Task 3: hikâye motoruyla yeniden yazılacak
-  it.skip('eğitim Bilgi, mentor tık ve saygınlık verir', () => {
-    const s = { ...ikinciHayatBolumSonu(), owned: { [CHAPTERS[0].upgrades.find((u) => u.kind === 'auto')!.id]: 1 } };
+  it('eğitim Bilgi, mentor tık ve saygınlık verir', () => {
+    // Prologda yükseltme yok: üretimi kariyer birikimi verir.
+    const b = ikinciHayatBolumSonu();
+    const s = { ...b, hikaye: { ...b.hikaye, birikim: { bilgiSn: 1000, tik: 50 } } };
     const once = rates(s);
     const e = kartSec(s, 'egitim');
     expect(rates(e).perSecond.toNumber()).toBeCloseTo(once.perSecond.toNumber() * 1.25);

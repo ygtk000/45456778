@@ -10,7 +10,7 @@ import {
   KART_ETKI_YAZISI, KART_TURLERI, KartTur,
 } from '../data/miras';
 import { CHAPTERS } from '../data/prolog';
-import { gorevKapasitesi, gorevdeki, hayaletGelir, hayaletHizi, prologCarpani } from '../engine/bonus';
+import { gorevKapasitesi, gorevdeki, hayaletGelir, hayaletHizi } from '../engine/bonus';
 import { formatDuration, formatNumber } from '../engine/format';
 import { gorevKalan } from '../engine/miras';
 import {
@@ -112,7 +112,6 @@ function YeniHayatSekmesi({ state, onYeniHayat }: { state: GameState; onYeniHaya
   const kazanc = mirasKazanci(state);
   const h = yeniHayalet(state);
   const t = HAYALET_TIPLERI[h.tip];
-  const sonraki = Math.round(prologCarpani({ ...state, miras: { ...state.miras, hayat: state.miras.hayat + 1 } }) * 100);
   return (
     <div class="yeni-hayat">
       <MeydanDurumu state={state} />
@@ -149,7 +148,7 @@ function YeniHayatSekmesi({ state, onYeniHayat }: { state: GameState; onYeniHaya
           <Ikon ad="miras" boyut={16} /> <b>+{kazanc} MP</b> kazanılır
         </li>
         <li>
-          <Ikon ad="dongu" boyut={16} /> Prolog hedefleri %{sonraki} olur
+          <Ikon ad="dongu" boyut={16} /> Prologu bu hayatın yolundan geçebilirsin
         </li>
         <li>
           <Ikon ad="kilit" boyut={16} /> Bilgi, TL, işletmeler ve yükseltmeler sıfırlanır

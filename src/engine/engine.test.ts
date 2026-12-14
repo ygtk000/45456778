@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import Decimal from 'break_infinity.js';
 import { CHAPTERS } from '../data/prolog';
+import { RECTOR_CHAPTER } from '../data/rektor';
 import {
   advanceChapter, buy, canBuy, click, isChapterComplete, markSeen,
   offlineSeconds, rates, tick, upgradeCost,
@@ -10,8 +11,9 @@ import { deserialize, serialize } from './save';
 import { formatDuration, formatNumber } from './format';
 import { newGame } from './state';
 
-const defter = CHAPTERS[0].upgrades[0];
-const kutuphane = CHAPTERS[0].upgrades[1];
+// Prolog bölümlerinde yükseltme yok; yükseltme kuralları rektörlük yükseltmeleriyle denenir.
+const imza = RECTOR_CHAPTER.upgrades.find((u) => u.id === 'islak-imza')!;
+const kalem = RECTOR_CHAPTER.upgrades.find((u) => u.id === 'ozel-kalem')!;
 
 describe('tıklama, tick ve yükseltmeler', () => {
   it('başlangıçta tıklama 1, otomatik 0', () => {
@@ -24,27 +26,26 @@ describe('tıklama, tick ve yükseltmeler', () => {
     expect(s.bilgi.toNumber()).toBe(1);
     expect(s.chapterEarned.toNumber()).toBe(1);
   });
-  // Task 3: hikâye motoruyla yeniden yazılacak
-  it.skip('yükseltme parası yetmezse alınmaz', () => {
+  it('prolog bölümlerinde yükseltme yoktur', () => {
+    for (const c of CHAPTERS) expect(c.upgrades).toEqual([]);
+  });
+  it('yükseltme parası yetmezse alınmaz', () => {
     const s = newGame(0);
-    expect(canBuy(s, defter)).toBe(false);
-    expect(buy(s, defter)).toBe(s);
+    expect(canBuy(s, imza)).toBe(false);
+    expect(buy(s, imza)).toBe(s);
   });
-  // Task 3: hikâye motoruyla yeniden yazılacak
-  it.skip('tıklama yükseltmesi alınca kazanç artar ve bilgi harcanır', () => {
-    const s = buy({ ...newGame(0), bilgi: new Decimal(10) }, defter);
+  it('tıklama yükseltmesi alınca kazanç artar ve bilgi harcanır', () => {
+    const s = buy({ ...newGame(0), bilgi: new Decimal(1e12) }, imza);
     expect(s.bilgi.toNumber()).toBe(0);
-    expect(rates(s).perClick.toNumber()).toBe(2);
+    expect(rates(s).perClick.toNumber()).toBe(1 + 5e9);
   });
-  // Task 3: hikâye motoruyla yeniden yazılacak
-  it.skip('maliyet her alımda büyür', () => {
-    expect(upgradeCost(defter, 0).toNumber()).toBe(10);
-    expect(upgradeCost(defter, 1).toNumber()).toBe(14);
+  it('maliyet her alımda büyür', () => {
+    expect(upgradeCost(imza, 0).toNumber()).toBe(1e12);
+    expect(upgradeCost(imza, 1).toNumber()).toBe(1.45e12);
   });
-  // Task 3: hikâye motoruyla yeniden yazılacak
-  it.skip('otomatik yükseltme tick ile kazandırır', () => {
-    const s = buy({ ...newGame(0), bilgi: new Decimal(25) }, kutuphane);
-    expect(tick(s, 10).bilgi.toNumber()).toBe(5);
+  it('otomatik yükseltme tick ile kazandırır', () => {
+    const s = buy({ ...newGame(0), bilgi: new Decimal(2e12) }, kalem);
+    expect(tick(s, 10).bilgi.toNumber()).toBe(3e11);
   });
 });
 
@@ -62,11 +63,12 @@ describe('bölümler', () => {
     expect(next.chapterEarned.toNumber()).toBe(0);
     expect(next.bilgi.toNumber()).toBe(7);
   });
-  it('son bölümden sonra rektörlüğe geçilir; rektörlük bitmez', () => {
+  it('son bölümden sonra rektörlüğe geçilir (kariyer birikimiyle); rektörlük bitmez', () => {
     const last = CHAPTERS.length - 1;
     const s = { ...newGame(0), chapter: last, chapterEarned: new Decimal(CHAPTERS[last].goal) };
     const rector = advanceChapter(s);
     expect(rector.chapter).toBe(CHAPTERS.length);
+    expect(rector.hikaye.birikim.bilgiSn).toBeGreaterThan(0);
     expect(isChapterComplete({ ...rector, chapterEarned: new Decimal('1e100') })).toBe(false);
   });
   it('sahne görüldü işareti kalıcıdır', () => {
@@ -75,7 +77,7 @@ describe('bölümler', () => {
 });
 
 describe('çevrimdışı ilerleme', () => {
-  const withRate = () => buy({ ...newGame(0), bilgi: new Decimal(25) }, kutuphane); // 0,5/sn
+  const withRate = () => buy({ ...newGame(0), bilgi: new Decimal(2e12) }, kalem); // 3e10/sn
   it('limitin altında gerçek süreyi verir', () => {
     expect(offlineSeconds(newGame(0), 60_000)).toBe(60);
   });
@@ -86,10 +88,9 @@ describe('çevrimdışı ilerleme', () => {
   it('saat geriye alınırsa 0 döner', () => {
     expect(offlineSeconds(newGame(10_000), 0)).toBe(0);
   });
-  // Task 3: hikâye motoruyla yeniden yazılacak
-  it.skip('kazancı uygular ve lastSeen günceller', () => {
+  it('kazancı uygular ve lastSeen günceller', () => {
     const r = applyOffline(withRate(), 30_000);
-    expect(r.state.bilgi.toNumber()).toBe(15);
+    expect(r.state.bilgi.toNumber()).toBe(9e11);
     expect(r.state.lastSeen).toBe(30_000);
   });
 });

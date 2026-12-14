@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { CHAPTERS } from '../data/prolog';
-import { ortalamaBirikim } from './hikaye';
+import { BOLUM_SAHNELERI } from '../data/hikaye';
+import { BolumHikaye, Kademe, PROLOG_TABAN_HEDEF } from '../data/hikaye/tipler';
+import { bilgiCarpani } from './bonus';
+import { isRector, rates, statMultiplier } from './game';
+import {
+  acikSecenekler, aktifSahne, bolumBitir, devam, gecilebilir, gorulduMu, hayatDefteri, hikayeBaslat, kariyerBirikimi, kosulTutar,
+  ortalamaBirikim, prologBitir, prologuGec, secimYap, sinavBitir,
+} from './hikaye';
+import { mirasKazanci } from './miras';
+import { clampStat, world } from './rektor';
 import { deserialize, serialize } from './save';
-import { newGame } from './state';
+import { GameState, newGame } from './state';
 
 /** Prolog ortasında, sürüm 9 biçiminde bir kayıt. */
 function v9Kayit(ek: Record<string, unknown> = {}): string {
@@ -79,10 +88,346 @@ describe('kayıt', () => {
     expect(g.hikaye.birikim).toEqual({ bilgiSn: 0, tik: 0 });
   });
 
+  it('bozuk hikâye verisi temizlenir', () => {
+    const s = newGame(0);
+    const ham = JSON.parse(serialize(s));
+    ham.hikaye = {
+      sahne: 5, iz: { merak: 'x', disiplin: 2, cevre: null, hirs: Infinity, uydurma: 3 }, bayrak: 'mac', tanidik: [1, 2],
+      yol: { secim: 'a', kademe: null }, bolumBilgi: '9', birikim: { bilgiSn: 'cok', tik: 7 }, geciliyor: 1,
+    };
+    ham.koleksiyon.hikaye = { gorulen: ['a'], kapanis: 'x', tanidik: 3, sonYol: { secim: [], kademe: 4 } };
+    const g = deserialize(JSON.stringify(ham))!;
+    expect(g.hikaye.sahne).toBeNull();
+    expect(g.hikaye.iz).toEqual({ merak: 0, disiplin: 2, cevre: 0, hirs: 0 });
+    expect(g.hikaye.bayrak).toEqual([]);
+    expect(g.hikaye.tanidik).toEqual({});
+    expect(g.hikaye.yol).toEqual({ secim: {}, kademe: {} });
+    expect(g.hikaye.bolumBilgi).toBe(0);
+    expect(g.hikaye.birikim).toEqual({ bilgiSn: 0, tik: 7 });
+    expect(g.koleksiyon.hikaye).toEqual({ gorulen: {}, kapanis: {}, tanidik: {}, sonYol: null });
+    ham.koleksiyon.hikaye.sonYol = { secim: { a: 'b', c: 3 }, kademe: { s: 'parlak', t: 'muhtesem' } };
+    expect(deserialize(JSON.stringify(ham))!.koleksiyon.hikaye.sonYol).toEqual({ secim: { a: 'b' }, kademe: { s: 'parlak' } });
+  });
+
   it('ortalama birikim bölüm sayısıyla doğrusal ölçeklenir', () => {
     expect(ortalamaBirikim(0)).toEqual({ bilgiSn: 0, tik: 0 });
     expect(ortalamaBirikim(8).bilgiSn).toBeCloseTo(21455237688);
     expect(ortalamaBirikim(8).tik).toBeCloseTo(787633219);
     expect(ortalamaBirikim(4).bilgiSn).toBeCloseTo(21455237688 / 2);
+  });
+});
+
+/* ---------------------------------------------------------------- Hikâye motoru */
+
+/** Test fikstürü: giriş → seçim (A merak, B disiplin + "mac", C kilitli) → sınav → kademe sahneleri → kapanış varyantları. */
+function fikstur(b: string): BolumHikaye {
+  const k = (x: string) => `${b}.${x}`;
+  return {
+    bolum: b,
+    giris: k('giris'),
+    kapanis: [k('kapanis-merak'), k('kapanis-mac'), k('kapanis')],
+    sahneler: [
+      { id: k('giris'), sayfalar: ['Giriş.'], sonraki: k('secim') },
+      {
+        id: k('secim'),
+        sayfalar: ['Seçim.'],
+        secenekler: [
+          { id: 'a', metin: 'Oku', etki: { iz: { merak: 1 }, bilgi: 100 }, sonraki: k('sinav') },
+          {
+            id: 'b', metin: 'Maça git',
+            etki: { iz: { disiplin: 1 }, bayrak: ['mac'], tanidik: { cocukluk: 1 }, vicdan: -1, sevilirlik: 60, sayginlik: -3, tl: 50 },
+            sonraki: k('sinav'),
+          },
+          { id: 'c', metin: 'Kilitli', kosul: { iz: { merak: 5 } }, etki: { iz: { hirs: 3 } }, sonraki: k('sinav') },
+        ],
+      },
+      { id: k('sinav'), sayfalar: ['Sınav.'], sinav: { id: k('sinav'), tur: 'hafiza', parametre: {}, sonraki: { parlak: k('parlak'), yeterli: k('yeterli'), zayif: k('zayif') } } },
+      { id: k('parlak'), sayfalar: ['Parlak.'], sonraki: k('kapanis') },
+      { id: k('yeterli'), sayfalar: ['Yeterli.'], sonraki: k('kapanis') },
+      { id: k('zayif'), sayfalar: ['Zayıf.'], sonraki: k('kapanis') },
+      { id: k('kapanis-merak'), sayfalar: ['Meraklı son.'], kosul: { iz: { merak: 1 } }, cikis: true },
+      { id: k('kapanis-mac'), sayfalar: ['Maçlı son.'], kosul: { bayrak: ['mac'] }, cikis: true },
+      { id: k('kapanis'), sayfalar: ['Son.'], cikis: true },
+    ],
+  };
+}
+
+const FIKSTUR: Record<string, BolumHikaye> = Object.fromEntries(CHAPTERS.map((c) => [c.id, fikstur(c.id)]));
+const ilk = FIKSTUR[CHAPTERS[0].id];
+
+/** Bölümü elle oynar: seçenek ve kademe verilir. */
+function oyna(s: GameState, secenek: string, kademe: Kademe): GameState {
+  const b = FIKSTUR[CHAPTERS[s.chapter].id];
+  s = hikayeBaslat(s, b);
+  s = devam(s, b);
+  s = secimYap(s, secenek, b);
+  s = sinavBitir(s, kademe, b);
+  s = devam(s, b);
+  return bolumBitir(s, b, FIKSTUR);
+}
+
+describe('hikâye motoru: sahneler ve seçimler', () => {
+  it('hikayeBaslat girişten başlar', () => {
+    const s = hikayeBaslat(newGame(0), ilk);
+    expect(aktifSahne(s, ilk)?.id).toBe('eskisehir.giris');
+    expect(aktifSahne(newGame(0), ilk)).toBeNull();
+  });
+
+  it('varsayılan bölüm verisi aktif bölümün kayıtlı sahneleridir', () => {
+    const s = hikayeBaslat(newGame(0));
+    expect(s.hikaye.sahne).toBe(BOLUM_SAHNELERI.eskisehir.giris);
+    expect(aktifSahne(s)?.id).toBe('eskisehir.giris');
+    for (const c of CHAPTERS) expect(BOLUM_SAHNELERI[c.id].kapanis.length).toBeGreaterThan(0);
+  });
+
+  it('kosulTutar izleri, bayrakları, tanıdıkları, kademeyi, vicdanı ve hayatı denetler', () => {
+    const s = newGame(0);
+    const t: GameState = {
+      ...s,
+      hikaye: { ...s.hikaye, iz: { ...s.hikaye.iz, merak: 2 }, bayrak: ['x'], tanidik: { ogretmen: 2 }, yol: { secim: {}, kademe: { sv: 'parlak' } } },
+      hayat: { ...s.hayat, vicdan: -2 },
+    };
+    expect(kosulTutar(t)).toBe(true);
+    expect(kosulTutar(t, { iz: { merak: 2 }, izEnCok: { merak: 2 } })).toBe(true);
+    expect(kosulTutar(t, { iz: { merak: 3 } })).toBe(false);
+    expect(kosulTutar(t, { izEnCok: { merak: 1 } })).toBe(false);
+    expect(kosulTutar(t, { bayrak: ['x'], bayrakYok: ['y'] })).toBe(true);
+    expect(kosulTutar(t, { bayrakYok: ['x'] })).toBe(false);
+    expect(kosulTutar(t, { tanidik: { ogretmen: 2 } })).toBe(true);
+    expect(kosulTutar(t, { tanidik: { cocukluk: 1 } })).toBe(false);
+    expect(kosulTutar(t, { kademe: { sinav: 'sv', kademe: ['parlak', 'yeterli'] } })).toBe(true);
+    expect(kosulTutar(t, { kademe: { sinav: 'yok', kademe: ['parlak'] } })).toBe(false);
+    expect(kosulTutar(t, { vicdanEnCok: -2, vicdanEnAz: -3 })).toBe(true);
+    expect(kosulTutar(t, { vicdanEnAz: 0 })).toBe(false);
+    expect(kosulTutar(t, { hayatEnAz: 2 })).toBe(false);
+  });
+
+  it('kilitli seçenek açık seçeneklerde yok; kilitli ya da bilinmeyen seçim state\'i aynen döndürür', () => {
+    const s = devam(hikayeBaslat(newGame(0), ilk), ilk);
+    const sahne = aktifSahne(s, ilk)!;
+    expect(acikSecenekler(s, sahne).map((x) => x.id)).toEqual(['a', 'b']);
+    expect(secimYap(s, 'c', ilk)).toBe(s);
+    expect(secimYap(s, 'yok', ilk)).toBe(s);
+    // Seçenekli sahnede devam etmez.
+    expect(devam(s, ilk)).toBe(s);
+  });
+
+  it('secimYap etkileri uygular, yolu kaydeder, karar sayacına dokunmaz', () => {
+    const s = devam(hikayeBaslat(newGame(0), ilk), ilk);
+    const a = secimYap(s, 'a', ilk);
+    expect(a.hikaye.iz.merak).toBe(1);
+    expect(a.bilgi.toNumber()).toBe(100);
+    expect(a.hayat.bilgi.toNumber()).toBe(100);
+    expect(a.hikaye.bolumBilgi).toBe(100);
+    expect(a.hikaye.yol.secim['eskisehir.secim']).toBe('a');
+    expect(aktifSahne(a, ilk)?.id).toBe('eskisehir.sinav');
+
+    const b = secimYap(s, 'b', ilk);
+    expect(b.hikaye.iz.disiplin).toBe(1);
+    expect(b.hikaye.bayrak).toEqual(['mac']);
+    expect(b.hikaye.tanidik.cocukluk).toBe(1);
+    expect(b.hayat.vicdan).toBe(-1);
+    expect(b.stats.sevilirlik).toBe(100);
+    expect(b.stats.sayginlik).toBe(47);
+    expect(b.tl.toNumber()).toBe(50);
+    expect(b.koleksiyon.sayac).toEqual(s.koleksiyon.sayac);
+  });
+
+  it('sınav kademesi dalı seçer ve kaydedilir', () => {
+    let s = secimYap(devam(hikayeBaslat(newGame(0), ilk), ilk), 'a', ilk);
+    expect(devam(s, ilk)).toBe(s);
+    s = sinavBitir(s, 'zayif', ilk);
+    expect(aktifSahne(s, ilk)?.id).toBe('eskisehir.zayif');
+    expect(s.hikaye.yol.kademe['eskisehir.sinav']).toBe('zayif');
+    // Sınav olmayan sahnede bir şey yapmaz.
+    expect(sinavBitir(s, 'parlak', ilk)).toBe(s);
+  });
+
+  it('kapanış: koşulu tutan ilk varyant seçilir', () => {
+    const yolla = (secenek: string) => devam(sinavBitir(secimYap(devam(hikayeBaslat(newGame(0), ilk), ilk), secenek, ilk), 'yeterli', ilk), ilk);
+    expect(aktifSahne(yolla('a'), ilk)?.id).toBe('eskisehir.kapanis-merak');
+    expect(aktifSahne(yolla('b'), ilk)?.id).toBe('eskisehir.kapanis-mac');
+    const s = devam(hikayeBaslat(newGame(0), ilk), ilk);
+    const hirsli: GameState = { ...s, hikaye: { ...s.hikaye, iz: { ...s.hikaye.iz, merak: 5 } } };
+    // c seçeneği merakı 5 olanda açık; merak≥1 olduğu için yine merak kapanışı.
+    expect(aktifSahne(devam(sinavBitir(secimYap(hirsli, 'c', ilk), 'yeterli', ilk), ilk), ilk)?.id).toBe('eskisehir.kapanis-merak');
+    const sade: GameState = { ...s, hikaye: { ...s.hikaye, sahne: 'eskisehir.yeterli' } };
+    expect(aktifSahne(devam(sade, ilk), ilk)?.id).toBe('eskisehir.kapanis');
+  });
+
+  it('bolumBitir: sonraki bölüm, görülen ve kapanış kaydı; çıkış olmayan sahnede aynen', () => {
+    const s0 = hikayeBaslat(newGame(0), ilk);
+    expect(bolumBitir(s0, ilk)).toBe(s0);
+    expect(gorulduMu(s0, 'eskisehir.giris')).toBe(false);
+    const s = oyna(newGame(0), 'a', 'parlak');
+    expect(s.chapter).toBe(1);
+    expect(s.hikaye.sahne).toBeNull();
+    for (const id of ['giris', 'secim', 'sinav', 'parlak', 'kapanis-merak']) expect(gorulduMu(s, `eskisehir.${id}`)).toBe(true);
+    expect(gorulduMu(s, 'eskisehir.zayif')).toBe(false);
+    expect(s.koleksiyon.hikaye.kapanis).toEqual({ 'eskisehir.kapanis-merak': true });
+    expect(s.koleksiyon.hikaye.tanidik).toEqual({});
+    expect(oyna(newGame(0), 'b', 'yeterli').koleksiyon.hikaye.tanidik).toEqual({ cocukluk: true });
+  });
+
+  it('hayatDefteri bölüm başına görülen ve kapanış sayılarını verir', () => {
+    const s = oyna(newGame(0), 'a', 'parlak');
+    const d = hayatDefteri(s, FIKSTUR);
+    expect(d).toHaveLength(CHAPTERS.length);
+    expect(d[0]).toEqual({ bolum: 'eskisehir', gorulen: 5, toplam: 9, kapanis: 1, kapanisToplam: 3 });
+    expect(d[1]).toEqual({ bolum: 'lise', gorulen: 0, toplam: 9, kapanis: 0, kapanisToplam: 3 });
+  });
+
+  it('sınav sahnesinde kaydedilip açılınca aynı sahne, kademe kaydı yok', () => {
+    const s = secimYap(devam(hikayeBaslat(newGame(0), ilk), ilk), 'a', ilk);
+    const back = deserialize(serialize(s))!;
+    expect(aktifSahne(back, ilk)?.id).toBe('eskisehir.sinav');
+    expect(back.hikaye.yol.kademe['eskisehir.sinav']).toBeUndefined();
+  });
+});
+
+describe('hikâye motoru: prolog sonu ve kariyer birikimi', () => {
+  function kademeli(k: Kademe, iz = 0): GameState {
+    const s = newGame(0);
+    const kademe = Object.fromEntries(CHAPTERS.map((c) => [`${c.id}.sinav`, k])) as Record<string, Kademe>;
+    return { ...s, hikaye: { ...s.hikaye, iz: { merak: iz, disiplin: iz, cevre: 0, hirs: 0 }, yol: { secim: {}, kademe } } };
+  }
+
+  it('ortalama yol tabana eşit (±%10); en iyi ≤ 2×, en zayıf ≥ 0,5×', () => {
+    const ort = kariyerBirikimi(kademeli('yeterli'), FIKSTUR);
+    expect(ort.bilgiSn / PROLOG_TABAN_HEDEF.bilgiSn).toBeCloseTo(1, 1);
+    expect(ort.tik / PROLOG_TABAN_HEDEF.tik).toBeCloseTo(1, 1);
+    expect(ort.bilgi / PROLOG_TABAN_HEDEF.bilgi).toBeCloseTo(1, 1);
+    // Kaydı olmayan bölümler "yeterli" sayılır.
+    expect(kariyerBirikimi(newGame(0), FIKSTUR)).toEqual(ort);
+    const iyi = kariyerBirikimi(kademeli('parlak', 50), FIKSTUR);
+    expect(iyi.bilgiSn).toBeGreaterThan(ort.bilgiSn * 1.5);
+    expect(iyi.bilgiSn).toBeLessThanOrEqual(PROLOG_TABAN_HEDEF.bilgiSn * 2);
+    expect(iyi.tik).toBeLessThanOrEqual(PROLOG_TABAN_HEDEF.tik * 2);
+    const kotu = kariyerBirikimi(kademeli('zayif'), FIKSTUR);
+    expect(kotu.bilgiSn).toBeLessThan(ort.bilgiSn);
+    expect(kotu.bilgiSn).toBeGreaterThanOrEqual(PROLOG_TABAN_HEDEF.bilgiSn * 0.5);
+    expect(kotu.tik).toBeGreaterThanOrEqual(PROLOG_TABAN_HEDEF.tik * 0.5);
+  });
+
+  it('merak Bilgi/sn tabanını, disiplin tık tabanını artırır (en çok 10 puan)', () => {
+    const s = newGame(0);
+    const iz = (merak: number, disiplin: number): GameState => ({ ...s, hikaye: { ...s.hikaye, iz: { merak, disiplin, cevre: 0, hirs: 0 } } });
+    const ort = kariyerBirikimi(s, FIKSTUR);
+    expect(kariyerBirikimi(iz(5, 0), FIKSTUR).bilgiSn).toBeCloseTo(ort.bilgiSn * 1.1);
+    expect(kariyerBirikimi(iz(5, 0), FIKSTUR).tik).toBeCloseTo(ort.tik);
+    expect(kariyerBirikimi(iz(0, 5), FIKSTUR).tik).toBeCloseTo(ort.tik * 1.1);
+    expect(kariyerBirikimi(iz(30, 30), FIKSTUR).bilgiSn).toBeCloseTo(ort.bilgiSn * 1.2);
+  });
+
+  it('Kestirme yol kariyer birikimini seviye başına %8 artırır', () => {
+    const s = newGame(0);
+    const kes = { ...s, miras: { ...s.miras, agac: { kestirme: 2 } } };
+    expect(kariyerBirikimi(kes, FIKSTUR).bilgiSn).toBeCloseTo(kariyerBirikimi(s, FIKSTUR).bilgiSn * 1.16);
+    expect(kariyerBirikimi(kes, FIKSTUR).tik).toBeCloseTo(kariyerBirikimi(s, FIKSTUR).tik * 1.16);
+  });
+
+  it('rates kariyer birikimini ekler; tık tabanı rates içindeki 1\'i iki kez saymaz', () => {
+    const s = newGame(0);
+    const b: GameState = { ...s, hikaye: { ...s.hikaye, birikim: { bilgiSn: 1000, tik: 500 } } };
+    expect(rates(b).perSecond.toNumber()).toBe(1000);
+    expect(rates(b).perClick.toNumber()).toBe(500);
+    expect(rates(s).perClick.toNumber()).toBe(1);
+  });
+
+  it('prologBitir: rektörlük başlar, birikim, statlar, Bilgi ve sonYol', () => {
+    const s0 = oyna(newGame(0), 'b', 'parlak');
+    const s: GameState = { ...s0, chapter: CHAPTERS.length - 1, hikaye: { ...s0.hikaye, iz: { merak: 0, disiplin: 0, cevre: 4, hirs: 30 } } };
+    const r = prologBitir(s, FIKSTUR);
+    const b = kariyerBirikimi(s, FIKSTUR);
+    expect(isRector(r)).toBe(true);
+    expect(r.hikaye.birikim).toEqual({ bilgiSn: b.bilgiSn, tik: b.tik });
+    expect(rates(r).perSecond.toNumber()).toBeCloseTo(b.bilgiSn * statMultiplier(r) * bilgiCarpani(r));
+    expect(r.stats).toEqual({ sevilirlik: clampStat(s.stats.sevilirlik + 4), sayginlik: clampStat(s.stats.sayginlik + 10) });
+    expect(r.bilgi.toNumber()).toBeCloseTo(s.bilgi.toNumber() + b.bilgi);
+    expect(r.hayat.bilgi.toNumber()).toBeCloseTo(s.hayat.bilgi.toNumber() + b.bilgi);
+    expect(r.koleksiyon.hikaye.sonYol).toEqual(s.hikaye.yol);
+    // Rektörlük başlangıcı bugünkü kuralla: dünya ilk kez işlediğinde.
+    expect(r.hayat.rektorBas).toBeUndefined();
+    expect(world(r, 1234).hayat.rektorBas).toBe(1234);
+    expect(prologBitir(r, FIKSTUR)).toBe(r);
+  });
+
+  it('yalnızca prolog Miras Puanı getirmez', () => {
+    const s = newGame(0);
+    const iyi: GameState = { ...s, chapter: CHAPTERS.length - 1, miras: { ...s.miras, agac: { kestirme: 8 } }, hikaye: { ...s.hikaye, iz: { merak: 10, disiplin: 10, cevre: 10, hirs: 10 } } };
+    expect(mirasKazanci(prologBitir(iyi))).toBe(0);
+    expect(mirasKazanci(prologBitir({ ...s, chapter: CHAPTERS.length - 1 }))).toBe(0);
+  });
+
+  it('son bölümün bolumBitir\'i prologu bitirir', () => {
+    let s: GameState = newGame(0);
+    for (let i = 0; i < CHAPTERS.length; i++) s = oyna(s, 'a', 'yeterli');
+    expect(isRector(s)).toBe(true);
+    expect(s.hikaye.birikim.bilgiSn).toBeGreaterThan(0);
+    expect(s.koleksiyon.hikaye.sonYol?.secim['tubitak.secim']).toBe('a');
+    expect(Object.keys(s.koleksiyon.hikaye.sonYol!.kademe)).toHaveLength(CHAPTERS.length);
+  });
+});
+
+describe('hikâye motoru: prologu geçme', () => {
+  function elle(secimler: string[], kademeler: Kademe[]): GameState {
+    let s: GameState = newGame(0);
+    for (let i = 0; i < CHAPTERS.length; i++) s = oyna(s, secimler[i], kademeler[i]);
+    return s;
+  }
+  const SECIM = ['a', 'b', 'a', 'a', 'b', 'b', 'a', 'b'];
+  const KADEME: Kademe[] = ['parlak', 'zayif', 'yeterli', 'parlak', 'yeterli', 'zayif', 'parlak', 'yeterli'];
+
+  it('kayıtlı yol yoksa geçilemez; vakıftan sonra (hayat 1) da yol varsa geçilir', () => {
+    const s = newGame(0);
+    expect(gecilebilir(s)).toBe(false);
+    expect(prologuGec(s, FIKSTUR)).toBe(s);
+    const yol = { secim: { x: 'y' }, kademe: {} };
+    const vakif: GameState = { ...s, miras: { ...s.miras, hayat: 1 }, koleksiyon: { ...s.koleksiyon, hikaye: { ...s.koleksiyon.hikaye, sonYol: yol } } };
+    expect(gecilebilir(vakif)).toBe(true);
+    expect(gecilebilir({ ...vakif, chapter: CHAPTERS.length })).toBe(false);
+  });
+
+  it('baştan geçilen prolog kayıtlı yolu aynen üretir; görülenler değişmez', () => {
+    const once = elle(SECIM, KADEME);
+    const s = newGame(0);
+    const yeni: GameState = { ...s, koleksiyon: { ...s.koleksiyon, hikaye: { ...s.koleksiyon.hikaye, sonYol: once.koleksiyon.hikaye.sonYol } } };
+    const g = prologuGec(yeni, FIKSTUR);
+    expect(isRector(g)).toBe(true);
+    expect(g.hikaye.iz).toEqual(once.hikaye.iz);
+    expect(g.hikaye.bayrak).toEqual(once.hikaye.bayrak);
+    expect(g.hikaye.tanidik).toEqual(once.hikaye.tanidik);
+    expect(g.hikaye.yol).toEqual(once.hikaye.yol);
+    expect(g.hikaye.birikim).toEqual(once.hikaye.birikim);
+    expect(g.hayat.vicdan).toBe(once.hayat.vicdan);
+    expect(g.bilgi.toNumber()).toBeCloseTo(once.bilgi.toNumber());
+    expect(g.hikaye.geciliyor).toBe(false);
+    expect(g.koleksiyon.hikaye.gorulen).toEqual({});
+    expect(g.koleksiyon.hikaye.kapanis).toEqual({});
+    expect(g.koleksiyon.hikaye.tanidik).toEqual({});
+    expect(g.koleksiyon.hikaye.sonYol).toEqual(once.koleksiyon.hikaye.sonYol);
+  });
+
+  it('kilitli kayıtlı seçimde ilk açık seçenek; kademe kaydı yoksa yeterli', () => {
+    const s = newGame(0);
+    const yol = { secim: { 'eskisehir.secim': 'c' }, kademe: {} };
+    const g = prologuGec({ ...s, koleksiyon: { ...s.koleksiyon, hikaye: { ...s.koleksiyon.hikaye, sonYol: yol } } }, FIKSTUR);
+    expect(g.hikaye.yol.secim['eskisehir.secim']).toBe('a');
+    expect(g.hikaye.yol.kademe['eskisehir.sinav']).toBe('yeterli');
+    expect(isRector(g)).toBe(true);
+  });
+
+  it('yarıdan geçme o bölümden itibaren kayıtlı yolu uygular', () => {
+    const once = elle(SECIM, KADEME);
+    let s: GameState = newGame(0);
+    s = oyna(s, 'b', 'zayif');
+    s = { ...s, koleksiyon: { ...s.koleksiyon, hikaye: { ...s.koleksiyon.hikaye, sonYol: once.koleksiyon.hikaye.sonYol } } };
+    const g = prologuGec(s, FIKSTUR);
+    expect(g.hikaye.yol.secim['eskisehir.secim']).toBe('b');
+    expect(g.hikaye.yol.kademe['eskisehir.sinav']).toBe('zayif');
+    expect(g.hikaye.yol.secim['lise.secim']).toBe('b');
+    expect(g.hikaye.yol.kademe['odtu.sinav']).toBe('yeterli');
+    expect(g.koleksiyon.hikaye.gorulen['lise.giris']).toBeUndefined();
+    expect(g.koleksiyon.hikaye.gorulen['eskisehir.giris']).toBe(true);
   });
 });

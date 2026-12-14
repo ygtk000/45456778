@@ -1,6 +1,6 @@
 import { OLCEK, YURT_FIYAT_EN_AZ } from '../data/isletme2';
 import Decimal from 'break_infinity.js';
-import type { HikayeKalici, HikayeState, IzId } from '../data/hikaye/tipler';
+import type { HikayeKalici, HikayeState, IzId, Kademe, YolKaydi } from '../data/hikaye/tipler';
 import type { KartTur } from '../data/miras';
 import { CHAPTERS } from '../data/prolog';
 import { ortalamaBirikim } from './hikaye';
@@ -105,31 +105,61 @@ function koleksiyonBirlestir(raw: Partial<KoleksiyonState> | undefined): Koleksi
   };
 }
 
+function duzObje(x: unknown): x is Record<string, unknown> {
+  return !!x && typeof x === 'object' && !Array.isArray(x);
+}
+
+/** Düz nesnenin yalnızca `gecerli` değerli girdileri (nesne değilse boş). */
+function suz<T>(x: unknown, gecerli: (v: unknown) => v is T): Record<string, T> {
+  if (!duzObje(x)) return {};
+  return Object.fromEntries(Object.entries(x).filter(([, v]) => gecerli(v))) as Record<string, T>;
+}
+
+const sonluSayi = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const dogru = (v: unknown): v is true => v === true;
+const metin = (v: unknown): v is string => typeof v === 'string';
+const KADEMELER: Kademe[] = ['parlak', 'yeterli', 'zayif'];
+const kademeMi = (v: unknown): v is Kademe => KADEMELER.includes(v as Kademe);
+
+/** Bilinen anahtarların sonlu sayı olanları kayıttan, diğerleri varsayılandan. */
+function sayilar<T extends Record<string, number>>(x: unknown, v: T): T {
+  const raw = duzObje(x) ? x : {};
+  const out = { ...v };
+  for (const k of Object.keys(v) as (keyof T)[]) if (sonluSayi(raw[k as string])) out[k] = raw[k as string] as T[keyof T];
+  return out;
+}
+
+function yolKaydiBirlestir(x: unknown): YolKaydi {
+  const raw = duzObje(x) ? x : {};
+  return { secim: suz(raw.secim, metin), kademe: suz(raw.kademe, kademeMi) };
+}
+
 /** Hikâyenin kalıcı kaydı (sürüm 10 öncesinde yoktur). */
-function hikayeKaliciBirlestir(raw: Partial<HikayeKalici> | undefined): HikayeKalici {
+function hikayeKaliciBirlestir(raw: unknown): HikayeKalici {
   const v = yeniHikayeKalici();
-  if (!raw || typeof raw !== 'object') return v;
+  if (!duzObje(raw)) return v;
+  const y = raw.sonYol;
   return {
-    gorulen: raw.gorulen ?? v.gorulen,
-    kapanis: raw.kapanis ?? v.kapanis,
-    tanidik: raw.tanidik ?? v.tanidik,
-    sonYol: raw.sonYol ?? null,
+    gorulen: suz(raw.gorulen, dogru),
+    kapanis: suz(raw.kapanis, dogru),
+    tanidik: suz(raw.tanidik, dogru),
+    sonYol: duzObje(y) && duzObje(y.secim) && duzObje(y.kademe) ? yolKaydiBirlestir(y) : null,
   };
 }
 
 /** Bu hayatın hikâye durumu (sürüm 10 ve sonrası). */
-function hikayeBirlestir(raw: Partial<HikayeState> | undefined): HikayeState {
+function hikayeBirlestir(raw: unknown): HikayeState {
   const v = yeniHikaye();
-  if (!raw || typeof raw !== 'object') return v;
+  if (!duzObje(raw)) return v;
   return {
     sahne: typeof raw.sahne === 'string' ? raw.sahne : null,
-    iz: { ...v.iz, ...(raw.iz ?? {}) },
-    bayrak: Array.isArray(raw.bayrak) ? raw.bayrak : v.bayrak,
-    tanidik: raw.tanidik ?? v.tanidik,
-    yol: { secim: raw.yol?.secim ?? {}, kademe: raw.yol?.kademe ?? {} },
-    bolumBilgi: typeof raw.bolumBilgi === 'number' ? raw.bolumBilgi : v.bolumBilgi,
-    birikim: { ...v.birikim, ...(raw.birikim ?? {}) },
-    geciliyor: !!raw.geciliyor,
+    iz: sayilar(raw.iz, v.iz),
+    bayrak: Array.isArray(raw.bayrak) ? raw.bayrak.filter(metin) : v.bayrak,
+    tanidik: suz(raw.tanidik, sonluSayi),
+    yol: yolKaydiBirlestir(raw.yol),
+    bolumBilgi: sonluSayi(raw.bolumBilgi) ? raw.bolumBilgi : v.bolumBilgi,
+    birikim: sayilar(raw.birikim, v.birikim),
+    geciliyor: raw.geciliyor === true,
   };
 }
 
