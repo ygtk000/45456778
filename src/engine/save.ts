@@ -90,7 +90,8 @@ function koleksiyonBirlestir(raw: Partial<KoleksiyonState> | undefined): Koleksi
     rozet: raw.rozet ?? v.rozet,
     son: raw.son ?? v.son,
     meydan: raw.meydan ?? v.meydan,
-    bekleyen: Array.isArray(raw.bekleyen) ? raw.bekleyen : v.bekleyen,
+    // Önizlemeler artık kuyrukla gösterilmez: eski kayıtta kalanlar düşer (Anılar kaydı seenScenes'te kalır).
+    bekleyen: Array.isArray(raw.bekleyen) ? raw.bekleyen.filter((k) => !(typeof k === 'string' && k.startsWith('onizleme:'))) : v.bekleyen,
     esik: raw.esik ?? v.esik,
     etkinlik: raw.etkinlik ?? v.etkinlik,
     tetik: raw.tetik ?? v.tetik,
@@ -174,21 +175,22 @@ const ESKI_PROLOG_YUKSELTMELERI = [
 const KART_IZ: Record<KartTur, IzId | null> = { egitim: 'merak', mentor: 'cevre', sans: 'hirs', karanlik: null };
 
 /**
- * Tıklamalı prologun ortasındaki eski kayıt: prolog yükseltmeleri silinir, Bilgi kalır,
- * bölüm girişinden başlanır, hayat kartları ize çevrilir ve biten bölümler için ortalama
- * kariyer birikimi yazılır. Rektörlükteki ya da ilerideki kayıtta hiçbir şey değişmez.
+ * Tıklamalı prologun eski kaydı. Hayat kartları her durumda ize çevrilir (hayalet tipi izlerden
+ * gelir). Prolog ortasındaysa ayrıca prolog yükseltmeleri silinir, Bilgi kalır, bölüm girişinden
+ * başlanır ve biten bölümler için ortalama kariyer birikimi yazılır. Rektörlükteki ya da ilerideki
+ * kayıtta başka hiçbir şey değişmez.
  */
 function eskiPrologTasi(
   chapter: number, owned: Record<string, number>, kartlar: Record<string, KartTur>,
 ): { owned: Record<string, number>; hikaye: HikayeState } {
   const hikaye = yeniHikaye();
-  if (chapter >= CHAPTERS.length) return { owned, hikaye };
-  const kalan = { ...owned };
-  for (const id of ESKI_PROLOG_YUKSELTMELERI) delete kalan[id];
   for (const kart of Object.values(kartlar)) {
     const iz = KART_IZ[kart];
     if (iz) hikaye.iz[iz] += 1;
   }
+  if (chapter >= CHAPTERS.length) return { owned, hikaye };
+  const kalan = { ...owned };
+  for (const id of ESKI_PROLOG_YUKSELTMELERI) delete kalan[id];
   hikaye.birikim = ortalamaBirikim(chapter);
   return { owned: kalan, hikaye };
 }

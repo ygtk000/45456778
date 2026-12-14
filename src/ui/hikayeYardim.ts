@@ -3,6 +3,7 @@
  * sahne sırası ve bölüm sonu "Hayat defteri" özeti. Bileşenden ayrı tutulur ki test edilebilsin.
  */
 import { HAYALET_TIPLERI } from '../data/miras';
+import { TANIDIKLAR, TanidikDef } from '../data/hikaye/tanidiklar';
 import type { BolumHikaye, Etki, IzId, Kademe, Sahne, TanidikId } from '../data/hikaye/tipler';
 import type { GameState } from '../engine/state';
 import type { Mood } from './Chibi';
@@ -19,24 +20,15 @@ export const BOLUM_KAPISI: Record<string, { yer: string; yil: string }> = {
   tubitak: { yer: 'Ankara, Kavaklıdere', yil: "2010'lar" },
 };
 
-/**
- * Konuşan kişinin görünen adı. Task 5 bunu TANIDIKLAR'a bağlar; şimdilik yerel tablo,
- * bilinmeyen kimlikte ham değer.
- */
-const KISI_ADI: Record<TanidikId | 'hasan', string> = {
-  hasan: 'Hasan',
-  cocukluk: 'Çocukluk arkadaşı',
-  ogretmen: 'Fizik öğretmeni',
-  labArkadasi: 'Laboratuvar arkadaşı',
-  danisman: 'Danışman',
-  rakip: 'Rakip akademisyen',
-  mutevelli: 'Mütevelli üyesi',
-  burokrat: 'Bakanlık bürokratı',
-  gencArastirmaci: 'Genç araştırmacı',
-};
-
+/** Konuşan kişinin görünen adı: tanıdıklarda adı, 'hasan' için "Hasan", bilinmeyen kimlikte ham değer. */
 export function kisiAdi(kisi: string): string {
-  return (KISI_ADI as Record<string, string>)[kisi] ?? kisi;
+  if (kisi === 'hasan') return 'Hasan';
+  return (TANIDIKLAR as Record<string, TanidikDef>)[kisi]?.ad ?? kisi;
+}
+
+/** Tanıdığın unvanı (konuşan satırında adın altında); tanıdık değilse null. */
+export function kisiUnvani(kisi: string): string | null {
+  return (TANIDIKLAR as Record<string, TanidikDef>)[kisi]?.unvan ?? null;
 }
 
 /** Portre yoksa çerçevede gösterilen baş harfler (en çok iki). */
@@ -60,7 +52,7 @@ export interface Etiket {
 
 const isaret = (v: number) => (v > 0 ? '+' : '−');
 
-/** Bir seçimin etkisinden küçük etiketler: "Merak +", "Çevre: Fizik öğretmeni seni hatırlayacak", "+500 Bilgi". */
+/** Bir seçimin etkisinden küçük etiketler: "Merak +", "Nevzat Bey seni hatırlayacak", "+500 Bilgi". */
 export function etkiEtiketleri(e: Etki | undefined): Etiket[] {
   if (!e) return [];
   const l: Etiket[] = [];
@@ -68,8 +60,9 @@ export function etkiEtiketleri(e: Etki | undefined): Etiket[] {
     if (v) l.push({ metin: `${IZ_ADI[iz]} ${isaret(v).repeat(Math.min(3, Math.abs(v)))}`, yon: v > 0 ? 'arti' : 'eksi' });
   }
   for (const [t, v] of Object.entries(e.tanidik ?? {}) as [TanidikId, number][]) {
-    if (v > 0) l.push({ metin: `Çevre: ${kisiAdi(t)} seni hatırlayacak`, yon: 'arti' });
-    else if (v < 0) l.push({ metin: `${kisiAdi(t)} bunu unutmayacak`, yon: 'eksi' });
+    const etiket = TANIDIKLAR[t]?.etiket;
+    if (v > 0) l.push({ metin: etiket?.arti ?? `${kisiAdi(t)} seni hatırlayacak`, yon: 'arti' });
+    else if (v < 0) l.push({ metin: etiket?.eksi ?? `${kisiAdi(t)} bunu unutmayacak`, yon: 'eksi' });
   }
   if (e.vicdan) l.push({ metin: `Vicdan ${isaret(e.vicdan)}`, yon: e.vicdan > 0 ? 'arti' : 'eksi' });
   if (e.bilgi) l.push({ metin: `${e.bilgi > 0 ? '+' : '−'}${Math.abs(e.bilgi).toLocaleString('tr-TR')} Bilgi`, yon: e.bilgi > 0 ? 'arti' : 'eksi' });
@@ -173,12 +166,19 @@ export function ruhMood(ruh: Sahne['ruh']): Mood {
   return ruh === 'saskin' ? 'sasirmis' : (ruh ?? 'mutlu');
 }
 
-/**
- * "Hatırlıyorsun" atlamasında gösterilen tek satır: sahnenin ilk cümlesi; metni yoksa `ani` anahtarı.
- */
-export function sahneOzeti(s: Pick<Sahne, 'sayfalar' | 'ani'>): string {
+/** Cümle sonu sayılmayan kısaltmalar ("Prof. Whitfield" ilk cümleyi bölmez). */
+const KISALTMALAR = ['Prof', 'Doç', 'Dr', 'vb', 'St', 'Yrd', 'Av', 'Bkz', 'vs'];
+const KISALTMA_SONU = new RegExp(`(?:^|[\\s("'«])(?:${KISALTMALAR.join('|')})\\.$`, 'u');
+
+/** "Hatırlıyorsun" atlamasında gösterilen tek satır: sahnenin ilk cümlesi; metin yoksa boş. */
+export function sahneOzeti(s: Pick<Sahne, 'sayfalar'>): string {
   const ilk = (s.sayfalar[0] ?? '').trim();
-  if (!ilk) return s.ani ?? '';
-  const m = ilk.match(/^.+?[.!?…](?=\s|$)/u);
-  return (m ? m[0] : ilk).trim();
+  if (!ilk) return '';
+  const son = /[.!?…](?=\s|$)/gu;
+  for (let m = son.exec(ilk); m; m = son.exec(ilk)) {
+    const aday = ilk.slice(0, m.index + 1);
+    if (m[0] === '.' && KISALTMA_SONU.test(aday)) continue;
+    return aday.trim();
+  }
+  return ilk;
 }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { ASISTAN } from './data/rektor';
 import { click, currentChapter, isRector, markSeen, rates } from './engine/game';
 import { formatDuration, formatNumber } from './engine/format';
-import { choose, markNoticesRead, queue, unreadNotices } from './engine/rektor';
+import { choose, markNoticesRead, queue, rektorGirisi, unreadNotices } from './engine/rektor';
 import { loadFromStorage, saveToStorage } from './engine/save';
 import { GameState, newGame } from './engine/state';
 import { applyOffline, step } from './engine/step';
@@ -20,9 +20,6 @@ import { Arge, Harita, Hayvanlar, Menu, Mutfak, OyunListesi, Portfoy, Silo, Sube
 import { IsletmeSahne } from './ui/IsletmeSahne';
 import { MekanSeridi } from './ui/MekanSeridi';
 import { Minigame } from './ui/Minigame';
-import { Onizleme } from './ui/Onizleme';
-import { onizlemeBitir, onizlemeDef } from './engine/onizleme';
-import type { OnizlemeId } from './data/onizleme';
 import { formatNumber as fmt } from './engine/format';
 import Decimal from 'break_infinity.js';
 import { Olaylar } from './ui/Olaylar';
@@ -145,7 +142,7 @@ export function App() {
   useEffect(() => {
     const key = `${chapter.id}:intro`;
     if (isRector(state) && chapter.ready && !state.seenScenes[key] && !scene) {
-      setScene({ key, title: chapter.title, pages: chapter.intro });
+      setScene({ key, title: chapter.title, pages: rektorGirisi(state) });
     }
   }, [state.chapter, state.seenScenes, scene]);
 
@@ -177,7 +174,6 @@ export function App() {
   const bekleyen = state.koleksiyon.bekleyen[0];
   useEffect(() => {
     if (!bekleyen || golgeMesgul || kurulAcik || panel) return;
-    if (bekleyen.startsWith('onizleme:')) return;
     const sahne = koleksiyonSahnesi(bekleyen);
     if (!sahne) {
       setState((s) => sahneGosterildi(s, bekleyen));
@@ -538,14 +534,6 @@ export function App() {
       {oyun && <Minigame id={oyun} state={state} onBitir={oyunBitti} />}
       {state.golge.sonBaskin && !scene && <BaskinEkrani state={state} onKapat={() => setState(baskinGoruldu)} />}
       {kurulAcik && state.holding.kartlar.length > 0 && !scene && <KurulEkrani state={state} onSec={kurulKarari} onSonra={kurulSonra} />}
-      {rector && bekleyen?.startsWith('onizleme:') && !golgeMesgul && !kurulAcik && !panel && onizlemeDef(bekleyen.slice(9)) && (
-        <Onizleme
-          key={bekleyen}
-          def={onizlemeDef(bekleyen.slice(9))!}
-          stage={chapter.stage}
-          onBitir={(skor) => setState((s) => onizlemeBitir(s, bekleyen.slice(9) as OnizlemeId, skor))}
-        />
-      )}
       {scene && <SceneModal title={scene.title} stage={chapter.stage} pages={scene.pages} onClose={closeScene} />}
       {c.cakisma && <CakismaEkrani c={c} />}
     </div>

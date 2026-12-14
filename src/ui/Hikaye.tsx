@@ -16,7 +16,7 @@ import { secenekUyarisi } from '../engine/uyari';
 import Decimal from 'break_infinity.js';
 import { spriteFor } from './Chibi';
 import {
-  BOLUM_KAPISI, BolumOzeti, Etiket, KADEME_ADI, basHarfler, bolumOzeti, etkiEtiketleri, hayaletIsareti, kisiAdi, ruhMood, sahneOzeti,
+  BOLUM_KAPISI, BolumOzeti, Etiket, KADEME_ADI, basHarfler, bolumOzeti, etkiEtiketleri, hayaletIsareti, kisiAdi, kisiUnvani, ruhMood, sahneOzeti,
 } from './hikayeYardim';
 import { SinavAni, SinavSecimi } from './SinavAni';
 import { useGirisKilidi } from './girisKilidi';
@@ -160,10 +160,11 @@ export function Hikaye({ state, setState, ileriRef }: Props) {
       e.preventDefault();
       ileri();
     };
+    const ozet = sahneOzeti(s);
     kart = (
       <section class="hikaye" aria-label="Hikâye" ref={kok}>
         <KisiSerit s={s} stage={c.stage} goruldu={goruldu} />
-        {atlanan === s.id && son && <p class="hatirla-ozet">Hatırlıyorsun: {sahneOzeti(s)}</p>}
+        {atlanan === s.id && son && ozet && <p class="hatirla-ozet">Hatırlıyorsun: {ozet}</p>}
         <div
           class="hikaye-metin"
           {...(son ? {} : { role: 'button', tabIndex: 0, 'aria-label': 'Sonraki sayfa', onClick: ileri, onKeyDown: metinTus })}
@@ -212,6 +213,7 @@ export function Hikaye({ state, setState, ileriRef }: Props) {
 /** Konuşanın portresi ve adı; sahnenin "Yeni" ya da "Hatırlıyorsun" etiketi. */
 function KisiSerit({ s, stage, goruldu }: { s: Sahne; stage: number; goruldu: boolean }) {
   const ad = s.kisi ? kisiAdi(s.kisi) : null;
+  const unvan = s.kisi ? kisiUnvani(s.kisi) : null;
   const sprite = s.kisi === 'hasan' ? spriteFor(stage, ruhMood(s.ruh)) : undefined;
   return (
     <header class="hikaye-kisi">
@@ -227,6 +229,7 @@ function KisiSerit({ s, stage, goruldu }: { s: Sahne; stage: number; goruldu: bo
             )}
           </span>
           <strong>{ad}</strong>
+          {unvan && <small class="hikaye-unvan">{unvan}</small>}
         </>
       ) : (
         <strong class="anlatici">Anlatı</strong>

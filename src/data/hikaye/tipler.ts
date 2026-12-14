@@ -46,6 +46,8 @@ export interface Kosul {
   bayrakYok?: string[];
   /** Tanıdık ilişkisi en az bu değerde. */
   tanidik?: Partial<Record<TanidikId, number>>;
+  /** Tanıdık ilişkisi en çok bu değerde (tanışılmamış kişi 0 sayılır). */
+  tanidikEnCok?: Partial<Record<TanidikId, number>>;
   /** Sınav anının kademesi bunlardan biri. */
   kademe?: { sinav: string; kademe: Kademe[] };
   vicdanEnAz?: number;

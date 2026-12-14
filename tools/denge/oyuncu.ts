@@ -22,7 +22,7 @@ import {
 import { acikMi, acilabilir, isletmeAc } from '../../src/engine/isletme';
 import { istasyonBedel, kantinHizi, istasyonYukselt, servisEt } from '../../src/engine/kantin';
 import {
-  agacAl, agacAlinabilir, agacBedeli, kararGerekli, kartSec, mirasKazanci, yeniHayat, yeniHayatAcik,
+  agacAl, agacAlinabilir, agacBedeli, mirasKazanci, yeniHayat, yeniHayatAcik,
 } from '../../src/engine/miras';
 import { choose, eventDef } from '../../src/engine/rektor';
 import { applyOffline, step } from '../../src/engine/step';
@@ -319,7 +319,7 @@ export function oynat(a: Arketip, tohum: number, gun: number, adim = 2): Sonuc {
         }
         while (isChapterComplete(s)) {
           const bolum = CHAPTERS[s.chapter]?.id ?? 'rektor';
-          s = kararGerekli(s) ? kartSec(s, 'egitim') : advanceChapter(s);
+          s = advanceChapter(s);
           kayit(`bolum:${bolum}`, now, { hayat: s.miras.hayat });
           if (isRector(s)) kayit('rektor', now, { hayat: s.miras.hayat });
           if (isRector(s) && !rektordaKayitli) {

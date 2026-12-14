@@ -4,8 +4,9 @@ import { CHAPTERS } from '../data/prolog';
 import { BOLUM_SAHNELERI } from '../data/hikaye';
 import { newGame } from '../engine/state';
 import {
-  BOLUM_KAPISI, basHarfler, bolumOzeti, etkiEtiketleri, hayaletIsareti, izTarifi, kisiAdi, ruhMood, sahneIlerlemesi, sahneOzeti, sahneSirasi,
+  BOLUM_KAPISI, basHarfler, bolumOzeti, etkiEtiketleri, hayaletIsareti, izTarifi, kisiAdi, kisiUnvani, ruhMood, sahneIlerlemesi, sahneOzeti, sahneSirasi,
 } from './hikayeYardim';
+import { TANIDIKLAR } from '../data/hikaye/tanidiklar';
 
 const B: BolumHikaye = {
   bolum: 'test',
@@ -30,15 +31,19 @@ describe('hikâye ekranı yardımcıları', () => {
 
   it('konuşan adı ve baş harfler', () => {
     expect(kisiAdi('hasan')).toBe('Hasan');
-    expect(kisiAdi('ogretmen')).toBe('Fizik öğretmeni');
+    expect(kisiAdi('ogretmen')).toBe('Nevzat Durusoy');
+    expect(kisiAdi('danisman')).toBe('Margaret Whitfield');
     expect(kisiAdi('bakkal-ismail')).toBe('bakkal-ismail');
-    expect(basHarfler('Fizik öğretmeni')).toBe('FÖ');
+    expect(kisiUnvani('ogretmen')).toBe(TANIDIKLAR.ogretmen.unvan);
+    expect(kisiUnvani('hasan')).toBeNull();
+    expect(kisiUnvani('bakkal-ismail')).toBeNull();
+    expect(basHarfler('Nevzat Durusoy')).toBe('ND');
     expect(basHarfler('istanbul')).toBe('İ');
   });
 
   it('etki etiketleri', () => {
     expect(etkiEtiketleri({ iz: { merak: 1, hirs: -2 }, tanidik: { ogretmen: 1, rakip: -1 }, vicdan: -1, bilgi: 500 }).map((e) => e.metin)).toEqual([
-      'Merak +', 'Hırs −−', 'Çevre: Fizik öğretmeni seni hatırlayacak', 'Rakip akademisyen bunu unutmayacak', 'Vicdan −', '+500 Bilgi',
+      'Merak +', 'Hırs −−', 'Nevzat Bey seni hatırlayacak', 'Ferit Kalaycı bunu unutmayacak', 'Vicdan −', '+500 Bilgi',
     ]);
     expect(etkiEtiketleri(undefined)).toEqual([]);
   });
@@ -109,9 +114,15 @@ describe('hikâye ekranı yardımcıları', () => {
     expect(ruhMood(undefined)).toBe('mutlu');
   });
 
-  it('"Hatırlıyorsun" özeti: ilk cümle, metin yoksa anı anahtarı', () => {
+  it('"Hatırlıyorsun" özeti: ilk cümle, metin yoksa boş', () => {
     expect(sahneOzeti({ sayfalar: ['Fizik öğretmeni kapıda belirdi. "Bunlar senin," dedi.', 'İkinci sayfa.'] })).toBe('Fizik öğretmeni kapıda belirdi.');
     expect(sahneOzeti({ sayfalar: ['Noktasız tek cümle'] })).toBe('Noktasız tek cümle');
-    expect(sahneOzeti({ sayfalar: [], ani: 'eskisehir:radyo' })).toBe('eskisehir:radyo');
+    expect(sahneOzeti({ sayfalar: [] })).toBe('');
+    expect(sahneOzeti({ sayfalar: ['  '] })).toBe('');
+    // Kısaltmalarda kesilmez.
+    expect(sahneOzeti({ sayfalar: ['Prof. Whitfield çayına süt koyar. Tartışmaz.'] })).toBe('Prof. Whitfield çayına süt koyar.');
+    expect(sahneOzeti({ sayfalar: ['Dr. Yalın ve Doç. Dr. Kalaycı aynı masada. Sessizlik.'] })).toBe('Dr. Yalın ve Doç. Dr. Kalaycı aynı masada.');
+    expect(sahneOzeti({ sayfalar: ['Kitaplar, defterler vb. her şey kolide. Taşınma günü.'] })).toBe('Kitaplar, defterler vb. her şey kolide.');
+    expect(sahneOzeti({ sayfalar: ['St. James\' Park dolu. Maç başlıyor.'] })).toBe('St. James\' Park dolu.');
   });
 });

@@ -12,6 +12,17 @@ import { mirasKazanci } from './miras';
 import { clampStat, world } from './rektor';
 import { deserialize, serialize } from './save';
 import { GameState, newGame } from './state';
+import Decimal from 'break_infinity.js';
+import * as mirasMod from './miras';
+import * as mirasVeri from '../data/miras';
+import * as onizlemeMod from './onizleme';
+import { hayaletTipi, yeniHayalet } from './miras';
+import { choose, eventDef, olayHavuzu, rektorGirisi } from './rektor';
+import { ASISTAN, EVENTS, RECTOR_CHAPTER } from '../data/rektor';
+import { TANIDIKLAR } from '../data/hikaye/tanidiklar';
+import { secenekUyarisi } from './uyari';
+import { aniGoruldu, anilar, koleksiyonAdim } from './koleksiyon';
+import { step } from './step';
 
 /** Prolog ortasında, sürüm 9 biçiminde bir kayıt. */
 function v9Kayit(ek: Record<string, unknown> = {}): string {
@@ -438,5 +449,192 @@ describe('hikâye motoru: prologu geçme', () => {
     expect(g.hikaye.yol.kademe['odtu.sinav']).toBe('yeterli');
     expect(g.koleksiyon.hikaye.gorulen['lise.giris']).toBeUndefined();
     expect(g.koleksiyon.hikaye.gorulen['eskisehir.giris']).toBe(true);
+  });
+});
+
+/* ---------------------------------------------------------------- Bağlantılar */
+
+describe('bağlantılar', () => {
+  const rektorS = (): GameState => ({ ...newGame(1_000_000, 42), chapter: CHAPTERS.length });
+  const izli = (s: GameState, iz: Partial<GameState['hikaye']['iz']>, ek: Partial<GameState['hikaye']> = {}): GameState => ({
+    ...s, hikaye: { ...s.hikaye, ...ek, iz: { ...s.hikaye.iz, ...iz } },
+  });
+
+  it('hayalet tipi izlerden ve vicdandan', () => {
+    const s = newGame(0);
+    expect(hayaletTipi({ ...s, hayat: { ...s.hayat, vicdan: -4 } })).toBe('golge');
+    expect(hayaletTipi({ ...izli(s, { merak: 5 }), hayat: { ...s.hayat, vicdan: -4 } })).toBe('golge');
+    expect(hayaletTipi({ ...izli(s, { merak: 5 }), hayat: { ...s.hayat, vicdan: -3 } })).toBe('hoca');
+    expect(hayaletTipi(izli(s, { merak: 3, cevre: 2 }))).toBe('hoca');
+    expect(hayaletTipi(izli(s, { cevre: 3 }))).toBe('rehber');
+    expect(hayaletTipi(izli(s, { hirs: 3 }))).toBe('talihli');
+    expect(hayaletTipi(izli(s, { disiplin: 3 }))).toBe('oncu');
+    expect(hayaletTipi(s)).toBe('oncu');
+    expect(hayaletTipi(izli(s, { merak: 2, cevre: 2 }))).toBe('hoca');
+    expect(hayaletTipi(izli(s, { cevre: 2, hirs: 2, disiplin: 2 }))).toBe('rehber');
+    // Eski hayat kartları artık tipi belirlemez.
+    expect(hayaletTipi({ ...s, hayat: { ...s.hayat, kartlar: { a: 'sans', b: 'sans' } } })).toBe('oncu');
+  });
+
+  it('yeni hayalet bu hayatın yolunu taşır', () => {
+    const yol = { secim: { 'eskisehir.secim': 'a' }, kademe: { 'eskisehir.sinav': 'parlak' as Kademe } };
+    const s = izli(rektorS(), {}, { yol });
+    expect(yeniHayalet(s).yol).toEqual(yol);
+  });
+
+  it('hayat kararı kartları ve önizleme tetiği kalktı', () => {
+    expect('kararGerekli' in mirasMod).toBe(false);
+    expect('kartSec' in mirasMod).toBe(false);
+    expect('HAYAT_KARARLARI' in mirasVeri).toBe(false);
+    expect('onizlemeTetik' in onizlemeMod).toBe(false);
+  });
+
+  it('prologda adım bekleyen kuyruğuna önizleme eklemez', () => {
+    const odtu = CHAPTERS.findIndex((c) => c.id === 'odtu');
+    const s: GameState = { ...newGame(0), chapter: odtu, chapterEarned: new Decimal(CHAPTERS[odtu].goal) };
+    const sonra = step(s, 60_000, 60);
+    expect(sonra.koleksiyon.bekleyen.filter((k) => k.startsWith('onizleme:'))).toEqual([]);
+  });
+
+  it('eski kayıtta kuyrukta kalmış önizlemeler düşer, Anılar kaydı kalır', () => {
+    const s = newGame(0);
+    const ham = JSON.parse(serialize({
+      ...s, seenScenes: { 'onizleme:odtu-dm': true },
+      koleksiyon: { ...s.koleksiyon, bekleyen: ['onizleme:newcastle-firin', 'donum:ilk'] },
+    }));
+    ham.version = 10;
+    const g = deserialize(JSON.stringify(ham))!;
+    expect(g.koleksiyon.bekleyen).toEqual(['donum:ilk']);
+    expect(aniGoruldu(g, 'onizleme:odtu-dm')).toBe(true);
+    expect(anilar().some((a) => a.key === 'onizleme:odtu-dm')).toBe(true);
+  });
+
+  it('tanıdıkların kimliği ve rektörlük kartları', () => {
+    const ids = Object.keys(TANIDIKLAR).sort();
+    expect(ids).toEqual(['burokrat', 'cocukluk', 'danisman', 'gencArastirmaci', 'labArkadasi', 'mutevelli', 'ogretmen', 'rakip']);
+    expect(TANIDIKLAR.ogretmen.ad).toBe('Nevzat Durusoy');
+    expect(TANIDIKLAR.cocukluk.ad).toBe('Cevdet Tokgöz');
+    expect(TANIDIKLAR.gencArastirmaci.bolum).toBe('tubitak');
+    const tum = Object.values(TANIDIKLAR).flatMap((t) => t.kartlar);
+    expect(new Set(tum.map((k) => k.id)).size).toBe(tum.length);
+    for (const [id, t] of Object.entries(TANIDIKLAR)) {
+      expect(t.kartlar.length, id).toBeGreaterThanOrEqual(2);
+      expect(CHAPTERS.some((c) => c.id === t.bolum), id).toBe(true);
+    }
+    for (const k of tum) {
+      expect(k.id.startsWith('tanidik-'), k.id).toBe(true);
+      expect(k.text.length, k.id).toBeLessThanOrEqual(220);
+      expect(k.choices.length, k.id).toBeGreaterThanOrEqual(2);
+      expect(k.kosul, k.id).toBeDefined();
+      expect(EVENTS.some((e) => e.id === k.id), k.id).toBe(false);
+      expect(`${k.text} ${k.from} ${k.choices.map((c) => c.label).join(' ')}`, k.id).not.toMatch(/kurgu|\p{Extended_Pictographic}/iu);
+    }
+    // Bir tanıdık kartı yeni oyunun boş durumunda hiçbir zaman açılmaz.
+    expect(tum.filter((k) => kosulTutar(rektorS(), k.kosul)).map((k) => k.id)).toEqual([]);
+  });
+
+  it('ilişki 2 iken öğretmen kartları gelen kutusu havuzuna girer, tanımsızken girmez', () => {
+    const ogretmenKart = (id: string) => TANIDIKLAR.ogretmen.kartlar.some((k) => k.id === id);
+    const bos = rektorS();
+    expect(olayHavuzu(bos, 'inbox').some((e) => ogretmenKart(e.id))).toBe(false);
+    const dost = izli(bos, {}, { tanidik: { ogretmen: 2 } });
+    expect(olayHavuzu(dost, 'inbox').some((e) => ogretmenKart(e.id))).toBe(true);
+    // world() gerçekten bu havuzdan çeker.
+    let gorulen = false;
+    for (let seed = 1; seed < 200 && !gorulen; seed++) {
+      let w = world({ ...dost, seed }, 1_000_000);
+      w = world(w, 1_000_000 + 30 * 60_000);
+      gorulen = w.events.some((e) => ogretmenKart(e.defId));
+      expect(world({ ...bos, seed }, 1_000_000).events.some((e) => ogretmenKart(e.defId))).toBe(false);
+    }
+    expect(gorulen).toBe(true);
+  });
+
+  it('düşmanca kart yalnız ilişki −1 ve altındayken gelir', () => {
+    const sirala = (s: GameState) => olayHavuzu(s, 'inbox').some((e) => e.id === 'tanidik-ferit-siralama');
+    const s = rektorS();
+    expect(sirala(s)).toBe(false);
+    expect(sirala(izli(s, {}, { tanidik: { rakip: 0 } }))).toBe(false);
+    expect(sirala(izli(s, {}, { tanidik: { rakip: -1 } }))).toBe(true);
+  });
+
+  it('bayraklı kart; seçilen tanıdık kartı bu hayatta bir daha gelmez', () => {
+    const s0 = izli(rektorS(), {}, { bayrak: ['yok.torpil_listesi'] });
+    expect(olayHavuzu(s0, 'inbox').some((e) => e.id === 'tanidik-selahattin-liste')).toBe(true);
+    const inst = { uid: 900, defId: 'tanidik-selahattin-liste', channel: 'inbox' as const, createdAt: 0 };
+    expect(eventDef('tanidik-selahattin-liste')?.from).toBe('İmzasız');
+    const once = { ...s0, events: [inst] };
+    const sonra = choose(once, 900, 0, 1_000_000);
+    expect(sonra.events).toEqual([]);
+    expect(sonra.stats.sayginlik).toBe(once.stats.sayginlik + 3);
+    expect(olayHavuzu(sonra, 'inbox').some((e) => e.id === 'tanidik-selahattin-liste')).toBe(false);
+  });
+
+  it('tanıdık ilişkisi ve bayraklar prolog bitince kalır, yeni hayatta sıfırlanır', () => {
+    let s = izli(newGame(0), { cevre: 2 }, { tanidik: { ogretmen: 2 }, bayrak: ['lise.mektup_sozu'] });
+    s = { ...s, chapter: CHAPTERS.length - 1, hikaye: { ...s.hikaye, sahne: `${CHAPTERS[CHAPTERS.length - 1].id}.kapanis` } };
+    const r = bolumBitir(s, FIKSTUR[CHAPTERS[CHAPTERS.length - 1].id], FIKSTUR);
+    expect(isRector(r)).toBe(true);
+    expect(r.hikaye.tanidik).toEqual({ ogretmen: 2 });
+    expect(r.hikaye.bayrak).toEqual(['lise.mektup_sozu']);
+    expect(olayHavuzu(r, 'inbox').some((e) => e.id === 'tanidik-nevzat-okul')).toBe(true);
+    const yeni = newGame(5);
+    expect(yeni.hikaye.tanidik).toEqual({});
+    expect(yeni.hikaye.bayrak).toEqual([]);
+  });
+
+  it('Temiz el sürerken vicdanı eksiye düşürecek seçenek uyarı taşır, seçilince meydan bozulur', () => {
+    const b = FIKSTUR[CHAPTERS[0].id];
+    let s = hikayeBaslat(newGame(0), b);
+    s = devam(s, b);
+    const maca = b.sahneler[1].secenekler!.find((x) => x.id === 'b')!;
+    const oku = b.sahneler[1].secenekler!.find((x) => x.id === 'a')!;
+    expect(secenekUyarisi(s, maca)).toBeNull();
+    s = { ...s, hayat: { ...s.hayat, meydan: 'temiz-el' } };
+    expect(secenekUyarisi(s, maca)).toBe('Temiz el bozulur');
+    expect(secenekUyarisi(s, oku)).toBeNull();
+    // Vicdan payı yetiyorsa uyarı yok; birden çok düşüş payı aşarsa var.
+    expect(secenekUyarisi({ ...s, hayat: { ...s.hayat, vicdan: 1 } }, maca)).toBeNull();
+    expect(secenekUyarisi({ ...s, hayat: { ...s.hayat, vicdan: 1 } }, { ...maca, etki: { vicdan: -2 } })).toBe('Temiz el bozulur');
+    expect(secenekUyarisi({ ...s, hayat: { ...s.hayat, meydanBozuk: true } }, maca)).toBeNull();
+    expect(secenekUyarisi({ ...s, hayat: { ...s.hayat, meydan: 'populist' } }, maca)).toBeNull();
+    s = secimYap(s, 'b', b);
+    expect(s.hayat.vicdan).toBe(-1);
+    s = koleksiyonAdim(s, 1000);
+    expect(s.hayat.meydanBozuk).toBe(true);
+  });
+
+  it('Nurten Hanım\'ın giriş cümlesi yaşanan yola göre değişir', () => {
+    const s = rektorS();
+    const son = (x: GameState) => {
+      const p = rektorGirisi(x);
+      expect(p).toHaveLength(2);
+      expect(p[0]).toBe(RECTOR_CHAPTER.intro[0]);
+      expect(p[1].startsWith(`${ASISTAN} kapıyı çalar: "Hoş geldiniz efendim. Gelen kutunuz, telefonunuz ve takviminiz hazır. `)).toBe(true);
+      return p[1];
+    };
+    expect(rektorGirisi(s)).toEqual(RECTOR_CHAPTER.intro);
+    const varyant = new Set([
+      son(izli(s, { merak: 3 })),
+      son(izli(s, { cevre: 3 })),
+      son(izli(s, { hirs: 3 })),
+      son({ ...izli(s, { merak: 3 }), hayat: { ...s.hayat, vicdan: -4 } }),
+      son(s),
+    ]);
+    expect(varyant.size).toBe(5);
+    expect(son(izli(s, { merak: 3 }))).toContain('okuma salonu');
+    expect(son(izli(s, { cevre: 3 }))).toContain('tebrike gelen bir kuyruk');
+    expect(son(izli(s, { hirs: 3 }))).toContain('Basın bülteniniz hazır');
+    expect(son({ ...s, hayat: { ...s.hayat, vicdan: -4 } })).toContain('imzasız bir zarf');
+    // Bayrak varyantı iz varyantından önce gelir; ek cümle bayrakla eklenir.
+    const ans = izli(s, { merak: 3 }, { bayrak: ['eskisehir.ansiklopedi_iade_yok', 'lise.tercih_cilt'] });
+    expect(son(ans)).toContain('MA–ME cildi hariç');
+    expect(son(ans)).toContain('Hangi cildin eksik olduğunu');
+    expect(son(izli(s, { merak: 3 }, { bayrak: ['eskisehir.ansiklopedi_iade_yok', 'lise.cilt_iade'] }))).toContain('okuma salonu');
+    // "ya da" koşulu: hırs yoksa basın bayrağı da aynı cümleyi verir.
+    expect(son(izli(s, {}, { bayrak: ['tubitak.basin'] }))).toContain('Basın bülteniniz hazır');
+    // N13: bütün dosyalar + merak.
+    expect(son(izli(s, { merak: 3 }, { bayrak: ['tubitak.butun_dosyalar'] }))).toContain('Masa da duydu');
+    expect(son(izli(s, { cevre: 3 }, { bayrak: ['tubitak.butun_dosyalar'] }))).toContain('tebrike gelen');
   });
 });

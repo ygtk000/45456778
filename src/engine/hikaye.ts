@@ -55,6 +55,7 @@ export function kosulTutar(state: GameState, k?: Kosul): boolean {
   if (k.bayrak?.some((b) => !h.bayrak.includes(b))) return false;
   if (k.bayrakYok?.some((b) => h.bayrak.includes(b))) return false;
   for (const [t, v] of Object.entries(k.tanidik ?? {}) as [TanidikId, number][]) if ((h.tanidik[t] ?? 0) < v) return false;
+  for (const [t, v] of Object.entries(k.tanidikEnCok ?? {}) as [TanidikId, number][]) if ((h.tanidik[t] ?? 0) > v) return false;
   if (k.kademe) {
     const kayit = h.yol.kademe[k.kademe.sinav];
     if (!kayit || !k.kademe.kademe.includes(kayit)) return false;
@@ -63,6 +64,16 @@ export function kosulTutar(state: GameState, k?: Kosul): boolean {
   if (k.vicdanEnCok !== undefined && state.hayat.vicdan > k.vicdanEnCok) return false;
   if (k.hayatEnAz !== undefined && state.miras.hayat < k.hayatEnAz) return false;
   return true;
+}
+
+/** Eşitlikte öncelik sırası (hayalet tipi ve Nurten Hanım'ın cümlesi aynı sırayı kullanır). */
+export const IZ_SIRASI: IzId[] = ['merak', 'cevre', 'hirs', 'disiplin'];
+
+/** En yüksek pozitif iz (eşitlikte `IZ_SIRASI`); hiçbiri pozitif değilse null. */
+export function enYuksekIz(state: GameState): IzId | null {
+  let en: IzId | null = null;
+  for (const k of IZ_SIRASI) if (state.hikaye.iz[k] > 0 && (en === null || state.hikaye.iz[k] > state.hikaye.iz[en])) en = k;
+  return en;
 }
 
 /* ---------------------------------------------------------------- Sahne zinciri */

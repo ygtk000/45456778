@@ -5,12 +5,12 @@ import Decimal from 'break_infinity.js';
 import { CHAPTERS } from '../data/prolog';
 import { MINIGAMES } from '../data/isletme';
 import { BASE_OFFLINE_CAP_SECONDS, GameState, Hayalet, newGame } from './state';
-import { click, isChapterComplete, isRector, rates } from './game';
+import { click, isRector } from './game';
 import { isletmeAc, tlEkle, ihaleBedeli, sermaye } from './isletme';
 import { kantinAdim, porsiyonKari, kuyrukSiniri } from './kantin';
 import {
-  agacAl, agacAlinabilir, agacBedeli, dugumAcik, gorevVer, hayaletSeviyesi, hayaletTipi, kararGerekli, kartSec,
-  gorevKalan, mirasKazanci, sansTl, yeniHayat, yeniHayatEngeli,
+  agacAl, agacAlinabilir, agacBedeli, dugumAcik, gorevVer, hayaletSeviyesi, hayaletTipi,
+  gorevKalan, mirasKazanci, yeniHayat, yeniHayatEngeli,
 } from './miras';
 import { vakifEngeli } from './vakif';
 import { world } from './rektor';
@@ -119,10 +119,10 @@ describe('yeni hayat', () => {
     expect(s.seenScenes['eskisehir:intro']).toBe(true);
     expect(s.lastSeen).toBe(1000);
   });
-  it('hayalet tipi en çok seçilen karttan, seviye Bilgi ve TL\'den', () => {
+  it('hayalet tipi izlerden, seviye Bilgi ve TL\'den', () => {
     const s = bitmisHayat();
     expect(hayaletTipi(s)).toBe('oncu');
-    const k = { ...s, hayat: { ...s.hayat, kartlar: { a: 'sans', b: 'egitim', c: 'sans' } as GameState['hayat']['kartlar'] } };
+    const k = { ...s, hikaye: { ...s.hikaye, iz: { ...s.hikaye.iz, hirs: 2, merak: 1 } } };
     expect(hayaletTipi(k)).toBe('talihli');
     // ⌊18⌋ − 10 + ⌊8 / 3⌋ = 10
     expect(hayaletSeviyesi(s)).toBe(10);
@@ -136,42 +136,17 @@ describe('yeni hayat', () => {
   });
 });
 
-describe('hayat kararları', () => {
-  function ikinciHayatBolumSonu(): GameState {
-    const s = newGame(0);
-    return { ...s, miras: { ...s.miras, hayat: 2 }, chapterEarned: new Decimal(1e6) };
-  }
-  it('ilk hayatta kart sorulmaz', () => {
-    const s = { ...newGame(0), chapterEarned: new Decimal(1e6) };
-    expect(isChapterComplete(s)).toBe(true);
-    expect(kararGerekli(s)).toBe(false);
-  });
-  it('kart seçilince bölüm biter ve kart kaydedilir', () => {
-    const s = ikinciHayatBolumSonu();
-    expect(kararGerekli(s)).toBe(true);
-    const k = kartSec(s, 'egitim');
-    expect(k.chapter).toBe(1);
-    expect(k.hayat.kartlar.eskisehir).toBe('egitim');
-  });
-  it('eğitim Bilgi, mentor tık ve saygınlık verir', () => {
-    // Prologda yükseltme yok: üretimi kariyer birikimi verir.
-    const b = ikinciHayatBolumSonu();
-    const s = { ...b, hikaye: { ...b.hikaye, birikim: { bilgiSn: 1000, tik: 50 } } };
-    const once = rates(s);
-    const e = kartSec(s, 'egitim');
-    expect(rates(e).perSecond.toNumber()).toBeCloseTo(once.perSecond.toNumber() * 1.25);
-    const m = kartSec(s, 'mentor');
-    expect(rates(m).perClick.toNumber()).toBeCloseTo(once.perClick.toNumber() * 1.5);
-    expect(m.stats.sayginlik).toBe(53);
-  });
-  it('şans TL verir, karanlık vicdanı düşürür', () => {
-    const s = ikinciHayatBolumSonu();
-    const sn = kartSec(s, 'sans');
-    expect(sn.tl.toNumber()).toBe(sansTl(0));
-    expect(sn.stats.sevilirlik).toBe(53);
-    const k = kartSec(s, 'karanlik');
-    expect(k.hayat.vicdan).toBe(-1);
-    expect(k.stats.sevilirlik).toBe(47);
+describe('eski hayat kararları', () => {
+  it('rektörlükteki sürüm 9 kaydında kartlar ize çevrilir: hayalet tipi korunur', () => {
+    const raw = JSON.parse(serialize(bitmisHayat()));
+    raw.version = 9;
+    delete raw.hikaye;
+    raw.hayat.kartlar = { eskisehir: 'sans', lise: 'egitim', odtu: 'sans' };
+    const d = deserialize(JSON.stringify(raw))!;
+    expect(isRector(d)).toBe(true);
+    expect(d.hayat.kartlar).toEqual(raw.hayat.kartlar);
+    expect(d.hikaye.iz).toEqual({ merak: 1, disiplin: 0, cevre: 0, hirs: 2 });
+    expect(hayaletTipi(d)).toBe('talihli');
   });
 });
 
@@ -268,7 +243,7 @@ describe('hayaletler', () => {
 describe('kayıt v5', () => {
   it('miras ve hayat gidip gelir', () => {
     const s = yeniHayat(bitmisHayat(), 0);
-    const k = kartSec({ ...s, chapterEarned: new Decimal(1e6) }, 'mentor');
+    const k = { ...s, hayat: { ...s.hayat, kartlar: { eskisehir: 'mentor' as const } } };
     const d = deserialize(serialize(k))!;
     expect(d.miras).toEqual(k.miras);
     expect(d.hayat.kartlar).toEqual({ eskisehir: 'mentor' });

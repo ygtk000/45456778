@@ -429,7 +429,7 @@ export interface HayatState {
   /** Bu hayatta kazanılan toplam Bilgi ve TL. */
   bilgi: Decimal;
   tl: Decimal;
-  /** Bölüm id -> seçilen hayat kararı. */
+  /** Bölüm id -> seçilen eski hayat kararı (hikâyeli prologdan önceki kayıtlar; artık seçilmez). */
   kartlar: Record<string, KartTur>;
   /** Karanlık yolun izi (Aşama 5'te gölge hatta etkisi olacak). */
   vicdan: number;
