@@ -1517,3 +1517,6 @@ html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
 * { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 input, textarea, [contenteditable] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+
+/* Boş alana dokunuşun kazanç yazısı (ekran koordinatında). */
+.bos-fx { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
