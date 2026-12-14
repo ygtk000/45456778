@@ -150,7 +150,7 @@ export function SicilKarti({ state, c, onSet }: { state: GameState; c: Cevrimici
     govde = (
       <div class="sicil-satirlar">
         <Alan etiket="E-posta">
-          <input type="email" autoComplete="email" value={eposta} onInput={(e) => setEposta(e.currentTarget.value)} placeholder="ad@ornek.edu.tr" />
+          <input type="email" autoComplete="email" value={eposta} onInput={(e) => setEposta(e.currentTarget.value)} placeholder="E-posta adresinizi girin" />
         </Alan>
         <Alan etiket="Şifre">
           <input type="password" autoComplete={mod === 'kayit' ? 'new-password' : 'current-password'} value={sifre} onInput={(e) => setSifre(e.currentTarget.value)} placeholder="En az 6 karakter" />

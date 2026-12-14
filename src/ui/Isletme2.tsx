@@ -28,6 +28,7 @@ import {
   pencere, pencereHavasi, uyduBasina, uyduGeliriSaniye,
 } from '../engine/uzay';
 import { Ikon } from './Ikon';
+import { AlimSecici, TopluDugme } from './TopluDugme';
 import { Baslik, Kart, Ozet, TlDugme, saatYaz, tl } from './Isletme';
 
 type Set = (s: GameState) => void;
@@ -89,6 +90,7 @@ export function YurtOdalar({ state, now, onSet }: { state: GameState; now: numbe
   const ay = new Date(now).getMonth();
   return (
     <>
+      <AlimSecici />
       <Ozet
         satirlar={[
           ['Oda', `${odaSayisi(state)}`],
@@ -127,7 +129,7 @@ export function YurtOdalar({ state, now, onSet }: { state: GameState; now: numbe
               ))}
             </div>
             {kat < YURT_KAT_EN_FAZLA ? (
-              <TlDugme bedel={katBedeli(state)} state={state} onClick={() => onSet(katEkle(state, i))} yazi={`Kat ${tl(katBedeli(state))}`} />
+              <TopluDugme state={state} onSet={onSet} birim="tl" onek="Kat" adim={(x) => katEkle(x, i)} bedel={katBedeli} />
             ) : (
               <span class="dugum-tam">Tam</span>
             )}
@@ -135,7 +137,7 @@ export function YurtOdalar({ state, now, onSet }: { state: GameState; now: numbe
         ))}
         {blokEklenebilir(state) && (
           <Kart baslik="Yeni blok" aciklama={`Bahçenin öbür ucuna. Tek katla başlar. En çok ${YURT_BLOK_EN_FAZLA} blok.`}>
-            <TlDugme bedel={blokBedeli(state)} state={state} onClick={() => onSet(blokEkle(state))} />
+            <TopluDugme state={state} onSet={onSet} birim="tl" adim={blokEkle} bedel={blokBedeli} />
           </Kart>
         )}
       </ul>
@@ -197,6 +199,7 @@ export function Firin({ state, onSet }: { state: GameState; onSet: Set }) {
   const konum = (t: number) => ((t - FIRIN_SICAKLIK_EN_AZ) / (FIRIN_SICAKLIK_EN_COK - FIRIN_SICAKLIK_EN_AZ)) * 100;
   return (
     <>
+      <AlimSecici />
       <Ozet
         satirlar={[
           ['Ürün', u.ad],
@@ -238,10 +241,10 @@ export function Firin({ state, onSet }: { state: GameState; onSet: Set }) {
       <Baslik>Fabrika</Baslik>
       <ul class="kartlar">
         <Kart baslik="Fırınlar" adet={`${s.firin}/${FIRIN_EN_FAZLA}`} aciklama="Her fırın üretimi bir kat artırır; yakıtı da." etki={<FirinSirasi n={s.firin} />}>
-          {s.firin < FIRIN_EN_FAZLA && <TlDugme bedel={firinBedeli(state)} state={state} onClick={() => onSet(firinEkle(state))} />}
+          {s.firin < FIRIN_EN_FAZLA && <TopluDugme state={state} onSet={onSet} birim="tl" adim={firinEkle} bedel={firinBedeli} />}
         </Kart>
         <Kart baslik="Hat seviyesi" adet={`Sv ${s.seviye}`} aciklama="Bant hızı, kalıp, ustabaşının sabrı." etki={`Fırın başına +%25 üretim`}>
-          <TlDugme bedel={seviyeBedeli(state)} state={state} onClick={() => onSet(seviyeYukselt(state))} />
+          <TopluDugme state={state} onSet={onSet} birim="tl" adim={seviyeYukselt} bedel={seviyeBedeli} />
         </Kart>
       </ul>
     </>
@@ -318,6 +321,7 @@ export function Girisimler({ state, now, onSet }: { state: GameState; now: numbe
   const bosta = bostaMuhendis(state);
   return (
     <>
+      <AlimSecici />
       <Ozet
         satirlar={[
           ['Girişim yeri', `${t.girisimler.length}/${yerSayisi(state)}`],
@@ -396,7 +400,7 @@ export function Girisimler({ state, now, onSet }: { state: GameState; now: numbe
           </Kart>
         ))}
         <Kart baslik="Mühendis al" adet={`${t.muhendis}`} aciklama="İTÜ mezunu, gece yarısı commit atan cinsten." etki="Atandığı girişime başarı +%3, hız +%15">
-          <TlDugme bedel={muhendisBedeli(state)} state={state} onClick={() => onSet(muhendisAl(state))} />
+          <TopluDugme state={state} onSet={onSet} birim="tl" adim={muhendisAl} bedel={muhendisBedeli} />
         </Kart>
       </ul>
       {t.gunluk.length > 0 && (
@@ -438,6 +442,7 @@ export function Hatlar({ state, onSet }: { state: GameState; onSet: Set }) {
   const u = state.isletme.uzay;
   return (
     <>
+      <AlimSecici />
       <p class="panel-not">Her fırlatma bir gövde, bir motor, bir aviyonik ve bir uydu ister. Depoda her parçadan en çok {PARCA_DEPO} durur.</p>
       <ul class="kartlar">
         {HATLAR.map((h) => {
@@ -454,7 +459,7 @@ export function Hatlar({ state, onSet }: { state: GameState; onSet: Set }) {
                 ))}
               </div>
               <small class="kart-aciklama">{virgul(hatHizi(state, h.id) * 60, 2)} parça/saat</small>
-              <TlDugme bedel={hatBedeli(state, h.id)} state={state} onClick={() => onSet(hatYukselt(state, h.id))} yazi={`Sv+ ${tl(hatBedeli(state, h.id))}`} />
+              <TopluDugme state={state} onSet={onSet} birim="tl" onek="Sv+" adim={(x) => hatYukselt(x, h.id)} bedel={(x) => hatBedeli(x, h.id)} />
             </li>
           );
         })}

@@ -1,3 +1,4 @@
+import { TekrarDugme } from './TopluDugme';
 /**
  * Aşama 7 arayüzü: Üç yol kuruluşu (Miras paneli sekmesi), Üç yol paneli (projeler, Nişan ağacı),
  * Koleksiyon paneli (rozetler, sonlar, eşyalar, anılar, meydan okumalar) ve meydan okuma seçici.
@@ -278,9 +279,9 @@ function YolDugum({ state, id, onSet }: { state: GameState; id: YolDugumId; onSe
       {dolu ? (
         <span class="dugum-tam">Tam</span>
       ) : (
-        <button class="fiyat" disabled={!yolDugumAlinabilir(state, id)} onClick={() => onSet(yolDugumAl(state, id))}>
+        <TekrarDugme etkin={yolDugumAlinabilir(state, id)} onAl={() => onSet(yolDugumAl(state, id))}>
           <Ikon ad="nisan" boyut={15} /> {yolDugumBedeli(state, id)}
-        </button>
+        </TekrarDugme>
       )}
     </li>
   );
