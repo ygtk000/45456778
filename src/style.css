@@ -1511,3 +1511,9 @@ button.kategori { padding: 4px 10px; }
 .yorum-yaz input:focus { box-shadow: inset 0 0 0 1.5px var(--altin); }
 .yorum-yaz .fiyat { padding: 6px 12px; font-size: .78rem; }
 .cekmece .sicil-hata { margin-top: 6px; font-size: .72rem; }
+
+/* iPhone: art arda dokunuşta çift dokunma yakınlaştırması, metin seçimi ve uzun basma menüsü olmasın. */
+html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
+* { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, [contenteditable] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
