@@ -79,6 +79,9 @@ function moodOf(state: GameState): Mood {
   return 'mutlu';
 }
 
+/** Kendi işlevi olan öğeler: bunlara dokunuş boş alan dokunuşu sayılmaz. */
+const OZEL_ISLEVLI = 'button, a, input, textarea, select, label, summary, [role="button"], [role="dialog"], [role="tab"], [contenteditable], .modal, .modal-kart, .panel, .cekmece';
+
 export function App() {
   const init = useRef<{ state: GameState; away: number } | null>(null);
   if (!init.current) {
@@ -260,6 +263,18 @@ export function App() {
 
   const mekan = rector ? state.mekan : 'rektorluk';
 
+  /**
+   * Ana ekranda kendi işlevi olmayan her noktaya dokunuş, ana butona basmak gibi sayılır.
+   * Her parmak değişi (pointerdown) ayrı sayılır; sınır ya da bekleme yoktur.
+   */
+  const bosDokunus = (e: PointerEvent) => {
+    if (mekan !== 'rektorluk' || scene || panel || kurulAcik) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const hedef = e.target as Element | null;
+    if (!hedef || hedef.closest(OZEL_ISLEVLI)) return;
+    tap();
+  };
+
   /** İşletme mekânının ana eylemi: servis, kira, hasat. Kazanç yazısı sahnede yükselir. */
   const isletmeEylem = () => {
     setState((s) => {
@@ -333,7 +348,7 @@ export function App() {
   const tlSaniye = isletmeVar ? ISLETMELER.reduce((t, i) => t + isletmeGeliri(state, i.id, now), 0) : 0;
 
   return (
-    <div class={`oyun oda oda-${chapter.stage} ${isletmeVar ? 'cift-sayac' : ''}`}>
+    <div class={`oyun oda oda-${chapter.stage} ${isletmeVar ? 'cift-sayac' : ''}`} onPointerDown={bosDokunus}>
       <TopBar
         stage={chapter.stage}
         mood={moodOf(state)}
