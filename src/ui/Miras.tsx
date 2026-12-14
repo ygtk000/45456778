@@ -20,6 +20,7 @@ import {
 import type { GameState, Hayalet } from '../engine/state';
 import { Chibi } from './Chibi';
 import { Ikon } from './Ikon';
+import { TekrarDugme } from './TopluDugme';
 import { tl } from './Isletme';
 import { isletmeGorunur } from '../engine/isletme';
 import { HoldingKurSekmesi, VakifKurSekmesi } from './Katman';
@@ -225,9 +226,9 @@ function Dugum({ state, id, onSet }: { state: GameState; id: DugumId; onSet: (s:
       ) : dolu ? (
         <span class="dugum-tam">Tam</span>
       ) : (
-        <button class="fiyat" disabled={!agacAlinabilir(state, id)} onClick={() => onSet(agacAl(state, id))}>
+        <TekrarDugme etkin={agacAlinabilir(state, id)} onAl={() => onSet(agacAl(state, id))}>
           <Ikon ad="miras" boyut={15} /> {agacBedeli(state, id)}
-        </button>
+        </TekrarDugme>
       )}
     </li>
   );

@@ -334,7 +334,7 @@ button:disabled { cursor: not-allowed; }
 
 @media (prefers-reduced-motion: reduce) {
   .fx-sayi, .fx-kivilcim { display: none; }
-  .sahne-bas, .sahne-gir, .sayac-zipla, .rozet, .kart.parla, .panel-arka, .panel, .sekme-soldan, .sekme-sagdan, .modal, .modal-kart, .balon,
+  .sahne-bas, .sahne-gir, .sayac-zipla, .rozet, .kart.parla, .parla-katman, .panel-arka, .panel, .sekme-soldan, .sekme-sagdan, .modal, .modal-kart, .balon,
   .bildirim, .yedek-hasan, .yedek-eylem, .katman-hasan, .oda-hasan img, .nesne-yeni, .hedef-dolgu, .davetkar .raf-tas, .ana-eylem.bitir, .modal-metin,
   .chibi-canli .chibi-govde, .chibi-canli .chibi-golge, .chibi-goz, .chibi-canli .chibi-el { animation: none; }
   button:active, .sicak-nokta:active, .nesne:active, .raf-dugme:active .raf-tas { transform: none; }
@@ -1528,3 +1528,17 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
   .fx-kivilcim { display: none; }
 }
 @keyframes fx-sol { 0% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---------- Toplu alım: ×1 · ×10 · ×100 · Maks, basılı tutunca tekrar ---------- */
+.alim-secici { display: flex; align-items: stretch; gap: 2px; margin: 0 0 10px; padding: 3px; clip-path: var(--pah-kucuk); background: var(--cam); box-shadow: inset 0 0 0 1px var(--hat-ince); }
+.alim-etiket { display: grid; place-items: center; padding: 0 10px; color: var(--etiket); font-size: .66rem; font-weight: 700; letter-spacing: var(--etiket-aralik); text-transform: uppercase; }
+.alim-secici button { flex: 1; padding: 6px 4px; border: 0; background: none; color: var(--etiket); font-size: .78rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.alim-secici .secili { clip-path: var(--pah-kucuk); background: linear-gradient(180deg, var(--altin-acik), var(--altin)); color: var(--buton-yazi); }
+.fiyat.toplu { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.toplu-bedel { white-space: nowrap; }
+.toplu-adet { margin-left: 4px; padding: 1px 6px; background: rgba(34, 21, 11, .82); color: var(--altin-acik); font-size: .7rem; font-weight: 800; clip-path: var(--pah-kucuk); font-variant-numeric: tabular-nums; }
+.fiyat:disabled .toplu-adet { background: rgba(10, 38, 44, .35); color: #f2f5f3; }
+.fiyat { touch-action: manipulation; -webkit-touch-callout: none; }
+.kart { position: relative; }
+.parla-katman { position: absolute; inset: 0; pointer-events: none; animation: parla-katman .6s ease-out forwards; }
+@keyframes parla-katman { 0% { background: rgba(255, 240, 223, .85); box-shadow: inset 0 0 0 3px var(--altin); } 100% { background: rgba(255, 240, 223, 0); box-shadow: inset 0 0 0 3px transparent; } }
