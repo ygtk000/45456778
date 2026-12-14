@@ -15,7 +15,7 @@ import {
 } from '../engine/ciftlik';
 import {
   arsaKiraSaniye, bina, binaBedeli, binaYap, gelisimBedeli, gelisimSeviyesi, insaatSuresi, kasaKapasitesi, mahalle,
-  mahalleGelistir, parselAl, parselBul, parselDegeri, parselKira, parselSat, satisDegeri,
+  mahalleGelistir, parselAl, parselBul, parselDegeri, parselKarli, parselKira, parselSat, satisDegeri,
 } from '../engine/arsa';
 import { formatDuration, formatNumber } from '../engine/format';
 import {
@@ -414,8 +414,12 @@ function ParselKart({ state, now, id, slot, onSet }: { state: GameState; now: nu
     <div class="parsel parsel-bina">
       <span class="parsel-ad">{b.ad}</span>
       <small>{tl(parselKira(state, p, now))}/sn</small>
-      <button class="mini-dugme sat" onClick={() => onSet(parselSat(state, id, slot, now))}>
-        Sat <small>{tl(satisDegeri(state, p, now))}</small>
+      <button
+        class={`mini-dugme sat${parselKarli(state, p, now) ? ' karli' : ''}`}
+        title={p.alis !== undefined ? `Ödenen: ${tl(p.alis)}. Kârlı satış Kampüs Ekonomisi döneminde puan getirir.` : undefined}
+        onClick={() => onSet(parselSat(state, id, slot, now))}
+      >
+        {parselKarli(state, p, now) && p.alis !== undefined ? 'Kârla sat' : 'Sat'} <small>{tl(satisDegeri(state, p, now))}</small>
       </button>
     </div>
   );

@@ -442,6 +442,7 @@ button:disabled { cursor: not-allowed; }
 .mini-dugme:disabled { background: #dde5e0; color: #8a7b62; box-shadow: 0 3px 0 rgba(10, 38, 44, .5); }
 .mini-dugme:not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 var(--kontur); }
 .mini-dugme.sat { background: linear-gradient(#ffd8cf, #f2a594); }
+.mini-dugme.sat.karli { background: linear-gradient(#d9f5c9, #9fd88a); }
 .ilerleme { height: 10px; width: 100%; overflow: hidden; border-radius: 5px; background: #3b2a1c; border: 2px solid var(--kontur); }
 .ilerleme div { height: 100%; background: linear-gradient(#a8e68f, var(--yesil)); transition: width .9s linear; }
 .mahalle { margin-bottom: 12px; padding: 8px; border-radius: 16px; background: var(--kart); border: 2.5px solid var(--kontur); box-shadow: 0 3px 0 rgba(0, 0, 0, .15); }

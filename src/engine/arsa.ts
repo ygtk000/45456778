@@ -75,7 +75,11 @@ function insaatlariBitir(state: GameState, now: number): GameState {
   }
   return arsaGuncelle({ ...state, stats }, (a) => ({
     ...a,
-    parseller: a.parseller.map((p) => (biten.includes(p) ? { mahalle: p.mahalle, slot: p.slot, bina: p.bina } : p)),
+    parseller: a.parseller.map((p) => {
+      if (!biten.includes(p)) return p;
+      const { insaatBitis: _, ...kalan } = p;
+      return kalan;
+    }),
   }));
 }
 
@@ -103,9 +107,10 @@ export function kiraTopla(state: GameState): { state: GameState; kazanc: number 
 
 export function parselAl(state: GameState, id: MahalleId, slot: number, now: number): GameState {
   if (!acikMi(state, 'arsa') || slot < 0 || slot >= PARSEL_SAYISI || parselBul(state, id, slot)) return state;
-  const odendi = tlHarca(state, parselDegeri(state, id, now));
+  const bedel = parselDegeri(state, id, now);
+  const odendi = tlHarca(state, bedel);
   if (!odendi) return state;
-  return arsaGuncelle(odendi, (a) => ({ ...a, parseller: [...a.parseller, { mahalle: id, slot }] }));
+  return arsaGuncelle(odendi, (a) => ({ ...a, parseller: [...a.parseller, { mahalle: id, slot, alis: bedel }] }));
 }
 
 export function binaYap(state: GameState, id: MahalleId, slot: number, b: BinaId, now: number): GameState {
@@ -117,7 +122,9 @@ export function binaYap(state: GameState, id: MahalleId, slot: number, b: BinaId
   if (!odendi) return state;
   return arsaGuncelle(odendi, (a) => ({
     ...a,
-    parseller: a.parseller.map((x) => (x === p ? { ...x, bina: b, insaatBitis: now + insaatSuresi(d, m) } : x)),
+    parseller: a.parseller.map((x) =>
+      x === p ? { ...x, bina: b, insaatBitis: now + insaatSuresi(d, m), ...(x.alis !== undefined ? { alis: x.alis + binaBedeli(d, m) } : {}) } : x,
+    ),
   }));
 }
 
@@ -127,13 +134,18 @@ export function satisDegeri(state: GameState, p: Parsel, now: number): number {
   return parselDegeri(state, p.mahalle, now) + (p.bina ? binaBedeli(bina(p.bina), m) * BINA_SATIS_ORANI : 0);
 }
 
+/** Satış kârlı mı (dönem puanına sayılır mı): binalı ve ödenenden pahalı. Ödenen bilinmiyorsa (eski kayıt) sayılır. */
+export function parselKarli(state: GameState, p: Parsel, now: number): boolean {
+  return !!p.bina && p.insaatBitis === undefined && (p.alis === undefined || satisDegeri(state, p, now) > p.alis);
+}
+
 export function parselSat(state: GameState, id: MahalleId, slot: number, now: number): GameState {
   const p = parselBul(state, id, slot);
   if (!p) return state;
   const deger = satisDegeri(state, p, now);
   const satildi = tlEkle(arsaGuncelle(state, (a) => ({ ...a, parseller: a.parseller.filter((x) => x !== p) })), deger);
-  // Kârlı satış: üstünde bina olan parsel (alış fiyatının üstünde satılır).
-  return p.bina ? sayacEkle(satildi, 'arsaSatis') : satildi;
+  // Kampüs Ekonomisi dönemi yalnızca kârlı satışı sayar: binalı parsel, ödenenin üstünde satılırsa.
+  return parselKarli(state, p, now) ? sayacEkle(satildi, 'arsaSatis') : satildi;
 }
 
 export function gelisimBedeli(state: GameState, id: MahalleId): number {

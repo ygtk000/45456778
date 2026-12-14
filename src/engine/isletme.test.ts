@@ -5,7 +5,9 @@ import { ISTASYONLAR, MEVSIM_SANIYE, MINIGAMES } from '../data/isletme';
 import { GameState, newGame } from './state';
 import { argeAl, isletmeAc, tlHarca } from './isletme';
 import { istasyonYukselt, kantinAdim, kantinHizi, kuyrukKapasitesi, servisEt } from './kantin';
-import { arsaAdim, binaYap, kasaKapasitesi, kiraTopla, parselAl } from './arsa';
+import { arsaAdim, binaYap, kasaKapasitesi, kiraTopla, parselAl, parselKarli, parselSat } from './arsa';
+import { MAHALLELER } from '../data/isletme';
+import { piyasa } from './zaman';
 import { ciftlikAdim, ek, hasat, siloDolu } from './ciftlik';
 import { mevsim } from './zaman';
 import { PENCERE_CARPANI } from '../data/isletme';
@@ -115,6 +117,34 @@ describe('arsa', () => {
     s = arsaAdim(s, 1e10, 100);
     expect(s.tl.toNumber()).toBeGreaterThan(once);
     expect(s.isletme.arsa.kasa).toBe(0);
+  });
+  it('dönem puanı yalnızca kârlı satışta: ucuzdan alınan binalı parsel pahalıyken satılır', () => {
+    const m = MAHALLELER[0];
+    // İlk 12 saatte piyasanın en düşük ve ondan sonraki en yüksek anı.
+    let dip = 0;
+    for (let t = 0; t < 12 * 3600_000; t += 60_000) if (piyasa(m, t) < piyasa(m, dip)) dip = t;
+    let tepe = dip;
+    for (let t = dip; t < dip + 12 * 3600_000; t += 60_000) if (piyasa(m, t) > piyasa(m, tepe)) tepe = t;
+    let s = parselAl(hepsiAcik(), 'ayazaga', 0, dip);
+    s = binaYap(s, 'ayazaga', 0, 'konut', dip);
+    const odenen = s.isletme.arsa.parseller[0].alis!;
+    expect(odenen).toBeGreaterThan(0);
+    // İnşaat sürerken ve hemen bitince kârsız: sayılmaz.
+    s = arsaAdim(s, s.isletme.arsa.parseller[0].insaatBitis!, 0);
+    expect(s.isletme.arsa.parseller[0].alis).toBe(odenen);
+    const hemen = s.isletme.arsa.parseller[0].insaatBitis ?? dip + 3600_000;
+    expect(parselKarli(s, s.isletme.arsa.parseller[0], hemen)).toBe(false);
+    expect(parselSat(s, 'ayazaga', 0, hemen).koleksiyon.sayac.arsaSatis ?? 0).toBe(0);
+    // Tepe noktasında satış kârlı: sayılır; kayıt gidip gelince ödenen korunur.
+    const geri = deserialize(serialize(s))!;
+    expect(geri.isletme.arsa.parseller[0].alis).toBe(odenen);
+    expect(parselKarli(geri, geri.isletme.arsa.parseller[0], tepe)).toBe(true);
+    expect(parselSat(geri, 'ayazaga', 0, tepe).koleksiyon.sayac.arsaSatis).toBe(1);
+  });
+  it('ödenen bilinmeyen eski parselin binalı satışı sayılır', () => {
+    let s = hepsiAcik();
+    s = { ...s, isletme: { ...s.isletme, arsa: { ...s.isletme.arsa, parseller: [{ mahalle: 'ayazaga', slot: 1, bina: 'konut' }] } } };
+    expect(parselSat(s, 'ayazaga', 1, 0).koleksiyon.sayac.arsaSatis).toBe(1);
   });
   it('aynı parsel iki kez alınmaz', () => {
     const s = parselAl(hepsiAcik(), 'ayazaga', 0, 0);

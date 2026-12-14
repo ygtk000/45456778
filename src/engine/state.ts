@@ -71,6 +71,8 @@ export interface Parsel {
   bina?: BinaId;
   /** İnşaat sürüyorsa bitiş zamanı (ms). */
   insaatBitis?: number;
+  /** Bu parsele ödenen toplam (parsel + bina, TL). Eski kayıtlarda yoktur. */
+  alis?: number;
 }
 
 export interface ArsaState {

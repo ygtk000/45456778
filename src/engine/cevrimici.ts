@@ -16,7 +16,7 @@ export const TEMALAR: Record<TemaId, { ad: string; metin: string; birim: string 
   'miras-maratonu': { ad: 'Miras Maratonu', metin: 'Dönem boyunca kazanılan Miras Puanı.', birim: 'MP' },
   'mesai-haftasi': { ad: 'Mesai Haftası', metin: 'Gelen kutusu, telefon ve takvim kararları; her oyun üç kat.', birim: 'mesai' },
   'temiz-el': { ad: 'Temiz El Dönemi', metin: 'Vicdan temizken kazanılan TL ve vakıf mezunları.', birim: 'puan' },
-  'kampus-ekonomisi': { ad: 'Kampüs Ekonomisi', metin: 'Kantin servisi, hasat ve binalı parsel satışı.', birim: 'puan' },
+  'kampus-ekonomisi': { ad: 'Kampüs Ekonomisi', metin: 'Kantin servisi, hasat ve kârlı parsel satışı (binalı parsel, ödenenin üstünde).', birim: 'puan' },
   'golge-operasyonu': { ad: 'Gölge Operasyonu', metin: 'Tüccar işleri ve baskın yemeden aklanan kara para.', birim: 'puan' },
   'arge-inovasyon': { ad: 'Ar-Ge ve İnovasyon', metin: 'Ar-Ge alımları, seramik sözleşmeleri ve fırlatmalar.', birim: 'puan' },
 };

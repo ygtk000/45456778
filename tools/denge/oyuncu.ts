@@ -227,7 +227,7 @@ export interface Sonuc {
   tohum: number;
   olaylar: Olay[];
   alimlar: Alim[];
-  gelirKaydi: { t: number; hayat: number; gelir: Record<string, number> }[];
+  gelirKaydi: { t: number; hayat: number; gelir: Record<string, number>; sayac: Record<string, number> }[];
   son: { hayat: number; mpToplam: number; vakif: number; vpToplam: number; holding: number; gun: number };
 }
 
@@ -245,7 +245,7 @@ export function oynat(a: Arketip, tohum: number, gun: number, adim = 2): Sonuc {
   };
   const goruldu = new Set<string>();
   const alimlar: Alim[] = [];
-  const gelirKaydi: { t: number; hayat: number; gelir: Record<string, number> }[] = [];
+  const gelirKaydi: { t: number; hayat: number; gelir: Record<string, number>; sayac: Record<string, number> }[] = [];
   const birKez = (ad: string, now: number, ek?: Olay['ek']) => {
     if (goruldu.has(ad)) return;
     goruldu.add(ad);
@@ -264,7 +264,7 @@ export function oynat(a: Arketip, tohum: number, gun: number, adim = 2): Sonuc {
     for (let z = 0; z < a.ziyaret; z++) {
       const bas = t0 + (g * GUN + z * aralik) * 1000;
       s = applyOffline(s, bas).state;
-      if (z === 0) gelirKaydi.push({ t: +((bas - t0) / 3600_000).toFixed(1), hayat: s.miras.hayat, gelir: Object.fromEntries(ISLETMELER.filter((d) => acikMi(s, d.id)).map((d) => [d.id, Math.round(isletmeGeliriOf(s, d.id, bas))])) });
+      if (z === 0) gelirKaydi.push({ t: +((bas - t0) / 3600_000).toFixed(1), hayat: s.miras.hayat, gelir: Object.fromEntries(ISLETMELER.filter((d) => acikMi(s, d.id)).map((d) => [d.id, Math.round(isletmeGeliriOf(s, d.id, bas))])), sayac: { ...s.koleksiyon.sayac } });
       let now = bas;
       for (let t = 0; t < a.sure; t += adim) {
         now += adim * 1000;

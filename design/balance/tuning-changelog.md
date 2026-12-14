@@ -10,3 +10,8 @@
 **Neden:** B5, `design/balance/2026-12-14-isletme.md`. Arsa her mahallede ~25 dakikada kendini ödüyordu.
 **Beklenen:** Konut geri ödemesi 1–6 saat; zirve TL/s ~15 M → ~1 M; ilk holding ortalama oyuncuda ~50 → ~60 gün.
 **Kontrol:** Oyun testi. Arsa açıldıktan sonra ilk gün TL artmıyor gibi hissedilirse Ayazağa/Maslak getirisi yükseltilecek.
+
+## 2026-12-14 — Kampüs Ekonomisi: parsel satışı yalnızca kârlıysa sayılır (Parsel.alis, yeni)
+**Neden:** B8, `design/balance/2026-12-14-isletme.md`. Tasarım "kârlı satış" diyordu, kod binalı her satışı sayıyordu.
+**Beklenen:** Kampüs Ekonomisi puanı zararına al-sat ile şişirilemez. Kârlı satış piyasa dibinde alıp tepede satmayı gerektirir (konut için mümkün).
+**Kontrol:** Bir sonraki Kampüs Ekonomisi döneminde ilk %10'un puan bileşimi; parsel satışı hâlâ toplamın %80'inden fazlaysa ağırlık 50 → 25.
