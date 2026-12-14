@@ -1529,7 +1529,8 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
 }
 @keyframes fx-sol { 0% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
 
-/* =============================================================== * Hikâyeli prolog: metin kartı (sahnenin alt yarısı), bölüm kapısı, hayat defteri
+/* ======================================================================
+ * Hikâyeli prolog: metin kartı (sahnenin alt yarısı), bölüm kapısı, hayat defteri
  * ====================================================================== */
 .hikaye { position: relative; z-index: 3; flex: none; display: flex; flex-direction: column; gap: 8px; max-height: 54%; margin: 0 8px -1px; padding: 10px 12px 12px; overflow-y: auto; overscroll-behavior: contain;
   clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%, 0 14px);
@@ -1713,7 +1714,6 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
 @media (prefers-reduced-motion: reduce) {
   .hikaye, .hikaye-secenek, .iz-etiket, .sinav-dugme, .hikaye-sayfa small { animation: none; }
 }
-=======
 /* ---------- Toplu alım: ×1 · ×10 · ×100 · Maks, basılı tutunca tekrar ---------- */
 .alim-secici { display: flex; align-items: stretch; gap: 2px; margin: 0 0 10px; padding: 3px; clip-path: var(--pah-kucuk); background: var(--cam); box-shadow: inset 0 0 0 1px var(--hat-ince); }
 .alim-etiket { display: grid; place-items: center; padding: 0 10px; color: var(--etiket); font-size: .66rem; font-weight: 700; letter-spacing: var(--etiket-aralik); text-transform: uppercase; }
