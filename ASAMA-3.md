@@ -59,7 +59,7 @@ Servis edilemeyen müşteriler kuyrukta bekler; kuyruk dolarsa yeni gelenler gid
 
 **Ana eylem:** Kira topla (kira kasasını TL'ye aktarır).
 
-**Şehir haritası.** Altı mahalle: Ayazağa, Maslak (ikisi kampüs çevresi), Sarıyer, Levent, Beşiktaş, Kadıköy. Her mahallede 3 parsel. Pahalı mahalle daha çok kira getirir.
+**Şehir haritası.** Altı mahalle: Ayazağa, Maslak (ikisi kampüs çevresi), Sarıyer, Levent, Beşiktaş, Kadıköy. Her mahallede 3 parsel. Pahalı mahalle daha çok kira getirir ama kendini daha geç öder: konut Ayazağa'da yaklaşık 1 saatte, Kadıköy'de yaklaşık 6 saatte kendini öder (mahalle getirisi: 1 / 0,75 / 0,55 / 0,4 / 0,3 / 0,22).
 
 **Piyasa.** Her mahallenin fiyat endeksi zamanla dalgalanır (saatler süren büyük dalga + kısa dalgalanma). Ucuzken al, pahalıyken sat: zamanlama önemlidir. Endeks kiraya da (karekökü kadar) yansır.
 

@@ -206,8 +206,9 @@ function kantinYatirim(s: GameState): GameState {
 }
 
 /** Açılabilen (holding dışı) işletmeleri sırayla açar. */
+/** Açılabilen her işletmeyi açar (holding işletmeleri TL ile alınır). */
 function isletmeleriAc(s: GameState): GameState {
-  for (const d of ISLETMELER) if (!d.holding && acilabilir(s, d.id)) s = isletmeAc(s, d.id);
+  for (const d of ISLETMELER) if (acilabilir(s, d.id)) s = isletmeAc(s, d.id);
   return s;
 }
 
