@@ -332,7 +332,7 @@ export function CakismaEkrani({ c }: { c: Cevrimici }) {
   return (
     <div class="modal">
       <div class="modal-kart cakisma">
-        <div class="serit-buyuk">İki kayıt bulundu</div>
+        <h2 class="serit serit-buyuk">İki kayıt bulundu</h2>
         <p class="modal-metin">Bu cihazdaki kayıt ile buluttaki kayıt farklı. Hangisiyle devam edilsin? Seçilmeyen 7 gün yedekte tutulur.</p>
         <div class="cakisma-ikili">
           <OzetKart ad="Bu Cihaz" o={k.cihaz} zaman={k.cihaz.sonOynama} bekle={bekle} onSec={() => sec('cihaz')} />
