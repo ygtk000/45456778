@@ -21,3 +21,8 @@
 **Beklenen:** Holding hayatında seramik > yurt ≈ arsa, teknokent ve uzay en üstte; ilk holding 3–4 ay (sim: 116 / 83 / 76 gün).
 **Kontrol:** Oyun testi. Holding açıldıktan sonra yurt bir hayatta karşılanamıyorsa açılış bedeli 100 M → 50 M. Teknokent tek başına TL'nin %90'ını geçerse girişim çarpanı düşürülecek.
 **Eski kayıtlar:** Yurt ücreti yeni alt sınırın altındaysa ×1000.
+
+## 2026-12-14 — Temiz El: 200 × mezun + log(TL) → 1000 × mezun + temizSaniye / 6 (69. dönemden itibaren, TEMIZ_EL_YENI_DONEM)
+**Neden:** B9, `design/balance/2026-12-14-isletme.md`. Log ölçekli TL herkese ~1000 veriyordu; emek farkı ±20.
+**Beklenen:** 5 günde rahat ~2,7 B, ortalama ~5,8 B, tutkulu ~12,3 B puan; ligler arası aynı ölçek.
+**Kontrol:** 74. dönem (ilk yeni Temiz El) sonunda ilk 10'un puanı ile oynama dakikası; temizSaniye oynama süresinin 10 katını aşan oyuncu varsa adım tavanı 600 → 120 sn.

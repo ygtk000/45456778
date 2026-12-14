@@ -5,6 +5,7 @@
 import { MEYDANLAR, MeydanId } from '../data/koleksiyon';
 import { CHAPTERS } from '../data/prolog';
 import { isRector } from './game';
+import { temizGelir } from './gelir';
 import { addNotice, clampStat } from './rektor';
 import type { SayacId } from './sayac';
 import type { GameState, SunucuOdul } from './state';
@@ -45,6 +46,12 @@ export function sonrakiSilt(derece: number): { derece: number; ad: string } | nu
 }
 
 const AKLAMA_BASKIN_ARASI = 24 * 3600 * 1000;
+/** Temiz El'in yeni formülü bu dönemden itibaren geçerli (süren dönemin puanları bozulmasın). */
+export const TEMIZ_EL_YENI_DONEM = 69;
+/** Açık oyunda bir adımın en uzun süresi (sn); daha uzunu çevrimdışı ilerleme sayılır. */
+const ACIK_ADIM_EN_COK = 5;
+/** Tek adımda temiz saniyeye eklenebilecek en çok (toplu kira, ödül vb. için tavan). */
+const TEMIZ_SANIYE_TAVAN = 600;
 const lg = (x: number) => Math.floor(Math.log10(1 + Math.max(0, x)) * 100);
 const sayi = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? x : 0);
 
@@ -100,7 +107,14 @@ export function sayacIzle(state: GameState, now: number, dt: number): GameState 
     const d = ilk || son[id] === undefined ? 0 : deger - son[id];
     son[id] = deger;
     if (!(d > 0)) continue;
-    if (id === 'temizTl' && state.hayat.vicdan < 0) continue;
+    if (id === 'temizTl') {
+      if (state.hayat.vicdan < 0) continue;
+      // Gelirine göre temiz TL: açık oyunda edilgen gelir geçen süreye eşit sayılır, eylemler üstüne ekler.
+      if (dt > 0 && dt <= ACIK_ADIM_EN_COK) {
+        const sn = Math.min(TEMIZ_SANIYE_TAVAN, d / Math.max(1, temizGelir(state, now)));
+        toplam.temizSaniye = (toplam.temizSaniye ?? 0) + sn;
+      }
+    }
     if (id === 'aklanan') {
       son.hayatAklanan = (son.hayatAklanan ?? 0) + d;
       const sonBaskin = state.golge.sonBaskin?.at ?? 0;
@@ -145,12 +159,15 @@ export function donemeGirebilir(state: GameState): boolean {
 }
 
 /** Bir sayaç kümesinden temanın puanı. */
-export function temaPuani(tema: TemaId, s: Record<string, number>): number {
+export function temaPuani(tema: TemaId, s: Record<string, number>, donem = 0): number {
   const v = (id: SayacId) => Math.max(0, s[id] ?? 0);
   switch (tema) {
     case 'miras-maratonu': return Math.floor(v('mp'));
     case 'mesai-haftasi': return Math.floor(v('karar') + 3 * v('minigame'));
-    case 'temiz-el': return Math.floor(200 * v('mezun') + lg(v('temizTl')));
+    case 'temiz-el':
+      // Eski formülde TL log ölçekliydi ve emek farkını siliyordu; yenisi TL'yi oyuncunun kendi gelirine böler.
+      if (donem >= TEMIZ_EL_YENI_DONEM) return Math.floor(1000 * v('mezun') + v('temizSaniye') / 6);
+      return Math.floor(200 * v('mezun') + lg(v('temizTl')));
     case 'kampus-ekonomisi': return Math.floor(lg(v('servis')) + 20 * v('hasat') + 50 * v('arsaSatis'));
     case 'golge-operasyonu': return Math.floor(100 * v('tuccar') + lg(v('aklanan')));
     case 'arge-inovasyon': return Math.floor(100 * v('argeAlim') + 50 * v('sozlesme') + 150 * v('firlatma') + 50 * v('patent'));
@@ -170,7 +187,7 @@ export function donemPuani(state: GameState): number {
   if (!b) return 0;
   const fark: Record<string, number> = {};
   for (const [id, x] of Object.entries(state.koleksiyon.sayac)) fark[id] = x - (b.sayac[id] ?? 0);
-  return temaPuani(b.tema as TemaId, fark);
+  return temaPuani(b.tema as TemaId, fark, b.donem);
 }
 
 /** Sunucunun saat kilidi için sağlık paketi. */

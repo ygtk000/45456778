@@ -7,8 +7,9 @@ import { isletmeAc, tlEkle } from './isletme';
 import {
   SUNUCU_ETKI, bosKayit, donemPuani, donemSonucuUygula, donemTabani, donemeGirebilir, geciciAdim, golgeDefteriGorunur,
   kampusunSesiUygula, kayitOzeti, kilometreTasi, lig, saglikPaketi, sayacIzle, sesBonusuVar, siltAdi, sonrakiSilt,
-  sunucuRozetSarti, temaPuani,
+  TEMIZ_EL_YENI_DONEM, sunucuRozetSarti, temaPuani,
 } from './cevrimici';
+import { temizGelir } from './gelir';
 import { sayac, sayacEkle } from './sayac';
 import { deserialize, serialize } from './save';
 import { choose } from './rektor';
@@ -64,6 +65,31 @@ describe('Kalıcı sayaçlar', () => {
     s = { ...s, hayat: { ...s.hayat, vicdan: 2, tl: s.hayat.tl.add(1e6) } };
     s = sayacIzle(s, T0 + 2000, 1);
     expect(sayac(s, 'temizTl')).toBeCloseTo(1e6, 0);
+  });
+
+  it('temiz saniye: açık oyunda TL gelire bölünür, çevrimdışı ve vicdan eksisi sayılmaz, adım başına tavanlı', () => {
+    let s = sayacIzle(rektor(), T0, 1);
+    const g = Math.max(1, temizGelir(s, T0 + 1000));
+    s = { ...s, hayat: { ...s.hayat, tl: s.hayat.tl.add(g * 30) } };
+    s = sayacIzle(s, T0 + 1000, 1);
+    expect(sayac(s, 'temizSaniye')).toBeCloseTo(30, 3);
+    // Çevrimdışı ilerleme (uzun adım): TL temiz sayılır ama temiz saniyeye eklenmez.
+    s = { ...s, hayat: { ...s.hayat, tl: s.hayat.tl.add(g * 3600) } };
+    s = sayacIzle(s, T0 + 3_600_000, 3600);
+    expect(sayac(s, 'temizSaniye')).toBeCloseTo(30, 3);
+    // Toplu kazanç tek adımda en çok 600 sn.
+    s = { ...s, hayat: { ...s.hayat, tl: s.hayat.tl.add(g * 1e5) } };
+    s = sayacIzle(s, T0 + 3_601_000, 1);
+    expect(sayac(s, 'temizSaniye')).toBeCloseTo(630, 3);
+    s = { ...s, hayat: { ...s.hayat, vicdan: -1, tl: s.hayat.tl.add(g * 10) } };
+    s = sayacIzle(s, T0 + 3_602_000, 1);
+    expect(sayac(s, 'temizSaniye')).toBeCloseTo(630, 3);
+  });
+
+  it('Temiz El: yeni formül yalnızca geçiş döneminden itibaren', () => {
+    const x = { mezun: 1, temizTl: 1e12, temizSaniye: 600 };
+    expect(temaPuani('temiz-el', x, TEMIZ_EL_YENI_DONEM - 1)).toBe(200 + 1200);
+    expect(temaPuani('temiz-el', x, TEMIZ_EL_YENI_DONEM)).toBe(1000 + 100);
   });
 
   it('gölge rekoru: tek hayatta baskın yemeden aklanan; baskın gelince o hayat rekor sayılmaz', () => {

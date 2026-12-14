@@ -6,7 +6,7 @@ import type { GameState } from './state';
 
 export type SayacId =
   | 'karar' | 'minigame' | 'hasat' | 'arsaSatis' | 'tuccar' | 'sozlesme'
-  | 'mp' | 'mezun' | 'temizTl' | 'servis' | 'aklanan' | 'argeAlim' | 'firlatma' | 'patent' | 'dakika';
+  | 'mp' | 'mezun' | 'temizTl' | 'servis' | 'aklanan' | 'argeAlim' | 'firlatma' | 'patent' | 'dakika' | 'temizSaniye';
 
 export function sayacEkle(state: GameState, id: SayacId, n = 1): GameState {
   if (!(n > 0)) return state;
