@@ -4,6 +4,7 @@ import type { GameState } from '../engine/state';
 import { Chibi, Mood } from './Chibi';
 import { Ikon } from './Ikon';
 import { roma } from './Miras';
+import { CHAPTERS } from '../data/prolog';
 
 interface Props {
   stage: number;
@@ -25,7 +26,8 @@ interface Props {
   sicil?: { durum: 'misafir' | 'bagli' | 'hata'; onClick: () => void };
 }
 
-const EVRE_SAYISI = 9;
+/** Prolog bölüm sayısı: üst bar ve bölüm kapısı aynı numarayı gösterir ("Bölüm n/8"). */
+const BOLUM_SAYISI = CHAPTERS.length;
 
 /** Para birimi simgesi: ince çizgili, kendi rengindeki çipin içinde. */
 function ParaSimge({ tur }: { tur: 'bilgi' | 'tl' }) {
@@ -77,9 +79,9 @@ function Stat({ ad, value, label }: { ad: 'kalp' | 'yildiz'; value: number; labe
   );
 }
 
-/** Oyunun üst paneli: kimlik satırı (portre, evre, bölüm, statlar) ve kasa satırı (Bilgi, TL). */
+/** Oyunun üst paneli: kimlik satırı (portre, bölüm sırası, bölüm adı, statlar) ve kasa satırı (Bilgi, TL). */
 export function TopBar({ stage, mood, chapterTitle, bilgi, perSecond, stats, tik = 0, tl, tlOnde, hayat = 1, sicil }: Props) {
-  const evre = Math.min(EVRE_SAYISI, stage + 1);
+  const bolum = Math.min(BOLUM_SAYISI, stage + 1);
   const paralar = [
     <Para key="bilgi" tur="bilgi" miktar={bilgi} oran={perSecond} birim="Bilgi" onde={!tl || !tlOnde} tik={tik} />,
     tl && <Para key="tl" tur="tl" miktar={tl.miktar} oran={new Decimal(tl.saniye)} birim="TL" onde={!!tlOnde} tik={tik} />,
@@ -94,7 +96,7 @@ export function TopBar({ stage, mood, chapterTitle, bilgi, perSecond, stats, tik
         <div class="kimlik-metin">
           <div class="kimlik-ust">
             <span>
-              Evre {evre}/{EVRE_SAYISI}
+              {stats ? 'Rektörlük' : `Bölüm ${bolum}/${BOLUM_SAYISI}`}
             </span>
             {hayat > 1 && <span class="hayat-cip">{roma(hayat)}. hayat</span>}
             {sicil && (
@@ -106,8 +108,8 @@ export function TopBar({ stage, mood, chapterTitle, bilgi, perSecond, stats, tik
           <div class="kimlik-ad">{chapterTitle}</div>
           {!stats && (
             <div class="evre-izi" aria-hidden="true">
-              {Array.from({ length: EVRE_SAYISI }, (_, i) => (
-                <i key={i} class={i < evre - 1 ? 'gecti' : i === evre - 1 ? 'simdi' : ''} />
+              {Array.from({ length: BOLUM_SAYISI }, (_, i) => (
+                <i key={i} class={i < bolum - 1 ? 'gecti' : i === bolum - 1 ? 'simdi' : ''} />
               ))}
             </div>
           )}

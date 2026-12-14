@@ -5,7 +5,7 @@ import {
 import {
   butceHazirla, butceKademe, celiskiMi, cokluSecimHazirla, cokluSecimKademe, eslestirHazirla, eslestirKademe, firinSicakligi,
   hafizaHazirla, hafizaKademe, mevzuatHazirla, mevzuatKademe, savunmaHazirla, savunmaKademe, sicaklikHazirla, sicaklikKademe,
-  siralaHazirla, siralaKademe, tohumu,
+  siralaHazirla, siralaKademe, sinavParametreHatalari, tohumu,
 } from './sinavAni';
 
 describe('sınav anı: parametre → havuz → kademe', () => {
@@ -118,5 +118,33 @@ describe('sınav anı: parametre → havuz → kademe', () => {
     expect(butceKademe(b.projeler, iyi)).toBe('parlak');
     expect(butceKademe(b.projeler, kotu)).toBe('zayif');
     expect(butceKademe(b.projeler, [0, 0, 0, 0, 0, 0])).toBe('zayif');
+  });
+});
+
+describe('sinavParametreHatalari', () => {
+  it('geçerli parametrelerde hata yok', () => {
+    expect(sinavParametreHatalari('hafiza', {})).toEqual([]);
+    expect(sinavParametreHatalari('hafiza', { havuz: 'eskisehir', hedef: 8, gosterim: 0.9, tohum: 3 })).toEqual([]);
+    expect(sinavParametreHatalari('cokluSecim', { havuz: 'newcastle', adet: 4, sure: 40 })).toEqual([]);
+    expect(sinavParametreHatalari('sicaklik', { hedefler: ['1045-ost', 'd2-tem'] })).toEqual([]);
+    expect(sinavParametreHatalari('sirala', { set: 'g2' })).toEqual([]);
+    expect(sinavParametreHatalari('mevzuat', { taslak: 'y1' })).toEqual([]);
+    expect(sinavParametreHatalari('butce', { set: 'p3', sure: 60 })).toEqual([]);
+  });
+
+  it('eksik, bilinmeyen ve tipi yanlış alanları bildirir', () => {
+    expect(sinavParametreHatalari('cokluSecim', {})).toEqual(['havuz: "lise" ya da "newcastle" olmalı']);
+    expect(sinavParametreHatalari('hafiza', { hedef: 2, renk: 'mavi' })).toEqual(['hedef: 3–12 arası tam sayı olmalı', 'bilinmeyen alan: renk']);
+    expect(sinavParametreHatalari('sicaklik', { hedefler: '1045-ost' })).toEqual(['hedefler: ODTU_HEDEFLERI kimliklerinden oluşan dizi olmalı']);
+    expect(sinavParametreHatalari('sicaklik', { hedefler: ['yok'] })).toEqual(['hedefler: bilinmeyen hedef yok']);
+    expect(sinavParametreHatalari('sirala', { set: 'g9' })).toEqual(['set: bilinmeyen gündem seti g9']);
+    expect(sinavParametreHatalari('mevzuat', { taslak: 'y9', sure: -1 })).toEqual(['taslak: bilinmeyen taslak y9', 'sure: pozitif sayı olmalı']);
+    expect(sinavParametreHatalari('savunma', { tohum: 'a' })).toEqual(['tohum: sonlu sayı olmalı']);
+    expect(sinavParametreHatalari('butce', null)).toEqual(['parametre nesne olmalı']);
+  });
+
+  it('sicaklik.hedefler dizi değilse hazırlık çökmez, tohumla seçer', () => {
+    const h = sicaklikHazirla({ hedefler: 'x' as unknown as string[], adet: 2 }, 1, 0);
+    expect(h.turlar).toHaveLength(2);
   });
 });

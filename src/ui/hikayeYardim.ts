@@ -5,6 +5,7 @@
 import { HAYALET_TIPLERI } from '../data/miras';
 import type { BolumHikaye, Etki, IzId, Kademe, Sahne, TanidikId } from '../data/hikaye/tipler';
 import type { GameState } from '../engine/state';
+import type { Mood } from './Chibi';
 
 /** Bölüm kapısı kartı: yer ve dönem. */
 export const BOLUM_KAPISI: Record<string, { yer: string; yil: string }> = {
@@ -154,13 +155,30 @@ export function bolumOzeti(state: GameState, bolum: BolumHikaye): BolumOzeti {
   const kararlar: BolumOzeti['kararlar'] = [];
   const tanidiklar: TanidikId[] = [];
   const sinavlar: BolumOzeti['sinavlar'] = [];
-  for (const s of bolum.sahneler) {
-    const sec = s.secenekler?.find((x) => x.id === yol.secim[s.id]);
-    if (sec) {
-      kararlar.push({ sahne: s.id, metin: sec.metin });
-      for (const [t, v] of Object.entries(sec.etki?.tanidik ?? {}) as [TanidikId, number][]) if (v !== undefined && !tanidiklar.includes(t)) tanidiklar.push(t);
-    }
-    if (s.sinav && yol.kademe[s.sinav.id]) sinavlar.push({ id: s.sinav.id, kademe: yol.kademe[s.sinav.id] });
+  const harita = new Map(bolum.sahneler.map((s) => [s.id, s]));
+  // Kararlar verildikleri sırayla: kayıt nesnesinin anahtar sırası ekleme sırasıdır.
+  for (const [sahneId, secimId] of Object.entries(yol.secim)) {
+    const sec = harita.get(sahneId)?.secenekler?.find((x) => x.id === secimId);
+    if (!sec) continue;
+    kararlar.push({ sahne: sahneId, metin: sec.metin });
+    for (const [t, v] of Object.entries(sec.etki?.tanidik ?? {}) as [TanidikId, number][]) if (v !== undefined && !tanidiklar.includes(t)) tanidiklar.push(t);
   }
+  const sinavSahnesi = new Map(bolum.sahneler.flatMap((s) => (s.sinav ? [[s.sinav.id, s] as const] : [])));
+  for (const [id, k] of Object.entries(yol.kademe)) if (sinavSahnesi.has(id)) sinavlar.push({ id, kademe: k });
   return { kararlar, sinavlar, tanidiklar, bilgi: state.hikaye.bolumBilgi, tarif: izTarifi(state.hikaye.iz) };
+}
+
+/** Sahnenin ruh hâli → chibi ifadesi. */
+export function ruhMood(ruh: Sahne['ruh']): Mood {
+  return ruh === 'saskin' ? 'sasirmis' : (ruh ?? 'mutlu');
+}
+
+/**
+ * "Hatırlıyorsun" atlamasında gösterilen tek satır: sahnenin ilk cümlesi; metni yoksa `ani` anahtarı.
+ */
+export function sahneOzeti(s: Pick<Sahne, 'sayfalar' | 'ani'>): string {
+  const ilk = (s.sayfalar[0] ?? '').trim();
+  if (!ilk) return s.ani ?? '';
+  const m = ilk.match(/^.+?[.!?…](?=\s|$)/u);
+  return (m ? m[0] : ilk).trim();
 }

@@ -5,6 +5,29 @@
 export type Kademe = 'parlak' | 'yeterli' | 'zayif';
 export type SinavTur = 'hafiza' | 'cokluSecim' | 'sicaklik' | 'savunma' | 'eslestir' | 'sirala' | 'mevzuat' | 'butce';
 
+/**
+ * Sınav anı parametre sözleşmesi (tür başına). Ayrıntı ve disiplin etkisi: `sinavParametre.ts`.
+ * Her biçimde isteğe bağlı `tohum` seçimi ve karıştırmayı sabitler; `sure` saniyedir.
+ */
+export interface SinavParametreleri {
+  /** Eskişehir radyosu: `ESKISEHIR_PARCALARI`ndan büyüyen hafıza dizisi. 3'ten başlar, `hedef` uzunluğa kadar büyür. */
+  hafiza: { havuz?: 'eskisehir'; hedef?: number; /** Parça başına gösterim (sn). */ gosterim?: number; tohum?: number };
+  /** Zamanlı çoktan seçmeli: lise (`LISE_SORULARI`) ya da Newcastle jürisi (`NEWCASTLE_JURI`). Yanlış dörtte bir götürür. */
+  cokluSecim: { havuz: 'lise' | 'newcastle'; adet?: number; sure?: number; tohum?: number };
+  /** ODTÜ fırını: `ODTU_HEDEFLERI`nden `adet` hedef (ya da `hedefler` id'leri); fırını doğru anda söndür. */
+  sicaklik: { adet?: number; hedefler?: string[]; /** Bir turun en uzun süresi (sn). */ sure?: number; tohum?: number };
+  /** Tez savunması: `NEWCASTLE_JURI`nden `adet` soru, soru başına `sure` sn (süre aşımı yarım puan). */
+  savunma: { adet?: number; sure?: number; tohum?: number };
+  /** Hakem raporu: `HAKEM_ESLESMELERI`nden `adet` eleştiri–düzeltme çifti. */
+  eslestir: { adet?: number; sure?: number; tohum?: number };
+  /** Kriz masası: `SABANCI_GUNDEMLERI`nden bir set (`set` id'si ya da tohumla). */
+  sirala: { set?: string; sure?: number; tohum?: number };
+  /** Mevzuat incelemesi: `MEVZUAT_TASLAKLARI`ndan bir taslak; çelişen madde çiftleri işaretlenir. */
+  mevzuat: { taslak?: string; sure?: number; tohum?: number };
+  /** TÜBİTAK paneli: `TUBITAK_SETLERI`nden bir set; 10 birim bütçe projelere dağıtılır. */
+  butce: { set?: string; sure?: number; tohum?: number };
+}
+
 /** Kişilik izleri (vicdan ayrı tutulur: `hayat.vicdan`). */
 export type IzId = 'merak' | 'disiplin' | 'cevre' | 'hirs';
 
@@ -54,6 +77,11 @@ export interface Secenek {
   sonraki: string;
 }
 
+/** Sahnenin sınav anı: `parametre` tipi `tur`a göre belirlenir. */
+export type SahneSinav = {
+  [T in SinavTur]: { id: string; tur: T; parametre: SinavParametreleri[T]; sonraki: Record<Kademe, string> };
+}[SinavTur];
+
 /**
  * Bir sahne. `secenekler`, `sinav` ya da `sonraki`'den tam olarak birini taşır
  * (`cikis: true` olanlar `sonraki`siz olabilir).
@@ -66,7 +94,7 @@ export interface Sahne {
   sayfalar: string[];
   kosul?: Kosul;
   secenekler?: Secenek[];
-  sinav?: { id: string; tur: SinavTur; parametre: Record<string, unknown>; sonraki: Record<Kademe, string> };
+  sinav?: SahneSinav;
   sonraki?: string;
   /** Bölümün çıkış sahnesi. */
   cikis?: boolean;

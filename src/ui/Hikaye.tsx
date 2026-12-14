@@ -3,7 +3,7 @@
  * sahneler → seçenekler ya da sınav anı → seçim sonucu ve iz etiketleri → bölüm sonu "Hayat defteri".
  * Durum değişiklikleri motorun saf fonksiyonlarıyla (`src/engine/hikaye.ts`) yapılır.
  */
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { BOLUM_SAHNELERI } from '../data/hikaye';
 import type { Kademe, Sahne } from '../data/hikaye/tipler';
 import { CHAPTERS } from '../data/prolog';
@@ -16,14 +16,17 @@ import { secenekUyarisi } from '../engine/uyari';
 import Decimal from 'break_infinity.js';
 import { spriteFor } from './Chibi';
 import {
-  BOLUM_KAPISI, BolumOzeti, Etiket, KADEME_ADI, basHarfler, bolumOzeti, etkiEtiketleri, hayaletIsareti, kisiAdi,
+  BOLUM_KAPISI, BolumOzeti, Etiket, KADEME_ADI, basHarfler, bolumOzeti, etkiEtiketleri, hayaletIsareti, kisiAdi, ruhMood, sahneOzeti,
 } from './hikayeYardim';
-import { SinavAni } from './SinavAni';
+import { SinavAni, SinavSecimi } from './SinavAni';
+import { useGirisKilidi } from './girisKilidi';
 import { yuzStili } from './yuzKirp';
 
 interface Props {
   state: GameState;
   setState: (f: (s: GameState) => GameState) => void;
+  /** Prologda arka plana dokunuş metni ilerletsin diye App'e verilen "ileri" işlevi. */
+  ileriRef?: { current: (() => void) | null };
 }
 
 /** Seçimden ya da sınavdan hemen sonra gösterilen sonuç. */
@@ -33,40 +36,77 @@ interface GeriBildirim {
   etiketler: Etiket[];
 }
 
-export function Hikaye({ state, setState }: Props) {
+/** Açık sınav paneli: sahne değişse de (kademe kaydedilince) panel bu anlık görüntüyle açık kalır. */
+interface AcikSinav {
+  sahneId: string;
+  sinavId: string;
+  secim: SinavSecimi;
+  disiplin: number;
+}
+
+export function Hikaye({ state, setState, ileriRef }: Props) {
   const c = CHAPTERS[state.chapter];
   const bolum = c ? BOLUM_SAHNELERI[c.id] : undefined;
   const s = aktifSahne(state);
   const [sayfaKayit, setSayfaKayit] = useState<{ id: string; n: number }>({ id: '', n: 0 });
   const [geri, setGeri] = useState<GeriBildirim | null>(null);
-  const [sinav, setSinav] = useState(false);
+  const [sinav, setSinav] = useState<AcikSinav | null>(null);
   const [ozet, setOzet] = useState<BolumOzeti | null>(null);
+  const [gecOnay, setGecOnay] = useState(false);
+  /** "Hatırlıyorsun · atla" ile atlanan sahnenin kimliği (kısa özet gösterilir). */
+  const [atlanan, setAtlanan] = useState<string | null>(null);
 
+  const sayfalar = s?.sayfalar.length ? s.sayfalar : [''];
+  const sayfa = s && sayfaKayit.id === s.id ? Math.min(sayfaKayit.n, sayfalar.length - 1) : 0;
+  const son = sayfa >= sayfalar.length - 1;
+  const tur = geri ? 'geri' : ozet ? 'ozet' : !s ? 'kapi' : son ? 'sahne-son' : 'sahne';
+  const anahtar = `${state.chapter}:${tur}:${s?.id ?? ''}:${gecOnay}`;
+  const koru = useGirisKilidi(anahtar);
+
+  // Kart değişince odak ilk eyleme taşınır (klavye ve ekran okuyucu).
+  const kok = useRef<HTMLElement | null>(null);
   useEffect(() => {
-    setSinav(false);
-  }, [s?.id, state.chapter]);
+    if (sinav) return;
+    const el = kok.current?.querySelector<HTMLElement>('button, [role="button"]');
+    el?.focus({ preventScroll: true });
+  }, [anahtar, !!sinav]);
+  useEffect(() => setGecOnay(false), [state.chapter]);
+
+  const ileri = koru(() => {
+    if (s && !son && !geri && !ozet && !sinav) setSayfaKayit({ id: s.id, n: sayfa + 1 });
+  });
+  if (ileriRef) ileriRef.current = ileri;
 
   if (!c || !bolum) return null;
 
-  if (geri) return <GeriKart g={geri} onDevam={() => setGeri(null)} />;
+  const sinavSonucu = (sinavId: string) => (k: Kademe) => setState((st) => sinavBitir(st, k, undefined, sinavId));
+  const sinavKapat = (k: Kademe) => {
+    setSinav(null);
+    setGeri({ baslik: 'Sınav sonucu', sonuc: `Sonuç: ${KADEME_ADI[k]}.`, etiketler: [{ metin: KADEME_ADI[k], yon: k === 'zayif' ? 'eksi' : k === 'parlak' ? 'arti' : 'notr' }] });
+  };
+  // Sınav paneli kartın dışında durur: kartın clip-path'i sabit konumlu paneli kırpmasın.
+  const panel = sinav && (
+    <SinavAni key={sinav.sahneId} {...sinav.secim} disiplin={sinav.disiplin} onSonuc={sinavSonucu(sinav.sinavId)} onBitir={sinavKapat} />
+  );
 
-  if (ozet) {
-    return (
+  let kart;
+  if (geri) kart = <GeriKart kok={kok} g={geri} onDevam={koru(() => setGeri(null))} />;
+  else if (ozet) {
+    kart = (
       <OzetKart
+        kok={kok}
         o={ozet}
         son={state.chapter >= CHAPTERS.length - 1}
-        onDevam={() => {
+        onDevam={koru(() => {
           setOzet(null);
           setState((x) => bolumBitir(x));
-        }}
+        })}
       />
     );
-  }
-
-  if (!s) {
+  } else if (!s) {
     const kapi = BOLUM_KAPISI[c.id];
-    return (
-      <section class="hikaye hikaye-kapi" aria-label="Bölüm kapısı">
+    kart = (
+      <section class="hikaye hikaye-kapi" aria-label="Bölüm kapısı" ref={kok}>
         <div class="kapi-ust">
           <small>
             Bölüm {state.chapter + 1} / {CHAPTERS.length}
@@ -79,74 +119,92 @@ export function Hikaye({ state, setState }: Props) {
         </div>
         <h2 class="kapi-baslik">{c.title}</h2>
         <div class="kapi-cizgi" aria-hidden="true" />
-        <div class="hikaye-secenekler">
-          <button class="altin-dugme genis" onClick={() => setState((x) => hikayeBaslat(x))}>
-            Başla
-          </button>
-          {gecilebilir(state) && (
-            <button class="ikincil-dugme genis" onClick={() => setState((x) => prologuGec(x))}>
-              Bu hayatı geçen hayatın yolundan yaşa
+        {gecOnay ? (
+          <div class="hikaye-secenekler">
+            <p class="gec-onay">Kalan bölümler geçen hayatın seçimleriyle kendiliğinden yaşanır. Bu geri alınamaz.</p>
+            <button class="altin-dugme genis" onClick={koru(() => setState((x) => prologuGec(x)))}>
+              Evet, geçen hayatın yolundan yaşa
             </button>
+            <button class="ikincil-dugme genis" onClick={koru(() => setGecOnay(false))}>
+              Vazgeç
+            </button>
+          </div>
+        ) : (
+          <div class="hikaye-secenekler">
+            <button class="altin-dugme genis" onClick={koru(() => setState((x) => hikayeBaslat(x)))}>
+              Başla
+            </button>
+            {gecilebilir(state) && (
+              <button class="ikincil-dugme genis" onClick={koru(() => setGecOnay(true))}>
+                Bu hayatı geçen hayatın yolundan yaşa
+              </button>
+            )}
+          </div>
+        )}
+      </section>
+    );
+  } else {
+    const goruldu = gorulduMu(state, s.id);
+    const sec = koru((id: string) => {
+      const x = acikSecenekler(state, s).find((o) => o.id === id);
+      if (!x) return;
+      const etiketler = etkiEtiketleri(x.etki);
+      if (x.sonuc || etiketler.length) setGeri({ sonuc: x.sonuc, etiketler });
+      setState((st) => secimYap(st, id));
+    });
+    const sinavAc = koru(() => {
+      if (s.sinav) setSinav({ sahneId: s.id, sinavId: s.sinav.id, secim: { tur: s.sinav.tur, parametre: s.sinav.parametre } as SinavSecimi, disiplin: state.hikaye.iz.disiplin });
+    });
+    const metinTus = (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      ileri();
+    };
+    kart = (
+      <section class="hikaye" aria-label="Hikâye" ref={kok}>
+        <KisiSerit s={s} stage={c.stage} goruldu={goruldu} />
+        {atlanan === s.id && son && <p class="hatirla-ozet">Hatırlıyorsun: {sahneOzeti(s)}</p>}
+        <div
+          class="hikaye-metin"
+          {...(son ? {} : { role: 'button', tabIndex: 0, 'aria-label': 'Sonraki sayfa', onClick: ileri, onKeyDown: metinTus })}
+        >
+          <p key={`${s.id}-${sayfa}`}>{sayfalar[sayfa]}</p>
+          {sayfalar.length > 1 && (
+            <div class="hikaye-sayfa">
+              <span class="sayfa-noktalari" aria-hidden="true">
+                {sayfalar.map((_, k) => (
+                  <span class={k === sayfa ? 'aktif' : ''} />
+                ))}
+              </span>
+              {!son && <small>Dokun</small>}
+            </div>
           )}
         </div>
+        {!son ? (
+          goruldu && (
+            <div class="hikaye-secenekler">
+              <button
+                class="ikincil-dugme genis"
+                onClick={koru(() => {
+                  setAtlanan(s.id);
+                  setSayfaKayit({ id: s.id, n: sayfalar.length - 1 });
+                })}
+              >
+                Hatırlıyorsun · atla
+              </button>
+            </div>
+          )
+        ) : (
+          <Eylemler state={state} s={s} onSec={sec} onSinav={sinavAc} onDevam={koru(() => setState((x) => devam(x)))} onBitir={koru(() => setOzet(bolumOzeti(state, bolum)))} />
+        )}
       </section>
     );
   }
 
-  const sayfalar = s.sayfalar.length ? s.sayfalar : [''];
-  const sayfa = sayfaKayit.id === s.id ? Math.min(sayfaKayit.n, sayfalar.length - 1) : 0;
-  const setSayfa = (n: number) => setSayfaKayit({ id: s.id, n });
-  const son = sayfa >= sayfalar.length - 1;
-  const goruldu = gorulduMu(state, s.id);
-  const ileri = () => {
-    if (!son) setSayfa(sayfa + 1);
-  };
-
-  const sec = (id: string) => {
-    const x = acikSecenekler(state, s).find((o) => o.id === id);
-    if (!x) return;
-    const etiketler = etkiEtiketleri(x.etki);
-    if (x.sonuc || etiketler.length) setGeri({ sonuc: x.sonuc, etiketler });
-    setState((st) => secimYap(st, id));
-  };
-
-  const sinavSonu = (k: Kademe) => {
-    setSinav(false);
-    setGeri({ baslik: 'Sınav sonucu', sonuc: `Sonuç: ${KADEME_ADI[k]}.`, etiketler: [{ metin: KADEME_ADI[k], yon: k === 'zayif' ? 'eksi' : k === 'parlak' ? 'arti' : 'notr' }] });
-    setState((st) => sinavBitir(st, k));
-  };
-
-  // Sınav paneli kartın dışında durur: kartın clip-path'i sabit konumlu paneli kırpmasın.
   return (
     <>
-    <section class="hikaye" aria-label="Hikâye">
-      <KisiSerit s={s} stage={c.stage} goruldu={goruldu} />
-      <div class="hikaye-metin" role="button" tabIndex={0} aria-label={son ? 'Metin' : 'Sonraki sayfa'} onClick={ileri} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && ileri()}>
-        <p key={`${s.id}-${sayfa}`}>{sayfalar[sayfa]}</p>
-        {sayfalar.length > 1 && (
-          <div class="hikaye-sayfa">
-            <span class="sayfa-noktalari" aria-hidden="true">
-              {sayfalar.map((_, k) => (
-                <span class={k === sayfa ? 'aktif' : ''} />
-              ))}
-            </span>
-            {!son && <small>Dokun</small>}
-          </div>
-        )}
-      </div>
-      {!son ? (
-        goruldu && (
-          <div class="hikaye-secenekler">
-            <button class="ikincil-dugme genis" onClick={() => setSayfa(sayfalar.length - 1)}>
-              Hatırlıyorsun · atla
-            </button>
-          </div>
-        )
-      ) : (
-        <Eylemler state={state} s={s} onSec={sec} onSinav={() => setSinav(true)} onDevam={() => setState((x) => devam(x))} onBitir={() => setOzet(bolumOzeti(state, bolum))} />
-      )}
-    </section>
-    {sinav && s.sinav && <SinavAni key={s.id} tur={s.sinav.tur} parametre={s.sinav.parametre} disiplin={state.hikaye.iz.disiplin} onBitir={sinavSonu} />}
+      {kart}
+      {panel}
     </>
   );
 }
@@ -154,12 +212,12 @@ export function Hikaye({ state, setState }: Props) {
 /** Konuşanın portresi ve adı; sahnenin "Yeni" ya da "Hatırlıyorsun" etiketi. */
 function KisiSerit({ s, stage, goruldu }: { s: Sahne; stage: number; goruldu: boolean }) {
   const ad = s.kisi ? kisiAdi(s.kisi) : null;
-  const sprite = s.kisi === 'hasan' ? spriteFor(stage, 'mutlu') : undefined;
+  const sprite = s.kisi === 'hasan' ? spriteFor(stage, ruhMood(s.ruh)) : undefined;
   return (
     <header class="hikaye-kisi">
       {ad ? (
         <>
-          <span class="portre">
+          <span class="hikaye-portre">
             {sprite ? (
               <span class="yuz-kirp">
                 <img src={sprite} style={yuzStili(sprite)} alt="" />
@@ -223,13 +281,15 @@ function Eylemler({ state, s, onSec, onSinav, onDevam, onBitir }: { state: GameS
   );
 }
 
-function GeriKart({ g, onDevam }: { g: GeriBildirim; onDevam: () => void }) {
+type KokRef = { current: HTMLElement | null };
+
+function GeriKart({ kok, g, onDevam }: { kok: KokRef; g: GeriBildirim; onDevam: () => void }) {
   return (
-    <section class="hikaye hikaye-sonuc" aria-label="Sonuç" aria-live="polite">
+    <section class="hikaye hikaye-sonuc" aria-label="Sonuç" aria-live="polite" ref={kok}>
       <header class="hikaye-kisi">
         <strong class="anlatici">{g.baslik ?? 'Sonuç'}</strong>
       </header>
-      <div class="hikaye-metin" role="button" tabIndex={0} onClick={onDevam}>
+      <div class="hikaye-metin" onClick={onDevam}>
         {g.sonuc && <p>{g.sonuc}</p>}
         {g.etiketler.length > 0 && (
           <ul class="iz-etiketler">
@@ -248,9 +308,9 @@ function GeriKart({ g, onDevam }: { g: GeriBildirim; onDevam: () => void }) {
   );
 }
 
-function OzetKart({ o, son, onDevam }: { o: BolumOzeti; son: boolean; onDevam: () => void }) {
+function OzetKart({ kok, o, son, onDevam }: { kok: KokRef; o: BolumOzeti; son: boolean; onDevam: () => void }) {
   return (
-    <section class="hikaye hikaye-ozet" aria-label="Hayat defteri">
+    <section class="hikaye hikaye-ozet" aria-label="Hayat defteri" ref={kok}>
       <header class="hikaye-kisi">
         <strong class="anlatici">Hayat defteri</strong>
         <span class="sahne-etiket tarif">{o.tarif}</span>

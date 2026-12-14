@@ -159,10 +159,16 @@ export function devam(state: GameState, bolum: BolumHikaye | undefined = aktifBo
   return gec(state, bolum, s, s.sonraki);
 }
 
-/** Sınav anını bitirir: kademe kaydedilir, kademenin dalına geçilir. */
-export function sinavBitir(state: GameState, kademe: Kademe, bolum: BolumHikaye | undefined = aktifBolum(state)): GameState {
+/**
+ * Sınav anını bitirir: kademe kaydedilir, kademenin dalına geçilir. `sinavId` verilirse aktif
+ * sahnenin sınavı o değilse (ör. aynı sonucun ikinci kez gelmesi) state aynen döner.
+ */
+export function sinavBitir(
+  state: GameState, kademe: Kademe, bolum: BolumHikaye | undefined = aktifBolum(state), sinavId?: string,
+): GameState {
   const s = aktifSahne(state, bolum);
   if (!bolum || !s?.sinav) return state;
+  if (sinavId !== undefined && s.sinav.id !== sinavId) return state;
   const yol = { ...state.hikaye.yol, kademe: { ...state.hikaye.yol.kademe, [s.sinav.id]: kademe } };
   return gec({ ...state, hikaye: { ...state.hikaye, yol } }, bolum, s, s.sinav.sonraki[kademe]);
 }

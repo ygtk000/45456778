@@ -243,6 +243,15 @@ describe('hikâye motoru: sahneler ve seçimler', () => {
     expect(sinavBitir(s, 'parlak', ilk)).toBe(s);
   });
 
+  it('sınav kimliği verilirse yalnızca o sınav bitirilir (ikinci sonuç yok sayılır)', () => {
+    const s = secimYap(devam(hikayeBaslat(newGame(0), ilk), ilk), 'a', ilk);
+    expect(sinavBitir(s, 'parlak', ilk, 'baska.sinav')).toBe(s);
+    const bitti = sinavBitir(s, 'parlak', ilk, 'eskisehir.sinav');
+    expect(bitti.hikaye.yol.kademe['eskisehir.sinav']).toBe('parlak');
+    // Aynı sonuç bir daha gelirse (çift çağrı) yeni sahnede bir şey değişmez.
+    expect(sinavBitir(bitti, 'zayif', ilk, 'eskisehir.sinav')).toBe(bitti);
+  });
+
   it('kapanış: koşulu tutan ilk varyant seçilir', () => {
     const yolla = (secenek: string) => devam(sinavBitir(secimYap(devam(hikayeBaslat(newGame(0), ilk), ilk), secenek, ilk), 'yeterli', ilk), ilk);
     expect(aktifSahne(yolla('a'), ilk)?.id).toBe('eskisehir.kapanis-merak');

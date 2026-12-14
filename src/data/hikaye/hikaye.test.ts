@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CHAPTERS } from '../prolog';
 import { BOLUM_SAHNELERI, BOLUM_TOHUMLARI, ICERIK_HAZIR } from '.';
-import type { BolumHikaye, Sahne } from './tipler';
+import type { BolumHikaye, Sahne, SahneSinav } from './tipler';
 import { aktifSahne, acikSecenekler, bolumBitir, devam, hikayeBaslat, kariyerBirikimi, secimYap, sinavBitir } from '../../engine/hikaye';
 import { baslangicProfilleri, bolumHatalari, butunYollar, kureselKume, yapiHatalari } from '../../engine/hikayeDogrula';
 import { mirasKazanci } from '../../engine/miras';
@@ -260,6 +260,15 @@ describe('doğrulayıcı: ek kurallar ve sınırlar', () => {
     const c = saglam();
     c.sahneler[1].sinav!.id = 'baska.s1';
     expect(etiketler(c)).toContain('[sinav-tekil]');
+  });
+
+  it('[sinav-parametre]: sözleşmeye uymayan sınav parametresi', () => {
+    const b = saglam();
+    expect(yapiHatalari(b).some((x) => x.startsWith('[sinav-parametre]'))).toBe(false);
+    b.sahneler[1].sinav = { ...b.sahneler[1].sinav!, tur: 'cokluSecim', parametre: { havuz: 'universite' } } as unknown as SahneSinav;
+    expect(yapiHatalari(b).filter((x) => x.startsWith('[sinav-parametre]'))).toEqual(['[sinav-parametre] k.sinav: havuz: "lise" ya da "newcastle" olmalı']);
+    b.sahneler[1].sinav = { ...b.sahneler[1].sinav!, tur: 'sicaklik', parametre: { hedefler: 'd2-tem' } } as unknown as SahneSinav;
+    expect(etiketler(b)).toContain('[sinav-parametre]');
   });
 
   it('boş seçenek dizisinin iletisi açık', () => {

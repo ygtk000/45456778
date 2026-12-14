@@ -4,7 +4,7 @@ import { CHAPTERS } from '../data/prolog';
 import { BOLUM_SAHNELERI } from '../data/hikaye';
 import { newGame } from '../engine/state';
 import {
-  BOLUM_KAPISI, basHarfler, bolumOzeti, etkiEtiketleri, hayaletIsareti, izTarifi, kisiAdi, sahneIlerlemesi, sahneSirasi,
+  BOLUM_KAPISI, basHarfler, bolumOzeti, etkiEtiketleri, hayaletIsareti, izTarifi, kisiAdi, ruhMood, sahneIlerlemesi, sahneOzeti, sahneSirasi,
 } from './hikayeYardim';
 
 const B: BolumHikaye = {
@@ -87,5 +87,31 @@ describe('hikâye ekranı yardımcıları', () => {
       bilgi: 1200,
       tarif: 'Meraklı',
     });
+  });
+
+  it('hayat defteri kararları verildikleri sırayla listeler', () => {
+    const c: BolumHikaye = {
+      bolum: 't', giris: 'b', kapanis: ['z'],
+      sahneler: [
+        { id: 'a', sayfalar: ['A'], secenekler: [{ id: 'x', metin: 'Sonra verilen', sonraki: 'z' }] },
+        { id: 'b', sayfalar: ['B'], secenekler: [{ id: 'y', metin: 'Önce verilen', sonraki: 'a' }] },
+        { id: 'z', sayfalar: ['Z'], cikis: true },
+      ],
+    };
+    const s = newGame(0);
+    const g = { ...s, hikaye: { ...s.hikaye, yol: { secim: { b: 'y', a: 'x', baska: 'q' }, kademe: {} } } };
+    expect(bolumOzeti(g, c).kararlar.map((k) => k.metin)).toEqual(['Önce verilen', 'Sonra verilen']);
+  });
+
+  it('ruh hâli chibi ifadesine çevrilir', () => {
+    expect(ruhMood('saskin')).toBe('sasirmis');
+    expect(ruhMood('yorgun')).toBe('yorgun');
+    expect(ruhMood(undefined)).toBe('mutlu');
+  });
+
+  it('"Hatırlıyorsun" özeti: ilk cümle, metin yoksa anı anahtarı', () => {
+    expect(sahneOzeti({ sayfalar: ['Fizik öğretmeni kapıda belirdi. "Bunlar senin," dedi.', 'İkinci sayfa.'] })).toBe('Fizik öğretmeni kapıda belirdi.');
+    expect(sahneOzeti({ sayfalar: ['Noktasız tek cümle'] })).toBe('Noktasız tek cümle');
+    expect(sahneOzeti({ sayfalar: [], ani: 'eskisehir:radyo' })).toBe('eskisehir:radyo');
   });
 });

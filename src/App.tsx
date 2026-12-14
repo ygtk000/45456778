@@ -265,6 +265,10 @@ export function App() {
   const kokRef = useRef<HTMLDivElement | null>(null);
   const bosAcik = useRef(false);
   bosAcik.current = rector && mekan === 'rektorluk' && !scene && !panel && !kurulAcik;
+  /** Prologda boş alana dokunuş Bilgi vermez; hikâye kartının metnini ilerletir (spec 5.3). */
+  const prologAcik = useRef(false);
+  prologAcik.current = !rector && !scene && !panel;
+  const hikayeIleri = useRef<(() => void) | null>(null);
   const tapRef = useRef(tap);
   tapRef.current = tap;
   const kazancYazi = useRef('');
@@ -285,6 +289,10 @@ export function App() {
       window.setTimeout(() => setBosFx((l) => l.filter((f) => f.id !== id)), 900);
     };
     const dokun = (e: TouchEvent) => {
+      if (prologAcik.current) {
+        if (Array.from(e.changedTouches).some((t) => !ozelMi(t.target))) hikayeIleri.current?.();
+        return;
+      }
       if (!bosAcik.current) return;
       let sayildi = false;
       for (const t of Array.from(e.changedTouches)) {
@@ -295,9 +303,14 @@ export function App() {
       if (sayildi && e.cancelable) e.preventDefault();
     };
     const bas = (e: PointerEvent) => {
-      if (e.pointerType === 'touch' || !bosAcik.current) return;
+      if (e.pointerType === 'touch') return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       if (ozelMi(e.target)) return;
+      if (prologAcik.current) {
+        hikayeIleri.current?.();
+        return;
+      }
+      if (!bosAcik.current) return;
       say(e.clientX, e.clientY);
     };
     kok.addEventListener('touchstart', dokun, { passive: false });
@@ -411,7 +424,11 @@ export function App() {
             </span>
             <span class="bildirim-metin">
               <strong>Hoş geldin</strong>
-              <span>Yokken {formatDuration(init.current!.away)} çalıştın, Bilgi birikti.</span>
+              <span>
+                {rector || rates(state).perSecond.gt(0)
+                  ? `Yokken ${formatDuration(init.current!.away)} çalıştın, Bilgi birikti.`
+                  : `Yokken ${formatDuration(init.current!.away)} geçti. Hikâye kaldığın yerde bekliyor.`}
+              </span>
             </span>
           </button>
         )}
@@ -439,11 +456,11 @@ export function App() {
         badges={counts}
         owned={state.owned}
         pulse={pulse}
-        onTikla={rector ? tap : () => {}}
+        onTikla={rector ? tap : () => hikayeIleri.current?.()}
         onOpen={setPanel}
       />
       )}
-      {!rector && <Hikaye state={state} setState={setState} />}
+      {!rector && <Hikaye state={state} setState={setState} ileriRef={hikayeIleri} />}
       <VicdanPerdesi vicdan={state.hayat.vicdan} />
       <HayaletIzi state={state} mekan={mekan} onClick={() => setPanel('miras')} />
       {rector && tanisildi(state) && <GolgeSerit state={state} onClick={() => setPanel('tuccar')} />}
@@ -521,7 +538,7 @@ export function App() {
       {oyun && <Minigame id={oyun} state={state} onBitir={oyunBitti} />}
       {state.golge.sonBaskin && !scene && <BaskinEkrani state={state} onKapat={() => setState(baskinGoruldu)} />}
       {kurulAcik && state.holding.kartlar.length > 0 && !scene && <KurulEkrani state={state} onSec={kurulKarari} onSonra={kurulSonra} />}
-      {bekleyen?.startsWith('onizleme:') && !golgeMesgul && !kurulAcik && !panel && onizlemeDef(bekleyen.slice(9)) && (
+      {rector && bekleyen?.startsWith('onizleme:') && !golgeMesgul && !kurulAcik && !panel && onizlemeDef(bekleyen.slice(9)) && (
         <Onizleme
           key={bekleyen}
           def={onizlemeDef(bekleyen.slice(9))!}

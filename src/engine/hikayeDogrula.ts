@@ -4,6 +4,7 @@
  */
 import type { BolumHikaye, IzId, Kademe, Kosul, Sahne, TanidikId } from '../data/hikaye/tipler';
 import { acikSecenekler, aktifSahne, devam, secimYap, sinavBitir } from './hikaye';
+import { sinavParametreHatalari } from './sinavAni';
 import { GameState, newGame } from './state';
 
 export const SAYFA_ENCOK = 320;
@@ -234,6 +235,7 @@ export function yapiHatalari(b: BolumHikaye, kuresel: Kuresel = kureselKume([b])
       for (const k of KADEMELER) hedefVar(`${s.id}/sinav.${k}`, s.sinav.sonraki[k]);
       if ((kuresel.sinavlar.get(s.sinav.id) ?? 0) > 1) h.push(`[sinav-tekil] ${s.sinav.id}: birden çok sahnede tanımlı`);
       if (!s.sinav.id.startsWith(`${b.bolum}.`)) h.push(`[sinav-tekil] ${s.sinav.id}: "${b.bolum}." ile başlamıyor`);
+      for (const x of sinavParametreHatalari(s.sinav.tur, s.sinav.parametre)) h.push(`[sinav-parametre] ${s.id}: ${x}`);
     }
     if (s.sonraki !== undefined) hedefVar(s.id, s.sonraki);
   }

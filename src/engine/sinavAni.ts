@@ -9,8 +9,8 @@ import {
   NEWCASTLE_JURI, ODTU_HEDEFLERI, SABANCI_GUNDEMLERI, SecmeliSoru, SicaklikHedefi, Sik, TUBITAK_SETLERI, TubitakProjesi,
   TubitakSeti,
 } from '../data/hikaye/sinav';
-import { SINAV_VARSAYILAN, SinavParametreleri } from '../data/hikaye/sinavParametre';
-import type { Kademe } from '../data/hikaye/tipler';
+import { SINAV_VARSAYILAN } from '../data/hikaye/sinavParametre';
+import type { Kademe, SinavParametreleri, SinavTur } from '../data/hikaye/tipler';
 import { makeRng } from './rng';
 import {
   butceOran, cokluSecimOran, disiplinCarpani, eslestirOran, hafizaOran, kademe, karistir, karistirSoru, mevzuatOran,
@@ -136,7 +136,7 @@ export interface SicaklikHazirlik {
 }
 
 export function sicaklikHazirla(p: SinavParametreleri['sicaklik'], tohum: number, disiplin: number): SicaklikHazirlik {
-  const istenen = (p?.hedefler ?? []).map((id) => ODTU_HEDEFLERI.find((h) => h.id === id)).filter((h): h is SicaklikHedefi => !!h);
+  const istenen = (Array.isArray(p?.hedefler) ? p.hedefler : []).map((id) => ODTU_HEDEFLERI.find((h) => h.id === id)).filter((h): h is SicaklikHedefi => !!h);
   const adet = tam(p?.adet, SINAV_VARSAYILAN.sicaklik.adet, 1, ODTU_HEDEFLERI.length);
   const hedefler = istenen.length ? istenen : karistir(ODTU_HEDEFLERI, tohum).slice(0, adet);
   const c = disiplinCarpani(disiplin);
@@ -279,4 +279,53 @@ export function butceHazirla(p: SinavParametreleri['butce'], tohum: number, disi
 /** `dagitim`: gösterilen projelerin sırasıyla birim sayıları. Hiç dağıtılmamışsa zayıf. */
 export function butceKademe(projeler: TubitakProjesi[], dagitim: number[]): Kademe {
   return kademe(butceOran(projeler.map((p) => p.kalite), dagitim));
+}
+
+/* ---------------------------------------------------------------- Parametre doğrulama */
+
+const ALANLAR: { [T in SinavTur]: (keyof SinavParametreleri[T])[] } = {
+  hafiza: ['havuz', 'hedef', 'gosterim', 'tohum'],
+  cokluSecim: ['havuz', 'adet', 'sure', 'tohum'],
+  sicaklik: ['adet', 'hedefler', 'sure', 'tohum'],
+  savunma: ['adet', 'sure', 'tohum'],
+  eslestir: ['adet', 'sure', 'tohum'],
+  sirala: ['set', 'sure', 'tohum'],
+  mevzuat: ['taslak', 'sure', 'tohum'],
+  butce: ['set', 'sure', 'tohum'],
+};
+
+const tamSayiMi = (x: unknown, min: number, maks: number) => typeof x === 'number' && Number.isInteger(x) && x >= min && x <= maks;
+const pozitifMi = (x: unknown) => typeof x === 'number' && Number.isFinite(x) && x > 0;
+
+/**
+ * Bir sahnenin `sinav.parametre`sini sözleşmeye (`SinavParametreleri`) göre denetler; içerik verisi
+ * TypeScript dışından da gelebileceği için çalışma anında. Hata yoksa boş dizi.
+ */
+export function sinavParametreHatalari(tur: SinavTur, p: unknown): string[] {
+  if (typeof p !== 'object' || p === null || Array.isArray(p)) return ['parametre nesne olmalı'];
+  const o = p as Record<string, unknown>;
+  const h: string[] = [];
+  const var_ = (k: string) => o[k] !== undefined;
+  if (tur === 'hafiza') {
+    if (var_('havuz') && o.havuz !== 'eskisehir') h.push('havuz: yalnızca "eskisehir"');
+    if (var_('hedef') && !tamSayiMi(o.hedef, 3, 12)) h.push('hedef: 3–12 arası tam sayı olmalı');
+    if (var_('gosterim') && !pozitifMi(o.gosterim)) h.push('gosterim: pozitif sayı olmalı');
+  }
+  if (tur === 'cokluSecim' && o.havuz !== 'lise' && o.havuz !== 'newcastle') h.push('havuz: "lise" ya da "newcastle" olmalı');
+  if (var_('adet')) {
+    const maks = { cokluSecim: o.havuz === 'newcastle' ? NEWCASTLE_JURI.length : LISE_SORULARI.length, sicaklik: ODTU_HEDEFLERI.length, savunma: NEWCASTLE_JURI.length, eslestir: HAKEM_ESLESMELERI.length }[tur as string] ?? 0;
+    if (maks && !tamSayiMi(o.adet, tur === 'eslestir' ? 2 : 1, maks)) h.push(`adet: 1–${maks} arası tam sayı olmalı`);
+  }
+  if (tur === 'sicaklik' && var_('hedefler')) {
+    if (!Array.isArray(o.hedefler) || o.hedefler.some((x) => typeof x !== 'string')) h.push('hedefler: ODTU_HEDEFLERI kimliklerinden oluşan dizi olmalı');
+    else for (const id of o.hedefler as string[]) if (!ODTU_HEDEFLERI.some((x) => x.id === id)) h.push(`hedefler: bilinmeyen hedef ${id}`);
+  }
+  if (tur === 'sirala' && var_('set') && !SABANCI_GUNDEMLERI.some((x) => x.id === o.set)) h.push(`set: bilinmeyen gündem seti ${String(o.set)}`);
+  if (tur === 'butce' && var_('set') && !TUBITAK_SETLERI.some((x) => x.id === o.set)) h.push(`set: bilinmeyen panel ${String(o.set)}`);
+  if (tur === 'mevzuat' && var_('taslak') && !MEVZUAT_TASLAKLARI.some((x) => x.id === o.taslak)) h.push(`taslak: bilinmeyen taslak ${String(o.taslak)}`);
+  if (var_('sure') && !pozitifMi(o.sure)) h.push('sure: pozitif sayı olmalı');
+  if (var_('tohum') && !(typeof o.tohum === 'number' && Number.isFinite(o.tohum))) h.push('tohum: sonlu sayı olmalı');
+  const bilinen = new Set<string>(ALANLAR[tur] as string[]);
+  for (const k of Object.keys(o)) if (!bilinen.has(k)) h.push(`bilinmeyen alan: ${k}`);
+  return h;
 }

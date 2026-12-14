@@ -5,8 +5,9 @@
  */
 import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { SINAV_ADI, SinavParametreleri } from '../data/hikaye/sinavParametre';
-import type { Kademe, SinavTur } from '../data/hikaye/tipler';
+import { SINAV_ADI } from '../data/hikaye/sinavParametre';
+import type { Kademe, SinavParametreleri, SinavTur } from '../data/hikaye/tipler';
+import { useGirisKilidi } from './girisKilidi';
 import { disiplinCarpani } from '../engine/sinav';
 import {
   BUTCE_BIRIM, BUTCE_PROJE_TAVAN, butceHazirla, butceKademe, celiskiMi, cokluSecimHazirla, cokluSecimKademe, eslestirHazirla,
@@ -15,16 +16,21 @@ import {
 } from '../engine/sinavAni';
 import { KADEME_ADI } from './hikayeYardim';
 
-interface Props {
-  tur: SinavTur;
-  parametre: Record<string, unknown>;
+/** Tür ile parametre birbirine bağlı: `parametre` tipi `tur`a göre belirlenir. */
+export type SinavSecimi = { [T in SinavTur]: { tur: T; parametre: SinavParametreleri[T] } }[SinavTur];
+
+type Props = SinavSecimi & {
   disiplin: number;
+  /** Sonuç hesaplandığı anda bir kez çağrılır: kademe hemen kaydedilir (yeniden yüklemeyle sınav tekrarlanamaz). */
+  onSonuc: (k: Kademe) => void;
+  /** Sonuç ekranında "Devam"a basılınca bir kez çağrılır: panel kapanır. */
   onBitir: (k: Kademe) => void;
-}
+};
 
 /** Bir panelin sonucu: kademe ve oyuncuya gösterilecek kısa döküm. */
 type Sonuc = { kademe: Kademe; dokum: string };
-type Bitir = (s: Sonuc) => void;
+/** `gecikme` ms sonra sonuç ekranı açılır (ör. yanlış parçayı göstermek için); kademe beklemeden kaydedilir. */
+type Bitir = (s: Sonuc, gecikme?: number) => void;
 
 const NASIL: Record<SinavTur, string> = {
   hafiza: 'Parçalar sırayla yanar. Aynı sırayla dokun. Her doğru turda dizi bir parça uzar.',
@@ -37,21 +43,46 @@ const NASIL: Record<SinavTur, string> = {
   butce: 'On birim bütçeyi altı projeye dağıt. İpuçlarını oku; bir projeye en çok dört birim verilir.',
 };
 
-export function SinavAni({ tur, parametre, disiplin, onBitir }: Props) {
+export function SinavAni(props: Props) {
+  const { tur, disiplin, onSonuc, onBitir } = props;
   const [evre, setEvre] = useState<'giris' | 'oyun' | 'sonuc'>('giris');
   const [sonuc, setSonuc] = useState<Sonuc | null>(null);
   // Tohum: parametrede yoksa açılışta bir kez seçilir (aynı sınavda sabit kalır).
   const [yedek] = useState(() => Math.floor(Math.random() * 2 ** 31));
-  const tohum = tohumu(parametre as { tohum?: number }, yedek);
+  const tohum = tohumu(props.parametre, yedek);
   const carpan = disiplinCarpani(disiplin);
-  const bitir: Bitir = (s) => {
-    setSonuc(s);
-    setEvre('sonuc');
+  // Sonuç ve kapanış birer kez: çift çağrı ikinci kez kaydetmez.
+  const sonuclandi = useRef(false);
+  const kapandi = useRef(false);
+  const bitir: Bitir = (s, gecikme = 0) => {
+    if (sonuclandi.current) return;
+    sonuclandi.current = true;
+    onSonuc(s.kademe);
+    const goster = () => {
+      setSonuc(s);
+      setEvre('sonuc');
+    };
+    if (gecikme > 0) window.setTimeout(goster, gecikme);
+    else goster();
   };
-  const p = parametre as never;
+  const kapat = (k: Kademe) => {
+    if (kapandi.current) return;
+    kapandi.current = true;
+    onBitir(k);
+  };
+  const koru = useGirisKilidi(evre);
+  // Diyalog açılınca ve her evrede odak panelin içine taşınır.
+  const kok = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const el = kok.current;
+    if (!el) return;
+    const ilk = el.querySelector<HTMLElement>('.sinav-giris button, .sinav-sonuc button, .sinav-govde button:not(:disabled)');
+    (ilk ?? el).focus({ preventScroll: true });
+  }, [evre]);
+  const ortak = { tohum, disiplin, bitir };
 
   return (
-    <div class={`sinav-ani sinav-${tur}`} role="dialog" aria-modal="true" aria-label={SINAV_ADI[tur]}>
+    <div class={`sinav-ani sinav-${tur}`} role="dialog" aria-modal="true" aria-label={SINAV_ADI[tur]} ref={kok} tabIndex={-1}>
       <div class="sinav-cerceve">
         <header class="sinav-ust">
           <small>Sınav anı</small>
@@ -66,21 +97,21 @@ export function SinavAni({ tur, parametre, disiplin, onBitir }: Props) {
                 {tur === 'sicaklik' ? 'Tolerans' : tur === 'hafiza' ? 'Gösterim süresi' : 'Süre'} ×{carpan.toFixed(2).replace('.', ',')}
               </p>
             )}
-            <button class="altin-dugme sinav-basla" onClick={() => setEvre('oyun')}>
+            <button class="altin-dugme sinav-basla" onClick={koru(() => setEvre('oyun'))}>
               Başla
             </button>
           </div>
         )}
         {evre === 'oyun' && (
           <div class="sinav-govde">
-            {tur === 'hafiza' && <Hafiza p={p} tohum={tohum} disiplin={disiplin} bitir={bitir} />}
-            {tur === 'cokluSecim' && <CokluSecim p={p} tohum={tohum} disiplin={disiplin} bitir={bitir} />}
-            {tur === 'savunma' && <Savunma p={p} tohum={tohum} disiplin={disiplin} bitir={bitir} />}
-            {tur === 'sicaklik' && <Sicaklik p={p} tohum={tohum} disiplin={disiplin} bitir={bitir} />}
-            {tur === 'eslestir' && <Eslestir p={p} tohum={tohum} disiplin={disiplin} bitir={bitir} />}
-            {tur === 'sirala' && <Sirala p={p} tohum={tohum} disiplin={disiplin} bitir={bitir} />}
-            {tur === 'mevzuat' && <Mevzuat p={p} tohum={tohum} disiplin={disiplin} bitir={bitir} />}
-            {tur === 'butce' && <Butce p={p} tohum={tohum} disiplin={disiplin} bitir={bitir} />}
+            {props.tur === 'hafiza' && <Hafiza p={props.parametre} {...ortak} />}
+            {props.tur === 'cokluSecim' && <CokluSecim p={props.parametre} {...ortak} />}
+            {props.tur === 'savunma' && <Savunma p={props.parametre} {...ortak} />}
+            {props.tur === 'sicaklik' && <Sicaklik p={props.parametre} {...ortak} />}
+            {props.tur === 'eslestir' && <Eslestir p={props.parametre} {...ortak} />}
+            {props.tur === 'sirala' && <Sirala p={props.parametre} {...ortak} />}
+            {props.tur === 'mevzuat' && <Mevzuat p={props.parametre} {...ortak} />}
+            {props.tur === 'butce' && <Butce p={props.parametre} {...ortak} />}
           </div>
         )}
         {evre === 'sonuc' && sonuc && (
@@ -88,7 +119,7 @@ export function SinavAni({ tur, parametre, disiplin, onBitir }: Props) {
             <small>Sonuç</small>
             <strong>{KADEME_ADI[sonuc.kademe]}</strong>
             <p>{sonuc.dokum}</p>
-            <button class="altin-dugme" onClick={() => onBitir(sonuc.kademe)}>
+            <button class="altin-dugme" onClick={koru(() => kapat(sonuc.kademe))}>
               Devam
             </button>
           </div>
@@ -161,12 +192,13 @@ function Hafiza({ p, tohum, disiplin, bitir }: PanelProps<'hafiza'>) {
   }, [goster, n]);
 
   const dokun = (x: string) => {
-    if (goster !== null || hata) return;
+    // Gösterimde, yanlıştan sonra ve tur arası beklemede dokunuş yok sayılır.
+    if (goster !== null || hata || girilen.length >= n) return;
     const i = girilen.length;
     if (x !== h.dizi[i]) {
       setHata(x);
       const dogru = n > h.baslangic ? n - 1 : 0;
-      window.setTimeout(() => bitir({ kademe: hafizaKademe(dogru, h.hedef), dokum: dogru ? `${dogru} parçalık diziyi eksiksiz geri taktın (hedef ${h.hedef}).` : 'İlk dizide bir parça yanlış yere girdi. Radyo cızırdadı.' }), 700);
+      bitir({ kademe: hafizaKademe(dogru, h.hedef), dokum: dogru ? `${dogru} parçalık diziyi eksiksiz geri taktın (hedef ${h.hedef}).` : 'İlk dizide bir parça yanlış yere girdi. Radyo cızırdadı.' }, 700);
       return;
     }
     const yeni = [...girilen, x];
@@ -419,11 +451,11 @@ function Eslestir({ p, tohum, disiplin, bitir }: PanelProps<'eslestir'>) {
   /** Eleştiri id -> doğru mu. */
   const [sonuc, setSonuc] = useState<Record<string, boolean>>({});
   const bitti = useRef(false);
-  const son = (r: Record<string, boolean>) => {
+  const son = (r: Record<string, boolean>, gecikme = 0) => {
     if (bitti.current) return;
     bitti.current = true;
     const dogru = Object.values(r).filter(Boolean).length;
-    bitir({ kademe: eslestirKademe(dogru, h.ciftler.length), dokum: `${h.ciftler.length} eleştiriden ${dogru} tanesine doğru düzeltmeyle cevap verdin.` });
+    bitir({ kademe: eslestirKademe(dogru, h.ciftler.length), dokum: `${h.ciftler.length} eleştiriden ${dogru} tanesine doğru düzeltmeyle cevap verdin.` }, gecikme);
   };
   const kalan = useGeriSayim(h.sure, () => son(sonuc));
   const eslesen = new Set(Object.entries(sonuc).filter(([, v]) => v).map(([k]) => k));
@@ -432,7 +464,7 @@ function Eslestir({ p, tohum, disiplin, bitir }: PanelProps<'eslestir'>) {
     const r = { ...sonuc, [secili]: secili === id };
     setSonuc(r);
     setSecili(null);
-    if (Object.keys(r).length >= h.ciftler.length) window.setTimeout(() => son(r), 400);
+    if (Object.keys(r).length >= h.ciftler.length) son(r, 400);
   };
   return (
     <>
@@ -520,11 +552,11 @@ function Mevzuat({ p, tohum, disiplin, bitir }: PanelProps<'mevzuat'>) {
   const bitti = useRef(false);
   const bulunan = ciftler.filter(([a, b]) => celiskiMi(t, a, b));
   const kilitli = new Set(bulunan.flat());
-  const son = (l: [number, number][]) => {
+  const son = (l: [number, number][], gecikme = 0) => {
     if (bitti.current) return;
     bitti.current = true;
     const d = l.filter(([a, b]) => celiskiMi(t, a, b)).length;
-    bitir({ kademe: mevzuatKademe(t, l), dokum: `${t.celiskiler.length} çelişkiden ${d} tanesini buldun; ${l.length - d} yanlış işaret.` });
+    bitir({ kademe: mevzuatKademe(t, l), dokum: `${t.celiskiler.length} çelişkiden ${d} tanesini buldun; ${l.length - d} yanlış işaret.` }, gecikme);
   };
   const kalan = useGeriSayim(h.sure, () => son(ciftler));
   const dokun = (no: number) => {
@@ -538,7 +570,7 @@ function Mevzuat({ p, tohum, disiplin, bitir }: PanelProps<'mevzuat'>) {
     if (!celiskiMi(t, c[0], c[1])) {
       setYanlis(c);
       window.setTimeout(() => setYanlis(null), 700);
-    } else if (l.filter(([a, b]) => celiskiMi(t, a, b)).length >= t.celiskiler.length) window.setTimeout(() => son(l), 400);
+    } else if (l.filter(([a, b]) => celiskiMi(t, a, b)).length >= t.celiskiler.length) son(l, 400);
   };
   const ciftNo = (no: number) => bulunan.findIndex(([a, b]) => a === no || b === no);
   return (
@@ -584,7 +616,7 @@ function Butce({ p, tohum, disiplin, bitir }: PanelProps<'butce'>) {
     bitti.current = true;
     const en = [...h.projeler].sort((a, b) => b.kalite - a.kalite)[0];
     const pay = d[h.projeler.indexOf(en)];
-    bitir({ kademe: butceKademe(h.projeler, d), dokum: `Panelin en güçlü dosyası "${en.baslik}" idi; ona ${pay * 10}% verdin.` });
+    bitir({ kademe: butceKademe(h.projeler, d), dokum: `Panelin en güçlü dosyası "${en.baslik}" idi; ona %${pay * 10} verdin.` });
   };
   const kalan = useGeriSayim(h.sure, () => son(dagitim));
   const degis = (j: number, f: number) => {
