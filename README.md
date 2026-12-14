@@ -17,5 +17,3 @@ npm run build    # yayın için dist/ klasörü
 - `TASARIM.md` ve `ASAMA-3.md` - `ASAMA-7.md`: tasarım belgeleri
 - `GELISTIRME-PLANI.md`: aşamalar ve durum
 - `supabase/migrations/`: sunucu şeması (Supabase, `mandal` şeması)
-
-Önceki öğrenme uygulaması "Sıfırdan Yazılım" `sifirdan-yazilim` dalında duruyor.

@@ -21,7 +21,7 @@ Bu belge, `/grill-me` oturumunda kullanıcıyla birlikte verilen tüm tasarım k
 - Web uygulaması, **PWA** (kurulabilir, çevrimdışı çalışır). Bu repodaki PWA altyapısı (`sw.js`, `manifest.json`) örnek alınabilir.
 - **Hafif framework + derleme aracı:** Vite + TypeScript, arayüz için Preact ya da Svelte benzeri bir katman (seçim geliştirme başında yapılacak).
 - **Kayıt:** Yerel kayıt + dosya olarak dışa/içe aktarma. Hesap gerektirmez. (Leaderboard için sunucu tarafı ayrıca gerekir, 11. bölüm.)
-- **Ayrı klasör:** Oyun bu klasörde (`idle-mandal-tycoon/`) yaşar, öğrenme uygulamasıyla karışmaz.
+- **Konum:** Oyun reponun kökündedir.
 
 ## 3. Görsel ve ses
 
