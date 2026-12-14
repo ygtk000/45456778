@@ -1519,4 +1519,11 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 input, textarea, [contenteditable] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 
 /* Boş alana dokunuşun kazanç yazısı (ekran koordinatında). */
-.bos-fx { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+.bos-fx { position: fixed; inset: 0; pointer-events: none; z-index: 1000; overflow: hidden; }
+.bos-fx .fx-sayi { z-index: auto; }
+/* "Hareketi azalt" açıkken de her dokunuşun kazancı görünsün: yükselme yerine yalnızca solma. */
+@media (prefers-reduced-motion: reduce) {
+  .fx-sayi { display: block; animation: fx-sol .9s ease-out forwards; }
+  .fx-kivilcim { display: none; }
+}
+@keyframes fx-sol { 0% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }

@@ -285,7 +285,10 @@ export function App() {
     const say = (x: number, y: number) => {
       tapRef.current();
       const id = ++bosFxId.current;
-      setBosFx((l) => [...l, { id, x, y, t: kazancYazi.current }].slice(-12));
+      // Aynı noktaya peş peşe basışlarda yazılar üst üste binmesin: küçük bir sapma.
+      const sx = x + (Math.random() * 28 - 14);
+      const sy = y + (Math.random() * 16 - 8);
+      setBosFx((l) => [...l, { id, x: sx, y: sy, t: kazancYazi.current }].slice(-60));
       window.setTimeout(() => setBosFx((l) => l.filter((f) => f.id !== id)), 900);
     };
     const dokun = (e: TouchEvent) => {

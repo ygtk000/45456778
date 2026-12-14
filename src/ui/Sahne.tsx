@@ -61,7 +61,9 @@ interface Props {
   onOpen: (action: 'inbox' | 'telefon' | 'takvim' | 'portfoy') => void;
 }
 
-const MAX_EFFECTS = 24;
+/** Aynı anda en çok kaç kazanç yazısı ve kıvılcım: her dokunuşun yazısı görünsün, kıvılcımlar ayrı sınırlanır. */
+const MAX_SAYI = 60;
+const MAX_KIVILCIM = 36;
 let nextEffectId = 1;
 
 /** Sahnenin üstünde, üst göstergelerin kapladığı yükseklik (px); Hasan'ın kafası bunun altında kalır. */
@@ -151,13 +153,18 @@ export function Sahne({ stage, mood, gainText, badges, owned, pulse, onTikla, on
   );
 
   const spawn = (x: number, y: number) => {
-    const made: Effect[] = [{ id: nextEffectId++, kind: 'sayi', x: x + (Math.random() * 6 - 3), y, text: gainText }];
+    const made: Effect[] = [{ id: nextEffectId++, kind: 'sayi', x: x + (Math.random() * 8 - 4), y: y + (Math.random() * 4 - 2), text: gainText }];
     for (let i = 0; i < 6; i++) {
       const angle = Math.random() * Math.PI * 2;
       const dist = 26 + Math.random() * 34;
       made.push({ id: nextEffectId++, kind: 'kivilcim', x, y, dx: Math.cos(angle) * dist, dy: Math.sin(angle) * dist - 12 });
     }
-    setEffects((list) => [...list, ...made].slice(-MAX_EFFECTS));
+    setEffects((list) => {
+      const hepsi = [...list, ...made];
+      const sayi = hepsi.filter((e) => e.kind === 'sayi').slice(-MAX_SAYI);
+      const kivilcim = hepsi.filter((e) => e.kind !== 'sayi').slice(-MAX_KIVILCIM);
+      return [...sayi, ...kivilcim];
+    });
     const ids = new Set(made.map((e) => e.id));
     window.setTimeout(() => setEffects((list) => list.filter((e) => !ids.has(e.id))), 950);
     // Esneme: animasyonu her dokunuşta baştan başlat (oda sahnesinde yalnızca Hasan esner).
@@ -273,9 +280,9 @@ export function Sahne({ stage, mood, gainText, badges, owned, pulse, onTikla, on
               class="sicak-nokta sicak-tikla"
               aria-label="Hasan"
               style={{ left: `${yer.hasanLeft + yer.boy * 0.2}px`, top: `${yer.hasanTop + yer.boy * oda.bas}px`, width: `${yer.boy * 0.6}px`, height: `${yer.boy * (oda.kes - oda.bas)}px` }}
-              onClick={(e) => act('hasan', 'tikla', undefined, e as unknown as MouseEvent)}
+              {...dokunus<MouseEvent>((e) => act('hasan', 'tikla', undefined, e))}
             />
-            <button class="sicak-nokta sicak-tikla" aria-label="Masa" style={px(4, oda.masa * 100, 92, (oda.masaOn - oda.masa) * 100 + 14)} onClick={(e) => act('masa', 'tikla', undefined, e as unknown as MouseEvent)} />
+            <button class="sicak-nokta sicak-tikla" aria-label="Masa" style={px(4, oda.masa * 100, 92, (oda.masaOn - oda.masa) * 100 + 14)} {...dokunus<MouseEvent>((e) => act('masa', 'tikla', undefined, e))} />
             {oda.nesneler.map((n) => (
               <button key={n.id} class="sicak-nokta oda-nesne" aria-label={n.label} title={n.label} style={px(n.x, n.y, n.w, n.h)} onClick={(e) => act(n.id, 'tepki', n.lines, e as unknown as MouseEvent)} />
             ))}
