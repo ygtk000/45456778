@@ -158,9 +158,9 @@ export function temaPuani(tema: TemaId, s: Record<string, number>): number {
 }
 
 /** Dönemin başındaki sayaçlar alınır; puan dönem içindeki artıştır (kümülatif, hayat sıfırlamasında düşmez). */
-export function donemTabani(state: GameState, donem: number, tema: TemaId): GameState {
+export function donemTabani(state: GameState, donem: number, tema: TemaId, yenile = false): GameState {
   const b = state.koleksiyon.sunucu.baz;
-  if (b && b.donem === donem) return state;
+  if (!yenile && b && b.donem === donem) return state;
   const k = state.koleksiyon;
   return { ...state, koleksiyon: { ...k, sunucu: { ...k.sunucu, baz: { donem, tema, sayac: { ...k.sayac } } } } };
 }
@@ -224,6 +224,22 @@ export function kayitOzeti(state: GameState): KayitOzeti {
     sonOynama: state.lastSeen,
     rektor: donemeGirebilir(state),
   };
+}
+
+/** Anında eşitleme gerektiren dönüm noktaları: yeni hayat, katmanlar, meydanlar ve dönem ödülü. */
+export function kilometreTasi(state: GameState): string {
+  const k = state.koleksiyon;
+  return [state.miras.hayat, state.vakif.sayi, state.holding.sayi, state.yol.sayi, Object.keys(k.meydan).length, k.sunucu.sonDonem].join('|');
+}
+
+/** Hiç ilerlemesi olmayan kayıt: buluttaki kayıt sorulmadan alınabilir. */
+export function bosKayit(state: GameState): boolean {
+  return state.chapter === 0 && state.miras.hayat <= 1 && state.miras.toplam <= 0 && state.chapterEarned.lt(1000);
+}
+
+/** Gölge Defteri yalnızca vicdanı Lekeli ya da daha kötü olanlara görünür. */
+export function golgeDefteriGorunur(state: GameState): boolean {
+  return state.hayat.vicdan < 0;
 }
 
 /* ---------------------------------------------------------------- Sunucu bildirimleri */

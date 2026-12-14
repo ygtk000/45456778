@@ -21,6 +21,8 @@ interface Props {
   tlOnde?: boolean;
   /** İkinci hayattan itibaren hayat sayısı. */
   hayat?: number;
+  /** Sicil kartı simgesi: misafir, bağlı ya da eşitleme hatası. */
+  sicil?: { durum: 'misafir' | 'bagli' | 'hata'; onClick: () => void };
 }
 
 const EVRE_SAYISI = 9;
@@ -76,7 +78,7 @@ function Stat({ ad, value, label }: { ad: 'kalp' | 'yildiz'; value: number; labe
 }
 
 /** Oyunun üst paneli: kimlik satırı (portre, evre, bölüm, statlar) ve kasa satırı (Bilgi, TL). */
-export function TopBar({ stage, mood, chapterTitle, bilgi, perSecond, stats, tik = 0, tl, tlOnde, hayat = 1 }: Props) {
+export function TopBar({ stage, mood, chapterTitle, bilgi, perSecond, stats, tik = 0, tl, tlOnde, hayat = 1, sicil }: Props) {
   const evre = Math.min(EVRE_SAYISI, stage + 1);
   const paralar = [
     <Para key="bilgi" tur="bilgi" miktar={bilgi} oran={perSecond} birim="Bilgi" onde={!tl || !tlOnde} tik={tik} />,
@@ -95,6 +97,11 @@ export function TopBar({ stage, mood, chapterTitle, bilgi, perSecond, stats, tik
               Evre {evre}/{EVRE_SAYISI}
             </span>
             {hayat > 1 && <span class="hayat-cip">{roma(hayat)}. hayat</span>}
+            {sicil && (
+              <button class={`sicil-simge sicil-${sicil.durum}`} onClick={sicil.onClick} aria-label="Üniversite Sicil Kartı" title="Üniversite Sicil Kartı">
+                <Ikon ad="sicil" boyut={14} />
+              </button>
+            )}
           </div>
           <div class="kimlik-ad">{chapterTitle}</div>
           {!stats && (

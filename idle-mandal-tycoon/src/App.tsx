@@ -57,6 +57,9 @@ import { koleksiyonSahnesi, sahneGosterildi } from './engine/koleksiyon';
 import type { MeydanId } from './data/koleksiyon';
 import { CHAPTERS } from './data/prolog';
 import { Koleksiyon, UcYol } from './ui/UcYol';
+import { CakismaEkrani, SicilKarti, SicilOnerisi, Siralama } from './ui/Cevrimici';
+import { metaOku, metaYaz, saatKilidiUygula, useCevrimici } from './net/useCevrimici';
+import { donemeGirebilir } from './engine/cevrimici';
 
 interface Scene {
   key: string;
@@ -82,7 +85,7 @@ export function App() {
     const now = Date.now();
     const loaded = loadFromStorage();
     if (loaded) {
-      const r = applyOffline(loaded, now);
+      const r = applyOffline(saatKilidiUygula(loaded, now), now);
       init.current = { state: r.state, away: r.seconds };
     } else {
       init.current = { state: newGame(now), away: 0 };
@@ -104,6 +107,13 @@ export function App() {
   /** Yönetim kurulu ekranı: kartlar gelince açılır; "Sonra" denirse o toplantı için kapanır. */
   const [kurulAcik, setKurulAcik] = useState(false);
   const kurulErtelendi = useRef(0);
+  const c = useCevrimici(state, setState);
+  /** Nurten Hanım'ın sicil önerisi: misafir rektöre bir kez. */
+  const [oneri, setOneri] = useState(() => !metaOku().oneri);
+  const oneriKapat = () => {
+    metaYaz({ oneri: true });
+    setOneri(false);
+  };
 
   // Her durum değişikliğinde kaydet (tıklama, alım ve zaman ilerlemesi dahil).
   useEffect(() => {
@@ -335,8 +345,12 @@ export function App() {
         tl={isletmeVar ? { miktar: state.tl, saniye: tlSaniye } : undefined}
         tlOnde={mekan !== 'rektorluk'}
         hayat={state.miras.hayat}
+        sicil={{ durum: c.profil ? (c.durum === 'hata' ? 'hata' : 'bagli') : 'misafir', onClick: () => setPanel('sicil') }}
       />
       <div class="bildirimler">
+        {oneri && c.hazir && !c.oturum && donemeGirebilir(state) && !scene && (
+          <SicilOnerisi onAc={() => { oneriKapat(); setPanel('sicil'); }} onKapat={oneriKapat} />
+        )}
         {awayShown && (
           <button class="bildirim" onClick={() => setAwayShown(false)}>
             <span class="bildirim-tas">
@@ -425,6 +439,8 @@ export function App() {
           {panel === 'menu' && <Menu state={state} onSet={setState} />}
           {panel === 'sube' && <Sube state={state} onSet={setState} />}
           {panel === 'harita' && <Harita state={state} now={now} onSet={setState} />}
+          {panel === 'sicil' && <SicilKarti state={state} c={c} onSet={setState} />}
+          {panel === 'siralama' && <Siralama state={state} c={c} onSicil={() => setPanel('sicil')} />}
           {panel === 'arsa-arge' && <Arge state={state} isletme="arsa" onSet={setState} />}
           {panel === 'tarla' && <Tarlalar state={state} now={now} onSet={setState} />}
           {panel === 'hayvan' && <Hayvanlar state={state} onSet={setState} />}
@@ -442,7 +458,7 @@ export function App() {
                 </button>
               </div>
               <div key={phoneTab} class={`sekme-icerik ${phoneTab === 'dm' ? 'sekme-soldan' : 'sekme-sagdan'}`}>
-                {phoneTab === 'dm' ? <Olaylar state={state} channel="dm" now={now} onChoose={onChoose} /> : <Sosyal state={state} now={now} />}
+                {phoneTab === 'dm' ? <Olaylar state={state} channel="dm" now={now} onChoose={onChoose} /> : <Sosyal state={state} now={now} c={c} onSicil={() => setPanel('sicil')} />}
               </div>
             </>
           )}
@@ -462,6 +478,7 @@ export function App() {
         />
       )}
       {scene && <SceneModal title={scene.title} stage={chapter.stage} pages={scene.pages} onClose={closeScene} />}
+      {c.cakisma && <CakismaEkrani c={c} />}
     </div>
   );
 }

@@ -4,7 +4,7 @@ export type IkonAdi =
   | 'tl' | 'rektorluk' | 'kantin' | 'arsa' | 'ciftlik' | 'portfoy' | 'arge' | 'oyun'
   | 'mutfak' | 'menu' | 'sube' | 'harita' | 'tarla' | 'hayvan' | 'silo'
   | 'miras' | 'hayalet' | 'agac' | 'dongu' | 'tuccar' | 'kasa'
-  | 'yurt' | 'seramik' | 'teknokent' | 'uzay' | 'vakif' | 'holding' | 'kurul' | 'mezun' | 'firin' | 'roket' | 'birlesme' | 'daha' | 'rozet' | 'catal' | 'nisan';
+  | 'yurt' | 'seramik' | 'teknokent' | 'uzay' | 'vakif' | 'holding' | 'kurul' | 'mezun' | 'firin' | 'roket' | 'birlesme' | 'daha' | 'rozet' | 'catal' | 'nisan' | 'sicil' | 'kupa' | 'bulut' | 'pano';
 
 const YOLLAR: Record<IkonAdi, string> = {
   gelisim: 'M12 3 L20 11 H15 V20 H9 V11 H4 Z',
@@ -53,6 +53,10 @@ const YOLLAR: Record<IkonAdi, string> = {
   birlesme: 'M8 12 a4.5 4.5 0 1 1 -0.1 0 Z M16 12 a4.5 4.5 0 1 1 -0.1 0 Z',
   rozet: 'M8 3 L12 9 L16 3 M12 9 a6 6 0 1 1 -0.1 0 Z M12 12 L13.2 14.3 L15.6 14.6 L13.8 16.2 L14.3 18.6 L12 17.4 L9.7 18.6 L10.2 16.2 L8.4 14.6 L10.8 14.3 Z',
   catal: 'M12 21 V13 M12 13 L5 6 M12 13 L19 6 M12 13 V4 M3 8 L5 6 L7 8 M17 8 L19 6 L21 8 M10 6 L12 4 L14 6',
+  sicil: 'M3 5.5 H21 V18.5 H3 Z M6 9 a2 2 0 1 0 0.1 0 M4.8 15.5 C5.3 13 8.7 13 9.2 15.5 M12 9 H18.5 M12 12 H18.5 M12 15 H16',
+  kupa: 'M7 4 H17 V9 a5 5 0 0 1 -10 0 Z M7 6 H4 V7.5 a3 3 0 0 0 3 3 M17 6 H20 V7.5 a3 3 0 0 1 -3 3 M12 14 V17.5 M8 20.5 H16 L15 17.5 H9 Z',
+  bulut: 'M7 18.5 H17.5 a4 4 0 0 0 .5 -8 a6 6 0 0 0 -11.6 1.2 A3.4 3.4 0 0 0 7 18.5 Z M12 16.5 V11 M9.5 13 L12 10.5 L14.5 13',
+  pano: 'M3.5 4.5 H20.5 V16.5 H3.5 Z M8 16.5 L6 21 M16 16.5 L18 21 M7 8.5 H12 M7 11.5 H16 M14.5 7 L16.5 9',
   nisan: 'M12 2.5 L14.5 7.5 L20 8.3 L16 12.2 L17 17.7 L12 15.1 L7 17.7 L8 12.2 L4 8.3 L9.5 7.5 Z M12 15.1 V21.5 M8.5 21.5 H15.5',
 };
 

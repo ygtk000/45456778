@@ -30,7 +30,7 @@ export type PanelAdi =
   | 'portfoy' | 'oyun' | 'miras' | 'tuccar' | 'mutfak' | 'menu' | 'sube' | 'harita' | 'arsa-arge' | 'tarla' | 'hayvan' | 'silo' | 'ciftlik-arge'
   | 'vakif' | 'holding' | 'ucyol' | 'koleksiyon'
   | 'yurt-oda' | 'yurt-hizmet' | 'yurt-arge' | 'firin' | 'siparis' | 'seramik-arge' | 'girisim' | 'patent' | 'teknokent-arge'
-  | 'hat' | 'firlatma' | 'uzay-arge';
+  | 'hat' | 'firlatma' | 'uzay-arge' | 'sicil' | 'siralama';
 
 export const PANEL_ADI: Record<PanelAdi, string> = {
   inbox: 'Gelen evrak',
@@ -67,6 +67,8 @@ export const PANEL_ADI: Record<PanelAdi, string> = {
   hat: 'Üretim hatları',
   firlatma: 'Fırlatma',
   'uzay-arge': 'Uzay Ar-Ge',
+  sicil: 'Üniversite Sicil Kartı',
+  siralama: 'Sıralama',
 };
 
 interface Raf {
@@ -136,6 +138,7 @@ export function Kumanda({ state, now, onClick, onFinishChapter, onOpen }: Props)
     if (state.holding.sayi > 0) raf.push({ ad: 'holding', ikon: 'holding', label: 'Holding', n: state.holding.kartlar.length ? 1 : 0 });
     if (state.yol.sayi > 0) raf.push({ ad: 'ucyol', ikon: 'catal', label: 'Üç yol', n: projeEngeli(state) === null ? 1 : 0 });
     raf.push({ ad: 'koleksiyon', ikon: 'rozet', label: 'Koleksiyon', n: 0 });
+    raf.push({ ad: 'siralama', ikon: 'kupa', label: 'Sıralama', n: 0 });
     raf.push({ ad: 'yol', ikon: 'yol', label: 'Hayat yolu', n: 0 });
   } else {
     raf.push({ ad: 'yol', ikon: 'yol', label: 'Hayat yolu', n: 0 });

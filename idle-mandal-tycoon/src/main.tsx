@@ -6,4 +6,7 @@ import '@fontsource/baloo-2/latin-ext-800.css';
 import { App } from './App';
 import './style.css';
 
-render(<App />, document.getElementById('app')!);
+import { saatKilidiHazirla } from './net/useCevrimici';
+
+// Sunucu saatine bakılır (en çok 2,5 sn): ileri alınmış yerel saat çevrimdışı kazancı şişirmesin.
+void saatKilidiHazirla().finally(() => render(<App />, document.getElementById('app')!));
