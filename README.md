@@ -1,5 +1,7 @@
 # Idle Mandal Tycoon
 
+**Oyna:** https://ygtk000.github.io/45456778/
+
 İTÜ rektörü Prof. Dr. Hasan Mandal'ın hayatını anlatan bir idle oyun: Eskişehir'deki çocukluktan rektörlüğe, sonra kantin, arsa, çiftlik, yurt, seramik, teknokent ve uzay işletmelerine, Vakıf ve Holding katmanlarına ve Üç Yol'a uzanan bir kariyer. Telefona uygulama gibi kurulabilir (PWA) ve internetsiz de oynanır; sicil kaydı yapan oyuncular bulut kaydı, dönem sıralamaları ve Ayazağa Panosu'na katılır.
 
 ## Çalıştırma
