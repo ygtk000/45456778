@@ -603,3 +603,11 @@ end $$;
 -- Sunucu saati ve kurallar oturumsuz da okunabilir (saat kilidi ve form doğrulaması için).
 grant execute on function public.mandal_sunucu_saati() to anon;
 grant execute on function public.mandal_kurallar() to anon;
+
+-- Yardımcı fonksiyonların search_path'i sabitlenir (bütün adlar şemayla yazıldığı için boş yol yeterli).
+do $$
+declare f text;
+begin
+  for f in select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'mandal'
+  loop execute format('alter function %s set search_path = %L', f, ''); end loop;
+end $$;
