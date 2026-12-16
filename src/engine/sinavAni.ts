@@ -68,6 +68,35 @@ export interface HazirSoru {
   ders?: SecmeliSoru['ders'];
   siklar: Sik[];
   dogruIndeks: number;
+  /** Sızan soru: "tanıdık" işaretli şık (yalnız `sizanSoruVar` olan sınavda, üç soruda; biri yanlış). */
+  isaret?: number;
+}
+
+/**
+ * Sızan soru kitapçığı (defter 3.2 / 4.4, karar R21): sınav kimliği -> bayrak. Bayrak varsa o sınavda
+ * `SIZAN_ADET` soru "tanıdık" işaretli gelir; işaretli cevaplardan biri yanlıştır.
+ */
+export const SIZAN_SORU: Record<string, string> = { 'lise.sinav': 'lise.zarf_acildi' };
+export const SIZAN_ADET = 3;
+
+export function sizanSoruVar(sinavId: string, bayrak: readonly string[]): boolean {
+  const b = SIZAN_SORU[sinavId];
+  return b !== undefined && bayrak.includes(b);
+}
+
+/** Tohumla `SIZAN_ADET` soruyu işaretler: ikisinde doğru şık, birinde (sahte) yanlış şık. */
+function sizanIsaretle(sorular: HazirSoru[], tohum: number): HazirSoru[] {
+  const adet = Math.min(SIZAN_ADET, sorular.length);
+  if (!adet) return sorular;
+  const rng = makeRng(tohum ^ 0x2f6b4e1d);
+  const secilen = karistir(sorular.map((_, i) => i), tohum ^ 0x51a3).slice(0, adet);
+  const sahte = secilen[rng.int(0, adet - 1)];
+  return sorular.map((s, i) => {
+    if (!secilen.includes(i)) return s;
+    if (i !== sahte) return { ...s, isaret: s.dogruIndeks };
+    const kayma = rng.int(1, s.siklar.length - 1);
+    return { ...s, isaret: (s.dogruIndeks + kayma) % s.siklar.length };
+  });
 }
 
 function sorular(havuz: readonly SecmeliSoru[], adet: number, tohum: number, dengeli: boolean): HazirSoru[] {
@@ -90,11 +119,15 @@ export interface CokluSecimHazirlik {
   sure: number;
 }
 
-export function cokluSecimHazirla(p: SinavParametreleri['cokluSecim'], tohum: number, disiplin: number, hazirlik = false): CokluSecimHazirlik {
+/** `sizan`: sızan soru işaretleri (bkz. `sizanSoruVar`); arayüz sınav kimliği ve bayraklardan hesaplar. */
+export function cokluSecimHazirla(
+  p: SinavParametreleri['cokluSecim'], tohum: number, disiplin: number, hazirlik = false, sizan = false,
+): CokluSecimHazirlik {
   const newcastle = p?.havuz === 'newcastle';
   const havuz = newcastle ? NEWCASTLE_JURI : LISE_SORULARI;
   const adet = tam(p?.adet, SINAV_VARSAYILAN.cokluSecim.adet, 1, havuz.length);
-  const s = sorular(havuz, adet, tohum, !newcastle);
+  const secilen = sorular(havuz, adet, tohum, !newcastle);
+  const s = sizan ? sizanIsaretle(secilen, tohum) : secilen;
   const sure = sayi(p?.sure, s.length * SINAV_VARSAYILAN.cokluSecim.sureSoruBasi);
   return { sorular: s, sure: Math.round(sure * kolaylikCarpani(disiplin, hazirlik)) };
 }
