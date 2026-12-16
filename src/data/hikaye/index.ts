@@ -8,6 +8,7 @@ import { ESKISEHIR } from './eskisehir';
 import { LISE } from './lise';
 import { ODTU } from './odtu';
 import { NEWCASTLE } from './newcastle';
+import { DOCENTLIK } from './docentlik';
 import { SABANCI } from './sabanci';
 import type { Tohum } from '../../engine/hikayeDogrula';
 
@@ -31,6 +32,7 @@ const YAZILAN: Record<string, BolumHikaye> = {
   lise: LISE,
   odtu: ODTU,
   newcastle: NEWCASTLE,
+  docentlik: DOCENTLIK,
   sabanci: SABANCI,
 };
 
@@ -42,7 +44,7 @@ export const BOLUM_SAHNELERI: Record<string, BolumHikaye> = Object.fromEntries(
  * İçeriği yazılmış (yer tutucu olmayan) bölümler. Doğrulayıcı bu bölümlere boyut ve sayı kurallarını da uygular;
  * her içerik görevi bölümünü buraya ekler.
  */
-export const ICERIK_HAZIR: string[] = ['eskisehir', 'lise', 'odtu', 'newcastle', 'sabanci'];
+export const ICERIK_HAZIR: string[] = ['eskisehir', 'lise', 'odtu', 'newcastle', 'docentlik', 'sabanci'];
 
 /**
  * Bölüm başına ek doğrulama başlangıçları: önceki bölümlerden gelen bayrak, tanıdık, kademe, iz ya da
@@ -113,6 +115,45 @@ export const BOLUM_TOHUMLARI: Record<string, Tohum[]> = {
     { tanidik: { ogretmen: -1 } },
     // Önceki bölümlerden gelen Çevre: çevre kapanışı (eşik 4).
     { iz: { cevre: 3 } },
+  ],
+  // Doçentlik: önceki bölümlerden okunan her koşul için bir tohum (defter 3.1–3.4); ayrıntı docentlik.ts başlığında.
+  docentlik: [
+    // İkinci hayat: girişteki `hayatEnAz: 2` seçeneği (ilk dersin tekrar anı).
+    { hayat: 2 },
+    // Giriş: Newcastle'da majör düzeltme ("üç ay geç"); Nevzat Bey'in emeklilik daveti (ogretmen ≥2).
+    { bayrak: ['newcastle.major_duzeltme'] },
+    { tanidik: { ogretmen: 2 } },
+    // İlk ders ve Ferit sayfa varyantları (iki tohumda: öncelik sıraları ayrı ayrı gezilsin).
+    { bayrak: ['newcastle.sepiyolit', 'odtu.hocaya_sor', 'newcastle.konferans_sunumu'] },
+    { bayrak: ['odtu.ozel_ders', 'lise.ikinci_sinav', 'newcastle.kendi_konusu'] },
+    // Kemal: ödev sorusu (ilk kez / ikinci kez), ortak makale (bildiri, itiraf sonrası bildiri, proje, proje + fırın), tek isim.
+    { bayrak: ['odtu.odev_ortakligi'] },
+    { bayrak: ['odtu.odev_ortakligi', 'newcastle.gecistirdi'] },
+    { bayrak: ['odtu.odev_ortakligi', 'odtu.ortak_bildiri', 'newcastle.itiraf'], tanidik: { labArkadasi: 2 } },
+    { bayrak: ['odtu.ortak_bildiri'], tanidik: { labArkadasi: 2 } },
+    { bayrak: ['odtu.ortak_proje'], tanidik: { labArkadasi: 2 } },
+    { bayrak: ['odtu.ortak_proje', 'odtu.firin_paylasim'], tanidik: { labArkadasi: 2 } },
+    { bayrak: ['odtu.tek_isim'] },
+    { bayrak: ['odtu.tek_isim', 'odtu.odev_ortakligi', 'newcastle.itiraf'] },
+    // Dosya: patent (sanayi ortağı) ve Newcastle yıllarının üç sayfa varyantı; hazırlıkta verilen konu; parlakta aykırı bölüm.
+    { bayrak: ['newcastle.sanayi_ortagi', 'newcastle.ortak_makale'] },
+    { bayrak: ['newcastle.ortak_makale', 'newcastle.olcum_tekrar', 'newcastle.aykiri_bolum'] },
+    { bayrak: ['newcastle.olcum_tekrar', 'newcastle.verilen_konu'] },
+    { bayrak: ['newcastle.bagimsiz'] },
+    // Hazırlık: Whitfield'in dört hali (sıcak, söz, "Looks fine" tabanda 0, soğuk).
+    { tanidik: { danisman: 2 } },
+    { bayrak: ['newcastle.whitfield_soz'], tanidik: { danisman: 1 } },
+    { tanidik: { danisman: -1 } },
+    // Bayram: ansiklopedi (Saadet Hanım), lisede iade edilmiş cilt, Cevdet sıcak (maçla / maçsız), nötr, soğuk.
+    { bayrak: ['eskisehir.ansiklopedi_iade_yok'], tanidik: { cocukluk: 2 } },
+    { bayrak: ['eskisehir.ansiklopedi_iade_yok', 'lise.cilt_iade'], tanidik: { cocukluk: 2 } },
+    { bayrak: ['eskisehir.ansiklopedi_iade_yok', 'lise.cilt_iade', 'lise.mac_gitti'], tanidik: { cocukluk: 2 } },
+    { bayrak: ['eskisehir.ansiklopedi_iade_yok', 'lise.cilt_iade'] },
+    { bayrak: ['lise.mac_gitti'], tanidik: { cocukluk: 2 } },
+    { tanidik: { cocukluk: 2 } },
+    { tanidik: { cocukluk: -1 } },
+    // Önceki bölümlerden gelen Disiplin: disiplin kapanışı (eşik 5; bölüm en çok 2 verir).
+    { iz: { disiplin: 3 } },
   ],
   // Sabancı: ikinci hayat; Newcastle / Doçentlik / ODTÜ bayraklarının sayfa varyantları ve yönlendirmeleri
   // (Kemal .kus / .sicak, karşılık, katkı, ret); Cevdet ve Whitfield'in ilişki hâlleri; jüri seçeneği için
