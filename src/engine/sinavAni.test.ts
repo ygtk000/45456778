@@ -7,6 +7,7 @@ import {
   hafizaHazirla, hafizaKademe, mevzuatHazirla, mevzuatKademe, savunmaHazirla, savunmaKademe, sicaklikHazirla, sicaklikKademe,
   SIZAN_ADET, siralaHazirla, siralaKademe, sinavParametreHatalari, sizanSoruVar, tohumu,
 } from './sinavAni';
+import { INGILIZCE_EK_SURE, savunmaUyarla, sicaklikMetni } from './sinavAni';
 
 describe('sınav anı: parametre → havuz → kademe', () => {
   it('tohum: parametredeki önce, yoksa yedek', () => {
@@ -82,6 +83,12 @@ describe('sınav anı: parametre → havuz → kademe', () => {
     expect(h.turlar.map((t) => t.id)).toEqual(['d2-tem']);
     expect(h.turlar[0].etkinTolerans).toBeCloseTo(8 * 1.6);
     expect(sicaklikHazirla({ adet: 3 }, 1, 0).turlar).toHaveLength(3);
+    // Newcastle fırını yalnız kimlikle seçilir; tohumlu seçim ODTÜ havuzunda kalır.
+    expect(sicaklikHazirla({ hedefler: ['newcastle-alumina'] }, 1, 0).turlar.map((x) => [x.hedef, x.etkinTolerans])).toEqual([[1450, 40]]);
+    expect(sinavParametreHatalari('sicaklik', { hedefler: ['newcastle-alumina'], sure: 15 })).toEqual([]);
+    for (let tohum = 0; tohum < 50; tohum++) {
+      expect(sicaklikHazirla({ adet: ODTU_HEDEFLERI.length }, tohum, 0).turlar.every((x) => ODTU_HEDEFLERI.some((o) => o.id === x.id))).toBe(true);
+    }
     const t = ODTU_HEDEFLERI[0];
     expect(firinSicakligi(t, 14, 0)).toBe(20);
     expect(firinSicakligi(t, 14, 14)).toBeGreaterThan(t.hedef);
@@ -154,7 +161,7 @@ describe('sinavParametreHatalari', () => {
   it('eksik, bilinmeyen ve tipi yanlış alanları bildirir', () => {
     expect(sinavParametreHatalari('cokluSecim', {})).toEqual(['havuz: "lise" ya da "newcastle" olmalı']);
     expect(sinavParametreHatalari('hafiza', { hedef: 2, renk: 'mavi' })).toEqual(['hedef: 3–12 arası tam sayı olmalı', 'bilinmeyen alan: renk']);
-    expect(sinavParametreHatalari('sicaklik', { hedefler: '1045-ost' })).toEqual(['hedefler: ODTU_HEDEFLERI kimliklerinden oluşan dizi olmalı']);
+    expect(sinavParametreHatalari('sicaklik', { hedefler: '1045-ost' })).toEqual(['hedefler: SICAKLIK_HEDEFLERI kimliklerinden oluşan dizi olmalı']);
     expect(sinavParametreHatalari('sicaklik', { hedefler: ['yok'] })).toEqual(['hedefler: bilinmeyen hedef yok']);
     expect(sinavParametreHatalari('sirala', { set: 'g9' })).toEqual(['set: bilinmeyen gündem seti g9']);
     expect(sinavParametreHatalari('mevzuat', { taslak: 'y9', sure: -1 })).toEqual(['taslak: bilinmeyen taslak y9', 'sure: pozitif sayı olmalı']);
@@ -165,5 +172,56 @@ describe('sinavParametreHatalari', () => {
   it('sicaklik.hedefler dizi değilse hazırlık çökmez, tohumla seçer', () => {
     const h = sicaklikHazirla({ hedefler: 'x' as unknown as string[], adet: 2 }, 1, 0);
     expect(h.turlar).toHaveLength(2);
+  });
+});
+
+describe('Newcastle: bayrağa bağlı savunma ve fırın metinleri', () => {
+  const taban = savunmaHazirla({ adet: 8, sure: 10 }, 11, 0);
+
+  it('bayrak yoksa savunma değişmez; aynı girdi aynı sınav', () => {
+    expect(savunmaUyarla(taban, [], 11)).toEqual(taban);
+    const b = ['newcastle.veri_temizligi', 'newcastle.pub_quiz', 'odtu.ingilizce_kursu'];
+    expect(savunmaUyarla(taban, b, 11)).toEqual(savunmaUyarla(taban, b, 11));
+  });
+
+  it('İngilizce kursu: soru başına süre +2 sn', () => {
+    expect(INGILIZCE_EK_SURE).toBe(2);
+    expect(savunmaUyarla(taban, ['odtu.ingilizce_kursu'], 11).sinir).toBe(taban.sinir + 2);
+  });
+
+  it('veri temizliği: son soru "aykırı değerler", üç cevabın üçü de zayıf', () => {
+    const h = savunmaUyarla(taban, ['newcastle.veri_temizligi'], 11);
+    expect(h.sorular).toHaveLength(8);
+    const son = h.sorular[7];
+    expect(son.id).toBe('j-aykiri');
+    expect(son.siklar).toHaveLength(3);
+    expect(son.dogruIndeks).toBe(-1);
+    expect(h.sorular.slice(0, 7)).toEqual(taban.sorular.slice(0, 7));
+    // aykiri_bolum da olsa veri temizliği ağır basar.
+    expect(savunmaUyarla(taban, ['newcastle.veri_temizligi', 'newcastle.aykiri_bolum'], 11).sorular[7].dogruIndeks).toBe(-1);
+  });
+
+  it('aykırı bölüm: aynı sorunun iyi cevabı vardır', () => {
+    const son = savunmaUyarla(taban, ['newcastle.aykiri_bolum'], 11).sorular[7];
+    expect(son.id).toBe('j-aykiri');
+    expect(son.siklar[son.dogruIndeks].metin).toMatch(/ayrı tartıştım/);
+  });
+
+  it('pub quiz: ilk soru İngilizce bir deyim; soru kimlikleri tekil', () => {
+    const h = savunmaUyarla(taban, ['newcastle.pub_quiz', 'newcastle.aykiri_bolum'], 11);
+    expect(h.sorular[0].id).toBe('j-deyim');
+    expect(h.sorular[0].soru).toMatch(/proof of the pudding/);
+    expect(h.sorular[0].siklar[h.sorular[0].dogruIndeks].metin).toMatch(/Asıl kanıt/);
+    expect(new Set(h.sorular.map((x) => x.id)).size).toBe(8);
+  });
+
+  it('fırın metinleri: Newcastle hedefi kendi başlığını ve düğmesini getirir, ODTÜ varsayılanda kalır', () => {
+    expect(sicaklikMetni({ hedefler: ['newcastle-alumina'] })).toEqual({
+      baslik: 'İlk ateşleme',
+      nasil: expect.stringMatching(/fırını kapat/),
+      eylem: 'Fırını kapat',
+    });
+    expect(sicaklikMetni({ hedefler: [ODTU_HEDEFLERI[0].id] })).toEqual({ baslik: undefined, nasil: undefined, eylem: undefined });
+    expect(sicaklikMetni({ adet: 2 })).toEqual({ baslik: undefined, nasil: undefined, eylem: undefined });
   });
 });

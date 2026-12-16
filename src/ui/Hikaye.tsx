@@ -44,6 +44,7 @@ interface AcikSinav {
   secim: SinavSecimi;
   disiplin: number;
   hazirlik: boolean;
+  bayrak: string[];
   sizan: boolean;
 }
 
@@ -89,7 +90,7 @@ export function Hikaye({ state, setState, ileriRef }: Props) {
   };
   // Sınav paneli kartın dışında durur: kartın clip-path'i sabit konumlu paneli kırpmasın.
   const panel = sinav && (
-    <SinavAni key={sinav.sahneId} {...sinav.secim} disiplin={sinav.disiplin} hazirlik={sinav.hazirlik} sizan={sinav.sizan} onSonuc={sinavSonucu(sinav.sinavId)} onBitir={sinavKapat} />
+    <SinavAni key={sinav.sahneId} {...sinav.secim} disiplin={sinav.disiplin} hazirlik={sinav.hazirlik} sizan={sinav.sizan} bayrak={sinav.bayrak} onSonuc={sinavSonucu(sinav.sinavId)} onBitir={sinavKapat} />
   );
 
   let kart;
@@ -156,7 +157,7 @@ export function Hikaye({ state, setState, ileriRef }: Props) {
       setState((st) => secimYap(st, id));
     });
     const sinavAc = koru(() => {
-      if (s.sinav) setSinav({ sahneId: s.id, sinavId: s.sinav.id, secim: { tur: s.sinav.tur, parametre: s.sinav.parametre } as SinavSecimi, disiplin: state.hikaye.iz.disiplin, hazirlik: hazirlikVar(state, bolum.bolum, s.sinav.id), sizan: sizanSoruVar(s.sinav.id, state.hikaye.bayrak) });
+      if (s.sinav) setSinav({ sahneId: s.id, sinavId: s.sinav.id, secim: { tur: s.sinav.tur, parametre: s.sinav.parametre } as SinavSecimi, disiplin: state.hikaye.iz.disiplin, hazirlik: hazirlikVar(state, bolum.bolum, s.sinav.id), sizan: sizanSoruVar(s.sinav.id, state.hikaye.bayrak), bayrak: state.hikaye.bayrak });
     });
     const metinTus = (e: KeyboardEvent) => {
       if (e.key !== 'Enter' && e.key !== ' ') return;
