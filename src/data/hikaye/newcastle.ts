@@ -197,7 +197,17 @@ const kadranSecenegi: Secenek = {
 const kadranZayifSecenegi: Secenek = {
   ...kadranSecenegi,
   kosul: { tanidik: { danisman: 2 }, bayrakYok: ['newcastle.veri_temizligi'] },
+  etki: { bayrak: ['newcastle.whitfield_soz', 'newcastle.major_duzeltme'] },
   sonuc: 'Düzeltme listesinin yanında kâğıda sarılı eski fırın kadranı vardı. Hasan yazacağına söz verdi.',
+};
+
+/** Ham veri saklanmış ama ilişki çok güçlüyse (≥3) kadran yine verilir; bedeli danisman −1. */
+const kadranVeriSecenegi: Secenek = {
+  ...kadranSecenegi,
+  id: 'kadran_veri',
+  kosul: { tanidik: { danisman: 3 }, bayrak: ['newcastle.veri_temizligi'] },
+  etki: { tanidik: { danisman: -1 }, bayrak: ['newcastle.whitfield_soz', 'newcastle.major_duzeltme'] },
+  sonuc: 'Kadran listenin yanındaydı. Whitfield ham veriyi bir daha sormadı; kadranı yine de verdi.',
 };
 
 export const NEWCASTLE: BolumHikaye = {
@@ -675,6 +685,7 @@ export const NEWCASTLE: BolumHikaye = {
           sonraki: KAPANIS,
         },
         kadranZayifSecenegi,
+        kadranVeriSecenegi,
       ],
     },
 

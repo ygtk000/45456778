@@ -177,6 +177,16 @@ describe('newcastle', () => {
     expect(sahneler({ tanidik: { ogretmen: -1 } }).has('newcastle.mektup_nevzat.notr')).toBe(false);
   });
 
+  it('zayıf savunmada her seçenek major_duzeltme kurar (doçentlik girişi okur); veri varsa hepsi danisman −1', () => {
+    const z = NEWCASTLE.sahneler.find((x) => x.id === 'newcastle.savunma_zayif')!;
+    expect(z.secenekler!.length).toBeGreaterThan(0);
+    for (const x of z.secenekler!) {
+      expect(x.etki?.bayrak, x.id).toContain('newcastle.major_duzeltme');
+      const veriyeAcik = !x.kosul?.bayrakYok?.includes('newcastle.veri_temizligi');
+      if (veriyeAcik) expect(x.etki?.tanidik?.danisman, x.id).toBe(-1);
+    }
+  });
+
   it('seçenek ve sonuç metinleri yazım kurallarına uyar; görünen seçenek en çok üç', () => {
     for (const s of B.sahneler) {
       for (const p of s.sayfalar) expect(p, s.id).not.toMatch(/kurgu/i);
