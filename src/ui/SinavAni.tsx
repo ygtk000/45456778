@@ -11,7 +11,7 @@ import { useGirisKilidi } from './girisKilidi';
 import { kolaylikCarpani } from '../engine/sinav';
 import {
   BUTCE_BIRIM, BUTCE_PROJE_TAVAN, butceHazirla, butceKademe, celiskiMi, cokluSecimHazirla, cokluSecimKademe, eslestirHazirla,
-  eslestirKademe, docentlikHakemUyarla, firinSicakligi, hafizaHazirla, hafizaKademe, mevzuatHazirla, mevzuatKademe, savunmaHazirla, savunmaKademe, savunmaUyarla, sicaklikMetni,
+  eslestirKademe, docentlikHakemKademe, docentlikHakemUyarla, firinSicakligi, hafizaHazirla, hafizaKademe, mevzuatHazirla, mevzuatKademe, savunmaHazirla, savunmaKademe, savunmaUyarla, sicaklikMetni,
   sicaklikHazirla, sicaklikKademe, siralaHazirla, siralaKademe, tohumu,
 } from '../engine/sinavAni';
 import { KADEME_ADI } from './hikayeYardim';
@@ -25,6 +25,8 @@ type Props = SinavSecimi & {
   hazirlik?: boolean;
   /** Oyuncunun hikâye bayrakları: bazı sınavlar önceki seçimlere göre uyarlanır (ör. Newcastle savunması, doçentlik hakem raporu). */
   bayrak?: readonly string[];
+  /** Sınavın hikâyedeki id'si (ör. `docentlik.hakem`): bölüme özel uyarlama ve kademe buna bağlıdır. */
+  sinavId?: string;
   /** Sızan soru kitapçığı açıldı mı (`sizanSoruVar`): üç soru "tanıdık" işaretli gelir. */
   sizan?: boolean;
   /** Sonuç hesaplandığı anda bir kez çağrılır: kademe hemen kaydedilir (yeniden yüklemeyle sınav tekrarlanamaz). */
@@ -118,7 +120,7 @@ export function SinavAni(props: Props) {
             {props.tur === 'cokluSecim' && <CokluSecim p={props.parametre} {...ortak} sizan={props.sizan ?? false} />}
             {props.tur === 'savunma' && <Savunma p={props.parametre} {...ortak} bayrak={props.bayrak ?? []} />}
             {props.tur === 'sicaklik' && <Sicaklik p={props.parametre} {...ortak} />}
-            {props.tur === 'eslestir' && <Eslestir p={props.parametre} {...ortak} bayrak={props.bayrak ?? []} />}
+            {props.tur === 'eslestir' && <Eslestir p={props.parametre} {...ortak} bayrak={props.bayrak ?? []} sinavId={props.sinavId} />}
             {props.tur === 'sirala' && <Sirala p={props.parametre} {...ortak} />}
             {props.tur === 'mevzuat' && <Mevzuat p={props.parametre} {...ortak} />}
             {props.tur === 'butce' && <Butce p={props.parametre} {...ortak} />}
@@ -458,8 +460,12 @@ function Sicaklik({ p, tohum, disiplin, hazirlik, bitir }: PanelProps<'sicaklik'
 
 /* ---------------------------------------------------------------- Eşleştirme */
 
-function Eslestir({ p, tohum, disiplin, hazirlik, bitir, bayrak }: PanelProps<'eslestir'> & { bayrak: readonly string[] }) {
-  const h = useMemo(() => docentlikHakemUyarla(eslestirHazirla(p, tohum, disiplin, hazirlik), bayrak, tohum), [tohum]);
+function Eslestir({ p, tohum, disiplin, hazirlik, bitir, bayrak, sinavId }: PanelProps<'eslestir'> & { bayrak: readonly string[]; sinavId?: string }) {
+  const docentlik = sinavId === 'docentlik.hakem';
+  const h = useMemo(() => {
+    const temel = eslestirHazirla(p, tohum, disiplin, hazirlik);
+    return docentlik ? docentlikHakemUyarla(temel, bayrak, tohum) : temel;
+  }, [tohum]);
   const [secili, setSecili] = useState<string | null>(null);
   /** Eleştiri id -> doğru mu. */
   const [sonuc, setSonuc] = useState<Record<string, boolean>>({});
@@ -468,7 +474,7 @@ function Eslestir({ p, tohum, disiplin, hazirlik, bitir, bayrak }: PanelProps<'e
     if (bitti.current) return;
     bitti.current = true;
     const dogru = Object.values(r).filter(Boolean).length;
-    bitir({ kademe: eslestirKademe(dogru, h.ciftler.length), dokum: `${h.ciftler.length} eleştiriden ${dogru} tanesine doğru düzeltmeyle cevap verdin.` }, gecikme);
+    bitir({ kademe: (docentlik ? docentlikHakemKademe : eslestirKademe)(dogru, h.ciftler.length), dokum: `${h.ciftler.length} eleştiriden ${dogru} tanesine doğru düzeltmeyle cevap verdin.` }, gecikme);
   };
   const kalan = useGeriSayim(h.sure, () => son(sonuc));
   const eslesen = new Set(Object.entries(sonuc).filter(([, v]) => v).map(([k]) => k));

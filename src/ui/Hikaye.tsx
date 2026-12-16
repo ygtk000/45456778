@@ -90,7 +90,7 @@ export function Hikaye({ state, setState, ileriRef }: Props) {
   };
   // Sınav paneli kartın dışında durur: kartın clip-path'i sabit konumlu paneli kırpmasın.
   const panel = sinav && (
-    <SinavAni key={sinav.sahneId} {...sinav.secim} disiplin={sinav.disiplin} hazirlik={sinav.hazirlik} sizan={sinav.sizan} bayrak={sinav.bayrak} onSonuc={sinavSonucu(sinav.sinavId)} onBitir={sinavKapat} />
+    <SinavAni key={sinav.sahneId} {...sinav.secim} disiplin={sinav.disiplin} hazirlik={sinav.hazirlik} sizan={sinav.sizan} bayrak={sinav.bayrak} sinavId={sinav.sinavId} onSonuc={sinavSonucu(sinav.sinavId)} onBitir={sinavKapat} />
   );
 
   let kart;

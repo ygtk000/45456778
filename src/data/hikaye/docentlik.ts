@@ -17,12 +17,26 @@
  *   dışlayan koşullu seçeneklerdir. Doğrulayıcı koşulsuz bir seçenek istediği için "Dergiyi kapat" herkese açıktır.
  * - `dosya.patent` ayrı sahne değil, `dosya`da newcastle.sanayi_ortagi ile açılan iki seçenektir; taban sayfa
  *   varyantları (ortak makale, ölçüm tekrarı, bağımsızlık) tek bir koşullu seçenek yuvasının sonuç cümleleridir.
+ *   Bilinen sapma: doğrulayıcının istediği koşulsuz "dizin" seçeneği yüzünden sanayi ortağı olan oyuncu patenti
+ *   atlayabilir (docentlik.patent_geliri hiç kurulmaz); defterde patent anı zorunluydu.
  * - `hakem_ortaya` (.sicak / taban) üç kademe sahnesindeki seçeneklerdir; veda kademeye değil ilişkiye bağlıdır
  *   (rakip ≥1 ise teşekkür ve takas açılır). `ikinci_dosya` zayıf kademe sahnesinin ikinci sayfasıdır; defterin
  *   zayıf koldaki iki yerel seçeneği ("tek tek uygula", "hakemi bul") yerine ortaya çıkış seçenekleri gelir.
  * - `bayram.ansiklopedi` / `.sicak` / nötr / taban ve `profesorluk.cekisme` / `.ortak` / taban: tek sahne, koşullu
  *   seçenekler. Sahne içi sayfa varyantları (ilk_ders, ferit, kemal, hazirlik, sınavın ilk sayfası, hakem_parlak)
  *   aynı seçeneğin birbirini dışlayan kopyalarıyla sonuç cümlesine taşındı.
+ *
+ * Kaybolan sayfa varyantları (bilinen sapmalar):
+ * - hazırlık: ferit_not ve newcastle.verilen_konu birlikteyse yalnız ferit_not sonucu görülür; ikisi de yalnız
+ *   "taslak" seçilirse görülür (sayfa değil, sonuç cümlesi).
+ * - hakem_parlak: newcastle.aykiri_bolum övgüsü yalnız rakip ≥1 iken teşekkür seçeneğinin sonucunda görülür.
+ * - giriş: `gec` (newcastle.major_duzeltme) ve ikinci hayat anı yalnız ogretmen ≤1 iken açılır; Nevzat'ı sıcak
+ *   bırakan oyuncu giriş yuvalarını törene/çiçeğe verir (Kosul'da hayatEnCok olmadığından kopya yazılamadı).
+ * - Kemal: koşulsuz "Dergiyi kapat" Kemal'in itiraf/inkâr ya da makale anını atlatabilir; sonucu bu yüzden
+ *   iki durumda da doğru olan bir ertelemedir.
+ *
+ * Sınav kademesi bölüme özeldir (`docentlikHakemKademe`, R23): bütün eleştiriler eşleşirse parlak, en az dördü
+ * yeterli, üç ve altı zayıf (6'da 6 / 7'de 7 parlak; 4–5 / 4–6 yeterli).
  *
  * Sınav: `newcastle.veri_temizligi` varsa hakem raporuna yedinci eleştiri ("Ham veri eksik") eklenir
  * (`docentlikHakemUyarla`, src/engine/sinavAni.ts).
@@ -116,7 +130,7 @@ const kemalSecenekleri: Secenek[] = [
   {
     id: 'kapat',
     metin: 'Dergiyi kapat, dosyana dön',
-    sonuc: "Dergi rafa, Kemal'in adı hafızaya kaldırıldı. Koridordaki telefon o akşam sustu; susması da kayda geçti.",
+    sonuc: "Dergi rafa, Kemal'in adı hafızaya kaldırıldı. Kemal'le konuşulacak ne varsa başka bir akşama kaldı.",
     sonraki: 'docentlik.isim',
   },
 ];
@@ -128,7 +142,7 @@ const FERIT_ILIK: Kosul = { tanidik: { rakip: 1 } };
 /** Üç kademe sahnesinde aynı veda: ilişkiye göre (rakip ≥1 sıcak hal), koşulsuz taban. */
 function ortayaSecenekleri(tesekkur: { ek: string; kosul: Kosul; sonuc: string }[]): Secenek[] {
   return [
-    ...kopyalar('tesekkur', 'Teşekkürüne teşekkür et', { tanidik: { rakip: 1 } }, 'docentlik.bayram', tesekkur),
+    ...kopyalar('tesekkur', "Ferit'e raporu için teşekkür et", { tanidik: { rakip: 1 } }, 'docentlik.bayram', tesekkur),
     {
       id: 'takas',
       metin: 'Bir dahaki raporu sen yazarım de',
@@ -145,7 +159,7 @@ function ortayaSecenekleri(tesekkur: { ek: string; kosul: Kosul; sonuc: string }
     },
   ];
 }
-const TESEKKUR_SONUC = 'Ferit: "Raporu ciddiye aldığınız için teşekkür ederim." Hasan da teşekkür etti; koridor bir an törene döndü.';
+const TESEKKUR_SONUC = 'Hasan rapor için teşekkür etti. Ferit: "Raporu ciddiye aldığınız için asıl ben teşekkür ederim." Koridor bir an törene döndü.';
 const ORTAYA_SAYFA = 'Jüri dağılırken koridorda Ferit Kalaycı yaklaşır; çantası her zamanki gibi doludur. İmzasız raporu onun yazdığı, ilk cümlesinden anlaşılır.';
 
 /* ------------------------------------------------------------ Bayram: Cevdet'in halleri (defter 5.5, 18–20) */
@@ -201,7 +215,7 @@ export const DOCENTLIK: BolumHikaye = {
           id: 'tekrar',
           metin: 'Ders notunun başına bir soru yaz',
           kosul: { hayatEnAz: 2, tanidikEnCok: { ogretmen: 1 } },
-          sonuc: 'Ertesi gün ön sıradan biri sordu: "Hocam, bu soruyu daha önce sordunuz mu?" Hasan emin olamadı.',
+          sonuc: 'Hasan notun başına bir soru yazdı ve kalemi bıraktı. Soruyu daha önce bir yerde sormuş gibiydi; nerede, çıkaramadı.',
           sonraki: 'docentlik.ilk_ders',
         },
         {
@@ -209,7 +223,7 @@ export const DOCENTLIK: BolumHikaye = {
           metin: "Nevzat Bey'in emeklilik törenine git",
           kosul: { tanidik: { ogretmen: 2 } },
           etki: { tanidik: { ogretmen: 1 }, bayrak: ['docentlik.nevzat_toren'] },
-          sonuc: 'Zarflardan biri el yazısıyla bir emeklilik daveti çıktı. Hasan arka sırada oturdu; Nevzat Bey onu buldu: "Doğru."',
+          sonuc: 'Zarflardan biri, el yazısıyla yazılmış bir emeklilik davetiydi. Hasan arka sırada oturdu; Nevzat Bey onu buldu: "Doğru."',
           sonraki: 'docentlik.ilk_ders',
         },
         {
@@ -341,7 +355,7 @@ export const DOCENTLIK: BolumHikaye = {
           id: 'red',
           metin: 'Teşekkür et, reddet',
           etki: { bayrak: ['docentlik.isim_red'] },
-          sonuc: 'Prof. Tunalı taslağı kibarca geri aldı. "Siz bilirsiniz," dedi; bunu da unutmayacaktı.',
+          sonuc: 'Prof. Tunalı taslağı kibarca geri aldı. "Siz bilirsiniz," dedi.',
           sonraki: 'docentlik.dosya',
         },
         {
@@ -406,7 +420,7 @@ export const DOCENTLIK: BolumHikaye = {
     {
       id: 'docentlik.hazirlik',
       sayfalar: [
-        'Hakem raporu faksla gelir: altı eleştiri, imzasız. Faks kâğıdı kıvrılır; eleştiriler kıvrılmaz.',
+        'Hakem raporu faksla gelir: madde madde eleştiriler, imzasız. Faks kâğıdı kıvrılır; eleştiriler kıvrılmaz.',
         'Dosya jüriye gitmeden önce her eleştiriye bir düzeltme bulunmalıdır. Masada tepegöz asetatları, bir kalem ve bir hafta vardır.',
       ],
       secenekler: [
@@ -421,7 +435,7 @@ export const DOCENTLIK: BolumHikaye = {
           },
           {
             ek: '', kosul: { bayrakYok: ['docentlik.ferit_not', 'newcastle.verilen_konu'] },
-            sonuc: 'Altı eleştiri, altı taslak. Hasan her birinin altına bir sayfa numarası yazdı.',
+            sonuc: 'Her eleştiriye bir taslak yazıldı. Hasan her birinin altına bir sayfa numarası koydu.',
           },
         ]),
         {
@@ -475,7 +489,7 @@ export const DOCENTLIK: BolumHikaye = {
       secenekler: ortayaSecenekleri([
         {
           ek: 'aykiri', kosul: ve(FERIT_ILIK, { bayrak: ['newcastle.aykiri_bolum'] }),
-          sonuc: 'Ferit: "Aykırı değerler bölümünüz raporumdaki tek övgüydü." Hasan teşekküre teşekkür etti.',
+          sonuc: 'Hasan rapor için teşekkür etti. Ferit: "Aykırı değerler bölümünüz raporumdaki tek övgüydü." Koridor bir an törene döndü.',
         },
         { ek: '', kosul: ve(FERIT_ILIK, { bayrakYok: ['newcastle.aykiri_bolum'] }), sonuc: TESEKKUR_SONUC },
       ]),
@@ -484,7 +498,7 @@ export const DOCENTLIK: BolumHikaye = {
       id: 'docentlik.hakem_yeterli',
       kisi: 'rakip',
       sayfalar: [
-        'Doçentlik dosyası düzeltmeyle geçer. Jüri iki eleştirinin cevabını yeniden ister; cevaplar bir hafta içinde postaya verilir.',
+        'Doçentlik dosyası düzeltmeyle geçer. Jüri yanlış cevaplanan eleştirileri yeniden ister; cevaplar bir hafta içinde postaya verilir.',
         ORTAYA_SAYFA,
       ],
       secenekler: ortayaSecenekleri([{ ek: '', kosul: FERIT_ILIK, sonuc: TESEKKUR_SONUC }]),
@@ -494,7 +508,7 @@ export const DOCENTLIK: BolumHikaye = {
       kisi: 'rakip',
       ruh: 'yorgun',
       sayfalar: [
-        'Dosya bir dönem geri döner. Eleştirilerin üçü cevapsız kalmıştır; jüri bunu üç satırda söyler.',
+        'Dosya bir dönem geri döner. Eleştirilerin en az yarısı cevapsız kalmıştır; jüri bunu üç satırda söyler.',
         'Bir dönem boyunca eleştiriler tek tek uygulanır. İkinci dosya geçer; birincisinden yarım santim kalındır.',
         ORTAYA_SAYFA,
       ],
@@ -527,12 +541,12 @@ export const DOCENTLIK: BolumHikaye = {
           sonraki: 'docentlik.profesorluk',
         },
         ...sicakKopya(
-          'defter', "Emre'ye bir defter hediye et", { tanidik: { cocukluk: 1 }, bayrak: ['docentlik.emre_dogdu'] },
+          'defter', "Cevdet'in bebeğine bir defter hediye et", { tanidik: { cocukluk: 1 }, bayrak: ['docentlik.emre_dogdu'] },
           'Cevdet kucağında bir bebekle çıktı: "Adını Emre koyduk. O da soru soruyor." Defter Emre\'nin ilk eşyası oldu.',
           'Cevdet bebeği gösterdi: "Emre. Maça ben götürürüm, soruları sen cevaplarsın." Defter Emre\'nin ilk eşyası oldu.',
         ),
         ...sicakKopya(
-          'tebrik', "Cevdet'i tebrik et", { bayrak: ['docentlik.emre_dogdu'] },
+          'tebrik', "Cevdet'i oğlu için tebrik et", { bayrak: ['docentlik.emre_dogdu'] },
           'Cevdet: "Adını Emre koyduk. O da soru soruyor." Tebrik iki çay ve bir lokumla kayda geçti.',
           'Cevdet o maçı hâlâ anlatıyordu. Sonra bebeği gösterdi: "Emre. O da soru soruyor." Tebrik iki çayla kayda geçti.',
         ),
@@ -597,7 +611,7 @@ export const DOCENTLIK: BolumHikaye = {
       ruh: 'yorgun',
       sayfalar: [
         'Profesörlük kadrosu onaylanır. Yayın listesi uzundur; satırlarından biri, Hasan\'ın tek cümlesini yazmadığı bir makaledir.',
-        'Yayın listesi bir satır uzadı. Satırın karşılığı, ileride istenecekti.',
+        'O satır listede yerinde durdu. Karşılığı, ileride istenecekti.',
       ],
       cikis: true,
     },

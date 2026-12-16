@@ -4,7 +4,7 @@ import { BOLUM_TOHUMLARI } from '.';
 import type { Kademe } from './tipler';
 import { acikSecenekler, aktifSahne, devam, hazirlikVar, hikayeBaslat, secimYap, sinavBitir } from '../../engine/hikaye';
 import { baslangicProfilleri, butunYollar, tohumdanDurum, type Tohum } from '../../engine/hikayeDogrula';
-import { HAKEM_HAM_VERI, docentlikHakemUyarla, eslestirHazirla, eslestirKademe } from '../../engine/sinavAni';
+import { HAKEM_HAM_VERI, docentlikHakemKademe, docentlikHakemUyarla, eslestirHazirla } from '../../engine/sinavAni';
 import { GameState, newGame } from '../../engine/state';
 
 /** Defter 7.3: docentlik G = 5e7; parlak ≈ 1,5 G, zayıf ≈ 0,6 G. */
@@ -188,6 +188,9 @@ describe('docentlik', () => {
       return acikSecenekler(s, aktifSahne(s, B)!).map((x) => x.id);
     };
     expect(bayram(ansik)).toEqual(['cilt', 'bulamadim', 'numara']);
+    const metin = (id: string) => DOCENTLIK.sahneler.find((x) => x.id === 'docentlik.bayram')!.secenekler!.find((x) => x.id === id)!.metin;
+    expect(metin('defter_0')).toContain('Cevdet');
+    expect(metin('tebrik_0')).toContain('oğlu');
     expect(bayram(tohumdanDurum({ bayrak: ['eskisehir.ansiklopedi_iade_yok', 'lise.cilt_iade', 'lise.mac_gitti'], tanidik: { cocukluk: 2 } })))
       .toEqual(['defter_1_mac', 'tebrik_1_mac', 'numara']);
     expect(bayram(newGame(0))).toEqual(['cay_0', 'numara']);
@@ -217,9 +220,25 @@ describe('docentlik', () => {
     expect(u.duzeltmeler).toContain(HAKEM_HAM_VERI);
     expect(u.sure).toBe(h.sure);
     expect(docentlikHakemUyarla(u, ['newcastle.veri_temizligi'], 42)).toBe(u);
-    // Altı doğru, ham veri eşleşmemiş: 6/7.
-    expect(eslestirKademe(4, u.ciftler.length)).toBe('yeterli');
-    expect(eslestirKademe(3, u.ciftler.length)).toBe('zayif');
+  });
+
+  it('hakem kademesi bölüme özel (R23): hepsi parlak, en az dördü yeterli, üç ve altı zayıf', () => {
+    expect(docentlikHakemKademe(6, 6)).toBe('parlak');
+    expect(docentlikHakemKademe(5, 6)).toBe('yeterli');
+    expect(docentlikHakemKademe(4, 6)).toBe('yeterli');
+    expect(docentlikHakemKademe(3, 6)).toBe('zayif');
+    expect(docentlikHakemKademe(0, 6)).toBe('zayif');
+  });
+
+  it('hakem kademesi yedi eleştiride: 7/7 parlak, 6/7 ve 4/7 yeterli, 3/7 zayıf', () => {
+    const u = docentlikHakemUyarla(eslestirHazirla({ adet: 6, sure: 60 }, 42, 0), ['newcastle.veri_temizligi'], 42);
+    const n = u.ciftler.length;
+    expect(n).toBe(7);
+    expect(docentlikHakemKademe(7, n)).toBe('parlak');
+    // Altı doğru, ham veri eşleşmemiş.
+    expect(docentlikHakemKademe(6, n)).toBe('yeterli');
+    expect(docentlikHakemKademe(4, n)).toBe('yeterli');
+    expect(docentlikHakemKademe(3, n)).toBe('zayif');
   });
 
   it('bir sahnede en çok üç seçenek görünür (tohumlu profiller dahil)', () => {

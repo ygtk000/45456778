@@ -255,6 +255,15 @@ export function eslestirKademe(dogru: number, toplam: number): Kademe {
   return kademe(eslestirOran(dogru, toplam));
 }
 
+/**
+ * Doçentlik hakem raporunun bölüme özel kademesi (R23; ortak eşikler değişmez): bütün eleştiriler eşleşirse
+ * parlak, en az dördü eşleşirse yeterli, üç ve altı zayıf. Altı eleştiride 6 / 4–5 / ≤3; yedide 7 / 4–6 / ≤3.
+ */
+export function docentlikHakemKademe(dogru: number, toplam: number): Kademe {
+  if (toplam > 0 && dogru >= toplam) return 'parlak';
+  return dogru >= 4 ? 'yeterli' : 'zayif';
+}
+
 /** Newcastle'da veri temizliği yapılmışsa doçentlik hakem raporuna eklenen yedinci eleştiri (defter 4.4). */
 export const HAKEM_HAM_VERI: HakemEslesme = {
   id: 'ham-veri',
