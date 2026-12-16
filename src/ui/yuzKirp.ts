@@ -17,6 +17,9 @@ export const YUZ_KIRP: Record<string, [number, number, number]> = {
   'chibi-8-yorgun.webp': [27.13, -3.4, 56.88],
   'nurten.webp': [17.34, -4.0, 65.51],
   // Tanıdıklar (hikâye kartındaki konuşan şeridi).
+  'tanidik-cocukluk-cocuk.webp': [23.66, -2.74, 53.07],
+  'tanidik-cocukluk-genc.webp': [28.23, -2.52, 49.99],
+  'tanidik-labArkadasi-genc.webp': [29.26, -2.35, 50.27],
   'tanidik-burokrat.webp': [28.52, -1.76, 48.32],
   'tanidik-cocukluk.webp': [23.25, -1.54, 48.04],
   'tanidik-danisman.webp': [25.52, -2.05, 55.02],
