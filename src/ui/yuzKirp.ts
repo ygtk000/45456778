@@ -16,6 +16,15 @@ export const YUZ_KIRP: Record<string, [number, number, number]> = {
   'chibi-8-sasirmis.webp': [22.67, -3.38, 56.62],
   'chibi-8-yorgun.webp': [27.13, -3.4, 56.88],
   'nurten.webp': [17.34, -4.0, 65.51],
+  // Tanıdıklar (hikâye kartındaki konuşan şeridi).
+  'tanidik-burokrat.webp': [28.52, -1.76, 48.32],
+  'tanidik-cocukluk.webp': [23.25, -1.54, 48.04],
+  'tanidik-danisman.webp': [25.52, -2.05, 55.02],
+  'tanidik-gencArastirmaci.webp': [27.38, -2.1, 53.06],
+  'tanidik-labArkadasi.webp': [28.62, -1.68, 50.0],
+  'tanidik-mutevelli.webp': [20.11, -1.69, 47.48],
+  'tanidik-ogretmen.webp': [30.25, -1.79, 48.87],
+  'tanidik-rakip.webp': [22.17, -1.87, 50.0],
 };
 
 /** Kırpımı img stiline çevirir. Görsel kare kabul edilir. */

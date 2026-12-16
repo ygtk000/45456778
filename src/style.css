@@ -1538,7 +1538,6 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
 .hikaye-unvan { font-size: .62rem; font-weight: 600; color: var(--soluk-yazi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hikaye-portre { flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 2px; clip-path: var(--pah-kucuk); background: linear-gradient(145deg, var(--altin-acik), var(--altin) 50%, var(--altin-koyu)); }
 .hikaye-portre .yuz-kirp { width: 100% !important; height: 100% !important; border-radius: 0; clip-path: var(--pah-kucuk); background: radial-gradient(circle at 50% 35%, #fff3d6, #e7c58b); }
-.hikaye-portre .tanidik-yuz img { width: 100%; height: 100%; left: 0; top: 0; object-fit: cover; }
 .portre-harf { display: grid; place-items: center; width: 100%; height: 100%; clip-path: var(--pah-kucuk); background: var(--cam); color: var(--altin-acik); font-size: .95rem; font-weight: 800; letter-spacing: .04em; }
 .sahne-etiket { margin-left: auto; padding: 2px 8px; clip-path: var(--pah-kucuk); font-size: .58rem; font-weight: 800; letter-spacing: var(--etiket-aralik); text-transform: uppercase; white-space: nowrap; }
 .sahne-etiket.yeni { background: linear-gradient(180deg, var(--altin-acik), var(--altin)); color: var(--buton-yazi); }

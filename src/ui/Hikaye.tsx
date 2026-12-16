@@ -244,7 +244,7 @@ function KisiSerit({ s, stage, goruldu }: { s: Sahne; stage: number; goruldu: bo
         <>
           <span class="hikaye-portre">
             {sprite ? (
-              <span class={`yuz-kirp ${s.kisi === 'hasan' ? '' : 'tanidik-yuz'}`}>
+              <span class="yuz-kirp">
                 <img src={sprite} style={yuzStili(sprite)} alt="" />
               </span>
             ) : (
