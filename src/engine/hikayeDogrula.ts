@@ -10,6 +10,11 @@ import { GameState, newGame } from './state';
 export const SAYFA_ENCOK = 320;
 export const SECENEK_ENCOK = 60;
 export const YOL_SAHNE = { en: 8, cok: 12 } as const;
+/**
+ * Bölüme özgü yol uzunluğu. Lise: ana sınavda zayıf olan yol, tasarımın "bir yıl dershane" kolunu (3–4 sahne)
+ * ve ikinci sınavı ekler (tasarım 5.4, defter 5.2 / 7.2); kol dışındaki yollar yine 12'yi geçmez (lise.test.ts).
+ */
+export const YOL_SAHNE_BOLUM: Partial<Record<string, { en: number; cok: number }>> = { lise: { en: 8, cok: 15 } };
 export const BOLUM_SAHNE = { en: 18, cok: 30 } as const;
 export const SECIMLI_ENAZ = 3;
 export const SINAV_ENAZ = 1;
@@ -262,8 +267,9 @@ export function boyutHatalari(b: BolumHikaye, yol: YolSonucu): string[] {
   if (b.sahneler.filter((s) => s.secenekler?.length).length < SECIMLI_ENAZ) h.push(`[secimli-az] en az ${SECIMLI_ENAZ} seçimli sahne`);
   if (b.sahneler.filter((s) => s.sinav).length < SINAV_ENAZ) h.push(`[sinav-yok] en az ${SINAV_ENAZ} sınav`);
   if (b.kapanis.length < KAPANIS_ENAZ) h.push(`[kapanis-az] en az ${KAPANIS_ENAZ} kapanış`);
-  if (yol.yollar > 0 && (yol.uzunluk.en < YOL_SAHNE.en || yol.uzunluk.cok > YOL_SAHNE.cok)) {
-    h.push(`[yol-uzunlugu] yollar ${yol.uzunluk.en}–${yol.uzunluk.cok} sahne (${YOL_SAHNE.en}–${YOL_SAHNE.cok})`);
+  const ys = YOL_SAHNE_BOLUM[b.bolum] ?? YOL_SAHNE;
+  if (yol.yollar > 0 && (yol.uzunluk.en < ys.en || yol.uzunluk.cok > ys.cok)) {
+    h.push(`[yol-uzunlugu] yollar ${yol.uzunluk.en}–${yol.uzunluk.cok} sahne (${ys.en}–${ys.cok})`);
   }
   for (const s of b.sahneler) {
     if (!yol.ulasilan.has(s.id)) continue;
