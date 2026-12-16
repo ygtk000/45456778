@@ -44,8 +44,8 @@ interface AcikSinav {
   secim: SinavSecimi;
   disiplin: number;
   hazirlik: boolean;
-  sizan: boolean;
   bayrak: string[];
+  sizan: boolean;
 }
 
 export function Hikaye({ state, setState, ileriRef }: Props) {
