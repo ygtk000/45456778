@@ -390,3 +390,14 @@ export const ODTU_HEDEFLERI: SicaklikHedefi[] = [
   { id: '52100-ost', celik: 'AISI 52100', islem: 'Östenitleme (rulman çeliği)', hedef: 845, tolerans: 8, not: 'Karbürler tam çözülmemeli; ölçü burada.' },
   { id: '52100-tem', celik: 'AISI 52100', islem: 'Temperleme', hedef: 175, tolerans: 8, not: 'Bilyeler sert kalmalı; asistan da sakin.' },
 ];
+
+/**
+ * Newcastle ilk ateşlemesi (önizlemedeki fırın): seramik numune, 1450 °C, ±120. Yalnız `hedefler` ile
+ * seçilir; tohumlu rastgele seçim yalnız `ODTU_HEDEFLERI`nden yapılır (ODTÜ'nün çelik fırınına karışmaz).
+ */
+export const NEWCASTLE_HEDEFLERI: SicaklikHedefi[] = [
+  { id: 'newcastle-alumina', celik: 'Alümina numunesi', islem: 'Sinterleme (ilk ateşleme)', hedef: 1450, tolerans: 120, not: 'Seramik acele sevmez; fırını doğru anda kapat.' },
+];
+
+/** `sicaklik.hedefler` kimliklerinin arandığı bütün fırın hedefleri. */
+export const SICAKLIK_HEDEFLERI: SicaklikHedefi[] = [...ODTU_HEDEFLERI, ...NEWCASTLE_HEDEFLERI];

@@ -63,6 +63,12 @@ describe('sınav anı: parametre → havuz → kademe', () => {
     expect(h.turlar.map((t) => t.id)).toEqual(['d2-tem']);
     expect(h.turlar[0].etkinTolerans).toBeCloseTo(8 * 1.6);
     expect(sicaklikHazirla({ adet: 3 }, 1, 0).turlar).toHaveLength(3);
+    // Newcastle fırını yalnız kimlikle seçilir; tohumlu seçim ODTÜ havuzunda kalır.
+    expect(sicaklikHazirla({ hedefler: ['newcastle-alumina'] }, 1, 0).turlar.map((x) => [x.hedef, x.etkinTolerans])).toEqual([[1450, 120]]);
+    expect(sinavParametreHatalari('sicaklik', { hedefler: ['newcastle-alumina'], sure: 15 })).toEqual([]);
+    for (let tohum = 0; tohum < 50; tohum++) {
+      expect(sicaklikHazirla({ adet: ODTU_HEDEFLERI.length }, tohum, 0).turlar.every((x) => ODTU_HEDEFLERI.some((o) => o.id === x.id))).toBe(true);
+    }
     const t = ODTU_HEDEFLERI[0];
     expect(firinSicakligi(t, 14, 0)).toBe(20);
     expect(firinSicakligi(t, 14, 14)).toBeGreaterThan(t.hedef);
@@ -135,7 +141,7 @@ describe('sinavParametreHatalari', () => {
   it('eksik, bilinmeyen ve tipi yanlış alanları bildirir', () => {
     expect(sinavParametreHatalari('cokluSecim', {})).toEqual(['havuz: "lise" ya da "newcastle" olmalı']);
     expect(sinavParametreHatalari('hafiza', { hedef: 2, renk: 'mavi' })).toEqual(['hedef: 3–12 arası tam sayı olmalı', 'bilinmeyen alan: renk']);
-    expect(sinavParametreHatalari('sicaklik', { hedefler: '1045-ost' })).toEqual(['hedefler: ODTU_HEDEFLERI kimliklerinden oluşan dizi olmalı']);
+    expect(sinavParametreHatalari('sicaklik', { hedefler: '1045-ost' })).toEqual(['hedefler: SICAKLIK_HEDEFLERI kimliklerinden oluşan dizi olmalı']);
     expect(sinavParametreHatalari('sicaklik', { hedefler: ['yok'] })).toEqual(['hedefler: bilinmeyen hedef yok']);
     expect(sinavParametreHatalari('sirala', { set: 'g9' })).toEqual(['set: bilinmeyen gündem seti g9']);
     expect(sinavParametreHatalari('mevzuat', { taslak: 'y9', sure: -1 })).toEqual(['taslak: bilinmeyen taslak y9', 'sure: pozitif sayı olmalı']);
