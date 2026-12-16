@@ -57,20 +57,32 @@ Sayılar `break_infinity` ile çok büyük değerlere kadar gider; "Kd" (katrily
 
 ## 5. Prolog: çocukluktan rektörlüğe (8 bölüm)
 
-Her bölüm kısa bir mini idle + hikâye sahnesidir. Ana eylem düğmesine basarak Bilgi kazanılır, yükseltmeler (tık gücü ve otomasyon) alınır, bölüm hedefine ulaşınca hikâye sahnesiyle sonraki bölüme geçilir. Her bölümün kendi masa sahnesi ve eşyaları var.
+Prolog okunan ve karar verilen bir hikâyedir. Tıklama ekonomisi, ana eylem düğmesi ve prolog yükseltmeleri yoktur; ekrana dokunmak metni ilerletir. İlk hayatta tek oturumda, yaklaşık 1–2 saatte biter (bölüm başına 6–12 dakika). İdle ritmi rektörlükte başlar.
 
-| # | Bölüm | Ana eylem | Bölüm hedefi (Bilgi) |
+**Bir bölümün akışı:**
+1. **Bölüm kapısı:** Bölüm adı, yıl ve yer. Arkada o evrenin masa sahnesi.
+2. **Sahne zinciri:** Her sahne telefonda bir ekranı geçmeyen kısa sayfalardan oluşur. Sonunda 2–3 seçenek ya da "Devam" vardır. Seçimin sonucu hemen kısa bir cümleyle görünür; bir iz değiştiyse küçük bir etiket çıkar.
+3. **Sınav anı:** Hikâyenin içinden açılan 30–90 saniyelik beceri oyunu. Sonuç üç kademe: parlak, yeterli, zayıf. Sonraki sahneler kademeye göre değişir.
+4. **Bölüm sonu:** Kapanış sahnesi yaşanan yola göre değişir (her bölümde en az üç varyant). Ardından bölüm özeti: kararlar, sınav sonucu, tanışılan kişiler, kazanılan Bilgi.
+
+| # | Bölüm | Sınav anı | Oyun |
 |---|---|---|---|
-| 1 | Eskişehir: Çocukluk | Merak et | 120 |
-| 2 | Lise ve Üniversite Sınavı | Soru çöz | 3.000 |
-| 3 | ODTÜ Metalurji | Deney yap | 80 bin |
-| 4 | Newcastle: Doktora (seramik) | Numune pişir | 2 milyon |
-| 5 | Doçentlik ve Profesörlük | Makale yaz | 50 milyon |
-| 6 | Sabancı: Rektör Yardımcılığı | Toplantı yönet | 1,2 milyar |
-| 7 | YÖK | Mevzuat incele | 30 milyar |
-| 8 | TÜBİTAK Başkanlığı | Proje değerlendir | 800 milyar |
+| 1 | Eskişehir: Çocukluk | Radyoyu sök, geri tak | Parça sırasını hatırla ve tekrar et |
+| 2 | Lise ve Üniversite Sınavı | Üniversite sınavı (zayıfsa bir yıl sonra yeniden) | Zamanlı çoktan seçmeli sorular |
+| 3 | ODTÜ Metalurji | Isıl işlem deneyi | Sıcaklık eğrisini izle, doğru anda söndür |
+| 4 | Newcastle: Doktora (seramik) | Fırın ateşleme ve tez savunması | Fırın sıcaklığını tut; jüri sorularına süre dolmadan en iyi cevap |
+| 5 | Doçentlik ve Profesörlük | Hakem raporu | Eleştirileri düzeltmelerle eşleştir |
+| 6 | Sabancı: Rektör Yardımcılığı | Kriz toplantısı | Gündem maddelerini aciliyete göre sırala |
+| 7 | YÖK | Mevzuat incelemesi | Taslak yönetmelikte çelişen maddeleri işaretle |
+| 8 | TÜBİTAK Başkanlığı | Proje değerlendirme | Sınırlı bütçeyi altı projeye dağıt |
 
-İlk hayatta prolog yaklaşık 1–2 gün sürer. Sonraki hayatlarda kısalır.
+**Kişilik izleri:** Seçimler ve sınav sonuçları gizli izler biriktirir: Merak, Disiplin, Çevre, Hırs ve Vicdan. Disiplin sınav anlarında süreyi ve toleransı gerçekten artırır. İzler bir hayat boyunca kalır, yeni hayatta sıfırlanır.
+
+**Bayraklar ve tanıdıklar:** Tek tek olaylar bayrak olarak kaydedilir ("ansiklopediyi iade etmedi") ve sonraki bölümlerde koşul olur. Sekiz tanıdık bölümler arasında geri döner, her birinin ilişki değeri vardır (−2…+3): çocukluk arkadaşı Cevdet, fizik öğretmeni Nevzat Bey, ODTÜ'den laboratuvar arkadaşı Kemal, Newcastle'da danışman Prof. Whitfield, rakip akademisyen Ferit, sanayici ve mütevelli Tarık Bey, YÖK'te bürokrat Selahattin Bey, TÜBİTAK'ta genç araştırmacı Dr. Defne Yalın. Rektörlükte ilişkiye ve bayraklara göre gelen kutusuna tanıdık kartları düşer.
+
+**Kariyer birikimi:** Prolog biterken izler, sınav kademeleri ve bölüm ödülleri rektörlüğün başlangıcına çevrilir: bir Bilgi/sn tabanı (Merak ağırlıklı), bir tık gücü tabanı (Disiplin ağırlıklı) ve bir başlangıç Bilgisi. Ortalama yol eski tıklama prologunun rektörlüğe vardığı değerlere denk gelir; en iyi yol bunun yaklaşık iki katı, en zayıf yol yarısıdır. Çevre başlangıç sevilirliğine, Hırs başlangıç saygınlığına en çok +10 ekler. Prolog tek başına Miras Puanı getirmez.
+
+**Sonraki hayatlar:** Her hayat farklı bir hayattır; prolog yeniden oynanır ve geniş dallanma başka sahneler açar. Görülmüş sahneler hızlı geçilir. Önceki bir prolog yolu kayıtlıysa prologun başında ve her bölüm kapısında **Prologu geç** seçeneği çıkar: kalan bölümler geçen hayatın seçimleri ve sınav kademeleriyle kendiliğinden yaşanır. Bu yolla hiçbir sahne görülmüş sayılmaz, yeni dal ya da koleksiyon kazanılmaz.
 
 ## 6. Rektörlük (sonsuz bölüm)
 
@@ -183,9 +195,8 @@ Her katman bir öncekinden çok daha uzun sürer, daha büyük kalıcı güç ve
 - **Şart:** Rektörlük + en az bir işletme + en az 1 Miras Puanı + dolmuş rektörlük görev süresi (rektör olduktan sonra 36 saat). Prolog tek başına MP getirmez; puan rektörlükte birikir.
 - **MP:** O hayatta kazanılan Bilgi ve TL'nin logaritmasından hesaplanır.
 - **Sıfırlanır:** Bilgi, bölüm, yükseltmeler, statlar, TL, işletmeler. **Kalır:** MP ve ağaç, hayaletler, görülmüş sahneler.
-- **Prolog kısalır:** Her hayatta bölüm hedefleri küçülür (ikinci hayatta %20, beşincide %59 kısa).
-- **Hayat kararı kartları:** İkinci hayattan itibaren her prolog bölümünün sonunda dört kart: Eğitim yolu (Bilgi), Mentor ve rehber (tık gücü, saygınlık), Şans olayı (TL, sevilirlik), Karanlık yol (çok Bilgi, ama vicdan ve sevilirlik düşer). Her bölümün kartları o dönemin hikâyesine özel yazıldı.
-- **Hayaletler:** Biten her hayat bir hayalet olur. Tipi en çok seçilen karta göre: Öncü, Hoca, Rehber, Talihli, Gölge. Seviyesi o hayatın gelirine göre. Bir işletmeye yönetici olarak atanır: ana eylemi kendi yapar, geliri çarpar, minigame beklemesini kısaltır. Sahnede yarı saydam süzülen bir Hasan olarak görünür.
+- **Prolog yeniden yaşanır:** Her yeni hayatta prolog baştan oynanır; görülmüş sahneler hızlı geçilir, istenirse prolog geçen hayatın yolundan geçilir (bkz. 5).
+- **Hayaletler:** Biten her hayat bir hayalet olur. Tipi o hayatın izlerine göre: vicdan −4 ya da altındaysa Gölge; yoksa en yüksek iz (Merak → Hoca, Çevre → Rehber, Hırs → Talihli, Disiplin → Öncü). Seviyesi o hayatın gelirine göre. Bir işletmeye yönetici olarak atanır: ana eylemi kendi yapar, geliri çarpar, minigame beklemesini kısaltır. Sahnede yarı saydam süzülen bir Hasan olarak görünür.
 - **Kalıcı ağaç (MP):** Dört dal: Bilgi, İnsan, İş ve Ticaret, Gölge (Gölge dalı Tüccar'la ilk işte açılır).
 - **Meydan okuma seçimi:** Yeni hayata başlarken bir meydan okuma seçilebilir (bkz. 11).
 
@@ -250,12 +261,13 @@ Sahneler bir kuyrukta bekler ve oyuncu başka bir şeyle meşgul değilken sıra
 
 ## 13. Koleksiyon
 
-Rektörlükteki Koleksiyon panelinde beş sekme:
+Rektörlükteki Koleksiyon panelinde altı sekme:
 - **Rozetler (27):** Kariyer (Koltuk, Trilyoner kasa, Bilgi devi), katmanlar (Yeniden doğuş, Hanedan, Hayırsever, Patron, Yol ayrımı, Üç son, Sonsuzluk...), işletmeler (Kampüs imparatorluğu, Konglomera, Mezuniyet töreni...), karakter (Kampüsün sevgilisi, Temiz vicdan, Karanlık taraf, Çamaşırhane...), koleksiyon (Dört meydan, Bütün hayatlar). Her rozet kalıcı olarak Bilgi ve TL'ye +%2 verir.
 - **Sonlar (8):** Görülen hikâye sonları, kaç kez görüldüğüyle; dokununca yeniden okunur.
 - **Eşyalar (24):** Yol projelerinden gelen ofis eşyaları ve kısa hikâyeleri ("Stroopwafel kutusu: Boş. Ama hâlâ masada, hatıra diye.").
 - **Anılar:** Görülmüş bütün hikâye sahneleri (prolog bölümleri, dönüm noktaları, yol anıları); dokununca yeniden okunur.
 - **Meydan:** Meydan okumaların durumu ve ilerlemesi.
+- **Hayat defteri:** Prolog bölümleri (her biri için görülmüş sahne ve kapanış varyantı sayısı, ilerleme çubuğu) ve tanınan kişiler. Görülmemiş bölüm ve kişi "???" görünür. Koleksiyon yüzdesine eklenir; hikâyeyi hiç görmemiş oyuncunun yüzdesi değişmez.
 
 ## 14. Hayat yolu paneli (oyunun haritası)
 

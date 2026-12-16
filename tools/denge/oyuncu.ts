@@ -29,6 +29,11 @@ import { applyOffline, step } from '../../src/engine/step';
 import { donemMp, vakifEngeli, vakifKazanci, vakifKur } from '../../src/engine/vakif';
 import { holdingEngeli, holdingKur, hisseKazanci } from '../../src/engine/holding';
 import { GameState, newGame } from '../../src/engine/state';
+import {
+  acikSecenekler, aktifSahne, bolumBitir, devam, gecilebilir, hikayeBaslat, prologuGec, secimYap, sinavBitir,
+} from '../../src/engine/hikaye';
+import { makeRng, type Rng } from '../../src/engine/rng';
+import type { Kademe } from '../../src/data/hikaye/tipler';
 
 export interface Arketip {
   ad: string;
@@ -38,6 +43,8 @@ export interface Arketip {
   sure: number;
   /** Etkin sürede saniyede ortalama dokunuş. */
   tik: number;
+  /** Hikâye sınav anlarında kademe olasılıkları (parlak, yeterli; kalanı zayıf). */
+  kademe: { parlak: number; yeterli: number };
 }
 
 /**
@@ -52,9 +59,9 @@ export const YONET = process.env.YONET !== '0';
 export const REKTOR_BEKLE = Number(process.env.REKTOR_BEKLE ?? 0);
 
 export const ARKETIPLER: Arketip[] = [
-  { ad: 'rahat', ziyaret: 5, sure: 3 * 60, tik: 1 },
-  { ad: 'ortalama', ziyaret: 8, sure: 6 * 60, tik: 2 },
-  { ad: 'tutkulu', ziyaret: 12, sure: 12 * 60, tik: 3 },
+  { ad: 'rahat', ziyaret: 5, sure: 3 * 60, tik: 1, kademe: { parlak: 0.1, yeterli: 0.7 } },
+  { ad: 'ortalama', ziyaret: 8, sure: 6 * 60, tik: 2, kademe: { parlak: 0.3, yeterli: 0.6 } },
+  { ad: 'tutkulu', ziyaret: 12, sure: 12 * 60, tik: 3, kademe: { parlak: 0.6, yeterli: 0.35 } },
 ];
 
 export interface Olay {
@@ -68,6 +75,33 @@ export interface Olay {
 
 const SAAT = 3600;
 const GUN = 24 * SAAT;
+
+
+/** Hikâyeli prologda okuma süresi: sahne başına (seçim, devam, kapanış) ve sınav anı başına saniye. */
+export const OKUMA_SN = { sahne: 25, sinav: 60 } as const;
+/** 2.+ hayatlarda prologu önceki hayatın yolundan geçme olasılığı (hayat başına bir kez karar). */
+export const GECME_OLASILIK = 0.5;
+/** Prolog sürerken bir ziyaretin uzayabileceği üst sınır (saniye); takılmaya karşı güvenlik. */
+export const PROLOG_OTURUM_SN = 4 * 3600;
+
+/**
+ * Hikâyeli prologda bir adım: sahneye göre seçim (tohumlu rastgele), devam, sınav (arketip olasılıklarıyla)
+ * ya da bölüm sonu. Harcanan okuma süresini döndürür.
+ */
+function hikayeAdim(s: GameState, a: Arketip, rng: Rng, gec: boolean): { s: GameState; sn: number } {
+  if (gec && gecilebilir(s)) return { s: prologuGec(s), sn: OKUMA_SN.sahne };
+  const sahne = aktifSahne(s);
+  if (!sahne) return { s: hikayeBaslat(s), sn: 0 };
+  if (sahne.cikis) return { s: bolumBitir(s), sn: OKUMA_SN.sahne };
+  if (sahne.sinav) {
+    const r = rng.next();
+    const k: Kademe = r < a.kademe.parlak ? 'parlak' : r < a.kademe.parlak + a.kademe.yeterli ? 'yeterli' : 'zayif';
+    return { s: sinavBitir(s, k), sn: OKUMA_SN.sinav };
+  }
+  const acik = acikSecenekler(s, sahne);
+  if (acik.length) return { s: secimYap(s, rng.pick(acik).id), sn: OKUMA_SN.sahne };
+  return { s: devam(s), sn: OKUMA_SN.sahne };
+}
 
 /** En kısa geri ödemeli Bilgi yükseltmesini alır (tempo testindeki model oyuncunun kuralı). */
 function yukseltmeAl(s: GameState, tikSn: number): GameState {
@@ -290,6 +324,9 @@ export function oynat(a: Arketip, tohum: number, gun: number, adim = 2): Sonuc {
     kayit(ad, now, ek);
   };
 
+  const rng = makeRng(tohum * 7919 + a.ziyaret);
+  let gecHayat = -1;
+  let gec = false;
   let hayatBas = t0;
   let vakifBas = t0;
   let holdingBas = t0;
@@ -298,13 +335,45 @@ export function oynat(a: Arketip, tohum: number, gun: number, adim = 2): Sonuc {
   let vakifZirve = 0;
   let holdingZirve = 0;
   const aralik = (16 * SAAT) / a.ziyaret;
+  let oturumSonu = 0;
   for (let g = 0; g < gun; g++) {
     for (let z = 0; z < a.ziyaret; z++) {
       const bas = t0 + (g * GUN + z * aralik) * 1000;
+      // Önceki ziyaret prolog okumasıyla uzadıysa bu ziyaret o oturumun içinde kalır.
+      if (bas < oturumSonu) continue;
       s = applyOffline(s, bas).state;
       gelirKaydi.push({ t: +((bas - t0) / 3600_000).toFixed(1), hayat: s.miras.hayat, gelir: Object.fromEntries(ISLETMELER.filter((d) => acikMi(s, d.id)).map((d) => [d.id, Math.round(isletmeGeliriOf(s, d.id, bas))])), sayac: { ...s.koleksiyon.sayac } });
       let now = bas;
-      for (let t = 0; t < a.sure; t += adim) {
+      // Hikâyeli prolog tek oturumda okunur (tasarım: "Tek oturumda biter"): prolog sürerken ziyaret,
+      // rektörlüğe varana dek (en çok PROLOG_OTURUM_SN) uzar.
+      for (let t = 0; t < a.sure || (!isRector(s) && t < PROLOG_OTURUM_SN); t += adim) {
+        if (!isRector(s)) {
+          // Hikâyeli prolog: dokunuş yok; sahneler okuma süresiyle ilerler.
+          if (gecHayat !== s.miras.hayat) {
+            gecHayat = s.miras.hayat;
+            gec = s.miras.hayat >= 2 && rng.next() < GECME_OLASILIK;
+          }
+          const once = s.chapter;
+          const r = hikayeAdim(s, a, rng, gec);
+          const sn = Math.max(adim, r.sn);
+          now += sn * 1000;
+          etkinSn += sn;
+          t += sn - adim;
+          // Varıştaki Bilgi, son okuma süresinin rektörlük üretiminden önce ölçülür.
+          const varisBilgi = r.s.bilgi.toNumber();
+          s = step(r.s, now, sn);
+          if (s.chapter !== once) kayit(`bolum:${CHAPTERS[once]?.id ?? 'rektor'}`, now, { hayat: s.miras.hayat });
+          if (isRector(s)) {
+            kayit('rektor', now, { hayat: s.miras.hayat, gecti: gec ? 1 : 0 });
+            const b = s.hikaye.birikim;
+            prologSonu.push({
+              hayat: s.miras.hayat, gercekSaat: +((now - hayatBas) / 1000 / SAAT).toFixed(2),
+              bilgiSn: b?.bilgiSn ?? 0, tik: b?.tik ?? 0, bilgi: varisBilgi,
+            });
+            rektordaKayitli = true;
+          }
+          continue;
+        }
         now += adim * 1000;
         etkinSn += adim;
         const tikSayisi = Math.round(a.tik * adim);
@@ -382,6 +451,7 @@ export function oynat(a: Arketip, tohum: number, gun: number, adim = 2): Sonuc {
         if (!vakifEngeli(s)) birKez(`vakifAcik:v${s.vakif.sayi}`, now, { donemMp: donemMp(s) });
         if (!holdingEngeli(s)) birKez(`holdingAcik:k${s.holding.sayi}`, now);
       }
+      oturumSonu = now;
     }
   }
   return { arketip: a.ad, tohum, olaylar, alimlar, gelirKaydi, prologSonu, son: { hayat: s.miras.hayat, mpToplam: s.miras.toplam, vakif: s.vakif.sayi, vpToplam: s.vakif.toplam, holding: s.holding.sayi, gun } };

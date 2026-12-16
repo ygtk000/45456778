@@ -23,7 +23,7 @@ Bütün katmanlarda kalanlar: görülmüş sahneler, toplam MP, toplam VP, topla
 Vakıf kurulunca:
 - Hayat biter (MP'si döneme sayılır), Miras Puanı, ağaç ve hayaletler sıfırlanır.
 - Hayaletler **emekli** olur: seviyelerinin toplamı **emekli gücüne** eklenir. Bütün Bilgi ve TL geliri `1 + 0,005 × emekli gücü` ile çarpılır.
-- Prolog yeniden uzun başlar (hayat sayısı 1'e döner).
+- Prolog yeniden uzun başlar (hayat sayısı 1'e döner). Hikâyeli prologda bu madde geçersiz: prolog her hayatta aynı uzunluktadır ve kayıtlı bir yol varken vakıftan sonra da geçilebilir.
 
 ### Burs fonu ve bursiyerler
 - **Fon** vakfın parasıdır; TL değildir, hayatlar arasında kalır.
@@ -63,7 +63,7 @@ Vakıf kurulunca:
 | Miras çarpanı | MP kazancı +%15 | 20 |
 | Emekliler derneği | Emekli bonusu +%50 | 5 |
 | Hayalet hafızası | Vakıf kurulurken en güçlü hayalet kalır (+1 / sv) | 3 |
-| Kısa yol | Prolog hedefleri −%5 | 6 |
+| Kısa yol | Prolog hedefleri −%5 (hikâyeli prologda: kariyer birikimi +%5) | 6 |
 
 ## Katman 3: Holding
 

@@ -54,19 +54,22 @@ Her rebirth'te önce çocukluktan rektörlüğe giden hikâyesel kısım oynanı
 
 | # | Bölüm | Not |
 |---|---|---|
-| 1 | Eskişehir çocukluk | Hikâye ağırlıklı |
-| 2 | Lise ve üniversite sınavı | Sınav hazırlığı mini idle |
+| 1 | Eskişehir çocukluk | Radyo, ansiklopedi, fizik merakı |
+| 2 | Lise ve üniversite sınavı | Üniversite sınavı anı |
 | 3 | ODTÜ Metalurji | Lisans, laboratuvar, ilk yayın |
 | 4 | Newcastle doktora | Seramik araştırma, tez, savunma |
-| 5 | Doçentlik ve profesörlük | Yayın, proje, ders yürütücülüğü |
+| 5 | Doçentlik ve profesörlük | Yayın, proje, hakem raporu |
 | 6 | Sabancı rektör yardımcılığı | İlk yöneticilik |
 | 7 | YÖK | Yükseköğretim yönetimi |
 | 8 | TÜBİTAK başkanlığı | Son bölüm; ardından İTÜ rektörlüğü |
 
-- Her bölüm: **kısa bir mini idle + hikâye sahnesi**.
-- İlk run'da prolog yaklaşık **1–2 gün** sürer.
+- Prolog **okunan ve karar verilen bir hikâyedir** (tasarım: `docs/superpowers/specs/2026-12-14-hikayeli-prolog-design.md`, içerik: `docs/superpowers/specs/2026-12-14-hikaye-defteri.md`). Tıklama ekonomisi ve prolog yükseltmeleri yoktur; ekrana dokunmak metni ilerletir.
+- Her bölüm: bölüm kapısı, kısa sayfalı sahne zinciri (2–3 seçenek), bir ya da iki **sınav anı** (30–90 saniyelik beceri oyunu; parlak, yeterli, zayıf), yaşanan yola göre değişen kapanış sahnesi ve bölüm özeti.
+- Seçimler gizli **izler** (Merak, Disiplin, Çevre, Hırs, Vicdan), **bayraklar** ve sekiz geri dönen **tanıdık** biriktirir.
+- İlk hayatta prolog tek oturumda, yaklaşık **1–2 saat** sürer. İdle ritmi rektörlükte başlar.
+- Prolog biterken izler ve sınav kademeleri **kariyer birikimine** çevrilir: rektörlüğün başlangıç Bilgi/sn'si, tık gücü ve Bilgisi (ortalama yolun 0,5–2 katı).
 - Gerçek bilgiler resmi kaynaklara dayanır (TÜBİTAK, İTÜ, TÜBA özgeçmişleri). Lisans okulu bilgisi kaynaklarda farklı geçtiği için ODTÜ (çoğunluk kaynak) kullanıldı; çocukluk ve anılar kurgusal olarak yazılır.
-- **Tekrar oynanabilirlik:** Her rebirth'te hayat kararı kartları prologu değiştirir; prolog her rebirth'te kısalır; rastgele olaylar araya girer; oyuncu prologu atlayabilir ama prolog bonuslarının bir kısmını kaybeder.
+- **Tekrar oynanabilirlik:** Her yeni hayatta prolog yeniden oynanır; geniş dallanma başka sahneler ve kapanışlar açar. Görülmüş sahneler hızlı geçilir. Önceki bir yol kayıtlıysa oyuncu prologu geçen hayatın yolundan **geçebilir**; o zaman yeni sahne ya da koleksiyon kazanılmaz.
 
 ### 5.2 Rektörlük
 
@@ -154,15 +157,14 @@ Her katman bir öncekinden çok daha uzun sürer, daha büyük kalıcı bonus ve
 
 | Katman | Ad | Sıklık | Yeni mekanikler |
 |---|---|---|---|
-| 1 | **Yeni Hayat** | 2–3 günde bir | Prolog yeniden; hayat kararı kartları; kalıcı puan ağacı; hayalet yöneticiler |
+| 1 | **Yeni Hayat** | 2–3 günde bir | Prolog yeniden (yeni dallar); kalıcı puan ağacı; hayalet yöneticiler |
 | 2 | **Vakıf** | Haftalar | Burs fonu dağıtımı; bağış kampanyaları (+ bağış kampanyası minigame'i) |
 | 3 | **Holding** | Aylar | Şirket satın alma ve birleşme; yeni işletme türleri (7.4–7.7); yönetim kurulu karar kartları (+ yönetim kurulu pazarlığı minigame'i) |
 | 4 | **Üç yol** | Uzun vadeli | Uluslararası Üniversite Başkanlığı, Bilim Devleti, Gölge İmparatorluğu. Vicdan ve oyun tarzına göre açılır; yollara özel minigame'ler |
 
 - **İlk rebirth:** 2–3 gün sonra.
-- **Hayat kararı kartları:** Eğitim yolu, mentor ve rehber, şans olayı, karanlık yol (riskli, vicdanı etkiler).
-- **Kalıcı puan ağacı:** Bilgi (prolog hızı, çevrimdışı, araştırma), İnsan (sevilirlik, hayalet slotları, sosyal medya), İş ve Ticaret (işletme çarpanları, otomasyon), Gölge (riskli iş kapasitesi, denetim direnci).
-- **Hayalet koşular:** Her geçmiş hayat bir hayalet olur ve bir işletmeye **yönetici** olarak yerleştirilir (yönetici olan işletme otomatik çalışır). Tipi prolog kararlarına göre belirlenir; seviyesi o hayatın gelirine göre; slot sayısı sınırlıdır ve katmanla artar.
+- **Kalıcı puan ağacı:** Bilgi (kariyer birikimi, çevrimdışı, araştırma), İnsan (sevilirlik, hayalet slotları, sosyal medya), İş ve Ticaret (işletme çarpanları, otomasyon), Gölge (riskli iş kapasitesi, denetim direnci).
+- **Hayalet koşular:** Her geçmiş hayat bir hayalet olur ve bir işletmeye **yönetici** olarak yerleştirilir (yönetici olan işletme otomatik çalışır). Tipi prologda biriken izlere göre belirlenir (vicdan düşükse Gölge); seviyesi o hayatın gelirine göre; slot sayısı sınırlıdır ve katmanla artar.
 - **Vakıf rebirth'inde kalanlar:** Anı kartları, rozetler ve koleksiyon; hayaletler emekli olup küçük kalıcı bonus bırakır.
 - **Meydan okuma koşuları:** Temiz el (hiç riskli iş yapmadan), Sadece işletmeler, Popülist (sevilirlik %100 saygınlık düşük), **Evil Mandal** (sevilirlik ve saygınlık az, korkulan rektör). Tamamlayınca kalıcı rozet ve bonus.
 - **Miras koleksiyonu:** Anı kartları, madalya ve rozetler, hikâye sonları, ofis eşyaları ve dekor.

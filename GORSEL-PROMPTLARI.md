@@ -145,13 +145,103 @@ Use the attached image only as an art style reference, not as the character. Cre
 
 ---
 
+## Adım 4b: Tanıdıklar (hikâyeli prolog)
+
+Prologdaki sekiz tekrar eden kişi. Hikâye kartında konuşanın portresi olarak görünür; görseli gelmemiş kişide adın baş harfleri görünür. Her kişi tek portreyle temsil edilir (en çok görüldüğü yaş). Kişiler ve görünüşleri hikâye defterinden: `docs/superpowers/specs/2026-12-14-hikaye-defteri.md` §2.
+
+**Her biri için yükle:** Adım 1'in görseli (sadece stil için)
+**Arka plan silme:** `python3 scripts/chibi-arkaplan-sil.py <gelen-gorsel> src/assets/tanidik/<dosya-adı>.webp`
+
+### Cevdet Tokgöz (çocukluk arkadaşı)
+
+Eskişehir'den lisede ve sonra bayramlarda görülür; portre orta yaşlı hâlidir.
+
+**Dosya:** `tanidik-cocukluk.png`
+
+```
+Use the attached image only as an art style reference, not as the character. Create a new chibi character: Cevdet, a 45-year-old Turkish lathe workshop owner from Eskişehir, Hasan's childhood friend. Short and stocky, big strong hands, thick dark eyebrows, short dark hair greying at the temples. Navy work overalls with a small embroidered patch, a knitted vest over it, reading glasses pushed up on his forehead. He holds a small polished steel machined part in one hand and waves warmly with the other, a shy but proud smile. Art style: exactly like Teamfight Tactics (TFT) chibi champion splash art and Little Legends. Oversized head that is about 55% of the total height, tiny stubby body, short legs, chunky hands and big rounded shoes. Large glossy expressive eyes with bright highlights. Soft painterly 3D-rendered shading, smooth gradients, warm golden rim light from behind, subtle ambient occlusion, vibrant saturated colors, clean readable silhouette, premium mobile-game character asset. Full body, centered, three-quarter view, feet fully visible, small soft shadow under the feet. Single character only. No text, no logo, no frame, no extra objects in the background. Background: perfectly flat solid magenta #FF00FF, no gradient, no texture.
+```
+
+### Nevzat Durusoy (Nevzat Bey, fizik öğretmeni)
+
+Lisede tanışılır; mektuplarla ve ziyaretlerle döner.
+
+**Dosya:** `tanidik-ogretmen.png`
+
+```
+Use the attached image only as an art style reference, not as the character. Create a new chibi character: Nevzat Bey, a 55-year-old Turkish high school physics teacher in the late 1970s. Thin and tall, neat grey hair, round glasses hanging on a thin cord around his neck, grey knitted vest over a white shirt, dark trousers. He holds an old wooden slide rule in one hand and a piece of chalk in the other, a calm, gently demanding expression with a hint of a smile. Art style: exactly like Teamfight Tactics (TFT) chibi champion splash art and Little Legends. Oversized head that is about 55% of the total height, tiny stubby body, short legs, chunky hands and big rounded shoes. Large glossy expressive eyes with bright highlights. Soft painterly 3D-rendered shading, smooth gradients, warm golden rim light from behind, subtle ambient occlusion, vibrant saturated colors, clean readable silhouette, premium mobile-game character asset. Full body, centered, three-quarter view, feet fully visible, small soft shadow under the feet. Single character only. No text, no logo, no frame, no extra objects in the background. Background: perfectly flat solid magenta #FF00FF, no gradient, no texture.
+```
+
+### Kemal Ertan (ODTÜ laboratuvar arkadaşı)
+
+ODTÜ'de tanışılır; mühendis ve şirket sahibi olarak döner.
+
+**Dosya:** `tanidik-labArkadasi.png`
+
+```
+Use the attached image only as an art style reference, not as the character. Create a new chibi character: Kemal, a 35-year-old Turkish materials engineer, Hasan's old university lab partner. Medium build, thick black mustache, slightly messy black hair, a pencil tucked behind one ear. Light blue lab coat over a checked shirt, heat-resistant gloves sticking out of one coat pocket. He holds a small ceramic crucible with tongs, grinning with easygoing confidence. Art style: exactly like Teamfight Tactics (TFT) chibi champion splash art and Little Legends. Oversized head that is about 55% of the total height, tiny stubby body, short legs, chunky hands and big rounded shoes. Large glossy expressive eyes with bright highlights. Soft painterly 3D-rendered shading, smooth gradients, warm golden rim light from behind, subtle ambient occlusion, vibrant saturated colors, clean readable silhouette, premium mobile-game character asset. Full body, centered, three-quarter view, feet fully visible, small soft shadow under the feet. Single character only. No text, no logo, no frame, no extra objects in the background. Background: perfectly flat solid magenta #FF00FF, no gradient, no texture.
+```
+
+### Prof. Margaret Whitfield (Newcastle danışmanı)
+
+Newcastle'da tanışılır; Avrupa fonu ve konferanslarla döner.
+
+**Dosya:** `tanidik-danisman.png`
+
+```
+Use the attached image only as an art style reference, not as the character. Create a new chibi character: Professor Margaret Whitfield, a 60-year-old British ceramics professor at Newcastle University. Short neat white hair, sharp blue eyes, reading glasses on a chain around her neck, brown tweed jacket over a cream turtleneck, tweed skirt, sensible brown shoes. She holds a cup of tea on a saucer in one hand and a red pen in the other, a dry, approving half-smile. Art style: exactly like Teamfight Tactics (TFT) chibi champion splash art and Little Legends. Oversized head that is about 55% of the total height, tiny stubby body, short legs, chunky hands and big rounded shoes. Large glossy expressive eyes with bright highlights. Soft painterly 3D-rendered shading, smooth gradients, warm golden rim light from behind, subtle ambient occlusion, vibrant saturated colors, clean readable silhouette, premium mobile-game character asset. Full body, centered, three-quarter view, feet fully visible, small soft shadow under the feet. Single character only. No text, no logo, no frame, no extra objects in the background. Background: perfectly flat solid magenta #FF00FF, no gradient, no texture.
+```
+
+### Ferit Kalaycı (rakip akademisyen)
+
+Doçentlikte tanışılır; YÖK'te, TÜBİTAK'ta ve rektörlükte döner.
+
+**Dosya:** `tanidik-rakip.png`
+
+```
+Use the attached image only as an art style reference, not as the character. Create a new chibi character: Ferit, a 45-year-old Turkish materials science professor, Hasan's academic rival. Same age as Hasan, clean-shaven, neatly combed dark hair, thin rectangular glasses. A grey suit that is visibly one size too big, sleeves slightly long, a dark tie. He carries an overstuffed leather briefcase bursting with papers and holds a single marked-up report, a serious, scrutinizing expression with one eyebrow raised. Art style: exactly like Teamfight Tactics (TFT) chibi champion splash art and Little Legends. Oversized head that is about 55% of the total height, tiny stubby body, short legs, chunky hands and big rounded shoes. Large glossy expressive eyes with bright highlights. Soft painterly 3D-rendered shading, smooth gradients, warm golden rim light from behind, subtle ambient occlusion, vibrant saturated colors, clean readable silhouette, premium mobile-game character asset. Full body, centered, three-quarter view, feet fully visible, small soft shadow under the feet. Single character only. No text, no logo, no frame, no extra objects in the background. Background: perfectly flat solid magenta #FF00FF, no gradient, no texture.
+```
+
+### Tarık Demirsoy (sanayici, mütevelli)
+
+Sabancı'da tanışılır; YÖK'te, TÜBİTAK'ta ve rektörlükte döner.
+
+**Dosya:** `tanidik-mutevelli.png`
+
+```
+Use the attached image only as an art style reference, not as the character. Create a new chibi character: Tarık Bey, a 58-year-old Turkish industrialist, owner of a ceramics and refractory company. Slightly portly, slicked-back silver hair, well-groomed short grey beard, a charcoal suit with a shiny silk tie and a small ceramic pin on his lapel. He holds a leather-bound ledger notebook under one arm and offers a handshake with the other, a broad, generous but calculating smile. Art style: exactly like Teamfight Tactics (TFT) chibi champion splash art and Little Legends. Oversized head that is about 55% of the total height, tiny stubby body, short legs, chunky hands and big rounded shoes. Large glossy expressive eyes with bright highlights. Soft painterly 3D-rendered shading, smooth gradients, warm golden rim light from behind, subtle ambient occlusion, vibrant saturated colors, clean readable silhouette, premium mobile-game character asset. Full body, centered, three-quarter view, feet fully visible, small soft shadow under the feet. Single character only. No text, no logo, no frame, no extra objects in the background. Background: perfectly flat solid magenta #FF00FF, no gradient, no texture.
+```
+
+### Selahattin Güvenç (Selahattin Bey, bürokrat)
+
+YÖK'te tanışılır; TÜBİTAK'ta ve rektörlükte döner.
+
+**Dosya:** `tanidik-burokrat.png`
+
+```
+Use the attached image only as an art style reference, not as the character. Create a new chibi character: Selahattin Bey, a 55-year-old senior Turkish civil servant in Ankara. Grey suit, white shirt, plain dark tie, a neat grey mustache, combed-back grey hair. Two pens clipped in his breast pocket. He holds a thin official folder in one hand and a small tulip-shaped Turkish tea glass on a saucer in the other, a patient, knowing, polite expression. Art style: exactly like Teamfight Tactics (TFT) chibi champion splash art and Little Legends. Oversized head that is about 55% of the total height, tiny stubby body, short legs, chunky hands and big rounded shoes. Large glossy expressive eyes with bright highlights. Soft painterly 3D-rendered shading, smooth gradients, warm golden rim light from behind, subtle ambient occlusion, vibrant saturated colors, clean readable silhouette, premium mobile-game character asset. Full body, centered, three-quarter view, feet fully visible, small soft shadow under the feet. Single character only. No text, no logo, no frame, no extra objects in the background. Background: perfectly flat solid magenta #FF00FF, no gradient, no texture.
+```
+
+### Dr. Defne Yalın (genç araştırmacı)
+
+TÜBİTAK'ta tanışılır; rektörlükte döner.
+
+**Dosya:** `tanidik-gencArastirmaci.png`
+
+```
+Use the attached image only as an art style reference, not as the character. Create a new chibi character: Dr. Defne Yalın, a 32-year-old Turkish materials scientist. Shoulder-length dark brown hair, glasses pushed up on top of her head, a white lab coat over a mustard sweater and jeans, sneakers. A packet of crackers sticks out of her coat pocket. She holds a small glossy ceramic-coated sample tile up proudly, an eager, quick, determined expression. Art style: exactly like Teamfight Tactics (TFT) chibi champion splash art and Little Legends. Oversized head that is about 55% of the total height, tiny stubby body, short legs, chunky hands and big rounded shoes. Large glossy expressive eyes with bright highlights. Soft painterly 3D-rendered shading, smooth gradients, warm golden rim light from behind, subtle ambient occlusion, vibrant saturated colors, clean readable silhouette, premium mobile-game character asset. Full body, centered, three-quarter view, feet fully visible, small soft shadow under the feet. Single character only. No text, no logo, no frame, no extra objects in the background. Background: perfectly flat solid magenta #FF00FF, no gradient, no texture.
+```
+
+---
+
 ## Toplam
 
 - 9 hayat evresi (Adım 1–2)
 - 4 ruh hâli (Adım 3)
 - 1 yan karakter (Adım 4)
+- 8 tanıdık (Adım 4b)
 
-**Toplam 14 görsel.** İşletmeler (kantin, arsa, çiftlik) için gereken görsellerin promptlarını Aşama 3'te ayrıca yazacağım.
+**Toplam 22 görsel.** İşletmeler (kantin, arsa, çiftlik) için gereken görsellerin promptlarını Aşama 3'te ayrıca yazacağım.
 
 ---
 

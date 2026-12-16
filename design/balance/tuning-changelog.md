@@ -26,3 +26,9 @@
 **Neden:** B9, `design/balance/2026-12-14-isletme.md`. Log ölçekli TL herkese ~1000 veriyordu; emek farkı ±20.
 **Beklenen:** 5 günde rahat ~2,7 B, ortalama ~5,8 B, tutkulu ~12,3 B puan; ligler arası aynı ölçek.
 **Kontrol:** 74. dönem (ilk yeni Temiz El) sonunda ilk 10'un puanı ile oynama dakikası; temizSaniye oynama süresinin 10 katını aşan oyuncu varsa adım tavanı 600 → 120 sn.
+
+## 2026-12-16: Hikâyeli prolog. Kariyer birikimi `PROLOG_TABAN_HEDEF` = tıklama prologu ortalama varışı (değişmedi); bant 0,5–2×
+**Neden:** Tıklama prologu ve yükseltmeleri kalktı; rektörlüğün başlangıç Bilgi/sn, tık ve Bilgisini kariyer birikimi kuruyor. Ölçüm: `design/balance/2026-12-14-hikayeli-prolog.md`.
+**Beklenen:** Oyun başı varış bilgiSn 0,95–1,28×, tik 0,98–1,24×, Bilgi 1,32–1,81× (taban: ortalama arketip). Prolog ilk hayatta tek oturumda 45 dakika–2 saat. İlk vakıf rahat 16, ortalama 12–14, tutkulu 10 gün; ilk holding 88 / 78–80 / 76 gün.
+**Kontrol:** İlk oyun testi. Ortalama oyuncuda ilk vakıf 10 günün altına inerse `VAKIF_ESIK` yükseltilecek (birikim sabitleri bu günü değiştirmiyor, yarıya indirme deneyiyle görüldü).
+**Eski kayıtlar:** Prolog ortasındaki v9 kayıtlarında tamamlanmış bölümler için ortalama yol birikimi yazılır; rektörlükteki kayıtlar değişmez.

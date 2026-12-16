@@ -26,6 +26,8 @@ Yeni hayat başlarken statlar 50 + ağaç bonusuyla, çevrimdışı limit 2 saat
 
 ## Prolog kısalması
 
+> **Not (2026-12, hikâyeli prolog):** Prolog kısalması ve hayat kararı kartları kalktı. Prolog artık okunan bir hikâyedir; her hayatta yeniden oynanır, ikinci hayattan itibaren geçilebilir. Kestirme yol yeni anlamıyla "Kariyer birikimi +%8"dir. Hayalet tipi kartlardan değil izlerden gelir. Bu bölüm tarihsel kayıttır; güncel durum için OYUN-OZETI.md §5.
+
 Her bölüm hedefi `0,8^(hayat−1) × (1 − 0,08 × Kestirme yol)` ile çarpılır (en az %15). İkinci hayatta prolog %20, beşinci hayatta %59 kısadır.
 
 ## Hayat kararı kartları
@@ -74,7 +76,7 @@ Ayrıca bulunduğu işletmenin gelirini `1 + 0,1 × seviye` ile çarpar.
 
 Dört dal; her dalın ilk düğümü açıktır, diğerleri bir önceki düğümün en az 1 seviyesini ister.
 
-**Bilgi:** Hızlı okuma (Bilgi +%25/sv), Kestirme yol (prolog −%8/sv), Uzun nöbet (çevrimdışı +1 sa/sv), Kalem gücü (tık +%50/sv), Araştırma bütçesi (Ar-Ge −%10/sv).
+**Bilgi:** Hızlı okuma (Bilgi +%25/sv), Kestirme yol (prolog −%8/sv; hikâyeli prologda kariyer birikimi +%8/sv), Uzun nöbet (çevrimdışı +1 sa/sv), Kalem gücü (tık +%50/sv), Araştırma bütçesi (Ar-Ge −%10/sv).
 
 **İnsan:** Halkla ilişkiler (başlangıç sevilirlik +5/sv), Kürsü (başlangıç saygınlık +5/sv), Hayalet ofisi (+1 görev yeri), Hayalet eğitimi (hayalet etkisi +%25/sv), Kampüs fenomeni (saygınlığın Bilgi çarpanı +%20/sv).
 
