@@ -181,8 +181,9 @@ const kemalSicakSecenekleri: Secenek[] = [
 
 /**
  * KK: kadro ilanı. `kadro.karsilik` (docentlik.isim_eklemece) ve tabanın sayfa varyantları
- * (`docentlik.katki_verdi`, `docentlik.isim_red`) sonuç kopyalarındadır. Sayfadaki arayan "kıdemli bir
- * profesör"dür; kim olduğu yalnız isim eklemece yolunda, Prof. Tunalı olarak açılır.
+ * (`docentlik.katki_verdi`, `docentlik.isim_red`) sonuç kopyalarındadır. Sayfa yalnız "bir aday" der; isim eklemece
+ * yolunda karanlık ve jüri seçeneklerinin metni Prof. Tunalı'yı seçimden önce adlandırır. Koşulsuz "İlanı açık bırak"
+ * her hâlde aynı kalır (karşılık kopyası dördüncü açık seçenek ya da koşulsuz seçeneksiz sahne demekti).
  */
 const kadroSecenekleri: Secenek[] = [
   {
@@ -195,25 +196,25 @@ const kadroSecenekleri: Secenek[] = [
   },
   {
     id: 'daralt_karsilik',
-    metin: 'İlanı tek adaya göre daralt',
+    metin: "Tunalı'nın ricasını yerine getir, daralt",
     kosul: { bayrak: ['docentlik.isim_eklemece'] },
     etki: { iz: { hirs: 1 }, vicdan: -1, bayrak: ['sabanci.kadro_ilani_daraltma'], bilgi: D },
-    sonuc: 'Arayan Prof. Tunalı\'ydı; makaledeki ad karşılığını istemişti. İlan daraltıldı, borç kapandı. Hasan kapanmadı.',
+    sonuc: 'Aday Prof. Tunalı\'nın öğrencisiydi; makaledeki ad karşılığını istemişti. İlan daraltıldı, borç kapandı. Hasan kapanmadı.',
     sonraki: 'sabanci.cevdet',
   },
   {
     id: 'acik',
     metin: 'İlanı açık bırak',
     etki: { bayrak: ['sabanci.acik_ilan'] },
-    sonuc: 'İlan olduğu gibi çıktı. Telefondaki ses "Anlıyorum," dedi; o günden sonra Hasan\'ın adını daha az andı.',
+    sonuc: 'İlan olduğu gibi çıktı; şartlar kimseyi tarif etmiyordu. Rica edenler "Anlıyorum" dedi, sonra daha az aradı.',
     sonraki: 'sabanci.cevdet',
   },
   {
     id: 'juri_karsilik',
-    metin: 'İlanı jüriye bırak',
+    metin: "Tunalı'ya rağmen ilanı jüriye bırak",
     kosul: { iz: { disiplin: 4 }, bayrak: ['docentlik.isim_eklemece'] },
     etki: { bayrak: ['sabanci.juri_ilan'] },
-    sonuc: 'Arayan Prof. Tunalı\'ydı. Hasan ilanı jüriye bıraktı; Tunalı uzun sustu. Makaledeki ad yerindeydi, borç da.',
+    sonuc: 'Hasan ilanı jüriye bıraktı. Prof. Tunalı telefonda uzun sustu. Makaledeki ad yerindeydi, borç da.',
     sonraki: 'sabanci.cevdet',
   },
   {
@@ -229,7 +230,7 @@ const kadroSecenekleri: Secenek[] = [
     metin: 'İlanı jüriye bırak',
     kosul: { iz: { disiplin: 4 }, bayrakYok: ['docentlik.isim_eklemece', 'docentlik.katki_verdi'] },
     etki: { bayrak: ['sabanci.juri_ilan'] },
-    sonuc: 'İlan jüriye bırakıldı; jüri usulü üç sayfa tuttu. Telefondaki ses tutanağa geçmedi.',
+    sonuc: 'İlan jüriye bırakıldı; jüri usulü üç sayfa tuttu. Aday da öbür başvurular gibi sıraya girdi.',
     sonraki: 'sabanci.cevdet',
   },
 ];
@@ -252,9 +253,9 @@ const cevdetSecenekleri: Secenek[] = [
       metin: "Cevdet'i ara, kampüs atölyesinde iş öner",
       kosul: { tanidik: { cocukluk: 2 } },
       etki: { tanidik: { cocukluk: 1 }, bayrak: ['sabanci.cevdet_atolye'] },
-      sonuc: 'Cevdet "Bir şey istemeye aramadım ki," dedi. Tuzla\'daki kampüs atölyesine yine de bir usta lazımdı.',
+      sonuc: 'Cevdet "Ben bir şey istemedim ki," dedi. Tuzla\'daki kampüs atölyesine yine de bir usta lazımdı.',
     },
-    'Cevdet hafta sonu tezgâhını andı: "Kumpası sana ben öğrettim." Tuzla\'daki atölyeye ustayı Hasan önerdi.',
+    'Cevdet tezgâhtaki hafta sonlarını andı: "Sen ölçerdin, ben göz kararı tuttururdum." Atölyeye ustayı Hasan önerdi.',
   ),
   ...cevdetKopya(
     {
@@ -289,15 +290,23 @@ const cevdetSecenekleri: Secenek[] = [
   {
     id: 'numara',
     metin: 'İlandaki numarayı ara',
-    kosul: { tanidikEnCok: { cocukluk: -1 } },
+    kosul: { tanidikEnCok: { cocukluk: -1 }, bayrakYok: [TEZGAH] },
     etki: { tanidik: { cocukluk: 0 } },
     sonuc: "Telefonu bir çırak açtı. Cevdet Bey'in dükkânda olmadığını söyledi; not almayı da unuttu.",
     sonraki: 'sabanci.whitfield',
   },
   {
+    id: 'numara_tezgah',
+    metin: 'İlandaki numarayı ara',
+    kosul: { tanidikEnCok: { cocukluk: -1 }, bayrak: [TEZGAH] },
+    etki: { tanidik: { cocukluk: 0 } },
+    sonuc: 'Telefonu bir çırak açtı. Cevdet Bey yoktu; "hafta sonları tezgâhta çalışan okumuş abi"yi yalnız ondan duymuştu.',
+    sonraki: 'sabanci.whitfield',
+  },
+  {
     id: 'kes',
     metin: 'İlanı kes, defterin arasına koy',
-    sonuc: 'İlan defterin arasına, eski fişlerin yanına girdi. Defter Eskişehir\'i hep orada saklardı.',
+    sonuc: 'İlan defterin arasına, eski fişlerin yanına girdi. Tezgâhın sesi kâğıttan bile duyuldu; defter Eskişehir\'i orada saklardı.',
     sonraki: 'sabanci.whitfield',
   },
 ];
@@ -458,7 +467,7 @@ export const SABANCI: BolumHikaye = {
       id: 'sabanci.kadro',
       sayfalar: [
         'Fakülteye bir öğretim üyesi kadrosu açılacaktır. İlan taslağı Hasan\'ın masasına gelir; şartlar, daha yazılmadan, bir adaya göre konuşulmaktadır.',
-        'Telefonda kıdemli bir profesör, öğrencisinin başvuracağını hatırlatır ve ilanın "biraz" daraltılmasını rica eder. "Biraz"ın ölçüsünü vermez.',
+        'Adayı herkes tanır, kimse adını yazmaz. Taslağın şartlar satırı boştur; oraya yazılacak her kelime, başvuracak kişi sayısını değiştirir.',
       ],
       secenekler: kadroSecenekleri,
     },
@@ -479,7 +488,7 @@ export const SABANCI: BolumHikaye = {
       id: 'sabanci.whitfield',
       kisi: 'danisman',
       sayfalar: [
-        'Kampüse İngiltere\'den bir üniversite heyeti gelir. Öğle yemeğinde Hasan çayını sütlü ister; kimse anlamaz, garson iki kez sorar.',
+        'Kampüse İngiltere\'den bir üniversite heyeti gelir; ortak program olasılıklarını konuşmak ister. Öğle yemeğinde Hasan çayını sütlü ister; kimse anlamaz, garson iki kez sorar.',
         'Heyet Newcastle\'ı sorar. Hasan\'ın İngilizcesi hâlâ biraz Tyne kıyısındadır. Akşam gelen kutusu açılır; Newcastle uzantılı adresler yıllar içinde ya çoğalmış ya kaybolmuştur.',
       ],
       secenekler: whitfieldSecenekleri,
@@ -534,7 +543,7 @@ export const SABANCI: BolumHikaye = {
       kisi: 'rektor',
       ruh: 'gururlu',
       sayfalar: [
-        'Altı madde doğru sırayla kapanır. Alarm tatbikat çıkar, su akşamdan önce gelir, haber düzeltilir, tost zammı masaya bile gelmeden ertelenir.',
+        'Toplantı bir saatte biter. Alarm tatbikat çıkar, su akşamdan önce gelir, haber düzeltilir, tost zammı masaya bile gelmeden ertelenir.',
         'Toplantı sonunda Rektör tek cümle kurar: "İyi sustunuz." Ertesi gün gazeteler arar; bir açıklama beklenmektedir.',
       ],
       secenekler: [
@@ -566,7 +575,7 @@ export const SABANCI: BolumHikaye = {
       id: 'sabanci.kriz_zayif',
       ruh: 'yorgun',
       sayfalar: [
-        'Toplantı tost zammıyla başlar, yangın alarmına geç kalır. Sonradan anlaşılır: yangın alarmı tatbikatmış; tost zammı gerçekmiş.',
+        'Sıra tutmaz; bazı maddeler geç konuşulur, bazıları hiç. Sonradan anlaşılır: yangın alarmı tatbikatmış; tost zammı gerçekmiş.',
         'Öğle arasında öğrenciler kantinde oturma eylemi başlatır. Masalarda kitap yerine tost tabakları vardır; tabaklar boştur.',
       ],
       secenekler: [
@@ -655,7 +664,7 @@ export const SABANCI: BolumHikaye = {
       ruh: 'gururlu',
       sayfalar: [
         'Görev süresi biter. Gündem maddeleri de bazen çatlıyor; Hasan bu konuda tecrübelidir.',
-        'Kriz toplantısının tutanağı fakültelerde örnek diye dolaştı. Altı maddenin altısı da doğru sıradaydı.',
+        'Kriz toplantısının tutanağı fakültelerde örnek diye dolaştı. Kimse sıradan şikâyet etmedi; tost bile.',
       ],
       cikis: true,
     },

@@ -213,6 +213,11 @@ describe('sabanci', () => {
     const katki = tohumdanDurum({ bayrak: ['docentlik.katki_verdi'], iz: { disiplin: 4 } });
     expect(acikIdler(katki, 'sabanci.kadro')).toEqual(['daralt', 'acik', 'juri_katki']);
     expect(acikIdler(newGame(0), 'sabanci.kadro')).toEqual(['daralt', 'acik']);
+    // Karşılık yolunda oyuncu, karanlık seçimi yapmadan Tunalı'yı görür.
+    const kadro = B.sahneler.find((x) => x.id === 'sabanci.kadro')!;
+    for (const id of ['daralt_karsilik', 'juri_karsilik']) {
+      expect(kadro.secenekler!.find((x) => x.id === id)!.metin, id).toMatch(/Tunalı/);
+    }
   });
 
   it('Cevdet ve Whitfield dönüşleri ilişki değerine göre değişir', () => {
@@ -221,6 +226,7 @@ describe('sabanci', () => {
     expect(c({ tanidik: { cocukluk: 2 }, bayrak: ['lise.tezgah_hafta_sonu'] })).toEqual(['atolye_tezgah', 'kes']);
     expect(c({ tanidik: { cocukluk: 1 } })).toEqual(['yol', 'telefon', 'kes']);
     expect(c({ tanidik: { cocukluk: -1 } })).toEqual(['numara', 'kes']);
+    expect(c({ tanidik: { cocukluk: -1 }, bayrak: ['lise.tezgah_hafta_sonu'] })).toEqual(['numara_tezgah', 'kes']);
     const w = (t: Tohum) => acikIdler(tohumdanDurum(t), 'sabanci.whitfield');
     expect(w({ tanidik: { danisman: 2 }, bayrak: ['newcastle.konferans_ag'] })).toEqual(['imza', 'senato', 'cay']);
     expect(w({ tanidik: { danisman: -1 }, bayrak: ['newcastle.konferans_ag'] })).toEqual(['ag', 'cay']);

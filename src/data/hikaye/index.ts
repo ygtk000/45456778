@@ -140,6 +140,7 @@ export const BOLUM_TOHUMLARI: Record<string, Tohum[]> = {
     { tanidik: { cocukluk: 2 }, bayrak: ['eskisehir.torna_ustasi', 'lise.tezgah_hafta_sonu'] },
     { tanidik: { cocukluk: 1 }, bayrak: ['lise.tezgah_hafta_sonu'] },
     { tanidik: { cocukluk: -1 } },
+    { tanidik: { cocukluk: -1 }, bayrak: ['lise.tezgah_hafta_sonu'] },
     // Whitfield: sıcak, Birmingham salonu (ilişki düşükken), soğuk.
     { tanidik: { danisman: 2 } },
     { tanidik: { danisman: -1 }, bayrak: ['newcastle.konferans_ag'] },
