@@ -7,31 +7,22 @@ Bu not yeni oturum içindir. Önce bunu oku, sonra `OYUN-OZETI.md` ve `TASARIM.m
 - `main` hikâyeli prologla birlikte yayında (8 bölüm, Hayat defteri, kayıt v10). Geliştirme planının 0–8 aşamaları ve hikâyeli prolog tamam.
 - Kalan: Aşama 9 (Cila). Bu oturumun işi aşağıdaki üç kalem. Vakıf eşiği bilerek değiştirilmedi (kullanıcı kararı); denge sayılarına dokunma.
 
-## İş 1: Ses efektleri ve müzik (asıl iş)
+## İş 1: Ses efektleri ve müzik (asıl iş, kullanıcıyla birlikte)
 
-Oyunda şu an hiç ses yok. Kullanıcının isteği: **"Müzikler ve ses efektleri iyi hissettirmeli ve bağımlılık yapıcı olmalı."** Müziği sen üret (kodla). Kullanıcı Gemini'yi yalnızca "ezici üstünlükle daha iyi" ise istiyor; bu yüzden sistem, ileride dosya tabanlı parçalar (mp3/ogg) takılabilecek şekilde kurulmalı. Gemini parçası gelirse aynı yuvaya girer.
+Oyunda şu an hiç ses yok. Kullanıcının isteği: **"Müzikler ve ses efektleri iyi hissettirmeli ve bağımlılık yapıcı olmalı."**
 
-Yaklaşım (önerilen, gerekçesiyle değiştirebilirsin):
-- `src/ses/` altında tek bir ses modülü: Web Audio API, tek `AudioContext`, ilk kullanıcı dokunuşunda açılır (tarayıcı otomatik oynatma kuralı). Dış kütüphane ekleme, dosya gerektirme.
-- **Efektler sentezle üretilir** (osilatör + zarf + gürültü + filtre). İdle/clicker hissi için:
-  - Tık: kısa, parlak, her tıkta perdeyi hafifçe rastgele oynat (±%3–5) ki tekrar yormasın; art arda tıklarda küçük bir perde tırmanışı (kombo hissi), duraklayınca sıfırlansın.
-  - Satın alma / yükseltme: yükselen iki-üç notalı "ka-ching" arpej; toplu alımda daha dolgun.
-  - Bildirim (Nurten Hanım, gelen kutusu, DM): yumuşak iki nota.
-  - Hikâye: sayfa çevirme / seçim onayı; bölüm sonu ve kapanış için kısa fanfar; "Yeni tanıdık" ve "Hatırlıyorsun" için ayrı küçük motif.
-  - Sınav anı: geri sayım tık-takı (son 3 saniyede hızlanır), doğru (parlak), yanlış (kısa, cezalandırmayan alçak ses).
-  - Rozet, dönüm noktası, rebirth (yeni hayat / vakıf / holding / nişan): büyük, ödül hissi veren yükselen motif.
-  - Minigame'ler, baskın / denetim uyarısı (gölge hat için gerilimli).
-  - Ödül anlarında ses + mevcut görsel efekt aynı anda gelsin; "juice" ama kulak yormayan seviyede.
-- **Müzik prosedürel ve döngülü**: sahneye göre değişen birkaç tema, yumuşak geçişle (crossfade):
-  - Prolog (sıcak, nostaljik; bölüm ilerledikçe enstrüman katmanı artabilir),
-  - Rektörlük / işletmeler (rahat, ilerleme hissi veren, loop'ta göze batmayan),
-  - Gölge hat (gerilimli, minör),
-  - Sınav anı (tempolu, kısa).
-  Uzun dinlemede bıkkınlık yapmaması için bölümleri ve varyasyonları rastgele sırala; ses düzeyi efektlerin altında kalsın.
-- **Ayarlar**: Müzik ve Efekt için ayrı aç/kapa ve ses düzeyi; tercihler `localStorage`'da (kayıt dosyasına girmesin, kayıt sürümünü değiştirme). Ayar düğmesi mevcut arayüz diline uysun (keskin-modern kabuk, emoji yok, düz web formu yok). Sekme arka plana geçince müzik kısılsın/dursun.
-- Erişilebilirlik: `prefers-reduced-motion` sesi kapatmaz; ama ilk açılışta müzik düşük düzeyde başlasın.
-- Entegrasyon noktaları: `src/ui/` altındaki dokunuş / alım / bildirim / hikâye / sınav bileşenleri (`dokunus.ts`, `alim.ts`, `TopluDugme.tsx`, `Hikaye.tsx`, `SinavAni.tsx`, `Minigame.tsx`, `Olaylar.tsx`, `Miras.tsx`, `Golge.tsx`). Motor (`src/engine/`) sesten habersiz kalsın; ses arayüz katmanından tetiklensin.
-- Test: ses modülü için `AudioContext` sahtesiyle birkaç birim testi (ayar kalıcılığı, sessizdeyken çalmama, tık perde tırmanışı sıfırlanması). Tam suite bir kez, commit öncesi.
+**Karar:** müzik ve efektler **Gemini'den** üretilecek; bu iş bu oturumda kullanıcıyla birlikte yapılacak. Kullanıcıda **Gemini Pro** var (uzun parça, 2–3 dk, için modeli Pro'ya çevirir; MP3 indirir). Gemini yalnızca müzik modeli olduğu için efektler, aralarında 2 saniye sessizlik olan "paket" parçalar olarak istenir; sen sessizlikten bölersin.
+
+- Hazır promptlar ve dosya adları: `GEMINI-SES-PROMPTLARI.md` (bu klasörde). Kullanıcı bunları henüz üretmedi. Önce promptları kullanıcıyla gözden geçir (istersen iyileştir), o üretip MP3'leri getirsin.
+- Gelen dosyaları işle: efekt paketlerini sessizlikten böl, müzik döngü noktalarını temizle (baş/son sessizlik, tıklamasız döngü), boyutu küçült (ogg/mp3, makul bit hızı). Tutmayan ya da kötü efekti Web Audio ile sentezle; kullanıcıya hangisinin sentez olduğunu söyle.
+
+Yapılacak ses sistemi:
+- `src/ses/` altında tek ses modülü: Web Audio API, tek `AudioContext`, ilk kullanıcı dokunuşunda açılır. Dış kütüphane ekleme.
+- Efekt kullanımı: tıkta perdeyi hafifçe rastgele oynat (±%3–5); art arda tıklarda küçük perde tırmanışı (kombo hissi), duraklayınca sıfırlansın. Satın alma, toplu alım, bildirim, sayfa/seçim, bölüm sonu fanfarı, yeni tanıdık, sınav sayacı (son 3 saniye hızlanır), doğru/yanlış, rozet, rebirth (yeni hayat/vakıf/holding/nişan), denetim uyarısı. Ödül anlarında ses ve mevcut görsel efekt aynı anda.
+- Müzik: sahneye göre parça (prolog, rektörlük/işletmeler, gölge hat, sınav, minigame), geçişlerde crossfade, efektlerin altında kalan düzey.
+- Ayarlar: Müzik ve Efekt için ayrı aç/kapa ve ses düzeyi; `localStorage`'da (kayıt dosyasına girmesin, kayıt sürümü değişmesin). Ayar düğmesi mevcut arayüz diline uysun (keskin-modern kabuk, emoji yok, düz web formu yok). Sekme arka plana geçince müzik dursun. İlk açılışta müzik düşük düzeyde.
+- Entegrasyon: `src/ui/` (`dokunus.ts`, `alim.ts`, `TopluDugme.tsx`, `Hikaye.tsx`, `SinavAni.tsx`, `Minigame.tsx`, `Olaylar.tsx`, `Miras.tsx`, `Golge.tsx`). Motor (`src/engine/`) sesten habersiz kalsın.
+- Test: `AudioContext` sahtesiyle birkaç birim testi (ayar kalıcılığı, sessizdeyken çalmama, kombo sıfırlanması). Tam suite commit öncesi bir kez.
 
 ## İş 2: Tanıdık portreleri
 - Hikâye kartında konuşan tanıdık için şu an baş harfler görünüyor (`src/ui/Hikaye.tsx`, `KisiSerit`; yalnız `hasan` için sprite var).
