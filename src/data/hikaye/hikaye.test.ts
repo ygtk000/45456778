@@ -14,12 +14,21 @@ describe('bölüm grafikleri', () => {
     for (const id of ICERIK_HAZIR) expect(BOLUM_SAHNELERI[id], id).toBeDefined();
   });
 
+  /**
+   * Henüz yer tutucu olan bir bölümün bayrağını ya da sınavını okuyan koşul, o bölüm yazılana kadar
+   * denetlenemez (bölümler paralel yazılır); bölüm `ICERIK_HAZIR`a girince denetim kendiliğinden döner.
+   */
+  const yazilmamisaBakar = (h: string) => {
+    const m = /^\[olu-kosul\] .*: (?:bilinmeyen sınav |bayrak ")([a-z]+)\./.exec(h);
+    return !!m && !ICERIK_HAZIR.includes(m[1]);
+  };
+
   for (const c of CHAPTERS) {
     it(`${c.id}: doğrulayıcı hata bulmaz`, () => {
       expect(bolumHatalari(BOLUM_SAHNELERI[c.id], ICERIK_HAZIR.includes(c.id), {
         ekProfiller: BOLUM_TOHUMLARI[c.id] ?? [],
         kuresel: kureselKume(Object.values(BOLUM_SAHNELERI)),
-      })).toEqual([]);
+      }).filter((h) => !yazilmamisaBakar(h))).toEqual([]);
     });
   }
 
