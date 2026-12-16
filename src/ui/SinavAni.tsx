@@ -11,8 +11,8 @@ import { useGirisKilidi } from './girisKilidi';
 import { kolaylikCarpani } from '../engine/sinav';
 import {
   BUTCE_BIRIM, BUTCE_PROJE_TAVAN, butceHazirla, butceKademe, celiskiMi, cokluSecimHazirla, cokluSecimKademe, eslestirHazirla,
-  eslestirKademe, firinSicakligi, hafizaHazirla, hafizaKademe, mevzuatHazirla, mevzuatKademe, savunmaHazirla, savunmaKademe,
-  sicaklikHazirla, sicaklikKademe, siralaHazirla, siralaKademe, tohumu,
+  eslestirKademe, firinSicakligi, hafizaHazirla, hafizaKademe, mevzuatHazirla, savunmaHazirla, savunmaKademe,
+  sicaklikHazirla, sicaklikKademe, siralaHazirla, siralaKademe, tohumu, yokMevzuatKademe, yokMevzuatUyarla,
 } from '../engine/sinavAni';
 import { KADEME_ADI } from './hikayeYardim';
 
@@ -25,6 +25,8 @@ type Props = SinavSecimi & {
   hazirlik?: boolean;
   /** Sızan soru kitapçığı açıldı mı (`sizanSoruVar`): üç soru "tanıdık" işaretli gelir. */
   sizan?: boolean;
+  /** YÖK: Hasan taslağa kendi maddesini ekledi mi (`yokKendiMaddesiVar`): çelişkilerden biri onun maddesidir. */
+  kendiMaddesi?: boolean;
   /** Sonuç hesaplandığı anda bir kez çağrılır: kademe hemen kaydedilir (yeniden yüklemeyle sınav tekrarlanamaz). */
   onSonuc: (k: Kademe) => void;
   /** Sonuç ekranında "Devam"a basılınca bir kez çağrılır: panel kapanır. */
@@ -115,7 +117,7 @@ export function SinavAni(props: Props) {
             {props.tur === 'sicaklik' && <Sicaklik p={props.parametre} {...ortak} />}
             {props.tur === 'eslestir' && <Eslestir p={props.parametre} {...ortak} />}
             {props.tur === 'sirala' && <Sirala p={props.parametre} {...ortak} />}
-            {props.tur === 'mevzuat' && <Mevzuat p={props.parametre} {...ortak} />}
+            {props.tur === 'mevzuat' && <Mevzuat p={props.parametre} {...ortak} kendiMaddesi={props.kendiMaddesi ?? false} />}
             {props.tur === 'butce' && <Butce p={props.parametre} {...ortak} />}
           </div>
         )}
@@ -551,9 +553,11 @@ function Sirala({ p, tohum, disiplin, hazirlik, bitir }: PanelProps<'sirala'>) {
 
 /* ---------------------------------------------------------------- Mevzuat */
 
-function Mevzuat({ p, tohum, disiplin, hazirlik, bitir }: PanelProps<'mevzuat'>) {
+function Mevzuat({ p, tohum, disiplin, hazirlik, bitir, kendiMaddesi }: PanelProps<'mevzuat'> & { kendiMaddesi: boolean }) {
   const h = useMemo(() => mevzuatHazirla(p, tohum, disiplin, hazirlik), [tohum]);
   const t = h.taslak;
+  // YÖK uyarlaması: disiplin ≥5 ise ilk yanlış işaret cezasız; kendi maddesi işaretli gelir.
+  const u = useMemo(() => yokMevzuatUyarla(t, tohum, disiplin, kendiMaddesi), [tohum]);
   const [secili, setSecili] = useState<number | null>(null);
   const [ciftler, setCiftler] = useState<[number, number][]>([]);
   const [yanlis, setYanlis] = useState<[number, number] | null>(null);
@@ -564,7 +568,9 @@ function Mevzuat({ p, tohum, disiplin, hazirlik, bitir }: PanelProps<'mevzuat'>)
     if (bitti.current) return;
     bitti.current = true;
     const d = l.filter(([a, b]) => celiskiMi(t, a, b)).length;
-    bitir({ kademe: mevzuatKademe(t, l), dokum: `${t.celiskiler.length} çelişkiden ${d} tanesini buldun; ${l.length - d} yanlış işaret.` }, gecikme);
+    const cezasiz = Math.min(u.cezasiz, l.length - d);
+    const not = cezasiz ? ' İlki disiplin sayesinde cezasız.' : '';
+    bitir({ kademe: yokMevzuatKademe(t, l, u), dokum: `${t.celiskiler.length} çelişkiden ${d} tanesini buldun; ${l.length - d} yanlış işaret.${not}` }, gecikme);
   };
   const kalan = useGeriSayim(h.sure, () => son(ciftler));
   const dokun = (no: number) => {
@@ -595,7 +601,10 @@ function Mevzuat({ p, tohum, disiplin, hazirlik, bitir }: PanelProps<'mevzuat'>)
               onClick={() => dokun(m.no)}
             >
               <b>Md. {m.no}</b>
-              <span>{m.metin}</span>
+              <span>
+                {m.metin}
+                {u.kendiMaddesi === m.no && <em class="madde-kendi">Senin maddendir</em>}
+              </span>
             </button>
           );
         })}

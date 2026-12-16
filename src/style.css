@@ -1672,6 +1672,7 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
 
 /* Mevzuat, sıralama, eşleştirme, bütçe */
 .sinav-secenek.madde b { min-width: 42px; color: var(--vurgu); }
+.sinav-secenek.madde .madde-kendi { display: block; margin-top: 2px; font-size: 0.75em; font-style: normal; color: var(--vurgu); opacity: 0.85; }
 .sinav-secenek.madde.dogru.cift-1 { box-shadow: inset 0 0 0 1px #6fe0a8, inset 4px 0 0 #ffd166; }
 .sinav-secenek.madde.dogru.cift-2 { box-shadow: inset 0 0 0 1px #6fe0a8, inset 4px 0 0 #a08cff; }
 .sinav-secenek.madde.dogru.cift-3 { box-shadow: inset 0 0 0 1px #6fe0a8, inset 4px 0 0 #ff7a8a; }

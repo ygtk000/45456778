@@ -287,6 +287,45 @@ export function mevzuatKademe(t: MevzuatTaslagi, ciftler: [number, number][]): K
   return kademe(mevzuatOran(dogru, yanlis, t.celiskiler.length));
 }
 
+/* ---------------------------------------------------------------- YÖK mevzuatı (defter 4.4, karar R21) */
+
+/** YÖK'ün mevzuat sınavı ve "Taslağa kendi maddeni ekle" bayrağı (`yok.hazirlik` sahnesi). */
+export const YOK_MEVZUAT = 'yok.mevzuat';
+export const YOK_KENDI_MADDESI = 'yok.kendi_maddesi';
+/** Disiplin en az bu değerdeyse ilk yanlış işaret cezasızdır. */
+export const YOK_CEZASIZ_DISIPLIN = 5;
+
+export interface YokMevzuatUyarlama {
+  /** Ceza almayan yanlış işaret sayısı (0 ya da 1). */
+  cezasiz: number;
+  /** Hasan'ın taslağa eklediği madde (no): çelişkilerden birinin ikinci maddesi; bayrak yoksa null. */
+  kendiMaddesi: number | null;
+}
+
+/** Sınav YÖK'ün mevzuat sınavıysa ve Hasan taslağa kendi maddesini eklediyse true. */
+export function yokKendiMaddesiVar(sinavId: string, bayrak: readonly string[]): boolean {
+  return sinavId === YOK_MEVZUAT && bayrak.includes(YOK_KENDI_MADDESI);
+}
+
+/**
+ * YÖK mevzuat sınavının uyarlaması: disiplin ≥ `YOK_CEZASIZ_DISIPLIN` ise ilk yanlış işaret cezasız;
+ * `yok.kendi_maddesi` varsa çelişkilerden biri (tohumla seçilen) Hasan'ın maddesidir. Kendi maddesi
+ * puanı değiştirmez; arayüz onu işaretler (çelişkinin bir ucu oyuncunun kendi yazdığı metindir).
+ */
+export function yokMevzuatUyarla(t: MevzuatTaslagi, tohum: number, disiplin: number, kendiMaddesi: boolean): YokMevzuatUyarlama {
+  const cezasiz = disiplin >= YOK_CEZASIZ_DISIPLIN ? 1 : 0;
+  if (!kendiMaddesi || !t.celiskiler.length) return { cezasiz, kendiMaddesi: null };
+  const cift = t.celiskiler[Math.abs(Math.floor(tohum)) % t.celiskiler.length];
+  return { cezasiz, kendiMaddesi: cift[1] };
+}
+
+/** `mevzuatKademe` gibi; ilk `u.cezasiz` yanlış işaret sayılmaz. */
+export function yokMevzuatKademe(t: MevzuatTaslagi, ciftler: [number, number][], u: YokMevzuatUyarlama): Kademe {
+  const dogru = new Set(ciftler.filter(([a, b]) => celiskiMi(t, a, b)).map(([a, b]) => `${Math.min(a, b)}-${Math.max(a, b)}`)).size;
+  const yanlis = Math.max(0, ciftler.filter(([a, b]) => !celiskiMi(t, a, b)).length - u.cezasiz);
+  return kademe(mevzuatOran(dogru, yanlis, t.celiskiler.length));
+}
+
 /* ---------------------------------------------------------------- Bütçe */
 
 /** Dağıtılacak bütçe birimi (her biri %10) ve proje başına en çok birim. */

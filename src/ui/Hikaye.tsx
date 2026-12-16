@@ -19,7 +19,7 @@ import {
   BOLUM_KAPISI, BolumOzeti, Etiket, KADEME_ADI, basHarfler, bolumOzeti, etkiEtiketleri, hayaletIsareti, kisiAdi, kisiUnvani, ruhMood, sahneOzeti,
 } from './hikayeYardim';
 import { SinavAni, SinavSecimi } from './SinavAni';
-import { sizanSoruVar } from '../engine/sinavAni';
+import { sizanSoruVar, yokKendiMaddesiVar } from '../engine/sinavAni';
 import { useGirisKilidi } from './girisKilidi';
 import { yuzStili } from './yuzKirp';
 
@@ -45,6 +45,7 @@ interface AcikSinav {
   disiplin: number;
   hazirlik: boolean;
   sizan: boolean;
+  kendiMaddesi: boolean;
 }
 
 export function Hikaye({ state, setState, ileriRef }: Props) {
@@ -89,7 +90,7 @@ export function Hikaye({ state, setState, ileriRef }: Props) {
   };
   // Sınav paneli kartın dışında durur: kartın clip-path'i sabit konumlu paneli kırpmasın.
   const panel = sinav && (
-    <SinavAni key={sinav.sahneId} {...sinav.secim} disiplin={sinav.disiplin} hazirlik={sinav.hazirlik} sizan={sinav.sizan} onSonuc={sinavSonucu(sinav.sinavId)} onBitir={sinavKapat} />
+    <SinavAni key={sinav.sahneId} {...sinav.secim} disiplin={sinav.disiplin} hazirlik={sinav.hazirlik} sizan={sinav.sizan} kendiMaddesi={sinav.kendiMaddesi} onSonuc={sinavSonucu(sinav.sinavId)} onBitir={sinavKapat} />
   );
 
   let kart;
@@ -156,7 +157,7 @@ export function Hikaye({ state, setState, ileriRef }: Props) {
       setState((st) => secimYap(st, id));
     });
     const sinavAc = koru(() => {
-      if (s.sinav) setSinav({ sahneId: s.id, sinavId: s.sinav.id, secim: { tur: s.sinav.tur, parametre: s.sinav.parametre } as SinavSecimi, disiplin: state.hikaye.iz.disiplin, hazirlik: hazirlikVar(state, bolum.bolum, s.sinav.id), sizan: sizanSoruVar(s.sinav.id, state.hikaye.bayrak) });
+      if (s.sinav) setSinav({ sahneId: s.id, sinavId: s.sinav.id, secim: { tur: s.sinav.tur, parametre: s.sinav.parametre } as SinavSecimi, disiplin: state.hikaye.iz.disiplin, hazirlik: hazirlikVar(state, bolum.bolum, s.sinav.id), sizan: sizanSoruVar(s.sinav.id, state.hikaye.bayrak), kendiMaddesi: yokKendiMaddesiVar(s.sinav.id, state.hikaye.bayrak) });
     });
     const metinTus = (e: KeyboardEvent) => {
       if (e.key !== 'Enter' && e.key !== ' ') return;
