@@ -1,17 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { ESKISEHIR } from './eskisehir';
 import type { Kademe } from './tipler';
-import { acikSecenekler, aktifSahne, devam, secimYap, sinavBitir } from '../../engine/hikaye';
+import { acikSecenekler, aktifSahne, devam, hikayeBaslat, secimYap, sinavBitir } from '../../engine/hikaye';
 import { butunYollar } from '../../engine/hikayeDogrula';
 import { GameState, newGame } from '../../engine/state';
 
 /** Defter 7.3: eskisehir G = 120; parlak ≈ 1,5 G, zayıf ≈ 0,6 G. */
 const HEDEF: Record<Kademe, number> = { yeterli: 120, parlak: 180, zayif: 72 };
+/** Bütün dürüst yolların (tanıdık seçenekleri ve piyango dalı dahil) yayılımı için pay. */
 const PAY = 0.25;
 const B = ESKISEHIR;
 
+/** Bölümü motorun yolundan başlatır (girişin sahne taşı dahil). */
 function baslat(s: GameState = newGame(0)): GameState {
-  return { ...s, hikaye: { ...s.hikaye, sahne: B.giris, bolumBilgi: 0 } };
+  return hikayeBaslat(s, B);
 }
 
 interface Son {
@@ -70,11 +72,12 @@ const icinde = (x: number, hedef: number) => {
 describe('eskisehir', () => {
   const hepsi = yollar(newGame(0));
 
-  it('iz seçen yol: Bilgi hedefin ±%25 içinde (yeterli ≈ 120, parlak ≈ 180, zayıf ≈ 72)', () => {
-    const iz = { 'eskisehir.mahalle': 'porsuk', 'eskisehir.ansiklopedi': 'iade', 'eskisehir.karne': 'durust', 'eskisehir.radyo_bozuldu': 'ciz' };
+  it('iz seçen yol: Bilgi defter 7.3 hedefinin ±%5 içinde (yeterli 120, parlak 180, zayıf 72)', () => {
+    // Üç iz kapısında iz seçeneği, karnede dürüst tanıdık seçeneği (piyango dalı yok): 9–10 sahne taşı.
+    const iz = { 'eskisehir.mahalle': 'porsuk', 'eskisehir.ansiklopedi': 'iade', 'eskisehir.karne': 'ders', 'eskisehir.radyo_bozuldu': 'ciz' };
     for (const k of ['yeterli', 'parlak', 'zayif'] as const) {
       const s = yuru(iz, k);
-      icinde(s.hikaye.bolumBilgi, HEDEF[k]);
+      expect(Math.abs(s.hikaye.bolumBilgi / HEDEF[k] - 1), `${k}: ${s.hikaye.bolumBilgi}`).toBeLessThanOrEqual(0.05);
       expect(s.bilgi.toNumber()).toBe(s.hikaye.bolumBilgi);
     }
   });

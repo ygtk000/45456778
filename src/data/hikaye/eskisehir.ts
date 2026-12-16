@@ -66,8 +66,8 @@ export const ESKISEHIR: BolumHikaye = {
     {
       id: 'eskisehir.giris',
       sayfalar: [
-        'Eskişehir. Küçük Hasan, her şeyin neden öyle olduğunu sorar. Cevap bulamayınca bir defter açar.',
-        'Çevresi buna meraklı demez; çok soru soran çocuk derler. Defter ise şikâyet etmez.',
+        'Eskişehir. Küçük Hasan, her şeyin neden öyle olduğunu sorar. Cevap bulamayınca soruları bir yere yazmaya karar verir.',
+        'Çevresi buna merak demez; "çok soru soran çocuk" der. Defter ise şikâyet etmez.',
         'Defter alışkanlığı babadan gelir: babası demiryolu atölyesinde muhasebe memurudur ve evde ekmek dahil her şeyi deftere yazar. Mahallede yaz yeni başlamıştır.',
       ],
       secenekler: [
@@ -94,7 +94,7 @@ export const ESKISEHIR: BolumHikaye = {
       ruh: 'saskin',
       sayfalar: [
         'Mahallenin tozlu sokağında bir top, küçük Hasan\'ın defterine çarpar. Topun peşinden kalın kaşlı, dizleri yamalı bir çocuk gelir: Cevdet.',
-        '"Defter mi o? Yaz da okusunlar." Cevdet sorulara cevap vermez ama soru sorulmasını sever. Mahalleyi tanıtmaya hemen girişir.',
+        '"Defter mi o? Benim adımı da yaz." Cevdet sorulara cevap vermez ama soru sorulmasını sever. Mahalleyi tanıtmaya hemen girişir.',
         'Üç yer sayar: Porsuk Çayı, Hayriye Hanım\'ın kütüphanesi ve sanayide babası Usta Rıza\'nın torna tezgâhı. "Hepsi aynı gün olmaz. Ben söyledim, sen seç."',
       ],
       secenekler: [
@@ -126,7 +126,7 @@ export const ESKISEHIR: BolumHikaye = {
       kisi: 'cocukluk',
       ruh: 'mutlu',
       sayfalar: [
-        'Porsuk Çayı yazın yavaş akar, kurbağalar ise hızlıdır. Cevdet iki kez suya düşer; kurbağalar bunu izler.',
+        'Porsuk Çayı yazın yavaş akar, kurbağalar ise hızlıdır. Cevdet iki kez suya düşer.',
         'Küçük Hasan bir kurbağa yakalayamaz, bir soru yakalar: su neden hep aynı yöne akar? Soru deftere girer. Kurbağa, kayıtlara göre, serbest bırakılmıştır.',
       ],
       sonraki: 'eskisehir.ansiklopedi',
@@ -156,7 +156,7 @@ export const ESKISEHIR: BolumHikaye = {
       kisi: 'saadet',
       sayfalar: [
         'Tokgöz ailesinin salonunda, camlı dolapta ciltli bir ansiklopedi takımı durur. Saadet Hanım onu taksitle almıştır; ciltlerin sırasını bozanı affetmez.',
-        'Küçük Hasan MA–ME cildini ister, çünkü içinde "Metal" maddesi vardır. "Bir hafta," der Saadet Hanım. "Sırası belli, yeri belli."',
+        'Küçük Hasan MA–ME cildini ister, çünkü içinde "Metal" maddesi vardır. "Bir hafta," der. "Sırası belli, yeri belli."',
         'Bir hafta geçer. "Metal" maddesi okunmuş, deftere üç sayfa not düşülmüştür. Dolaptaki boşluk ise hâlâ yerindedir.',
       ],
       secenekler: [
@@ -189,7 +189,7 @@ export const ESKISEHIR: BolumHikaye = {
     {
       id: 'eskisehir.karne',
       kisi: 'baba',
-      ruh: 'yorgun',
+      ruh: 'saskin',
       sayfalar: [
         'Karne günü gelir. Küçük Hasan\'ın karnesinde bütün notlar iyidir, biri hariç: matematikte 4.',
         'Babası akşam karneyi görmek isteyecektir; her şeyi deftere yazan bir adam notları da yazar. Masada bir kalem durur. Mürekkebi, karnenin mürekkebiyle aynı renktir.',
@@ -224,7 +224,7 @@ export const ESKISEHIR: BolumHikaye = {
       ruh: 'saskin',
       sayfalar: [
         'Babası karneyi deftere geçirir, altına bir plan yazar: her akşam yirmi dakika matematik. İşe giderken yolda bir çeyrek bilet alır; bilet de plana yazılır.',
-        'Çekiliş akşamı radyonun başında beklenir. Bilet amorti çıkmaz. Gerçekten ikramiye çıkar.',
+        'Çekiliş akşamı radyonun başında beklenir. Bilet amorti çıkmaz; ikramiye çıkar.',
         'Babası rakamı deftere yazar ve iki kez kontrol eder. "Bu para plana dahil değildi," der. "Ne yapalım?"',
       ],
       secenekler: [
@@ -275,7 +275,7 @@ export const ESKISEHIR: BolumHikaye = {
       id: 'eskisehir.radyo_sinav',
       sayfalar: [
         'Radyonun içi açılır: lambalar, trafolar, bobinler, bir de ince bir ip. Parçalar tek tek çıkar ve tezgâh bezine dizilir.',
-        'Geri takarken aynı sırayla takmak gerekir. Çizim yapıldıysa defter yanındadır; yapılmadıysa yalnız akıl. Maçın ikinci yarısı beklemez.',
+        'Parçalar aynı sırayla yerine dönmelidir. Çizim yapıldıysa defter yanındadır; yapılmadıysa yalnız akıl kalır. Çizimi olan göz, her parçaya biraz daha uzun bakabilir.',
       ],
       sinav: {
         id: 'eskisehir.radyo',
@@ -436,7 +436,7 @@ export const ESKISEHIR: BolumHikaye = {
       kisi: 'usta_riza',
       ruh: 'gururlu',
       sayfalar: [
-        'Yaz sonunda Usta Rıza, onarılan radyoyu dinlemeye gelir. Arka kapağı açar, bir süre bakar ve kapatır.',
+        'Birkaç gün sonra Usta Rıza, onarılan radyoyu dinlemeye gelir. Arka kapağı açar, bir süre bakar ve kapatır.',
         '"Bu çocuğun eli metale yatkın." Babası bunu deftere yazar, altını iki kez çizer. Çocukluk böylece resmî bir kayıtla kapandı.',
       ],
       cikis: true,
@@ -446,7 +446,7 @@ export const ESKISEHIR: BolumHikaye = {
       kosul: { iz: { merak: 2 } },
       ruh: 'mutlu',
       sayfalar: [
-        'Yaz biter. Defterde cevabı bulunmuş sorular bir yanda, bulunmamışlar öbür yanda durur. İkinci liste daha uzundur.',
+        'Defterde cevabı bulunmuş sorular bir yanda, bulunmamışlar öbür yanda durur. İkinci liste daha uzundur.',
         'Defter doldu, yenisi alındı. Merak, bu ailede ilk kez ciddi bir yatırım olarak kayda geçti.',
       ],
       cikis: true,
@@ -456,7 +456,7 @@ export const ESKISEHIR: BolumHikaye = {
       kosul: { iz: { cevre: 2 } },
       ruh: 'mutlu',
       sayfalar: [
-        'Yaz biter ve mahalle küçük Hasan\'ı tanır olmuştur: Porsuk\'taki çocuklar, kütüphane, Tokgöz\'lerin salonu.',
+        'Mahalle artık küçük Hasan\'ı tanır: Porsuk\'taki çocuklar, kütüphane, Tokgözlerin salonu.',
         'Bakkal, veresiye defterine yeni bir satır açar: "Hasan: soru." Borç hanesi boş kaldı; soru hanesi doldu.',
       ],
       cikis: true,
@@ -466,7 +466,7 @@ export const ESKISEHIR: BolumHikaye = {
       kosul: { kademe: { sinav: 'eskisehir.radyo', kademe: ['zayif'] } },
       ruh: 'yorgun',
       sayfalar: [
-        'Yaz biter. Radyo rafındaki yerine dönmüştür ve Eskişehirspor maçları yeniden evin içindedir.',
+        'Radyo rafındaki yerine dönmüştür ve Eskişehirspor maçları yeniden evin içindedir.',
         'Radyo tamirden döndü. Hasan sökmeyi öğrenmişti; takmayı sonraya bıraktı.',
       ],
       cikis: true,
