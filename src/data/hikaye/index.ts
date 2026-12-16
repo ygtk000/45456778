@@ -50,11 +50,10 @@ export const BOLUM_TOHUMLARI: Record<string, Tohum[]> = {
     { hayat: 2 },
     // Eskişehir'den: ansiklopedi iade edilmedi (cevdet_mac "Cildi şimdi iade et", tercih "M cildini hatırla").
     { bayrak: ['eskisehir.ansiklopedi_iade_yok'], tanidik: { cocukluk: 1 } },
-    // Eskişehir'den: Cevdet'le sıcak ilişki, çalışma sözü, ikramiye (kumbara), kütüphane kartı, torna ustası, radyo.
-    {
-      tanidik: { cocukluk: 2 },
-      bayrak: ['eskisehir.ders_ortakligi', 'eskisehir.ikramiye', 'eskisehir.kutuphane_karti', 'eskisehir.torna_ustasi', 'eskisehir.usta_radyo'],
-    },
+    // Eskişehir'den: Cevdet'le sıcak ilişki, çalışma sözü, ikramiye (kumbara), kütüphane kartı.
+    { tanidik: { cocukluk: 2 }, bayrak: ['eskisehir.ders_ortakligi', 'eskisehir.ikramiye', 'eskisehir.kutuphane_karti'] },
+    // Eskişehir'den: torna ustası, radyo (ayrı tohum; hepsi tek tohumda durum sayısı yürüyüş sınırını aşar).
+    { bayrak: ['eskisehir.torna_ustasi', 'eskisehir.usta_radyo'] },
     // Eskişehir'den: Cevdet'le nötr ilişki ("Cevdet'i de denemeye çağır").
     { tanidik: { cocukluk: 1 } },
     // Eskişehir izleri: disiplin ve çevre kapanışları (eşik 3; lise tek başına en çok 2 verir).

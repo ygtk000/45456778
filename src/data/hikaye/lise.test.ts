@@ -8,10 +8,14 @@ import { GameState, newGame } from '../../engine/state';
 
 /**
  * Defter 7.3: lise G = 3000; parlak 1,5 G. Dershane kolu (7.2 özel durum): zayıf→yeterli ≈ 1,0 G,
- * zayıf→zayıf ≈ 0,7 G. (7.3'teki genel "zayıf yol" 0,6 G = 1800, dört sahnelik kolun kilometre taşlarıyla
- * tutmaz; 7.2'nin lise notu esas alınır.)
+ * zayıf→zayıf ≈ 0,7 G = 2100 (karar: lisenin zayıf hedefi 7.2'nin ≈2100'üdür).
+ * Pay (karar R19): yeterli/parlak ±%5, zayıf ±%10.
  */
 const HEDEF = { parlak: 4500, yeterli: 3000, zayifYeterli: 3000, zayifZayif: 2100 } as const;
+const PAY_HEDEF = { parlak: 0.05, yeterli: 0.05, zayifYeterli: 0.05, zayifZayif: 0.1 } as const;
+/** Büyük dizilerde `Math.min(...x)` yığını taşırır. */
+const enAz = (x: number[]) => x.reduce((a, b) => Math.min(a, b), Infinity);
+const enCok = (x: number[]) => x.reduce((a, b) => Math.max(a, b), -Infinity);
 /** Bütün dürüst yolların yayılımı için pay. */
 const PAY = 0.25;
 const B = LISE;
@@ -87,38 +91,60 @@ describe('lise', () => {
   const hepsi = profilYollari.flatMap((x) => x.y);
   const kolu = (y: Son) => y.bayrak.includes('lise.ikinci_sinav');
 
-  it('iz seçen yollar: Bilgi defter hedeflerinin ±%5 içinde', () => {
-    const olc = (k: Kademe[], hedef: number) => {
-      const s = yuru(IZ, k);
-      expect(Math.abs(s.hikaye.bolumBilgi / hedef - 1), `${k.join('→')}: ${s.hikaye.bolumBilgi}`).toBeLessThanOrEqual(0.05);
-      expect(s.bilgi.toNumber()).toBe(s.hikaye.bolumBilgi);
-    };
-    olc(['parlak'], HEDEF.parlak);
-    olc(['yeterli'], HEDEF.yeterli);
-    olc(['zayif', 'yeterli'], HEDEF.zayifYeterli);
-    olc(['zayif', 'zayif'], HEDEF.zayifZayif);
+  const olc = (secim: Record<string, string>, k: Kademe[], ad: keyof typeof HEDEF) => {
+    const s = yuru(secim, k);
+    expect(Math.abs(s.hikaye.bolumBilgi / HEDEF[ad] - 1), `${k.join('→')}: ${s.hikaye.bolumBilgi}`)
+      .toBeLessThanOrEqual(PAY_HEDEF[ad]);
+    expect(s.bilgi.toNumber()).toBe(s.hikaye.bolumBilgi);
+    return s;
+  };
+
+  it('iz seçen yollar: Bilgi defter hedeflerinin içinde (yeterli/parlak ±%5, zayıf ±%10)', () => {
+    olc(IZ, ['parlak'], 'parlak');
+    olc(IZ, ['yeterli'], 'yeterli');
+    olc(IZ, ['zayif', 'yeterli'], 'zayifYeterli');
+    olc(IZ, ['zayif', 'zayif'], 'zayifZayif');
   });
 
-  it('iz vermeyen dürüst yolda zayıf→zayıf, defter 7.3\'ün genel zayıf hedefinin (1800) ±%5 içinde', () => {
-    const t = { 'lise.fizik_dersi': 'sessiz', 'lise.kitaplar': 'red', 'lise.cevdet_mac': 'cagir', 'lise.zarf': 'iade' };
-    const s = yuru(t, ['zayif', 'zayif']);
-    expect(Math.abs(s.hikaye.bolumBilgi / 1800 - 1), `${s.hikaye.bolumBilgi}`).toBeLessThanOrEqual(0.05);
-  });
-
-  it('"Şartı sor" yolu (bir sahne uzun) da ±%5 içinde kalır', () => {
+  it('"Şartı sor" yolu (bir sahne uzun, en yüksek dürüst Bilgi) da aynı paylar içinde kalır', () => {
     const sart = { ...IZ, 'lise.kitaplar': 'sart' };
-    for (const [k, h] of [[['parlak'], HEDEF.parlak], [['yeterli'], HEDEF.yeterli], [['zayif', 'yeterli'], HEDEF.zayifYeterli]] as const) {
-      const s = yuru(sart, [...k]);
-      expect(Math.abs(s.hikaye.bolumBilgi / h - 1), `${k.join('→')}: ${s.hikaye.bolumBilgi}`).toBeLessThanOrEqual(0.05);
-    }
+    olc(sart, ['parlak'], 'parlak');
+    olc(sart, ['yeterli'], 'yeterli');
+    olc(sart, ['zayif', 'yeterli'], 'zayifYeterli');
+    olc(sart, ['zayif', 'zayif'], 'zayifZayif');
+  });
+
+  it('ek yerleştirme (zayıf→zayıf) tercih bayraklarını kurar ve Bilgi vermez', () => {
+    const sicak = tohumdanDurum({ bayrak: ['eskisehir.torna_ustasi'] });
+    const once = yuru({ ...IZ, 'lise.dershane_yili': 'program' }, ['zayif', 'zayif']);
+    const metal = yuru({ ...IZ, 'lise.sinav2_zayif': 'metal' }, ['zayif', 'zayif'], sicak);
+    expect(metal.hikaye.bayrak).toContain('lise.tercih_metal');
+    expect(metal.koleksiyon.hikaye.gorulen['lise.tercih']).toBeFalsy();
+    expect(once.hikaye.bayrak).toContain('lise.tercih_bos');
+    expect(metal.hikaye.bolumBilgi).toBe(once.hikaye.bolumBilgi);
+  });
+
+  it('cildi lisede iade eden: "M cildini hatırla" kapanır, "Nevzat Bey\'in önerisine uy" açılır', () => {
+    const p = tohumdanDurum({ bayrak: ['eskisehir.ansiklopedi_iade_yok'], tanidik: { cocukluk: 1 } });
+    const tercih = B.sahneler.find((x) => x.id === 'lise.tercih')!;
+    const tut = yuru({ ...IZ, 'lise.cevdet_mac': 'deneme' }, ['yeterli'], p);
+    const iade = yuru({ ...IZ, 'lise.cevdet_mac': 'cilt' }, ['yeterli'], p);
+    expect(tut.hikaye.bayrak).toContain('lise.tercih_cilt');
+    expect(iade.hikaye.bayrak).toContain('lise.cilt_iade');
+    expect(iade.hikaye.bayrak).not.toContain('lise.tercih_cilt');
+    // Tercih sahnesinde, iade edilmiş ve öğretmenle sıcak bir durum.
+    const durum = { ...iade, hikaye: { ...iade.hikaye, sahne: 'lise.tercih', tanidik: { ...iade.hikaye.tanidik, ogretmen: 2 } } };
+    const acik = acikSecenekler(durum, tercih).map((x) => x.id);
+    expect(acik).not.toContain('cilt');
+    expect(acik).toContain('hoca_iade');
   });
 
   it('karanlık olmayan bütün yollarda Bilgi hedefin ±%25 içinde', () => {
     const grup = (f: (y: Son) => boolean, hedef: number) => {
       const b = hepsi.filter((y) => !y.karanlik && f(y)).map((y) => y.bilgi);
       expect(b.length).toBeGreaterThan(0);
-      icinde(Math.min(...b), hedef, PAY);
-      icinde(Math.max(...b), hedef, PAY);
+      icinde(enAz(b), hedef, PAY);
+      icinde(enCok(b), hedef, PAY);
     };
     grup((y) => y.kademe === 'parlak', HEDEF.parlak);
     grup((y) => y.kademe === 'yeterli', HEDEF.yeterli);
@@ -137,9 +163,9 @@ describe('lise', () => {
   it('yollar 8–12 sahne, dershane kolu en çok 15; altı kapanışın hepsi seçilir', () => {
     const ana = hepsi.filter((y) => !kolu(y)).map((y) => y.sahne);
     const kol = hepsi.filter(kolu).map((y) => y.sahne);
-    expect(Math.min(...ana)).toBeGreaterThanOrEqual(8);
-    expect(Math.max(...ana)).toBeLessThanOrEqual(12);
-    expect(Math.max(...kol)).toBeLessThanOrEqual(15);
+    expect(enAz(ana)).toBeGreaterThanOrEqual(8);
+    expect(enCok(ana)).toBeLessThanOrEqual(12);
+    expect(enCok(kol)).toBeLessThanOrEqual(15);
     expect(new Set(hepsi.map((y) => y.kapanis))).toEqual(new Set(B.kapanis));
     expect(butunYollar(B, newGame(0)).takilan).toEqual([]);
   });

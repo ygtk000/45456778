@@ -11,7 +11,7 @@
  *      zayif   -> dershane_yili -> dershane_cevdet | dershane_cevdet.sicak -> dershane_mektup
  *                 -> sinav2 (lise.sinav2): parlak/yeterli -> tercih; zayif -> sinav2_zayif
  *   tercih -> veda_ogretmen | veda_ogretmen.sicak -> kapanış (ilk uyan varyant).
- *   sinav2_zayif tercih formunu atlar (ek yerleştirme tercihin kendisidir) -> veda_ogretmen.
+ *   sinav2_zayif (ek yerleştirme) tercihin seçeneklerini taşır -> veda_ogretmen | veda_ogretmen.sicak.
  *
  * Varyantlar (karar R13):
  * - Bir önceki sahnede yeri olan varyantlar ayrı sahnedir ve koşullu seçenekle açılır:
@@ -37,7 +37,10 @@ const D = BILGI_ODUL.lise.karanlik;
 
 const KAPANIS = 'lise.kapanis_golge';
 
-/** Veda: hesap cetveli seçenekleri (sıcak ilişkide hem varyant sahnesinde hem taban sahnede). */
+/**
+ * Veda: hesap cetveli seçenekleri. Sıcak varyantta koşulsuz; taban sahnede ogretmen >= 2 ister. Taban
+ * sahnenin metni cetvelin sahibini açık bırakır (cetvel kapıda verilebilir).
+ */
 const cetvelSecenekleri = (kosul?: Secenek['kosul']): Secenek[] => [
   {
     id: 'cetvel_soz',
@@ -73,6 +76,49 @@ const tezgahSecenekleri = (calisMetin: string, calisSonuc: string, dersSonuc: st
     sonraki: 'lise.dershane_mektup',
   },
 ];
+
+/**
+ * Tercih: tercih formunda ve ikinci sınavdan sonraki ek yerleştirmede aynı seçenekler. Birbirini dışlayan
+ * koşullar sayesinde en çok üçü birden görünür. "Nevzat Bey'in önerisine uy" sıcak vedaya gider.
+ */
+const tercihSecenekleri = (): Secenek[] => {
+  const hoca = (id: string, kosul: Secenek['kosul']): Secenek => ({
+    id,
+    metin: "Nevzat Bey'in önerisine uy",
+    kosul,
+    etki: { tanidik: { ogretmen: 1 }, bayrak: ['lise.tercih_hoca'] },
+    sonuc: 'Nevzat Bey "Metalurji. Malzeme yalan söylemez," demişti. Hasan formu doldurdu, öğretmenine götürdü.',
+    sonraki: 'lise.veda_ogretmen.sicak',
+  });
+  return [
+    {
+      id: 'cilt',
+      metin: 'M cildini hatırla',
+      kosul: { bayrak: ['eskisehir.ansiklopedi_iade_yok'], bayrakYok: ['lise.cilt_iade'] },
+      etki: { bayrak: ['lise.tercih_cilt'] },
+      sonuc: 'MA–ME cildi hâlâ masadaydı, "Metal" maddesi hâlâ açıktı. Cevap oradaydı; cilt ise hâlâ başkasınındı.',
+      sonraki: 'lise.veda_ogretmen',
+    },
+    {
+      id: 'metal',
+      metin: 'Metalin soğumasını hatırla',
+      kosul: { bayrak: ['eskisehir.torna_ustasi'] },
+      etki: { bayrak: ['lise.tercih_metal'] },
+      sonuc: 'Usta Rıza\'nın su kovası hatırlandı: cızırtı, buhar, "Sertleşti." Babası cevabı deftere tek kelimeyle yazdı: "Merak."',
+      sonraki: 'lise.veda_ogretmen',
+    },
+    hoca('hoca', { tanidik: { ogretmen: 2 }, bayrakYok: ['eskisehir.ansiklopedi_iade_yok'] }),
+    // Cildi lisede iade eden oyuncu: M cildi seçeneği kapanır, öneri yeniden açılır.
+    hoca('hoca_iade', { tanidik: { ogretmen: 2 }, bayrak: ['eskisehir.ansiklopedi_iade_yok', 'lise.cilt_iade'] }),
+    {
+      id: 'bos',
+      metin: 'Kimsenin seçmediğini seç',
+      etki: { bayrak: ['lise.tercih_bos'] },
+      sonuc: 'Sınıfta kimse Metalurji yazmamıştı. Hasan bunu bir eksiklik değil, boş bir sıra olarak gördü.',
+      sonraki: 'lise.veda_ogretmen',
+    },
+  ];
+};
 
 export const LISE: BolumHikaye = {
   bolum: 'lise',
@@ -193,8 +239,8 @@ export const LISE: BolumHikaye = {
       id: 'lise.cevdet_mac',
       kisi: 'cocukluk',
       sayfalar: [
-        'Cumartesi akşamı mahalle kahvesinde Eskişehirspor maçı vardır. Cevdet artık sanayi meslek lisesindedir, ellerinde yağ izi; Porsuk\'ta kurbağa kovaladığı günlerdeki gibi koşarak gelir.',
-        'Annesinden bir haber de getirmiştir: Saadet Hanım ya selam yollamıştır ya da bir cildi sormaktadır. Masada ise açılmamış bir deneme kitabı durur.',
+        'Cumartesi akşamı mahalle kahvesinde Eskişehirspor maçı vardır. Cevdet artık sanayi meslek lisesindedir; ellerinde yağ izi, kahvenin önünde durur ve pencereye bakar.',
+        'Masada açılmamış bir deneme kitabı durur. Kahveden ilk tezahürat sesi gelir; sınava daha aylar vardır, deneme kitabının ise sabrı yoktur.',
       ],
       secenekler: [
         {
@@ -209,7 +255,7 @@ export const LISE: BolumHikaye = {
           metin: 'Maça git',
           kosul: { tanidikEnCok: { cocukluk: 1 } },
           etki: { iz: { cevre: 1 }, tanidik: { cocukluk: 1 }, bayrak: ['lise.mac_gitti'], bilgi: S },
-          sonuc: 'Kahvede yer yoktu, Cevdet bir tabure buldu. Eskişehirspor kazandı; Hasan\'ın sesi kaybetti.',
+          sonuc: 'Kahvede yer yoktu; Hasan kapının yanında ayakta izledi. Eskişehirspor kazandı, Hasan\'ın sesi kaybetti.',
           sonraki: 'lise.dershane',
         },
         {
@@ -217,7 +263,7 @@ export const LISE: BolumHikaye = {
           metin: 'Biletlerden birini al, stada git',
           kosul: { tanidik: { cocukluk: 2 } },
           etki: { iz: { cevre: 1 }, tanidik: { cocukluk: 1 }, bayrak: ['lise.mac_gitti'], bilgi: S },
-          sonuc: 'Cevdet iki bilet çıkardı; babasından izin de almıştı. Tribünde ikisi birden bağırdı, sesler ertesi güne kalmadı.',
+          sonuc: 'Cevdet iki bilet çıkardı; babasından izin de almıştı. Tribünde ikisi birden bağırdı; Hasan\'ın sesi günlerce kısık kaldı.',
           sonraki: 'lise.dershane',
         },
         {
@@ -225,7 +271,7 @@ export const LISE: BolumHikaye = {
           metin: 'Cildi şimdi iade et',
           kosul: { bayrak: ['eskisehir.ansiklopedi_iade_yok'] },
           etki: { tanidik: { cocukluk: 1 }, bayrak: ['lise.cilt_iade'] },
-          sonuc: '"Annem MA–ME\'yi soruyor," demişti Cevdet. MA–ME yıllar sonra dolabına döndü; Saadet Hanım ciltleri yeniden saydı.',
+          sonuc: '"Annem MA–ME\'yi soruyor," dedi Cevdet. Cilt yıllar sonra dolabına döndü; Saadet Hanım ciltleri yeniden saydı.',
           sonraki: 'lise.dershane',
         },
         {
@@ -253,7 +299,7 @@ export const LISE: BolumHikaye = {
       kisi: 'baba',
       sayfalar: [
         'Babası akşam defterini açar; bu kez başlık "Dershane"dir. Ücret yazılır, altı çizilir, yanına bir soru işareti konur.',
-        'Bazı evlerde dershane parası yıllar önceden hazırdır: bir kumbarada, bir çeyrek biletin artığı olarak. Bazı evlerde ise kütüphane, bazılarında arkadaş masası dershanenin yerini tutar.',
+        'Babası kalemi bırakır ve Hasan\'a bakar: "Sen ne dersin?" Defterde dershane, kütüphane ve arkadaş masası alt alta yazılıdır; yanlarında henüz işaret yoktur.',
       ],
       secenekler: [
         {
@@ -304,9 +350,9 @@ export const LISE: BolumHikaye = {
       kisi: 'tuncay',
       ruh: 'saskin',
       sayfalar: [
-        'Sınavdan önceki gece kapı çalar. Dershaneden sıra arkadaşı Tuncay\'dır; elinde kahverengi bir zarf vardır ve sesi fısıltıya yakındır.',
+        'Sınavdan önceki gece kapı çalar. Gelen, sıra arkadaşı Tuncay\'dır; elinde kahverengi bir zarf vardır ve sesi fısıltıya yakındır.',
         '"Yarının soruları. Kuzenimin arkadaşının ağabeyinden." Tuncay kötü biri değildir, sadece acelecidir. Zarfın ağzı yapıştırılmamıştır.',
-        'Bazı insanlar kalemle neler yapılabileceğini erken öğrenir; bir zarfla neler yapılabileceğini ise genellikle bir gece önce.',
+        'Kalemle neler yapılabileceğini insan erken öğrenir. Bir zarfla neler yapılabileceğini ise genellikle bir gece önce.',
       ],
       secenekler: [
         {
@@ -387,14 +433,23 @@ export const LISE: BolumHikaye = {
       ruh: 'yorgun',
       sayfalar: [
         'Puan yetmez. Bir yıl daha vardır; bu kez lise yoktur, yalnız dershane ve sınav takvimi vardır.',
-        'Geçen yıl dershaneye gidenler için sıra bile aynıdır; gitmeyenler için her şey yenidir. Genç Hasan defterine yeni bir başlık açar: "İkinci ölçüm."',
+        'Genç Hasan defterine yeni bir başlık açar: "İkinci ölçüm." İlk ölçümün sonucu sayfanın en üstüne, düzeltme yapılmadan yazılır.',
       ],
       secenekler: [
         {
           id: 'dershane',
           metin: 'Aynı dershaneye dön',
+          kosul: { bayrak: ['lise.dershane'] },
           etki: { bayrak: ['lise.ikinci_sinav'] },
-          sonuc: 'Kayıt memuru Hasan\'ı hatırladı. Hasan da kayıt memurunu; ikisi de bunu belli etmedi.',
+          sonuc: 'Kayıt memuru Hasan\'ı hatırladı. Hasan da kayıt memurunu; ikisi de bunu belli etmedi. Sıra bile aynıydı.',
+          sonraki: 'lise.dershane_cevdet',
+        },
+        {
+          id: 'dershane_yeni',
+          metin: 'Dershaneye yazıl',
+          kosul: { bayrakYok: ['lise.dershane'] },
+          etki: { bayrak: ['lise.ikinci_sinav'] },
+          sonuc: 'Babası taksitleri deftere yazdı, bu kez başlığa "ikinci yıl" ekledi. Pencere kenarındaki sıra boştu.',
           sonraki: 'lise.dershane_cevdet',
         },
         {
@@ -432,8 +487,8 @@ export const LISE: BolumHikaye = {
       id: 'lise.dershane_cevdet',
       kisi: 'cocukluk',
       sayfalar: [
-        'Dershane yolu sanayiden geçer. Tokgöz Torna\'nın vitrininden içerisi görünür: Cevdet tezgâhın başında, Usta Rıza arkada.',
-        'Hasan vitrinin önünde bir an durur. Cevdet başını kaldırır ya da kaldırmaz; tezgâhın sesi ikisinin arasında bir süre karar vermeyi erteler.',
+        'Yol sanayiden geçer. Tokgöz Torna\'nın vitrininden içerisi görünür: Cevdet tezgâhın başında, Usta Rıza arkada.',
+        'Hasan vitrinin önünde bir an durur. Cevdet işinden başını kaldırmaz; tezgâhın sesi camın ardından gelir. İçeri girmek için kapıyı itmek yeterlidir.',
       ],
       secenekler: [
         ...tezgahSecenekleri(
@@ -454,14 +509,14 @@ export const LISE: BolumHikaye = {
       id: 'lise.dershane_mektup',
       kisi: 'ogretmen',
       sayfalar: [
-        'Dershane yılının ortası. Genç Hasan her akşam dönüşte apartmanın posta kutusuna bakar; bazen iki kez.',
-        'Nevzat Bey\'den kimine mektup gelir, kimine gelmez. Gelenler kısadır, el yazısıyla yazılmıştır ve hep aynı mürekkeple biter.',
+        'İkinci yılın ortası. Genç Hasan her akşam dönüşte apartmanın posta kutusuna bakar; bazen iki kez.',
+        'Nevzat Bey\'in el yazısını uzaktan tanıyacağından emindir. Posta kutusunun anahtarı, bu yıl evin en çok kullanılan anahtarıdır.',
       ],
       secenekler: [
         {
           id: 'program',
-          metin: 'Programdaki sıradaki konuyu aç',
-          sonuc: 'Program bir satır ilerledi. Posta kutusu bekleyebilirdi; sınav bekleyemezdi.',
+          metin: 'Sıradaki konuyu aç',
+          sonuc: 'Defter bir konu ilerledi. Posta kutusu bekleyebilirdi; sınav bekleyemezdi.',
           sonraki: 'lise.sinav2',
         },
         {
@@ -473,9 +528,9 @@ export const LISE: BolumHikaye = {
         },
         {
           id: 'not',
-          metin: 'Kısa notu program tablosuna iliştir',
+          metin: 'Kısa notu defterin kapağına iliştir',
           kosul: { tanidik: { ogretmen: 0 }, tanidikEnCok: { ogretmen: 1 } },
-          sonuc: 'Notta tek cümle vardı: "Bir yıl kısa sürer." Hasan bunu tablonun en üstüne iliştirdi.',
+          sonuc: 'Notta tek cümle vardı: "Bir yıl kısa sürer." Hasan notu defterin kapağına iliştirdi.',
           sonraki: 'lise.sinav2',
         },
         {
@@ -491,7 +546,7 @@ export const LISE: BolumHikaye = {
       id: 'lise.sinav2',
       sayfalar: [
         'Bir yıl sonra aynı salon, aynı optik form, başka sorular. Genç Hasan bu kez salona erken gelir ve sırasını ilk denemede bulur.',
-        'Programla çalışanın tablosundaki son kutu işaretlidir. Görevli zarfı açar; bu kez de resmîdir. Saat başlar.',
+        'Görevli zarfı açar; bu kez de resmîdir. Kitapçığın ilk sayfası geçen yılınkine benzer, ama soruları başkadır. Saat başlar.',
       ],
       sinav: {
         id: 'lise.sinav2',
@@ -505,9 +560,9 @@ export const LISE: BolumHikaye = {
       ruh: 'yorgun',
       sayfalar: [
         'Puan yine sınırdadır. Sonra ek yerleştirme listesi çıkar: ODTÜ Metalurji\'de boş kontenjan kalmıştır.',
-        'Hasan kontenjanı değil, bölümü seçtiğini söyler. Kimse sormamıştır. Tercih formu bu yıl tek satırlık bir dilekçeye dönüşür.',
+        'Ek yerleştirme formu tek satırlıktır. Hasan kontenjanı değil, bölümü seçtiğini söyler; kimse sormamıştır. Babası yine de nedenini deftere yazacaktır.',
       ],
-      sonraki: 'lise.veda_ogretmen',
+      secenekler: tercihSecenekleri(),
     },
 
     /* ------------------------------------------------------------ Tercih (omurga) */
@@ -515,41 +570,9 @@ export const LISE: BolumHikaye = {
       id: 'lise.tercih',
       sayfalar: [
         'Tercih formu masadadır ve tek satırı doludur: ODTÜ Metalurji. Babası nedenini sorar; cevabı deftere yazacaktır.',
-        'Bazı masalarda yıllardır iade edilmemiş bir ansiklopedi cildi de durur. Genç Hasan kalemi alır; neden sorusu, her zamanki gibi, cevaptan uzundur.',
+        'Genç Hasan kalemi alır ve bir süre bekler. Neden sorusu, her zamanki gibi, cevaptan uzundur.',
       ],
-      secenekler: [
-        {
-          id: 'cilt',
-          metin: 'M cildini hatırla',
-          kosul: { bayrak: ['eskisehir.ansiklopedi_iade_yok'] },
-          etki: { bayrak: ['lise.tercih_cilt'] },
-          sonuc: 'MA–ME cildi hâlâ masadaydı, "Metal" maddesi hâlâ açıktı. Cevap oradaydı; cilt ise hâlâ başkasınındı.',
-          sonraki: 'lise.veda_ogretmen',
-        },
-        {
-          id: 'metal',
-          metin: 'Metalin soğumasını hatırla',
-          kosul: { bayrak: ['eskisehir.torna_ustasi'] },
-          etki: { bayrak: ['lise.tercih_metal'] },
-          sonuc: 'Usta Rıza\'nın su kovası hatırlandı: cızırtı, buhar, "Sertleşti." Babası cevabı deftere tek kelimeyle yazdı: "Merak."',
-          sonraki: 'lise.veda_ogretmen',
-        },
-        {
-          id: 'hoca',
-          metin: "Nevzat Bey'in önerisine uy",
-          kosul: { tanidik: { ogretmen: 2 }, bayrakYok: ['eskisehir.ansiklopedi_iade_yok'] },
-          etki: { tanidik: { ogretmen: 1 }, bayrak: ['lise.tercih_hoca'] },
-          sonuc: 'Nevzat Bey "Metalurji. Malzeme yalan söylemez," demişti. Hasan formu doldurdu, öğretmenine götürdü.',
-          sonraki: 'lise.veda_ogretmen.sicak',
-        },
-        {
-          id: 'bos',
-          metin: 'Kimsenin seçmediğini seç',
-          etki: { bayrak: ['lise.tercih_bos'] },
-          sonuc: 'Sınıfta kimse Metalurji yazmamıştı. Hasan bunu bir eksiklik değil, boş bir sıra olarak gördü.',
-          sonraki: 'lise.veda_ogretmen',
-        },
-      ],
+      secenekler: tercihSecenekleri(),
     },
 
     /* ------------------------------------------------------------ Veda (Nevzat Bey dönüşü) */
@@ -568,12 +591,19 @@ export const LISE: BolumHikaye = {
       kisi: 'ogretmen',
       sayfalar: [
         'Okulun son günü. Nevzat Bey sınıfın kapısında, elinde mezunlar listesiyle durur; listeyi okur gibi değil, ölçer gibi tutar.',
-        'Öğrenciler tek tek geçer. Kimine el sıkar, kimine başını sallar; yeleğinin cebindeki hesap cetveli hiç kıpırdamaz.',
+        'Öğrenciler tek tek geçer. Kimine el sıkar, kimine başını sallar. Yeleğinin cebinde otuz yıllık hesap cetveli durur; kimin çantasına gireceğini Nevzat Bey kapıda karar verecektir.',
       ],
       secenekler: [
         {
-          id: 'el',
-          metin: 'Kapıdan el salla, çık',
+          id: 'basla',
+          metin: 'Başını salla, kapıdan geç',
+          sonuc: 'Nevzat Bey de başını salladı. İki baş hareketi, bir veda için yeterli sayıldı.',
+          sonraki: KAPANIS,
+        },
+        {
+          id: 'liste',
+          metin: 'Listedeki adını göster',
+          kosul: { tanidikEnCok: { ogretmen: -1 } },
           sonuc: 'Nevzat Bey listede adı bir an aradı, sonra buldu ve işaretledi. İşaret küçüktü; kayda geçti.',
           sonraki: KAPANIS,
         },
@@ -595,7 +625,7 @@ export const LISE: BolumHikaye = {
       ruh: 'yorgun',
       sayfalar: [
         'Sonuçlar açıklandı. Zarftaki soruların ikisi çıkmıştı; üçüncüsü hiç çıkmadı, çünkü hiç var olmamıştı.',
-        'Hasan Ankara\'ya giden otobüste o üçüncü soruyu hâlâ düşünüyor. Doğru cevabı biliyor; hangi soruya ait olduğunu bilmiyor.',
+        'Hasan Ankara\'ya giden otobüste o üçüncü soruyu düşünür. Doğru cevabı bildi; hangi soruya ait olduğunu hiç öğrenmedi.',
       ],
       cikis: true,
     },

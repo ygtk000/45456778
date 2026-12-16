@@ -5,7 +5,7 @@ import {
 import {
   butceHazirla, butceKademe, celiskiMi, cokluSecimHazirla, cokluSecimKademe, eslestirHazirla, eslestirKademe, firinSicakligi,
   hafizaHazirla, hafizaKademe, mevzuatHazirla, mevzuatKademe, savunmaHazirla, savunmaKademe, sicaklikHazirla, sicaklikKademe,
-  siralaHazirla, siralaKademe, sinavParametreHatalari, tohumu,
+  SIZAN_ADET, siralaHazirla, siralaKademe, sinavParametreHatalari, sizanSoruVar, tohumu,
 } from './sinavAni';
 
 describe('sınav anı: parametre → havuz → kademe', () => {
@@ -43,6 +43,25 @@ describe('sınav anı: parametre → havuz → kademe', () => {
     expect(n.sorular).toHaveLength(NEWCASTLE_JURI.length);
     expect(cokluSecimKademe(6, 0, 6)).toBe('parlak');
     expect(cokluSecimKademe(3, 4, 6)).toBe('zayif');
+  });
+
+  it('sızan soru (R21): zarf açıldıysa lise.sinav\'da üç soru işaretli, işaretlilerden tam biri yanlış; deterministik', () => {
+    expect(sizanSoruVar('lise.sinav', ['lise.zarf_acildi'])).toBe(true);
+    expect(sizanSoruVar('lise.sinav', [])).toBe(false);
+    expect(sizanSoruVar('lise.sinav2', ['lise.zarf_acildi'])).toBe(false);
+    for (const tohum of [1, 7, 42, 99999]) {
+      const p = { havuz: 'lise', adet: 20, sure: 90 } as const;
+      const l = cokluSecimHazirla(p, tohum, 0, false, true);
+      const isaretli = l.sorular.filter((s) => s.isaret !== undefined);
+      expect(isaretli).toHaveLength(SIZAN_ADET);
+      expect(isaretli.filter((s) => s.isaret !== s.dogruIndeks)).toHaveLength(1);
+      for (const s of isaretli) expect(s.isaret).toBeLessThan(s.siklar.length);
+      expect(cokluSecimHazirla(p, tohum, 0, false, true)).toEqual(l);
+      // İşaretsiz hazırlıkla aynı sorular ve şıklar; yalnız işaret eklenir.
+      const duz = cokluSecimHazirla(p, tohum, 0);
+      expect(duz.sorular.every((s) => s.isaret === undefined)).toBe(true);
+      expect(l.sorular.map(({ isaret: _i, ...s }) => s)).toEqual(duz.sorular);
+    }
   });
 
   it('şıklar tohumla karışır: bütün sorularda doğru cevap aynı yerde durmaz', () => {
