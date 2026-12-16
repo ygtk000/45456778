@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { BILGI_ODUL } from '../data/hikaye/bilgiOdul';
 import { CHAPTERS } from '../data/prolog';
 import { BOLUM_SAHNELERI } from '../data/hikaye';
 import { BolumHikaye, Kademe, PROLOG_TABAN_HEDEF } from '../data/hikaye/tipler';
@@ -227,9 +228,11 @@ describe('hikâye motoru: sahneler ve seçimler', () => {
     const s = devam(hikayeBaslat(newGame(0), ilk), ilk);
     const a = secimYap(s, 'a', ilk);
     expect(a.hikaye.iz.merak).toBe(1);
-    expect(a.bilgi.toNumber()).toBe(100);
-    expect(a.hayat.bilgi.toNumber()).toBe(100);
-    expect(a.hikaye.bolumBilgi).toBe(100);
+    // Seçimin 100 Bilgisi + sınav sahnesine girişin kilometre taşı (motor öder).
+    const tas = BILGI_ODUL.eskisehir.sahne;
+    expect(a.bilgi.toNumber() - s.bilgi.toNumber()).toBe(100 + tas);
+    expect(a.hayat.bilgi.toNumber() - s.hayat.bilgi.toNumber()).toBe(100 + tas);
+    expect(a.hikaye.bolumBilgi - s.hikaye.bolumBilgi).toBe(100 + tas);
     expect(a.hikaye.yol.secim['eskisehir.secim']).toBe('a');
     expect(aktifSahne(a, ilk)?.id).toBe('eskisehir.sinav');
 

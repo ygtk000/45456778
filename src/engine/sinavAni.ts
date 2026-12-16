@@ -1,6 +1,6 @@
 /**
  * Sınav anlarının hazırlığı: parametre (bkz. `src/data/hikaye/sinavParametre.ts`) → havuzdan
- * tohumlu seçim → disiplinle kolaylaştırılmış ayarlar; ve her türün sonucundan kademe.
+ * tohumlu seçim → disiplinle (ve hazırlık bayrağıyla) kolaylaştırılmış ayarlar; ve her türün sonucundan kademe.
  * Puanlama `sinav.ts`'teki *Oran fonksiyonlarına bırakılır; burada yalnızca bağlanır.
  * Arayüz şıkları ve maddeleri buradan (karistir / karistirSoru ile) karışık alır.
  */
@@ -13,7 +13,7 @@ import { SINAV_VARSAYILAN } from '../data/hikaye/sinavParametre';
 import type { Kademe, SinavParametreleri, SinavTur } from '../data/hikaye/tipler';
 import { makeRng } from './rng';
 import {
-  butceOran, cokluSecimOran, disiplinCarpani, eslestirOran, hafizaOran, kademe, karistir, karistirSoru, mevzuatOran,
+  butceOran, cokluSecimOran, kolaylikCarpani, eslestirOran, hafizaOran, kademe, karistir, karistirSoru, mevzuatOran,
   savunmaOran, sicaklikOran, siralaOran,
 } from './sinav';
 
@@ -40,7 +40,7 @@ export interface HafizaHazirlik {
   gosterimMs: number;
 }
 
-export function hafizaHazirla(p: SinavParametreleri['hafiza'], tohum: number, disiplin: number): HafizaHazirlik {
+export function hafizaHazirla(p: SinavParametreleri['hafiza'], tohum: number, disiplin: number, hazirlik = false): HafizaHazirlik {
   const hedef = tam(p?.hedef, SINAV_VARSAYILAN.hafiza.hedef, 3, 12);
   const parcalar = karistir(ESKISEHIR_PARCALARI, tohum).slice(0, 6);
   const rng = makeRng(tohum ^ 0x5bd1e995);
@@ -52,7 +52,7 @@ export function hafizaHazirla(p: SinavParametreleri['hafiza'], tohum: number, di
     dizi.push(x);
   }
   const gosterim = sayi(p?.gosterim, SINAV_VARSAYILAN.hafiza.gosterim);
-  return { parcalar, dizi, baslangic: Math.min(3, hedef), hedef, gosterimMs: Math.round(gosterim * 1000 * disiplinCarpani(disiplin)) };
+  return { parcalar, dizi, baslangic: Math.min(3, hedef), hedef, gosterimMs: Math.round(gosterim * 1000 * kolaylikCarpani(disiplin, hazirlik)) };
 }
 
 /** `dogruUzunluk`: eksiksiz tekrarlanan en uzun dizi. */
@@ -90,13 +90,13 @@ export interface CokluSecimHazirlik {
   sure: number;
 }
 
-export function cokluSecimHazirla(p: SinavParametreleri['cokluSecim'], tohum: number, disiplin: number): CokluSecimHazirlik {
+export function cokluSecimHazirla(p: SinavParametreleri['cokluSecim'], tohum: number, disiplin: number, hazirlik = false): CokluSecimHazirlik {
   const newcastle = p?.havuz === 'newcastle';
   const havuz = newcastle ? NEWCASTLE_JURI : LISE_SORULARI;
   const adet = tam(p?.adet, SINAV_VARSAYILAN.cokluSecim.adet, 1, havuz.length);
   const s = sorular(havuz, adet, tohum, !newcastle);
   const sure = sayi(p?.sure, s.length * SINAV_VARSAYILAN.cokluSecim.sureSoruBasi);
-  return { sorular: s, sure: Math.round(sure * disiplinCarpani(disiplin)) };
+  return { sorular: s, sure: Math.round(sure * kolaylikCarpani(disiplin, hazirlik)) };
 }
 
 /** Boş bırakılan soru ne doğru ne yanlıştır. */
@@ -110,11 +110,11 @@ export interface SavunmaHazirlik {
   sinir: number;
 }
 
-export function savunmaHazirla(p: SinavParametreleri['savunma'], tohum: number, disiplin: number): SavunmaHazirlik {
+export function savunmaHazirla(p: SinavParametreleri['savunma'], tohum: number, disiplin: number, hazirlik = false): SavunmaHazirlik {
   const adet = tam(p?.adet, SINAV_VARSAYILAN.savunma.adet, 1, NEWCASTLE_JURI.length);
   return {
     sorular: sorular(NEWCASTLE_JURI, adet, tohum, false),
-    sinir: Math.round(sayi(p?.sure, SINAV_VARSAYILAN.savunma.sure) * disiplinCarpani(disiplin) * 10) / 10,
+    sinir: Math.round(sayi(p?.sure, SINAV_VARSAYILAN.savunma.sure) * kolaylikCarpani(disiplin, hazirlik) * 10) / 10,
   };
 }
 
@@ -135,11 +135,11 @@ export interface SicaklikHazirlik {
   sure: number;
 }
 
-export function sicaklikHazirla(p: SinavParametreleri['sicaklik'], tohum: number, disiplin: number): SicaklikHazirlik {
+export function sicaklikHazirla(p: SinavParametreleri['sicaklik'], tohum: number, disiplin: number, hazirlik = false): SicaklikHazirlik {
   const istenen = (Array.isArray(p?.hedefler) ? p.hedefler : []).map((id) => ODTU_HEDEFLERI.find((h) => h.id === id)).filter((h): h is SicaklikHedefi => !!h);
   const adet = tam(p?.adet, SINAV_VARSAYILAN.sicaklik.adet, 1, ODTU_HEDEFLERI.length);
   const hedefler = istenen.length ? istenen : karistir(ODTU_HEDEFLERI, tohum).slice(0, adet);
-  const c = disiplinCarpani(disiplin);
+  const c = kolaylikCarpani(disiplin, hazirlik);
   return {
     turlar: hedefler.map((h) => ({ ...h, etkinTolerans: Math.round(h.tolerans * c * 10) / 10 })),
     sure: sayi(p?.sure, SINAV_VARSAYILAN.sicaklik.sure),
@@ -179,13 +179,13 @@ export interface EslestirHazirlik {
   sure: number;
 }
 
-export function eslestirHazirla(p: SinavParametreleri['eslestir'], tohum: number, disiplin: number): EslestirHazirlik {
+export function eslestirHazirla(p: SinavParametreleri['eslestir'], tohum: number, disiplin: number, hazirlik = false): EslestirHazirlik {
   const adet = tam(p?.adet, SINAV_VARSAYILAN.eslestir.adet, 2, HAKEM_ESLESMELERI.length);
   const ciftler = karistir(HAKEM_ESLESMELERI, tohum).slice(0, adet);
   return {
     ciftler,
     duzeltmeler: karisikSira(ciftler, tohum + 7),
-    sure: Math.round(sayi(p?.sure, SINAV_VARSAYILAN.eslestir.sure) * disiplinCarpani(disiplin)),
+    sure: Math.round(sayi(p?.sure, SINAV_VARSAYILAN.eslestir.sure) * kolaylikCarpani(disiplin, hazirlik)),
   };
 }
 
@@ -213,12 +213,12 @@ export interface SiralaHazirlik {
   sure: number;
 }
 
-export function siralaHazirla(p: SinavParametreleri['sirala'], tohum: number, disiplin: number): SiralaHazirlik {
+export function siralaHazirla(p: SinavParametreleri['sirala'], tohum: number, disiplin: number, hazirlik = false): SiralaHazirlik {
   const set = setSec(SABANCI_GUNDEMLERI, p?.set, tohum);
   return {
     set,
     gosterim: karisikSira(set.maddeler, tohum + 3),
-    sure: Math.round(sayi(p?.sure, SINAV_VARSAYILAN.sirala.sure) * disiplinCarpani(disiplin)),
+    sure: Math.round(sayi(p?.sure, SINAV_VARSAYILAN.sirala.sure) * kolaylikCarpani(disiplin, hazirlik)),
   };
 }
 
@@ -234,10 +234,10 @@ export interface MevzuatHazirlik {
   sure: number;
 }
 
-export function mevzuatHazirla(p: SinavParametreleri['mevzuat'], tohum: number, disiplin: number): MevzuatHazirlik {
+export function mevzuatHazirla(p: SinavParametreleri['mevzuat'], tohum: number, disiplin: number, hazirlik = false): MevzuatHazirlik {
   return {
     taslak: setSec(MEVZUAT_TASLAKLARI, p?.taslak, tohum),
-    sure: Math.round(sayi(p?.sure, SINAV_VARSAYILAN.mevzuat.sure) * disiplinCarpani(disiplin)),
+    sure: Math.round(sayi(p?.sure, SINAV_VARSAYILAN.mevzuat.sure) * kolaylikCarpani(disiplin, hazirlik)),
   };
 }
 
@@ -267,12 +267,12 @@ export interface ButceHazirlik {
   sure: number;
 }
 
-export function butceHazirla(p: SinavParametreleri['butce'], tohum: number, disiplin: number): ButceHazirlik {
+export function butceHazirla(p: SinavParametreleri['butce'], tohum: number, disiplin: number, hazirlik = false): ButceHazirlik {
   const set = setSec(TUBITAK_SETLERI, p?.set, tohum);
   return {
     set,
     projeler: karistir(set.projeler, tohum + 5),
-    sure: Math.round(sayi(p?.sure, SINAV_VARSAYILAN.butce.sure) * disiplinCarpani(disiplin)),
+    sure: Math.round(sayi(p?.sure, SINAV_VARSAYILAN.butce.sure) * kolaylikCarpani(disiplin, hazirlik)),
   };
 }
 

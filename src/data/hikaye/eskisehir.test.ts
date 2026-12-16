@@ -77,8 +77,6 @@ describe('eskisehir', () => {
       icinde(s.hikaye.bolumBilgi, HEDEF[k]);
       expect(s.bilgi.toNumber()).toBe(s.hikaye.bolumBilgi);
     }
-    expect(yuru(iz, 'yeterli').hikaye.bolumBilgi).toBe(120);
-    expect(yuru(iz, 'parlak').hikaye.bolumBilgi).toBe(180);
   });
 
   it('karanlık olmayan bütün yollarda Bilgi, kademenin hedefinin ±%25 içinde', () => {

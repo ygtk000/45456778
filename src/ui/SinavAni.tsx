@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { SINAV_ADI } from '../data/hikaye/sinavParametre';
 import type { Kademe, SinavParametreleri, SinavTur } from '../data/hikaye/tipler';
 import { useGirisKilidi } from './girisKilidi';
-import { disiplinCarpani } from '../engine/sinav';
+import { kolaylikCarpani } from '../engine/sinav';
 import {
   BUTCE_BIRIM, BUTCE_PROJE_TAVAN, butceHazirla, butceKademe, celiskiMi, cokluSecimHazirla, cokluSecimKademe, eslestirHazirla,
   eslestirKademe, firinSicakligi, hafizaHazirla, hafizaKademe, mevzuatHazirla, mevzuatKademe, savunmaHazirla, savunmaKademe,
@@ -21,6 +21,8 @@ export type SinavSecimi = { [T in SinavTur]: { tur: T; parametre: SinavParametre
 
 type Props = SinavSecimi & {
   disiplin: number;
+  /** Bölümün hazırlık bayrağı bu sınavda işliyor mu (ana sınava bir kerelik ek kolaylık). */
+  hazirlik?: boolean;
   /** Sonuç hesaplandığı anda bir kez çağrılır: kademe hemen kaydedilir (yeniden yüklemeyle sınav tekrarlanamaz). */
   onSonuc: (k: Kademe) => void;
   /** Sonuç ekranında "Devam"a basılınca bir kez çağrılır: panel kapanır. */
@@ -45,12 +47,13 @@ const NASIL: Record<SinavTur, string> = {
 
 export function SinavAni(props: Props) {
   const { tur, disiplin, onSonuc, onBitir } = props;
+  const hazirlik = props.hazirlik ?? false;
   const [evre, setEvre] = useState<'giris' | 'oyun' | 'sonuc'>('giris');
   const [sonuc, setSonuc] = useState<Sonuc | null>(null);
   // Tohum: parametrede yoksa açılışta bir kez seçilir (aynı sınavda sabit kalır).
   const [yedek] = useState(() => Math.floor(Math.random() * 2 ** 31));
   const tohum = tohumu(props.parametre, yedek);
-  const carpan = disiplinCarpani(disiplin);
+  const carpan = kolaylikCarpani(disiplin, hazirlik);
   // Sonuç ve kapanış birer kez: çift çağrı ikinci kez kaydetmez.
   const sonuclandi = useRef(false);
   const kapandi = useRef(false);
@@ -79,7 +82,7 @@ export function SinavAni(props: Props) {
     const ilk = el.querySelector<HTMLElement>('.sinav-giris button, .sinav-sonuc button, .sinav-govde button:not(:disabled)');
     (ilk ?? el).focus({ preventScroll: true });
   }, [evre]);
-  const ortak = { tohum, disiplin, bitir };
+  const ortak = { tohum, disiplin, hazirlik, bitir };
 
   return (
     <div class={`sinav-ani sinav-${tur}`} role="dialog" aria-modal="true" aria-label={SINAV_ADI[tur]} ref={kok} tabIndex={-1}>
@@ -93,7 +96,7 @@ export function SinavAni(props: Props) {
             <p class="sinav-nasil">{NASIL[tur]}</p>
             {carpan > 1 && (
               <p class="sinav-disiplin">
-                <b>Disiplin</b>
+                <b>{hazirlik ? (disiplin > 0 ? 'Disiplin ve hazırlık' : 'Hazırlık') : 'Disiplin'}</b>
                 {tur === 'sicaklik' ? 'Tolerans' : tur === 'hafiza' ? 'Gösterim süresi' : 'Süre'} ×{carpan.toFixed(2).replace('.', ',')}
               </p>
             )}
@@ -172,13 +175,14 @@ interface PanelProps<T extends SinavTur> {
   p: SinavParametreleri[T];
   tohum: number;
   disiplin: number;
+  hazirlik: boolean;
   bitir: Bitir;
 }
 
 /* ---------------------------------------------------------------- Hafıza */
 
-function Hafiza({ p, tohum, disiplin, bitir }: PanelProps<'hafiza'>) {
-  const h = useMemo(() => hafizaHazirla(p, tohum, disiplin), [tohum]);
+function Hafiza({ p, tohum, disiplin, hazirlik, bitir }: PanelProps<'hafiza'>) {
+  const h = useMemo(() => hafizaHazirla(p, tohum, disiplin, hazirlik), [tohum]);
   const [n, setN] = useState(h.baslangic);
   const [goster, setGoster] = useState<number | null>(0);
   const [girilen, setGirilen] = useState<string[]>([]);
@@ -249,8 +253,8 @@ function Hafiza({ p, tohum, disiplin, bitir }: PanelProps<'hafiza'>) {
 
 /* ---------------------------------------------------------------- Çoktan seçmeli */
 
-function CokluSecim({ p, tohum, disiplin, bitir }: PanelProps<'cokluSecim'>) {
-  const h = useMemo(() => cokluSecimHazirla(p, tohum, disiplin), [tohum]);
+function CokluSecim({ p, tohum, disiplin, hazirlik, bitir }: PanelProps<'cokluSecim'>) {
+  const h = useMemo(() => cokluSecimHazirla(p, tohum, disiplin, hazirlik), [tohum]);
   const [i, setI] = useState(0);
   const [dy, setDy] = useState({ dogru: 0, yanlis: 0 });
   const bitti = useRef(false);
@@ -301,8 +305,8 @@ function CokluSecim({ p, tohum, disiplin, bitir }: PanelProps<'cokluSecim'>) {
 
 /* ---------------------------------------------------------------- Savunma */
 
-function Savunma({ p, tohum, disiplin, bitir }: PanelProps<'savunma'>) {
-  const h = useMemo(() => savunmaHazirla(p, tohum, disiplin), [tohum]);
+function Savunma({ p, tohum, disiplin, hazirlik, bitir }: PanelProps<'savunma'>) {
+  const h = useMemo(() => savunmaHazirla(p, tohum, disiplin, hazirlik), [tohum]);
   const [i, setI] = useState(0);
   const [cevaplar, setCevaplar] = useState<{ dogru: boolean; sure: number }[]>([]);
   const [t0, setT0] = useState(() => Date.now());
@@ -360,8 +364,8 @@ function Savunma({ p, tohum, disiplin, bitir }: PanelProps<'savunma'>) {
 
 /* ---------------------------------------------------------------- Sıcaklık */
 
-function Sicaklik({ p, tohum, disiplin, bitir }: PanelProps<'sicaklik'>) {
-  const h = useMemo(() => sicaklikHazirla(p, tohum, disiplin), [tohum]);
+function Sicaklik({ p, tohum, disiplin, hazirlik, bitir }: PanelProps<'sicaklik'>) {
+  const h = useMemo(() => sicaklikHazirla(p, tohum, disiplin, hazirlik), [tohum]);
   const [i, setI] = useState(0);
   const [olculen, setOlculen] = useState<number[]>([]);
   const [bas, setBas] = useState<number | null>(null);
@@ -445,8 +449,8 @@ function Sicaklik({ p, tohum, disiplin, bitir }: PanelProps<'sicaklik'>) {
 
 /* ---------------------------------------------------------------- Eşleştirme */
 
-function Eslestir({ p, tohum, disiplin, bitir }: PanelProps<'eslestir'>) {
-  const h = useMemo(() => eslestirHazirla(p, tohum, disiplin), [tohum]);
+function Eslestir({ p, tohum, disiplin, hazirlik, bitir }: PanelProps<'eslestir'>) {
+  const h = useMemo(() => eslestirHazirla(p, tohum, disiplin, hazirlik), [tohum]);
   const [secili, setSecili] = useState<string | null>(null);
   /** Eleştiri id -> doğru mu. */
   const [sonuc, setSonuc] = useState<Record<string, boolean>>({});
@@ -498,8 +502,8 @@ function Eslestir({ p, tohum, disiplin, bitir }: PanelProps<'eslestir'>) {
 
 /* ---------------------------------------------------------------- Sıralama */
 
-function Sirala({ p, tohum, disiplin, bitir }: PanelProps<'sirala'>) {
-  const h = useMemo(() => siralaHazirla(p, tohum, disiplin), [tohum]);
+function Sirala({ p, tohum, disiplin, hazirlik, bitir }: PanelProps<'sirala'>) {
+  const h = useMemo(() => siralaHazirla(p, tohum, disiplin, hazirlik), [tohum]);
   const [sira, setSira] = useState<string[]>([]);
   const bitti = useRef(false);
   const son = (l: string[]) => {
@@ -543,8 +547,8 @@ function Sirala({ p, tohum, disiplin, bitir }: PanelProps<'sirala'>) {
 
 /* ---------------------------------------------------------------- Mevzuat */
 
-function Mevzuat({ p, tohum, disiplin, bitir }: PanelProps<'mevzuat'>) {
-  const h = useMemo(() => mevzuatHazirla(p, tohum, disiplin), [tohum]);
+function Mevzuat({ p, tohum, disiplin, hazirlik, bitir }: PanelProps<'mevzuat'>) {
+  const h = useMemo(() => mevzuatHazirla(p, tohum, disiplin, hazirlik), [tohum]);
   const t = h.taslak;
   const [secili, setSecili] = useState<number | null>(null);
   const [ciftler, setCiftler] = useState<[number, number][]>([]);
@@ -606,8 +610,8 @@ function Mevzuat({ p, tohum, disiplin, bitir }: PanelProps<'mevzuat'>) {
 
 /* ---------------------------------------------------------------- Bütçe */
 
-function Butce({ p, tohum, disiplin, bitir }: PanelProps<'butce'>) {
-  const h = useMemo(() => butceHazirla(p, tohum, disiplin), [tohum]);
+function Butce({ p, tohum, disiplin, hazirlik, bitir }: PanelProps<'butce'>) {
+  const h = useMemo(() => butceHazirla(p, tohum, disiplin, hazirlik), [tohum]);
   const [dagitim, setDagitim] = useState<number[]>(() => h.projeler.map(() => 0));
   const bitti = useRef(false);
   const kalanBirim = BUTCE_BIRIM - dagitim.reduce((a, b) => a + b, 0);
