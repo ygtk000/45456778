@@ -10,20 +10,36 @@ import type { Mood } from './Chibi';
 
 /** Bölüm kapısı kartı: yer ve dönem. */
 export const BOLUM_KAPISI: Record<string, { yer: string; yil: string }> = {
-  eskisehir: { yer: 'Eskişehir', yil: "1960'lar" },
-  lise: { yer: 'Eskişehir', yil: "1970'ler" },
-  odtu: { yer: 'Ankara, ODTÜ', yil: "1970'lerin sonu" },
-  newcastle: { yer: 'Newcastle upon Tyne', yil: "1980'ler" },
-  docentlik: { yer: 'Eskişehir', yil: "1990'lar" },
+  eskisehir: { yer: 'Eskişehir', yil: "1970'ler" },
+  lise: { yer: 'Eskişehir', yil: "1970'lerin sonu" },
+  odtu: { yer: 'Ankara, ODTÜ', yil: "1980'ler" },
+  newcastle: { yer: 'Newcastle', yil: "1980'lerin sonu" },
+  docentlik: { yer: 'Yurda dönüş', yil: "1990'lar" },
   sabanci: { yer: 'İstanbul, Tuzla', yil: "2000'ler" },
-  yok: { yer: 'Ankara, Bilkent', yil: "2000'ler" },
-  tubitak: { yer: 'Ankara, Kavaklıdere', yil: "2010'lar" },
+  yok: { yer: 'Ankara, Yükseköğretim Kurulu', yil: "2010'ların başı" },
+  tubitak: { yer: 'Ankara, TÜBİTAK', yil: "2010'ların sonu" },
 };
 
-/** Konuşan kişinin görünen adı: tanıdıklarda adı, 'hasan' için "Hasan", bilinmeyen kimlikte ham değer. */
+/** Yan kadro (hikâye defteri 1.10): tanıdık olmayan, tekrar eden kişilerin görünen adı. */
+export const YAN_KADRO: Record<string, string> = {
+  anne: 'Annesi',
+  baba: 'Babası',
+  usta_riza: 'Usta Rıza',
+  saadet: 'Saadet Hanım',
+  hayriye: 'Hayriye Hanım',
+  tuncay: 'Tuncay',
+  bolum_baskani: 'Bölüm Başkanı',
+  pike: 'Mr. Pike',
+  sezai: 'Prof. Sezai Tunalı',
+  rektor: 'Kurucu Rektör',
+  bakan: 'Bakan',
+  emre: 'Emre Tokgöz',
+};
+
+/** Konuşan kişinin görünen adı: tanıdıklarda adı, yan kadroda defterdeki adı, 'hasan' için "Hasan", bilinmeyende ham değer. */
 export function kisiAdi(kisi: string): string {
   if (kisi === 'hasan') return 'Hasan';
-  return (TANIDIKLAR as Record<string, TanidikDef>)[kisi]?.ad ?? kisi;
+  return (TANIDIKLAR as Record<string, TanidikDef>)[kisi]?.ad ?? YAN_KADRO[kisi] ?? kisi;
 }
 
 /** Tanıdığın unvanı (konuşan satırında adın altında); tanıdık değilse null. */

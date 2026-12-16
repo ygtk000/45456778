@@ -27,6 +27,9 @@ const B: BolumHikaye = {
 describe('hikâye ekranı yardımcıları', () => {
   it('her prolog bölümünün kapı kartı var', () => {
     for (const c of CHAPTERS) expect(BOLUM_KAPISI[c.id]).toBeDefined();
+    expect(BOLUM_KAPISI.eskisehir.yil).toBe("1970'ler");
+    expect(kisiAdi('usta_riza')).toBe('Usta Rıza');
+    expect(kisiAdi('saadet')).toBe('Saadet Hanım');
   });
 
   it('konuşan adı ve baş harfler', () => {
