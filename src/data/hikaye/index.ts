@@ -7,6 +7,7 @@ import type { BolumHikaye } from './tipler';
 import { ESKISEHIR } from './eskisehir';
 import { LISE } from './lise';
 import { ODTU } from './odtu';
+import { SABANCI } from './sabanci';
 import type { Tohum } from '../../engine/hikayeDogrula';
 
 function yerTutucu(bolum: string, intro: string[], outro: string[]): BolumHikaye {
@@ -28,6 +29,7 @@ const YAZILAN: Record<string, BolumHikaye> = {
   eskisehir: ESKISEHIR,
   lise: LISE,
   odtu: ODTU,
+  sabanci: SABANCI,
 };
 
 export const BOLUM_SAHNELERI: Record<string, BolumHikaye> = Object.fromEntries(
@@ -38,7 +40,7 @@ export const BOLUM_SAHNELERI: Record<string, BolumHikaye> = Object.fromEntries(
  * İçeriği yazılmış (yer tutucu olmayan) bölümler. Doğrulayıcı bu bölümlere boyut ve sayı kurallarını da uygular;
  * her içerik görevi bölümünü buraya ekler.
  */
-export const ICERIK_HAZIR: string[] = ['eskisehir', 'lise', 'odtu'];
+export const ICERIK_HAZIR: string[] = ['eskisehir', 'lise', 'odtu', 'sabanci'];
 
 /**
  * Bölüm başına ek doğrulama başlangıçları: önceki bölümlerden gelen bayrak, tanıdık, kademe, iz ya da
@@ -84,5 +86,39 @@ export const BOLUM_TOHUMLARI: Record<string, Tohum[]> = {
     { tanidik: { ogretmen: -1 } },
     { bayrak: ['eskisehir.torna_ustasi'] },
     { iz: { disiplin: 1 } },
+  ],
+  // Sabancı: ikinci hayat; Newcastle / Doçentlik / ODTÜ bayraklarının sayfa varyantları ve yönlendirmeleri
+  // (Kemal .kus / .sicak, karşılık, katkı, ret); Cevdet ve Whitfield'in ilişki hâlleri; jüri seçeneği için
+  // disiplin; çevre kapanışı için önceki çevre. Tohumlar küçük tutuldu (durum sınırı).
+  sabanci: [
+    { hayat: 2 },
+    // İlk toplantı: eski öğrenci; yemek: patent ve vakıf sayfa varyantları, Kemal'in üç hâli (iki sahnede).
+    { bayrak: ['docentlik.ogrenci_adlari', 'docentlik.patent_geliri', 'odtu.vakif_bursu'] },
+    { bayrak: ['docentlik.ogrenci_adlari', 'docentlik.patent_geliri', 'odtu.vakif_bursu', 'docentlik.kemal_kus'] },
+    { tanidik: { labArkadasi: 2 }, bayrak: ['docentlik.patent_geliri', 'odtu.vakif_bursu', 'odtu.kemal_onerildi'] },
+    { tanidik: { labArkadasi: 2 } },
+    { bayrak: ['docentlik.kemal_kus'] },
+    { bayrak: ['newcastle.sanayi_ortagi', 'docentlik.ogrenci_adlari'] },
+    { bayrak: ['newcastle.sanayi_ortagi', 'docentlik.patent_geliri', 'odtu.vakif_bursu'] },
+    { bayrak: ['newcastle.sanayi_ortagi', 'docentlik.kemal_kus'] },
+    { bayrak: ['newcastle.sanayi_ortagi', 'docentlik.patent_geliri', 'odtu.vakif_bursu', 'docentlik.kemal_kus'] },
+    { tanidik: { labArkadasi: 2 }, bayrak: ['newcastle.sanayi_ortagi'] },
+    { tanidik: { labArkadasi: 2 }, bayrak: ['newcastle.sanayi_ortagi', 'docentlik.patent_geliri', 'odtu.vakif_bursu'] },
+    // Kadro: karşılık, katkı, ret; jüri seçeneği disiplin 4 ister.
+    { bayrak: ['docentlik.isim_eklemece'], iz: { disiplin: 4 } },
+    { bayrak: ['docentlik.katki_verdi'], iz: { disiplin: 4 } },
+    { bayrak: ['docentlik.isim_red'], iz: { disiplin: 4 } },
+    // Cevdet: sıcak (Usta Rıza, tezgâh), nötr (tezgâh), soğuk.
+    { tanidik: { cocukluk: 2 }, bayrak: ['eskisehir.torna_ustasi'] },
+    { tanidik: { cocukluk: 2 }, bayrak: ['eskisehir.torna_ustasi', 'lise.tezgah_hafta_sonu'] },
+    { tanidik: { cocukluk: 1 }, bayrak: ['lise.tezgah_hafta_sonu'] },
+    { tanidik: { cocukluk: -1 } },
+    // Whitfield: sıcak, Birmingham salonu (ilişki düşükken), soğuk.
+    { tanidik: { danisman: 2 } },
+    { tanidik: { danisman: -1 }, bayrak: ['newcastle.konferans_ag'] },
+    { tanidik: { danisman: -1 } },
+    // Kriz zayıf: kantin tarafı; çevre kapanışı (eşik 5) önceki çevreyle.
+    { bayrak: ['odtu.kantin_isi'] },
+    { iz: { cevre: 3 } },
   ],
 };
