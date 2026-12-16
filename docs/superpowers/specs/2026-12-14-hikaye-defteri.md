@@ -157,9 +157,12 @@ seçenekler:
 - **Sınav kimlikleri** bu defterde sabittir (4.4) ve hayat boyunca `yol.kademe`'de durur. Sonraki bölümler sınav sonucunu bayrakla değil **`kosul.kademe`** ile okur: `{ sinav: 'lise.sinav', kademe: ['parlak'] }`.
 - **Tanışma:** Her tanıdık, bölümünün **omurgasında** (her yolda görülen) bir sahnede tanışılır. Tanışma sahnesinin **her seçeneği** `etki.tanidik: { <id>: d }` taşır (d 0 olabilir). Motor tanımsız ilişkiyi 0 sayıp d ekler ve kalıcı kayda "tanışıldı" yazar. İlişki değeri motor tarafından −2…+3 aralığına kırpılır.
 - **İkinci hayat sahneleri:** Her bölümde en az bir sahne ya da varyant `kosul.hayatEnAz: 2` taşır (haritalarda belirtildi). Bunlar kısa "tanıdıklık" anlarıdır; iz vermez.
+- **Uygulama (karar R13, motorda varyant grubu yoktur):** Haritada `<id>.<ek>` diye yazılan kapanış dışı varyantlar **ayrı sahnedir** ve koşullu seçeneklerle açılır (kilitli seçenek arayüzde gizlidir). Kapanışa geçmek için seçenek ya da sahne bölümün **ilk** kapanış kimliğini gösterir; motor koşulu tutan ilk kapanışı seçer (`@kapanis` işareti yoktur).
+- **`<bolum>.giris.tekrar` sahne değil, seçenektir:** Giriş sahnesine `kosul: { hayatEnAz: 2 }` taşıyan bir seçenek eklenir; metni haritadaki varyantın anını anlatır, sonucu o cümledir, `sonraki` girişin olağan hedefidir. Ayrı sahne en uzun yolu bir sahne uzatırdı. Doğrulayıcı için bölümün tohumlarına `{ hayat: 2 }` eklenir (`BOLUM_TOHUMLARI`). Girişin öteki seçeneği tek düz eylemdir ("Defteri aç").
+- **Kademe dalı sahneleri** (sınavdan sonraki parlak / yeterli / zayıf sahneleri) seçeneksiz, düz `sonraki` sahneleri olabilir; seçenek yalnız hikâye ya da yönlendirme gerekiyorsa konur (ör. tanıdık ilişkisine bağlı sıcak veda seçeneği) ve Bilgi vermez.
 - **Anılar:** Önizlemeden gelen üç sahne `ani` alanında eski anahtarlarını taşır: `odtu-dm`, `newcastle-firin`, `tubitak-makale`. Başka sahneye `ani` konmaz.
 - **Ruh hâli (`ruh`):** `mutlu` (iyi haber, dostluk), `gururlu` (başarı, sınav parlak), `saskin` (beklenmedik teklif, ilk karşılaşma), `yorgun` (zayıf kademe, gece, bürokrasi). Boş bırakılırsa nötr.
-- **Bilgi:** Yazar yalnız seçeneklerin `etki.bilgi` alanına 7. bölümdeki iki değerden birini yazar (`$S` ya da `$D`). Sahne ve sınav ödülleri motordan gelir.
+- **Bilgi:** Yazar yalnız seçeneklerin `etki.bilgi` alanına 7. bölümdeki iki değerden birini yazar (`$S` ya da `$D`; `BILGI_ODUL[bolum].iz` / `.karanlik`). Sahne, sınav ve kapanış ödülleri motordan gelir (bkz. 7.4).
 - Etkilerde `tl`, `sevilirlik`, `sayginlik` prologda **kullanılmaz** (rektörlüğe başlangıç izlerden hesaplanır; tasarım 7.6).
 
 ---
@@ -168,7 +171,7 @@ seçenekler:
 
 Ortak kurallar:
 - İlişki −2…+3. Tanışmada 0 (tanışma seçeneğine göre −1…+1).
-- Bölüm başına bir tanıdığın ilişkisi **en çok ±2** değişir.
+- Bölüm başına bir tanıdığın ilişkisi **en çok ±2** değişir. İstisna: tanıdığın **tanışma bölümünde** ilişki +3'e kadar çıkabilir (motor 3'te keser).
 - Geri dönüş sahneleri üç kademede yazılır: **sıcak** (≥2), **nötr** (≥0) ve taban **soğuk** (≤−1, ya da hiç ilgi görmemiş). Bazı sahnelerde bayrak varyantı sıcaktan da önce gelir (haritada belirtildi).
 - Rektörlük kartları bugünkü `EventDef` biçimindedir (`channel`, `from`, `text`, `choices[].effects`: `sevilirlik`, `sayginlik`, `gelirSaniye`, `post`). Kart koşulları prolog durumunu (bayrak, ilişki, kademe, vicdan) okur; koşulların bu biçimde yazılması kurucunun işidir. Kart kimliği: `tanidik-<kisi>-<ad>`. Kart metni en çok 220 karakter.
 
@@ -588,7 +591,7 @@ Yazarların koyduğu iz eşikleri bu tabloya uyar: bir seçeneği "odaklı oyunc
 
 | Bölüm | Sınav `id` | `tur` | Önerilen parametre | Parlak / yeterli / zayıf | Disiplin neyi değiştirir | Hazırlık seçeneği (K3) | Karanlık etkisi |
 |---|---|---|---|---|---|---|---|
-| eskisehir | `eskisehir.radyo` | `hafiza` | Dizi 3 parçadan başlar, her turda +1, en çok 9. Parça gösterim süresi 0,8 sn. | ≥7 / 5–6 / ≤4 | Gösterim süresi uzar; disiplin ≥3 ise bir hata hakkı. | "Parçaları deftere çiz" | — |
+| eskisehir | `eskisehir.radyo` | `hafiza` | Dizi 3 parçadan başlar, her turda +1, en çok 9. Parça gösterim süresi 0,8 sn. | 8–9 / 5–7 / ≤4 | Gösterim süresi uzar; disiplin ≥3 ise bir hata hakkı. | "Parçaları deftere çiz" | — |
 | lise | `lise.sinav` | `cokluSecim` | 20 soru (matematik, fizik, Türkçe; gerçek cevaplı havuz), 90 sn. | ≥16 net / 10–15 / ≤9 | Süre. | "Deneme çöz" | `lise.zarf_acildi`: üç soru "tanıdık" işaretli gelir, işaretli cevap ikisinde doğru, birinde yanlıştır. |
 | lise (zayıf kolu) | `lise.sinav2` | `cokluSecim` | Aynı, havuz farklı sorular. | aynı | Süre. | `lise.dershane_yili` seçenekleri (bkz. harita) | — |
 | odtu | `odtu.isil_islem` | `sicaklik` | Östenitleme 850 °C, sonra doğru anda söndür. Tolerans ±40 °C, 45 sn, eğri giderek hızlanır. | ±15 ve zamanında / ±40 / dışında | Tolerans. | "Söndürme eğrilerini çalış" | — |
@@ -1466,7 +1469,16 @@ Yazar kuralı: tanıdık/bayrak seçenekleri ve kademe dalı seçenekleri **Bilg
 | yok | 3e10 | 1,2e9 | 1,5e9 | 6e9 | 2,4e10 / 9e9 / 0 | 4,5e9 / 1,5e9 | 4,5e10 | 1,8e10 |
 | tubitak | 8e11 | 3,2e10 | 4e10 | 1,6e11 | 6,4e11 / 2,4e11 / 0 | 1,2e11 / 4e10 | 1,2e12 | 4,8e11 |
 
-(Eskişehir'de sahne taşı 4,8 → 5'e yuvarlanmıştır.) Yazarlar `$S` ve `$D` değerlerini bu tablodan alır; motor sabitleri kurucu tarafından aynı tablodan `BILGI_ODUL[bolum]` gibi bir yapıya konur.
+(Eskişehir'de sahne taşı 4,8 → 5'e yuvarlanmıştır.) Yazarlar `$S` ve `$D` değerlerini bu tablodan alır (`BILGI_ODUL[bolum].iz` ve `.karanlik`).
+
+### 7.4 Motorda uygulanışı
+
+7.2 motorda `BILGI_ODUL` (`src/data/hikaye/bilgiOdul.ts`) ve `src/engine/hikayeOdul.ts` ile uygulanır:
+- **Sahne taşı:** kapanış dışında girilen her sahnede (giriş `hikayeBaslat`'ta; sonra `secimYap`, `devam`, `sinavBitir` ile girilen sahne). Bir sahne bir yolda bir kez girildiği için taş bir kez ödenir.
+- **Sınav:** `sinavBitir`'de kademeye göre; yalnız `anaSinav` ve tablodaki `ekSinav`lar (lise.sinav2: parlak 0,30 G / yeterli 0,15 G / zayıf 0; newcastle.atesleme: 0,05 / 0,02 / 0 G). Başka sınav ödül almaz.
+- **Kapanış:** kapanış sahnesine girilince, ana sınavın kademesine göre (`tekrarSinav` kayıtlıysa onunki: lise.sinav2); kayıt yoksa "yeterli" sayılır.
+- Ödemeler `etki.bilgi` ile aynı yoldan geçer (Bilgi, `bolumBilgi`, kazanç sayaçları). Prologu geçmek aynı yolu oynamakla aynı Bilgiyi verir.
+- **Hazırlık:** `<bolum>.hazirlik` bayrağı varsa bölümün ana sınavı ana kolaylığına (süre, gösterim ya da tolerans) disiplin çarpanının üstüne bir kerelik **+0,10** alır (`kolaylikCarpani`, `HAZIRLIK_EK`).
 
 Not: Bu Bilgi, prologda **elde tutulan** Bilgidir (ıslak imza seti 1e12 için para). Rektörlüğün Bilgi/sn ve tık tabanı ayrıca **kariyer birikiminden** gelir (tasarım 7.5) ve bu defterin konusu değildir.
 
@@ -1483,7 +1495,7 @@ Bölüm teslim edilmeden önce:
 - [ ] Üç iz kapısı ve bir karanlık kapı her yolda görülüyor; iz yuvaları 4.2'deki tabloyla aynı.
 - [ ] `$S` yalnız iz veren seçeneklerde, `$D` yalnız karanlık seçenekte.
 - [ ] Tanışma sahnesi omurgada; her seçeneği `tanidik` etkisi taşıyor.
-- [ ] Bir tanıdığın ilişkisi bölüm içinde en çok ±2 değişiyor.
+- [ ] Bir tanıdığın ilişkisi bölüm içinde en çok ±2 değişiyor (tanışma bölümünde yeni tanıdık +3'e kadar çıkabilir).
 - [ ] 3. bölümde bu bölüm için listelenen her bayrak, haritadaki sahnede kuruluyor.
 - [ ] Başka bölümlerin bayrakları yalnız okunuyor; okunan her bayrak 3. bölümde var.
 - [ ] Her varyant grubunda koşulsuz bir taban var; varyantlar en dar koşuldan en genişe sıralı.

@@ -9,7 +9,7 @@ import type { Kademe, Sahne } from '../data/hikaye/tipler';
 import { CHAPTERS } from '../data/prolog';
 import { formatNumber } from '../engine/format';
 import {
-  acikSecenekler, aktifSahne, bolumBitir, devam, gecilebilir, gorulduMu, hikayeBaslat, prologuGec, secimYap, sinavBitir,
+  acikSecenekler, aktifSahne, bolumBitir, devam, gecilebilir, gorulduMu, hazirlikVar, hikayeBaslat, prologuGec, secimYap, sinavBitir,
 } from '../engine/hikaye';
 import type { GameState } from '../engine/state';
 import { secenekUyarisi } from '../engine/uyari';
@@ -42,6 +42,7 @@ interface AcikSinav {
   sinavId: string;
   secim: SinavSecimi;
   disiplin: number;
+  hazirlik: boolean;
 }
 
 export function Hikaye({ state, setState, ileriRef }: Props) {
@@ -86,7 +87,7 @@ export function Hikaye({ state, setState, ileriRef }: Props) {
   };
   // Sınav paneli kartın dışında durur: kartın clip-path'i sabit konumlu paneli kırpmasın.
   const panel = sinav && (
-    <SinavAni key={sinav.sahneId} {...sinav.secim} disiplin={sinav.disiplin} onSonuc={sinavSonucu(sinav.sinavId)} onBitir={sinavKapat} />
+    <SinavAni key={sinav.sahneId} {...sinav.secim} disiplin={sinav.disiplin} hazirlik={sinav.hazirlik} onSonuc={sinavSonucu(sinav.sinavId)} onBitir={sinavKapat} />
   );
 
   let kart;
@@ -153,7 +154,7 @@ export function Hikaye({ state, setState, ileriRef }: Props) {
       setState((st) => secimYap(st, id));
     });
     const sinavAc = koru(() => {
-      if (s.sinav) setSinav({ sahneId: s.id, sinavId: s.sinav.id, secim: { tur: s.sinav.tur, parametre: s.sinav.parametre } as SinavSecimi, disiplin: state.hikaye.iz.disiplin });
+      if (s.sinav) setSinav({ sahneId: s.id, sinavId: s.sinav.id, secim: { tur: s.sinav.tur, parametre: s.sinav.parametre } as SinavSecimi, disiplin: state.hikaye.iz.disiplin, hazirlik: hazirlikVar(state, bolum.bolum, s.sinav.id) });
     });
     const metinTus = (e: KeyboardEvent) => {
       if (e.key !== 'Enter' && e.key !== ' ') return;

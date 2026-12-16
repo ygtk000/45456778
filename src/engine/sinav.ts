@@ -12,6 +12,14 @@ export function disiplinCarpani(disiplin: number): number {
   return 1 + 0.06 * Math.min(10, Math.max(0, d));
 }
 
+/** Hazırlık bayrağının bölümün ana sınavına bir kerelik ek kolaylığı (defter 4.4: +%10). */
+export const HAZIRLIK_EK = 0.1;
+
+/** Sınavın ana kolaylık çarpanı (süre ya da tolerans): disiplin çarpanı, hazırlıkta + `HAZIRLIK_EK`. */
+export function kolaylikCarpani(disiplin: number, hazirlik = false): number {
+  return disiplinCarpani(disiplin) + (hazirlik ? HAZIRLIK_EK : 0);
+}
+
 /** ≥ 0,8 parlak, ≥ 0,45 yeterli, değilse zayıf. */
 export function kademe(oran: number): Kademe {
   if (oran >= 0.8) return 'parlak';

@@ -16,6 +16,8 @@ import { MUTEVELLI_ETKI } from '../data/vakif';
 import { agacSv, mutevelliSv } from './bonus';
 import { earn, isRector } from './game';
 import { clampStat } from './sayi';
+import { kapanisOdulu, sahneOdulu, sinavOdulu } from './hikayeOdul';
+import { BILGI_ODUL } from '../data/hikaye/bilgiOdul';
 import type { GameState } from './state';
 
 /** Ortalama bir yolla `bolumSayisi` bölüm bitirmiş birinin kariyer birikimi (sekiz bölümde ölçülmüş tabana eşit). */
@@ -88,7 +90,8 @@ export function aktifSahne(state: GameState, bolum: BolumHikaye | undefined = ak
 /** Bölümü giriş sahnesinden başlatır. Süren bir sahne varsa bir şey yapmaz (etkiler iki kez alınmasın). */
 export function hikayeBaslat(state: GameState, bolum: BolumHikaye | undefined = aktifBolum(state)): GameState {
   if (!bolum || isRector(state) || aktifSahne(state, bolum)) return state;
-  return { ...state, hikaye: { ...state.hikaye, sahne: bolum.giris, bolumBilgi: 0 } };
+  const next = { ...state, hikaye: { ...state.hikaye, sahne: bolum.giris, bolumBilgi: 0 } };
+  return bilgiOde(next, girisOdulu(next, bolum, bolum.giris));
 }
 
 export function acikSecenekler(state: GameState, s: Sahne): Secenek[] {
@@ -109,10 +112,29 @@ function goruldu(state: GameState, id: string): GameState {
   return { ...state, koleksiyon: { ...state.koleksiyon, hikaye: { ...k, gorulen: { ...k.gorulen, [id]: true } } } };
 }
 
-/** Aktif sahneden `hedef`e geçer. */
+/**
+ * Hikâye Bilgisi öder: Bilgi, bölüm sayacı (`bolumBilgi`) ve kazanç sayaçları aynı yoldan
+ * (`etki.bilgi` gibi). Negatif miktar Bilgiyi ve sayacı 0'ın altına indirmez.
+ */
+function bilgiOde(state: GameState, miktar: number): GameState {
+  if (!miktar) return state;
+  const h = state.hikaye;
+  const next = { ...state, hikaye: { ...h, bolumBilgi: Math.max(0, h.bolumBilgi + miktar) } };
+  if (miktar > 0) return earn(next, new Decimal(miktar));
+  return { ...next, bilgi: next.bilgi.add(miktar).max(0) };
+}
+
+/** Bir sahneye girişin ödülü: kapanışta kapanış ödülü, öteki sahnelerde kilometre taşı. */
+function girisOdulu(state: GameState, bolum: BolumHikaye, id: string): number {
+  return sahneBul(bolum, id)?.cikis ? kapanisOdulu(bolum.bolum, state.hikaye.yol.kademe) : sahneOdulu(bolum.bolum);
+}
+
+/** Aktif sahneden `hedef`e geçer ve girilen sahnenin ödülünü öder. */
 function gec(state: GameState, bolum: BolumHikaye, eski: Sahne, hedef: string): GameState {
   const next = goruldu(state, eski.id);
-  return { ...next, hikaye: { ...next.hikaye, sahne: hedefCoz(next, bolum, hedef) } };
+  const id = hedefCoz(next, bolum, hedef);
+  const girildi = { ...next, hikaye: { ...next.hikaye, sahne: id } };
+  return bilgiOde(girildi, girisOdulu(girildi, bolum, id));
 }
 
 /** Bir seçeneğin etkilerini uygular (prolog seçimleri karar sayacına sayılmaz). */
@@ -131,12 +153,11 @@ function etkiUygula(state: GameState, e: Etki | undefined): GameState {
   }
   next = {
     ...next,
-    hikaye: { ...h, iz, bayrak, tanidik, bolumBilgi: Math.max(0, h.bolumBilgi + (e.bilgi ?? 0)) },
+    hikaye: { ...h, iz, bayrak, tanidik },
     koleksiyon: { ...next.koleksiyon, hikaye: { ...next.koleksiyon.hikaye, tanidik: kalici } },
   };
   if (e.vicdan) next = { ...next, hayat: { ...next.hayat, vicdan: next.hayat.vicdan + e.vicdan } };
-  if (e.bilgi && e.bilgi > 0) next = earn(next, new Decimal(e.bilgi));
-  else if (e.bilgi && e.bilgi < 0) next = { ...next, bilgi: next.bilgi.add(e.bilgi).max(0) };
+  next = bilgiOde(next, e.bilgi ?? 0);
   if (e.sevilirlik || e.sayginlik) {
     next = {
       ...next,
@@ -181,7 +202,16 @@ export function sinavBitir(
   if (!bolum || !s?.sinav) return state;
   if (sinavId !== undefined && s.sinav.id !== sinavId) return state;
   const yol = { ...state.hikaye.yol, kademe: { ...state.hikaye.yol.kademe, [s.sinav.id]: kademe } };
-  return gec({ ...state, hikaye: { ...state.hikaye, yol } }, bolum, s, s.sinav.sonraki[kademe]);
+  const odendi = bilgiOde({ ...state, hikaye: { ...state.hikaye, yol } }, sinavOdulu(bolum.bolum, s.sinav.id, kademe));
+  return gec(odendi, bolum, s, s.sinav.sonraki[kademe]);
+}
+
+/**
+ * Hazırlık bayrağı (`<bolum>.hazirlik`) kuruluysa bölümün ana sınavı bir kez ek kolaylık alır
+ * (`HAZIRLIK_EK`, bkz. `kolaylikCarpani`). Ana sınav tek kez yapıldığı için ek de bir kez işler.
+ */
+export function hazirlikVar(state: GameState, bolum: string, sinavId: string): boolean {
+  return BILGI_ODUL[bolum]?.anaSinav === sinavId && state.hikaye.bayrak.includes(`${bolum}.hazirlik`);
 }
 
 /**
