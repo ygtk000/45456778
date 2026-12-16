@@ -114,7 +114,7 @@ const tercihSecenekleri = (): Secenek[] => {
       id: 'bos',
       metin: 'Kimsenin seçmediğini seç',
       etki: { bayrak: ['lise.tercih_bos'] },
-      sonuc: 'Sınıfta kimse Metalurji yazmamıştı. Hasan bunu bir eksiklik değil, boş bir sıra olarak gördü.',
+      sonuc: 'Tanıdığı kimse Metalurji yazmamıştı. Hasan bunu bir eksiklik değil, boş bir sıra olarak gördü.',
       sonraki: 'lise.veda_ogretmen',
     },
   ];
@@ -255,7 +255,7 @@ export const LISE: BolumHikaye = {
           metin: 'Maça git',
           kosul: { tanidikEnCok: { cocukluk: 1 } },
           etki: { iz: { cevre: 1 }, tanidik: { cocukluk: 1 }, bayrak: ['lise.mac_gitti'], bilgi: S },
-          sonuc: 'Kahvede yer yoktu; Hasan kapının yanında ayakta izledi. Eskişehirspor kazandı, Hasan\'ın sesi kaybetti.',
+          sonuc: 'Kahvede yer yoktu; Cevdet Hasan\'a kapının yanında yer açtı. Eskişehirspor kazandı, Hasan\'ın sesi kaybetti.',
           sonraki: 'lise.dershane',
         },
         {
@@ -432,7 +432,7 @@ export const LISE: BolumHikaye = {
       id: 'lise.dershane_yili',
       ruh: 'yorgun',
       sayfalar: [
-        'Puan yetmez. Bir yıl daha vardır; bu kez lise yoktur, yalnız dershane ve sınav takvimi vardır.',
+        'Puan yetmez. Bir yıl daha vardır; bu kez lise yoktur, yalnız bir sınav takvimi ve nasıl çalışılacağı sorusu vardır.',
         'Genç Hasan defterine yeni bir başlık açar: "İkinci ölçüm." İlk ölçümün sonucu sayfanın en üstüne, düzeltme yapılmadan yazılır.',
       ],
       secenekler: [
@@ -591,7 +591,7 @@ export const LISE: BolumHikaye = {
       kisi: 'ogretmen',
       sayfalar: [
         'Okulun son günü. Nevzat Bey sınıfın kapısında, elinde mezunlar listesiyle durur; listeyi okur gibi değil, ölçer gibi tutar.',
-        'Öğrenciler tek tek geçer. Kimine el sıkar, kimine başını sallar. Yeleğinin cebinde otuz yıllık hesap cetveli durur; kimin çantasına gireceğini Nevzat Bey kapıda karar verecektir.',
+        'Öğrenciler tek tek geçer. Kimine el sıkar, kimine başını sallar. Yeleğinin cebinde otuz yıllık hesap cetveli durur; kimin çantasına gireceğine Nevzat Bey kapıda karar verecektir.',
       ],
       secenekler: [
         {
@@ -624,8 +624,8 @@ export const LISE: BolumHikaye = {
       kosul: { bayrak: ['lise.zarf_acildi'] },
       ruh: 'yorgun',
       sayfalar: [
-        'Sonuçlar açıklandı. Zarftaki soruların ikisi çıkmıştı; üçüncüsü hiç çıkmadı, çünkü hiç var olmamıştı.',
-        'Hasan Ankara\'ya giden otobüste o üçüncü soruyu düşünür. Doğru cevabı bildi; hangi soruya ait olduğunu hiç öğrenmedi.',
+        'Sonuçlar açıklanır. Zarftaki üç sorunun üçü de sınavda çıkmıştır; birinin cevabı yanlıştır.',
+        'Hasan hangisi olduğunu sınavdan sonra, cevap anahtarında öğrenir. Ankara\'ya giden otobüste düşündüğü o soru değil, zarfın kendisidir.',
       ],
       cikis: true,
     },
@@ -665,8 +665,8 @@ export const LISE: BolumHikaye = {
       kosul: { iz: { cevre: 3 } },
       ruh: 'mutlu',
       sayfalar: [
-        'Otogarda kalabalık vardır: Cevdet, dershaneden iki arkadaş, kahvenin sahibi ve bir torba kuru yemiş.',
-        'Mahalle Hasan\'ı Ankara otobüsüne bindirdi. Kahvenin sahibi, maç saatlerinin Ankara\'da da aynı olduğunu hatırlattı.',
+        'Otogarda kalabalık vardır: sınıftan iki arkadaş, mahalleden birkaç tanıdık yüz, kahvenin sahibi ve bir torba kuru yemiş.',
+        'Mahalle Hasan\'ı Ankara otobüsüne bindirir. Kahvenin sahibi, maç saatlerinin Ankara\'da da aynı olduğunu hatırlatır.',
       ],
       cikis: true,
     },
