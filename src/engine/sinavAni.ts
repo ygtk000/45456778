@@ -298,15 +298,70 @@ export interface ButceHazirlik {
   /** Projelerin gösterim sırası (karışık). */
   projeler: TubitakProjesi[];
   sure: number;
+  /** Gösterim sırasıyla: ipucu açık mı (kapalıysa yalnız özet görünür). */
+  acik: boolean[];
+  /** Gösterim sırasıyla: listeden önceden doldurulmuş, oyuncunun azaltamadığı birimler. */
+  kilitli: number[];
 }
 
 export function butceHazirla(p: SinavParametreleri['butce'], tohum: number, disiplin: number, hazirlik = false): ButceHazirlik {
   const set = setSec(TUBITAK_SETLERI, p?.set, tohum);
+  const projeler = karistir(set.projeler, tohum + 5);
   return {
     set,
-    projeler: karistir(set.projeler, tohum + 5),
+    projeler,
     sure: Math.round(sayi(p?.sure, SINAV_VARSAYILAN.butce.sure) * kolaylikCarpani(disiplin, hazirlik)),
+    acik: projeler.map(() => true),
+    kilitli: projeler.map(() => 0),
   };
+}
+
+/* ---------------------------------------------------------------- TÜBİTAK bütçe paneline özgü (defter 4.4) */
+
+/** Disiplinsiz ve hazırlıksız açık ipucu sayısı; her `BUTCE_IPUCU_DISIPLIN` disiplin puanı bir ipucu daha açar. */
+export const BUTCE_IPUCU_TABAN = 2;
+export const BUTCE_IPUCU_DISIPLIN = 3;
+
+/**
+ * Destek sırası (`tubitak.destek_sirasi`): "yukarıdan" gelen liste dağılımın %80'ini (8 birim) önceden doldurur;
+ * oyuncu yalnız kalan 2 birimi oynatır. Liste Malzeme Paneli'nin (`p1`) projeleriyle kuruludur; en iyi oyunda
+ * verim ≈ %58 (yeterli), kötü oyunda zayıf: kademe pratikte en çok "yeterli".
+ */
+export const TUBITAK_LISTE: Record<string, number> = { refrakter: 3, nano: 3, kuantum: 2 };
+
+/** Hakem masasında revizyon istenmişse (`tubitak.revizyon`) Dr. Yalın'ın otuz numunelik projesi panele gelir, ipucu açık. */
+export const TUBITAK_DEFNE = {
+  proje: 'bor',
+  baslik: 'Bor katkılı seramik kaplama (Dr. Defne Yalın)',
+  ozet: 'Isıl şoka dayanıklı bor katkılı kaplama; revizyondan sonra yeniden başvuru.',
+  ipucu: 'Deney otuz numuneyle tekrarlanmış; dayanım yüzde 300 değil, yüzde 140. İddia küçülmüş, kanıt büyümüş.',
+} as const;
+
+/**
+ * TÜBİTAK bütçe paneli uyarlaması (defter 4.4, kurucuya notlar):
+ * - İpuçları: `BUTCE_IPUCU_TABAN` + her `BUTCE_IPUCU_DISIPLIN` disiplin puanına bir + hazırlıkta bir ipucu açık; hangilerinin
+ *   açık olduğu tohumla seçilir. Kapalı projede yalnız özet görünür.
+ * - `tubitak.revizyon`: Dr. Yalın'ın projesi (`bor` yuvası) onun revizyonlu haliyle gelir ve ipucu her zaman açıktır.
+ * - `tubitak.destek_sirasi`: `TUBITAK_LISTE`deki birimler önceden doldurulur ve kilitlidir.
+ * Panelde liste ya da Defne'nin projesi yoksa (başka set) ilgili kısım uygulanmaz.
+ */
+export function tubitakButceUyarla(
+  h: ButceHazirlik, bayrak: readonly string[], disiplin: number, hazirlik: boolean, tohum: number,
+): ButceHazirlik {
+  const d = Number.isFinite(disiplin) ? Math.max(0, disiplin) : 0;
+  const n = h.projeler.length;
+  const adet = Math.min(n, BUTCE_IPUCU_TABAN + Math.floor(d / BUTCE_IPUCU_DISIPLIN) + (hazirlik ? 1 : 0));
+  const sira = karistir(h.projeler.map((_, i) => i), tohum ^ 0x7e1b);
+  const acik = h.projeler.map((_, i) => sira.indexOf(i) < adet);
+  const defne = bayrak.includes('tubitak.revizyon');
+  const projeler = h.projeler.map((pr, i) => {
+    if (!defne || pr.id !== TUBITAK_DEFNE.proje) return pr;
+    acik[i] = true;
+    return { ...pr, baslik: TUBITAK_DEFNE.baslik, ozet: TUBITAK_DEFNE.ozet, ipucu: TUBITAK_DEFNE.ipucu };
+  });
+  const liste = bayrak.includes('tubitak.destek_sirasi');
+  const kilitli = projeler.map((pr) => (liste ? TUBITAK_LISTE[pr.id] ?? 0 : 0));
+  return { ...h, projeler, acik, kilitli };
 }
 
 /** `dagitim`: gösterilen projelerin sırasıyla birim sayıları. Hiç dağıtılmamışsa zayıf. */

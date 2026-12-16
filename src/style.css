@@ -1689,6 +1689,10 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
 .butce-pay { display: flex; gap: 2px; }
 .butce-pay i { width: 6px; height: 10px; background: rgba(255, 255, 255, .14); }
 .butce-pay i.dolu { background: var(--altin); }
+.butce-pay i.kilitli { background: var(--yazi-acik); opacity: .55; }
+.butce-bilgi { margin: -2px 0 6px; font-size: .7rem; letter-spacing: .04em; color: var(--yazi-acik); }
+.butce-metin p.butce-ozet { font-style: italic; opacity: .75; }
+.butce-liste-not { display: block; margin-top: 2px; font-size: .64rem; letter-spacing: .05em; text-transform: uppercase; color: var(--vurgu); }
 
 /* Sonuç */
 .sinav-sonuc { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: auto 0; padding: 26px 18px 20px; text-align: center; clip-path: var(--pah); background: linear-gradient(180deg, var(--kagit), var(--kagit-koyu)); color: var(--murekkep); box-shadow: inset 0 3px 0 var(--altin); animation: kart-gir .35s cubic-bezier(.2, 1.3, .4, 1); }

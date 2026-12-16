@@ -7,6 +7,7 @@ import type { BolumHikaye } from './tipler';
 import { ESKISEHIR } from './eskisehir';
 import { LISE } from './lise';
 import { ODTU } from './odtu';
+import { TUBITAK } from './tubitak';
 import type { Tohum } from '../../engine/hikayeDogrula';
 
 function yerTutucu(bolum: string, intro: string[], outro: string[]): BolumHikaye {
@@ -28,6 +29,7 @@ const YAZILAN: Record<string, BolumHikaye> = {
   eskisehir: ESKISEHIR,
   lise: LISE,
   odtu: ODTU,
+  tubitak: TUBITAK,
 };
 
 export const BOLUM_SAHNELERI: Record<string, BolumHikaye> = Object.fromEntries(
@@ -38,7 +40,7 @@ export const BOLUM_SAHNELERI: Record<string, BolumHikaye> = Object.fromEntries(
  * İçeriği yazılmış (yer tutucu olmayan) bölümler. Doğrulayıcı bu bölümlere boyut ve sayı kurallarını da uygular;
  * her içerik görevi bölümünü buraya ekler.
  */
-export const ICERIK_HAZIR: string[] = ['eskisehir', 'lise', 'odtu'];
+export const ICERIK_HAZIR: string[] = ['eskisehir', 'lise', 'odtu', 'tubitak'];
 
 /**
  * Bölüm başına ek doğrulama başlangıçları: önceki bölümlerden gelen bayrak, tanıdık, kademe, iz ya da
@@ -84,5 +86,42 @@ export const BOLUM_TOHUMLARI: Record<string, Tohum[]> = {
     { tanidik: { ogretmen: -1 } },
     { bayrak: ['eskisehir.torna_ustasi'] },
     { iz: { disiplin: 1 } },
+  ],
+  // TÜBİTAK: YÖK, Sabancı, Doçentlik ve Newcastle bayrakları ile tanıdık ilişkileri. Her sahnenin varyant kopyaları
+  // öncelik zinciriyle birbirini dışladığı için kopyalar ayrı tohumlara dağıtıldı (girişte arşiv > mevzuat > düzeltildi >
+  // genelge; Demirsoy listesinde sıra > rehber > patent; Ferit'te dosya_rafa > sıcak > taban).
+  tubitak: [
+    { hayat: 2 },
+    { bayrak: ['yok.arsiv', 'sabanci.basin', 'yok.selahattin_haberi', 'sabanci.susmayi_ogrendi'], tanidik: { burokrat: 2 } },
+    {
+      bayrak: ['newcastle.konferans_sunumu', 'docentlik.kemal_kus', 'yok.beyan', 'yok.dosya_rafa', 'sabanci.bagis_laboratuvar'],
+      tanidik: { danisman: 2 },
+    },
+    {
+      bayrak: [
+        'yok.mevzuat_ustasi', 'yok.koridor', 'newcastle.whitfield_soz', 'newcastle.konferans_sunumu', 'docentlik.kemal_kus',
+        'yok.ferit_ortak_onerge', 'sabanci.bagis_laboratuvar', 'yok.demirsoy_sira',
+      ],
+      tanidik: { burokrat: 1, rakip: 2, mutevelli: 2 },
+    },
+    {
+      bayrak: [
+        'yok.yonetmelik_duzeltildi', 'sabanci.newcastle_ortaklik', 'newcastle.konferans_sunumu', 'yok.beyan',
+        'sabanci.bagis_laboratuvar', 'yok.demirsoy_rehber',
+      ],
+      tanidik: { burokrat: -1, labArkadasi: 2, rakip: 2, mutevelli: 2 },
+    },
+    { bayrak: ['yok.genelge', 'sabanci.newcastle_ortaklik', 'yok.cekildi', 'yok.uzlasma'] },
+    {
+      bayrak: ['sabanci.bagis_laboratuvar', 'docentlik.patent_geliri', 'yok.liste_gundem'],
+      tanidik: { labArkadasi: 2, mutevelli: 2 },
+    },
+    { bayrak: ['newcastle.whitfield_soz'] },
+    { bayrak: ['yok.oylama', 'yok.beyan', 'sabanci.bagis_laboratuvar', 'yok.torpil_listesi'], tanidik: { mutevelli: 1, burokrat: 2 } },
+    { bayrak: ['yok.liste_red', 'yok.dosya_rafa', 'sabanci.bagis_laboratuvar'] },
+    { bayrak: ['yok.torpil_listesi'] },
+    { bayrak: ['yok.liste_red'] },
+    // Çevre kapanışı (eşik 7; bölüm en çok 1 çevre verir) ve Demirsoy'un yalın listesi, Whitfield sıcak, Ferit sıcak.
+    { iz: { cevre: 6 }, bayrak: ['sabanci.bagis_laboratuvar'], tanidik: { danisman: 2, rakip: 2, mutevelli: 2 } },
   ],
 };
