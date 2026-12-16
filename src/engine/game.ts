@@ -82,7 +82,7 @@ export function buy(state: GameState, def: UpgradeDef): GameState {
   return { ...state, bilgi: state.bilgi.sub(cost), owned: { ...state.owned, [def.id]: owned + 1 } };
 }
 
-/** Tıklamalı prologun bölüm hedefi (hikâye ekranı gelene kadar arayüz ve hayat kartları için kalır). */
+/** Eski tıklamalı prologun bölüm hedefi. Hikâyeli prolog bunu kullanmaz; yalnızca `isChapterComplete` (rektörlükte sonsuz bölüm) ve testler için kalır. */
 export function bolumHedefi(state: GameState): Decimal {
   return new Decimal(currentChapter(state).goal);
 }
