@@ -61,6 +61,7 @@ export const BOLUM_TOHUMLARI: Record<string, Tohum[]> = {
     { tanidik: { ogretmen: 3 }, bayrak: ['lise.mektup_sozu', 'lise.tercih_hoca'] },
     { tanidik: { ogretmen: 2 }, bayrak: ['lise.mektup_sozu'] },
     { tanidik: { ogretmen: 3 }, bayrak: ['lise.tercih_hoca'] },
+    { tanidik: { ogretmen: 1 }, bayrak: ['lise.tercih_hoca'] },
     { tanidik: { ogretmen: 2 } },
     { tanidik: { ogretmen: -1 }, bayrak: ['lise.kitap_red'] },
     { tanidik: { ogretmen: -1 } },

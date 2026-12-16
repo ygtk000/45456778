@@ -83,6 +83,18 @@ const KEMAL_YOLU = {
 describe('odtu', () => {
   const hepsi = yollar(newGame(0));
 
+  it('iz seçen yol: Bilgi yeterli/parlak ±%5, zayıf ±%10 (12 sahnelik yol 11 taş öder; karar R19)', () => {
+    // Üç iz kapısında iz seçeneği (paylaş, proje, eğriler), dürüst proje: 83.200 / 123.200 / 51.200.
+    const iz = { 'odtu.ilk_lab': 'paylas', 'odtu.bolum_baskani': 'proje', 'odtu.donem_projesi': 'kendin', 'odtu.hazirlik': 'egri' };
+    const pay: Record<Kademe, number> = { yeterli: 0.05, parlak: 0.05, zayif: 0.1 };
+    for (const k of ['yeterli', 'parlak', 'zayif'] as const) {
+      const s = yuru(iz, k);
+      expect(s.hikaye.yol.secim['odtu.hazirlik']).toBe('egri');
+      expect(Math.abs(s.hikaye.bolumBilgi / HEDEF[k] - 1), `${k}: ${s.hikaye.bolumBilgi}`).toBeLessThanOrEqual(pay[k]);
+      expect(s.bilgi.toNumber()).toBe(s.hikaye.bolumBilgi);
+    }
+  });
+
   it('Kemal yolu (iki iz kapısı, bir tanıdık seçeneği): Bilgi defter 7.3 hedefinin ±%5 içinde', () => {
     for (const k of ['yeterli', 'parlak', 'zayif'] as const) {
       const s = yuru(KEMAL_YOLU, k);

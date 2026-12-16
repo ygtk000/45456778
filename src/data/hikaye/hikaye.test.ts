@@ -17,10 +17,12 @@ describe('bölüm grafikleri', () => {
   /**
    * Henüz yer tutucu olan bir bölümün bayrağını ya da sınavını okuyan koşul, o bölüm yazılana kadar
    * denetlenemez (bölümler paralel yazılır); bölüm `ICERIK_HAZIR`a girince denetim kendiliğinden döner.
+   * Yalnız bilinen bir bölüm önekini atlar: yazım hatalı önek (ör. `lse.`) yine raporlanır.
+   * Ortak tek kopya budur. Task 15'ten sonra sil.
    */
   const yazilmamisaBakar = (h: string) => {
     const m = /^\[olu-kosul\] .*: (?:bilinmeyen sınav |bayrak ")([a-z]+)\./.exec(h);
-    return !!m && !ICERIK_HAZIR.includes(m[1]);
+    return !!m && CHAPTERS.some((c) => c.id === m[1]) && !ICERIK_HAZIR.includes(m[1]);
   };
 
   for (const c of CHAPTERS) {

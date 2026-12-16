@@ -223,8 +223,15 @@ export const ODTU: BolumHikaye = {
         {
           id: 'kartpostal',
           metin: 'Kartpostalı duvara as',
-          kosul: { tanidik: { ogretmen: 0 }, tanidikEnCok: { ogretmen: 1 } },
+          kosul: { tanidik: { ogretmen: 0 }, tanidikEnCok: { ogretmen: 1 }, bayrakYok: ['lise.tercih_hoca'] },
           sonuc: 'Kartpostalda Eskişehir istasyonunda bekleyen bir tren vardı. Arkasında tek kelime: "Doğru."',
+          sonraki: 'odtu.bolum_baskani',
+        },
+        {
+          id: 'kartpostal_hoca_az',
+          metin: 'Kartpostalı duvara as',
+          kosul: { tanidik: { ogretmen: 0 }, tanidikEnCok: { ogretmen: 1 }, bayrak: ['lise.tercih_hoca'] },
+          sonuc: 'Kartpostalda Eskişehir istasyonunda bekleyen bir tren vardı. Arkasında iki kelime: "Doğru seçim."',
           sonraki: 'odtu.bolum_baskani',
         },
         {
@@ -301,7 +308,7 @@ export const ODTU: BolumHikaye = {
           metin: "Kemal'i öner",
           kosul: { tanidik: { labArkadasi: 1 } },
           etki: { tanidik: { labArkadasi: 1 }, bayrak: ['odtu.kemal_onerildi'] },
-          sonuc: "Hasan, Kemal'in adını verdi. Kemal projeye alındı ve Hasan'a bir çay borçlandı; çay hâlâ bekliyor.",
+          sonuc: "Hasan, Kemal'in adını verdi. Kemal projeye alındı ve Hasan'a bir çay borçlandı. Çay o dönem hiç ödenmedi.",
           sonraki: 'odtu.para',
         },
       ],
@@ -417,7 +424,7 @@ export const ODTU: BolumHikaye = {
     {
       id: 'odtu.hazirlik',
       sayfalar: [
-        'Isıl işlem deneyi yarındır ve dönem notu bunun üstünden verilecektir. Çelik numune 850 dereceye ısıtılacak, sonra doğru anda suya daldırılacaktır.',
+        'Isıl işlem deneyi yarındır ve dönem notu bunun üstünden verilecektir. Her numune kendi sıcaklığına ısıtılacak, sonra doğru anda söndürülecektir.',
         'Doğru an, ders kitabında bir eğridir; laboratuvarda bir saniye. Gece uzundur. Kemal kapıda durur, elinde bir maşa ve iki yedek numune.',
       ],
       secenekler: [
