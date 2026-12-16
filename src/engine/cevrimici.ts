@@ -5,6 +5,7 @@
 import { MEYDANLAR, MeydanId } from '../data/koleksiyon';
 import { CHAPTERS } from '../data/prolog';
 import { isRector } from './game';
+import { hikayeOrani } from './hikaye';
 import { temizGelir } from './gelir';
 import { addNotice, clampStat } from './rektor';
 import type { SayacId } from './sayac';
@@ -212,8 +213,14 @@ export function koleksiyonYuzdesi(state: GameState, toplamRozet: number, toplamS
   const donum = Object.keys(state.seenScenes).filter((x) => x.startsWith('donum:')).length;
   const var_ = Object.keys(k.rozet).length + Object.keys(k.son).length + Object.keys(k.meydan).length + donum;
   const tum = toplamRozet + toplamSon + MEYDANLAR.length + toplamDonum;
-  return Math.round((var_ / Math.max(1, tum)) * 100);
+  // Hayat defteri ek kalem olarak sayılır (paydaya girmez): hikâyeyi hiç görmemiş oyuncunun yüzdesi değişmez,
+  // tamamı görülen defter HAYAT_DEFTERI_KALEM kalem değerindedir. Toplam yüzde 100'ü geçmez.
+  const defter = hikayeOrani(state) * HAYAT_DEFTERI_KALEM;
+  return Math.min(100, Math.round(((var_ + defter) / Math.max(1, tum)) * 100));
 }
+
+/** Tamamı görülmüş hayat defterinin koleksiyon yüzdesindeki ağırlığı (bölüm başına bir kalem). */
+export const HAYAT_DEFTERI_KALEM = CHAPTERS.length;
 
 /** Bulut kaydının çakışma ekranında gösterilen özeti. */
 export interface KayitOzeti {

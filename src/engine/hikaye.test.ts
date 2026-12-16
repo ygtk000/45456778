@@ -6,7 +6,7 @@ import { BolumHikaye, Kademe, PROLOG_TABAN_HEDEF } from '../data/hikaye/tipler';
 import { bilgiCarpani } from './bonus';
 import { isRector, rates, statMultiplier } from './game';
 import {
-  acikSecenekler, aktifSahne, bolumBitir, devam, gecilebilir, gorulduMu, hayatDefteri, hikayeBaslat, kariyerBirikimi, kosulTutar,
+  acikSecenekler, aktifSahne, bolumBitir, devam, gecilebilir, gorulduMu, hayatDefteri, hikayeOrani, hikayeBaslat, kariyerBirikimi, kosulTutar,
   ortalamaBirikim, prologBitir, prologuGec, secimYap, sinavBitir,
 } from './hikaye';
 import { mirasKazanci } from './miras';
@@ -24,6 +24,8 @@ import { TANIDIKLAR, TANIDIK_KARTLARI } from '../data/hikaye/tanidiklar';
 import { secenekUyarisi } from './uyari';
 import { aniGoruldu, anilar, koleksiyonAdim } from './koleksiyon';
 import { step } from './step';
+import { koleksiyonYuzdesi } from './cevrimici';
+import { MEYDANLAR } from '../data/koleksiyon';
 
 /** Prolog ortasında, sürüm 9 biçiminde bir kayıt. */
 function v9Kayit(ek: Record<string, unknown> = {}): string {
@@ -298,6 +300,56 @@ describe('hikâye motoru: sahneler ve seçimler', () => {
     expect(d).toHaveLength(CHAPTERS.length);
     expect(d[0]).toEqual({ bolum: 'eskisehir', gorulen: 5, toplam: 9, kapanis: 1, kapanisToplam: 3 });
     expect(d[1]).toEqual({ bolum: 'lise', gorulen: 0, toplam: 9, kapanis: 0, kapanisToplam: 3 });
+  });
+
+  it('hikayeOrani: görülen sahne, kapanış ve tanınan kişi oranı (0 → 1)', () => {
+    expect(hikayeOrani(newGame(0), FIKSTUR)).toBe(0);
+    const s = oyna(newGame(0), 'a', 'parlak');
+    const d = hayatDefteri(s, FIKSTUR);
+    const pay = d.reduce((a, x) => a + x.gorulen + x.kapanis, 0);
+    const payda = d.reduce((a, x) => a + x.toplam + x.kapanisToplam, 0) + Object.keys(TANIDIKLAR).length;
+    expect(hikayeOrani(s, FIKSTUR)).toBeCloseTo(pay / payda);
+    const tum: GameState = {
+      ...s,
+      koleksiyon: {
+        ...s.koleksiyon,
+        hikaye: {
+          ...s.koleksiyon.hikaye,
+          gorulen: Object.fromEntries(Object.values(FIKSTUR).flatMap((b) => b.sahneler.map((x) => [x.id, true]))),
+          kapanis: Object.fromEntries(Object.values(FIKSTUR).flatMap((b) => b.kapanis.map((x) => [x, true]))),
+          tanidik: Object.fromEntries(Object.keys(TANIDIKLAR).map((x) => [x, true])),
+        },
+      },
+    };
+    expect(hikayeOrani(tum, FIKSTUR)).toBe(1);
+  });
+
+  it('koleksiyonYuzdesi: hikâye hiç görülmemişse bugünkü değer değişmez, tüm hikâye görüldüyse artar', () => {
+    const s = newGame(0);
+    const rozetli: GameState = { ...s, koleksiyon: { ...s.koleksiyon, rozet: { a: true, b: true, c: true } as never } };
+    const bugun = (x: GameState) => {
+      const k = x.koleksiyon;
+      const donum = Object.keys(x.seenScenes).filter((y) => y.startsWith('donum:')).length;
+      const v = Object.keys(k.rozet).length + Object.keys(k.son).length + Object.keys(k.meydan).length + donum;
+      return Math.round((v / (40 + 5 + MEYDANLAR.length + 6)) * 100);
+    };
+    expect(koleksiyonYuzdesi(s, 40, 5, 6)).toBe(0);
+    expect(koleksiyonYuzdesi(rozetli, 40, 5, 6)).toBe(bugun(rozetli));
+    const hikayeli: GameState = {
+      ...rozetli,
+      koleksiyon: {
+        ...rozetli.koleksiyon,
+        hikaye: {
+          ...rozetli.koleksiyon.hikaye,
+          gorulen: Object.fromEntries(Object.values(BOLUM_SAHNELERI).flatMap((b) => b.sahneler.map((x) => [x.id, true]))),
+          kapanis: Object.fromEntries(Object.values(BOLUM_SAHNELERI).flatMap((b) => b.kapanis.map((x) => [x, true]))),
+          tanidik: Object.fromEntries(Object.keys(TANIDIKLAR).map((x) => [x, true])),
+        },
+      },
+    };
+    expect(koleksiyonYuzdesi(hikayeli, 40, 5, 6)).toBeGreaterThan(bugun(rozetli));
+    // Yüzde 100'ü geçmez.
+    expect(koleksiyonYuzdesi(hikayeli, 0, 0, 0)).toBeLessThanOrEqual(100);
   });
 
   it('sınav sahnesinde kaydedilip açılınca aynı sahne, kademe kaydı yok', () => {

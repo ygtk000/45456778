@@ -14,6 +14,10 @@ import { aktifMeydan, rozetSayisi, yolSeviyesi, yolSv } from '../engine/bonus';
 import { formatDuration } from '../engine/format';
 import { aniGoruldu, anilar, meydanAcik, meydanDef, meydanIlerlemesi } from '../engine/koleksiyon';
 import type { GameState } from '../engine/state';
+import { hayatDefteri, hikayeOrani } from '../engine/hikaye';
+import { CHAPTERS } from '../data/prolog';
+import { TANIDIKLAR } from '../data/hikaye/tanidiklar';
+import type { TanidikId } from '../data/hikaye/tipler';
 import {
   bitenProje, donemHisse, nisanKazanci, projeBaslat, projeBedeli, projeEngeli, projeSuresi, sonsuzMu, yolDef, yolDugum,
   yolDugumAl, yolDugumAlinabilir, yolDugumBedeli, yolEngeli, yolEsyalari, yolSartiSaglaniyor, yolSecilebilir,
@@ -289,7 +293,7 @@ function YolDugum({ state, id, onSet }: { state: GameState; id: YolDugumId; onSe
 
 /* ---------------------------------------------------------------- Koleksiyon */
 
-type KolSekme = 'rozet' | 'son' | 'esya' | 'ani' | 'meydan';
+type KolSekme = 'rozet' | 'son' | 'hayat' | 'esya' | 'ani' | 'meydan';
 
 export function Koleksiyon({ state, onOku }: { state: GameState; onOku: (key: string) => void }) {
   const [sekme, setSekme] = useState<KolSekme>('rozet');
@@ -299,6 +303,7 @@ export function Koleksiyon({ state, onOku }: { state: GameState; onOku: (key: st
   const sekmeler: [KolSekme, string][] = [
     ['rozet', 'Rozet'],
     ['son', 'Son'],
+    ['hayat', 'Hayat'],
     ['esya', 'Eşya'],
     ['ani', 'Anı'],
     ['meydan', 'Meydan'],
@@ -335,6 +340,7 @@ export function Koleksiyon({ state, onOku }: { state: GameState; onOku: (key: st
       <div key={sekme} class="sekme-icerik sekme-sagdan">
         {sekme === 'rozet' && <Rozetler state={state} />}
         {sekme === 'son' && <Sonlar state={state} onOku={onOku} />}
+        {sekme === 'hayat' && <HayatDefteri state={state} />}
         {sekme === 'esya' && <Esyalar state={state} />}
         {sekme === 'ani' && <Anilar state={state} onOku={onOku} />}
         {sekme === 'meydan' && <Meydanlar state={state} />}
@@ -366,6 +372,54 @@ function Rozetler({ state }: { state: GameState }) {
           </ul>
         </section>
       ))}
+    </div>
+  );
+}
+
+/** Hayat defteri: bölüm başına görülen sahne oranı, kapanış varyantları ve tanınan kişiler (bütün hayatlar). */
+function HayatDefteri({ state }: { state: GameState }) {
+  const defter = hayatDefteri(state);
+  const kisiler = Object.entries(TANIDIKLAR) as [TanidikId, (typeof TANIDIKLAR)[TanidikId]][];
+  const tanidik = state.koleksiyon.hikaye.tanidik;
+  const bolumAdi = (id: string) => CHAPTERS.find((c) => c.id === id)?.title ?? id;
+  return (
+    <div class="hayat-defteri">
+      <p class="panel-not">
+        Hayat defteri %{Math.round(hikayeOrani(state) * 100)} dolu. Bir hayatta görülmeyen sahneler başka bir hayatta görülür.
+      </p>
+      <section>
+        <h3 class="panel-ara">Bölümler</h3>
+        <ul class="defter-liste">
+          {defter.map((b) => {
+            const oran = b.toplam ? b.gorulen / b.toplam : 0;
+            return (
+              <li key={b.bolum} class={`defter-bolum ${b.gorulen ? 'var' : ''}`}>
+                <div class="defter-ust">
+                  <strong>{b.gorulen ? bolumAdi(b.bolum) : '???'}</strong>
+                  <span>%{Math.round(oran * 100)}</span>
+                </div>
+                <div class="ilerleme" role="progressbar" aria-valuenow={Math.round(oran * 100)} aria-valuemin={0} aria-valuemax={100}>
+                  <div style={{ width: `${oran * 100}%` }} />
+                </div>
+                <small>
+                  {b.gorulen}/{b.toplam} sahne · {b.kapanis}/{b.kapanisToplam} kapanış
+                </small>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+      <section>
+        <h3 class="panel-ara">Tanınan kişiler</h3>
+        <ul class="esya-liste">
+          {kisiler.map(([id, t]) => (
+            <li key={id} class={`esya ${tanidik[id] ? 'var' : ''}`}>
+              <strong>{tanidik[id] ? t.ad : '???'}</strong>
+              <small>{tanidik[id] ? t.unvan : bolumAdi(t.bolum)}</small>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

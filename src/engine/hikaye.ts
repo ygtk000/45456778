@@ -18,6 +18,7 @@ import { earn, isRector } from './game';
 import { clampStat } from './sayi';
 import { kapanisOdulu, sahneOdulu, sinavOdulu } from './hikayeOdul';
 import { BILGI_ODUL } from '../data/hikaye/bilgiOdul';
+import { TANIDIKLAR } from '../data/hikaye/tanidiklar';
 import type { GameState } from './state';
 
 /** Ortalama bir yolla `bolumSayisi` bölüm bitirmiş birinin kariyer birikimi (sekiz bölümde ölçülmüş tabana eşit). */
@@ -376,4 +377,16 @@ export function hayatDefteri(
       kapanisToplam: kapanis.length,
     };
   });
+}
+
+/**
+ * Hayat defterinin dolma oranı (0–1): görülen sahne, görülen kapanış varyantı ve tanınan kişi sayısının
+ * toplama oranı. Koleksiyon yüzdesine (`koleksiyonYuzdesi`) ek olarak girer.
+ */
+export function hikayeOrani(state: GameState, bolumler: Record<string, BolumHikaye> = BOLUM_SAHNELERI): number {
+  const d = hayatDefteri(state, bolumler);
+  const kisi = Object.keys(TANIDIKLAR);
+  const pay = d.reduce((a, x) => a + x.gorulen + x.kapanis, 0) + kisi.filter((t) => state.koleksiyon.hikaye.tanidik[t as TanidikId]).length;
+  const payda = d.reduce((a, x) => a + x.toplam + x.kapanisToplam, 0) + kisi.length;
+  return payda ? pay / payda : 0;
 }

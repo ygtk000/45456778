@@ -1218,6 +1218,14 @@ button:disabled { cursor: not-allowed; }
 .son-kart.var { box-shadow: inset 0 0 0 1px var(--hat), inset 3px 0 0 var(--altin); }
 .son-sayi { position: absolute; top: 8px; right: 10px; padding: 1px 6px; clip-path: var(--pah-kucuk); background: var(--altin); color: var(--buton-yazi); font-size: .66rem; font-weight: 800; }
 .esya-liste { grid-template-columns: 1fr 1fr; }
+.defter-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.defter-bolum { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; clip-path: var(--pah-kucuk); background: var(--kagit-koyu); }
+.defter-bolum.var { background: var(--kart); box-shadow: inset 3px 0 0 var(--yol); }
+.defter-ust { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.defter-ust strong { font-size: .8rem; color: var(--soluk-yazi); }
+.defter-bolum.var .defter-ust strong { color: var(--murekkep); }
+.defter-ust span, .defter-bolum small { font-size: .66rem; color: var(--soluk-yazi); font-variant-numeric: tabular-nums; }
+.defter-bolum .ilerleme { height: 6px; border-width: 1px; }
 .esya { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; clip-path: var(--pah-kucuk); background: var(--kagit-koyu); line-height: 1.2; }
 .esya strong { font-size: .8rem; color: var(--soluk-yazi); }
 .esya small { font-size: .66rem; color: var(--soluk-yazi); }
