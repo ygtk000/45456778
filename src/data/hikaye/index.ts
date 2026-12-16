@@ -62,6 +62,7 @@ export const BOLUM_TOHUMLARI: Record<string, Tohum[]> = {
     { bayrak: ['odtu.odev_ortakligi'] },
     { bayrak: ['odtu.odev_ortakligi'], tanidik: { labArkadasi: 2 } },
     { tanidik: { labArkadasi: 2 } },
+    { bayrak: ['odtu.firin_paylasim'], tanidik: { labArkadasi: 2 } },
     // Nevzat Bey: sıcak mektup (mektup sözüyle), sözsüz sıcak (bayram kartı), soğuk (posta yok).
     { tanidik: { ogretmen: 2 }, bayrak: ['lise.mektup_sozu'] },
     { tanidik: { ogretmen: 2 } },

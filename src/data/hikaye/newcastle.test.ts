@@ -19,7 +19,7 @@ const ANA = 'newcastle.savunma';
  */
 const ONCEKI_BAYRAKLAR = [
   'odtu.ingilizce_kursu', 'odtu.baskan_mektubu', 'odtu.nevzat_referans', 'odtu.catlak_merak', 'odtu.ilk_yayin',
-  'odtu.odev_ortakligi', 'lise.mektup_sozu',
+  'odtu.odev_ortakligi', 'odtu.firin_paylasim', 'lise.mektup_sozu',
 ];
 
 interface Son {
@@ -33,6 +33,9 @@ interface Son {
 
 /** Yürünen yollarda bir sahnede aynı anda açık seçeneklerin en çoğu. */
 let gorunenEnCok = 0;
+// Yol sayısı büyük: yayma (Math.min(...l)) yığını taşırır.
+const enKucuk = (l: number[]) => l.reduce((a, b) => Math.min(a, b), Infinity);
+const enBuyuk = (l: number[]) => l.reduce((a, b) => Math.max(a, b), -Infinity);
 
 /** Bütün yolları yürür (her açık seçenek, her sınavda her kademe). */
 function yollar(s0: GameState): Son[] {
@@ -101,8 +104,8 @@ describe('newcastle', () => {
     for (const k of ['yeterli', 'parlak', 'zayif'] as const) {
       const b = hepsi.filter((y) => y.kademe === k && !y.karanlik).map((y) => y.bilgi);
       expect(b.length).toBeGreaterThan(0);
-      icinde(Math.min(...b), HEDEF[k]);
-      icinde(Math.max(...b), HEDEF[k]);
+      icinde(enKucuk(b), HEDEF[k]);
+      icinde(enBuyuk(b), HEDEF[k]);
     }
   });
 
@@ -131,8 +134,8 @@ describe('newcastle', () => {
 
   it('her yol 8–12 sahne görür; altı kapanışın hepsi bir yolda seçilir', () => {
     const n = tohumYollari.map((y) => y.sahne);
-    expect(Math.min(...n)).toBeGreaterThanOrEqual(8);
-    expect(Math.max(...n)).toBeLessThanOrEqual(12);
+    expect(enKucuk(n)).toBeGreaterThanOrEqual(8);
+    expect(enBuyuk(n)).toBeLessThanOrEqual(12);
     expect(new Set(tohumYollari.map((y) => y.kapanis))).toEqual(new Set(B.kapanis));
     expect(butunYollar(B, newGame(0)).takilan).toEqual([]);
   });

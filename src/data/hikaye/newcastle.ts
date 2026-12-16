@@ -17,8 +17,10 @@
  *   `luletasi.tas` ayrı sahne değil, `luletasi`'nde `eskisehir.luletasi` ile açılan iki seçenektir.
  * - `kol` ile `kol.konferans` tek sahnedir; seçenek takımı Whitfield ilişkisine göre açılır (önceki
  *   sahneler seçeneksiz olduğu için koşullu yönlendirme bu biçimde yapılır).
- * - `veda_whitfield` varyantları savunma kademe sahnelerindeki seçeneklerdir (sıcak: kadran; nötr: resmî
- *   teşekkür; soğuk: savunma_zayif'te liste ve kısa not).
+ * - `veda_whitfield` varyantları savunma kademe sahnelerindeki seçeneklerdir; veda kademeye değil ilişkiye
+ *   bağlıdır: danisman ≥2 ise üç kademede de kadran seçeneği açılır (zayıfta veri temizliği yoksa).
+ * - `savunma_zayif`: `newcastle.veri_temizligi` varsa bütün seçenekler danisman −1 taşır (`*_veri` ikizleri ve
+ *   koşulsuz `sessiz`). Doğrulayıcı koşulsuz bir seçenek istediği için bu seçenek herkese açıktır ve −1 taşır.
  *
  * Bilgi (defter 7.4): sahne taşı, sınav ve kapanış ödülünü motor öder (`BILGI_ODUL.newcastle`; ilk ateşleme
  * küçük ek sınavdır). Seçeneklerde yalnız iz kapısı ($S) ve karanlık seçenek ($D) Bilgi taşır.
@@ -97,8 +99,16 @@ const postaSecenekleri: Secenek[] = [
   {
     id: 'kemal_sicak',
     metin: "Karabük'ten gelen kalın zarfı aç",
-    kosul: { tanidik: { labArkadasi: 2 }, bayrakYok: ['odtu.odev_ortakligi'] },
+    kosul: { tanidik: { labArkadasi: 2 }, bayrakYok: ['odtu.odev_ortakligi', 'odtu.firin_paylasim'] },
     sonuc: 'Zarftan iki sayfa ve bir fabrika kartpostalı çıktı. Kartpostalda da bir fırın vardı.',
+    sonraki: 'newcastle.mektup_kemal.sicak',
+  },
+  {
+    // B:odtu.firin_paylasim hatırlatması (defter 5.4 #9): sabah yedide açılan fırın.
+    id: 'kemal_firin',
+    metin: "Karabük'ten gelen kalın zarfı aç",
+    kosul: { tanidik: { labArkadasi: 2 }, bayrak: ['odtu.firin_paylasim'], bayrakYok: ['odtu.odev_ortakligi'] },
+    sonuc: 'Kartpostalda bir fabrika fırını vardı. Arkasında tek satır: "Fırın hâlâ sabah yedide açılıyor."',
     sonraki: 'newcastle.mektup_kemal.sicak',
   },
   {
@@ -181,6 +191,13 @@ const kadranSecenegi: Secenek = {
   etki: { bayrak: ['newcastle.whitfield_soz'] },
   sonuc: 'Whitfield eski fırının kadranını kâğıda sarmıştı. Hasan yazacağına söz verdi; söz deftere geçti.',
   sonraki: KAPANIS,
+};
+
+/** Zayıf savunmada da sıcak veda: ilişki ≥2 ise kadran yine verilir (ham veri saklanmadıysa). */
+const kadranZayifSecenegi: Secenek = {
+  ...kadranSecenegi,
+  kosul: { tanidik: { danisman: 2 }, bayrakYok: ['newcastle.veri_temizligi'] },
+  sonuc: 'Düzeltme listesinin yanında kâğıda sarılı eski fırın kadranı vardı. Hasan yazacağına söz verdi.',
 };
 
 export const NEWCASTLE: BolumHikaye = {
@@ -313,7 +330,7 @@ export const NEWCASTLE: BolumHikaye = {
       id: 'newcastle.luletasi',
       sayfalar: [
         'Newcastle\'da hava kapalıdır; bu bir haber değildir. Yağmur bodrum penceresinin yarısına kadar iner, öbür yarısı kaldırımdır.',
-        'Bavulun dibinden Eskişehir çıkar: eski defterler, bir bez torba, belki bir taş. Laboratuvarın köşesinde X-ışını kırınım cihazı o akşam boştur.',
+        'Bavulun dibinden Eskişehir çıkar: eski defterler, bir bez torba, ağzı düğümlü. Hasan bunları bodrumdaki masaya dizer; kırınım cihazı o akşam boştur.',
       ],
       secenekler: [
         {
@@ -372,8 +389,8 @@ export const NEWCASTLE: BolumHikaye = {
       kisi: 'labArkadasi',
       ruh: 'mutlu',
       sayfalar: [
-        'Karabük\'ten Kemal yazar: fabrikada fırınlar sabah yedide açılır ve bunun kimin alışkanlığı olduğunu artık herkes bilir. Ustabaşı ona "üniversiteli" der.',
-        'Mektubun sonunda bir çizim vardır: bıyıklı bir mühendis, kulağında kalem. "İngiliz çayını öğren gel; burada çay ocağı var ama fırın gibi demlemiyor." Hasan mektubu iki kez okur.',
+        'Karabük\'ten Kemal yazar: fabrikada fırınlar büyük, vardiyalar uzun, yemekhane çorbası her gün aynıdır. Ustabaşı ona "üniversiteli" der.',
+        'Mektubun sonunda bir çizim vardır: bıyıklı bir mühendis, kulağında kalem. "İngiliz çayını öğren gel; burada çay ocağı var ama demlemesini bilen yok." Hasan mektubu iki kez okur.',
       ],
       sonraki: 'newcastle.kol',
     },
@@ -432,7 +449,7 @@ export const NEWCASTLE: BolumHikaye = {
       id: 'newcastle.kol',
       sayfalar: [
         'İlk kış gelir. Bodrum laboratuvarında veri azdır, gece uzundur; fırın her sabah yeniden ısıtılmak ister.',
-        'Whitfield\'in panosunda Birmingham\'daki seramik konferansının programı asılıdır. Öğrencilerini konferansa götürmeyi ve herkesle tanıştırmayı sever; önce kendisi tanıdıklarını.',
+        'Whitfield\'in panosunda Birmingham\'daki seramik konferansının programı asılıdır. Öğrencilerini konferansa götürür, salondaki herkesle tanıştırır; önce de kendi tanıdıklarıyla.',
       ],
       secenekler: [
         {
@@ -526,7 +543,7 @@ export const NEWCASTLE: BolumHikaye = {
       id: 'newcastle.hazirlik',
       sayfalar: [
         'Savunmaya bir hafta kalır. Tez ciltlenmiş, jüri belli olmuştur; biri dışarıdan gelen, sert sorularıyla tanınan bir profesördür.',
-        'Mr. Pike tezin bir kopyasını çay tepsisinin altına koymuştur; okuduğunu söylemez. Whitfield\'in kapısı akşam yemeğine açıktır, pub\'ın kapısı quiz gecesine.',
+        'Bodrum katında fırın soğumuş, çaydanlık kaynamaktadır. Whitfield\'in kapısı akşam yemeğine açıktır, pub\'ın kapısı quiz gecesine.',
       ],
       secenekler: [
         {
@@ -612,7 +629,7 @@ export const NEWCASTLE: BolumHikaye = {
           metin: "Whitfield'in kadranını Pike'a bırak",
           kosul: { tanidik: { danisman: 2 } },
           etki: { bayrak: ['newcastle.pike_dostlugu'] },
-          sonuc: 'Kadran bodrum katında, Pike\'ın çay rafında kaldı. Pike onu hiç kurmadı; tozunu her gün aldı.',
+          sonuc: 'Kadran bodrum katında, Pike\'ın çay rafında kaldı. Pike onu hiç çevirmedi; tozunu her gün aldı.',
           sonraki: KAPANIS,
         },
       ],
@@ -622,32 +639,42 @@ export const NEWCASTLE: BolumHikaye = {
       ruh: 'yorgun',
       sayfalar: [
         'Jüri kararını bildirir: "Major corrections." Üç ay daha bodrum katı, üç ay daha yağmur. Sorulardan biri cevapsız kalmış, odada asılı durmaktadır.',
-        'Whitfield düzeltme listesini sekreteriyle gönderir; liste uzun, notu kısadır. Mr. Pike bir şey söylemez, çaydanlığı yeniden doldurur.',
+        'Düzeltme listesi ertesi sabah gelir; uzundur ve Whitfield\'in imzasını taşır. Mr. Pike bir şey söylemez, çaydanlığı yeniden doldurur.',
       ],
       secenekler: [
         {
           id: 'gece',
           metin: 'Düzeltmeleri gece gündüz yap',
-          kosul: { bayrakYok: ['newcastle.veri_temizligi'] },
+          kosul: { bayrakYok: ['newcastle.veri_temizligi'], tanidikEnCok: { danisman: 1 } },
           etki: { bayrak: ['newcastle.major_duzeltme'] },
           sonuc: 'Üç ay doksan iki gün sürdü; Hasan saydı. Düzeltmeler de bitti.',
           sonraki: KAPANIS,
         },
         {
-          id: 'gece_veri',
-          metin: 'Düzeltmeleri gece gündüz yap',
-          kosul: { bayrak: ['newcastle.veri_temizligi'] },
-          etki: { tanidik: { danisman: -1 }, bayrak: ['newcastle.major_duzeltme'] },
-          sonuc: 'Düzeltmeler bitti. Ham veri sorusu listede kaldı; Whitfield onu bir daha sormadı, unutmadı da.',
-          sonraki: KAPANIS,
-        },
-        {
           id: 'pike',
           metin: "Pike'tan yardım iste",
+          kosul: { bayrakYok: ['newcastle.veri_temizligi'] },
           etki: { bayrak: ['newcastle.major_duzeltme', 'newcastle.pike_dostlugu'] },
           sonuc: 'Pike fırını gece de açık tuttu, çayı hiç soğutmadı. Düzeltmeler bir hafta erken bitti.',
           sonraki: KAPANIS,
         },
+        {
+          id: 'pike_veri',
+          metin: "Pike'tan yardım iste",
+          kosul: { bayrak: ['newcastle.veri_temizligi'] },
+          etki: { tanidik: { danisman: -1 }, bayrak: ['newcastle.major_duzeltme', 'newcastle.pike_dostlugu'] },
+          sonuc: 'Pike fırını gece de açık tuttu. Ham veri sorusu listede kaldı; Whitfield onu bir daha sormadı, unutmadı da.',
+          sonraki: KAPANIS,
+        },
+        {
+          // Koşulsuz seçenek: veri temizliği olan oyuncuda gece_veri'nin yerini tutar (bkz. dosya başı).
+          id: 'sessiz',
+          metin: 'Düzeltmeleri tek başına bitir, kapıyı çalma',
+          etki: { tanidik: { danisman: -1 }, bayrak: ['newcastle.major_duzeltme'] },
+          sonuc: 'Düzeltmeler üç ayda bitti. Whitfield\'in kapısı çalınmadı; o da kimseyi sormadı.',
+          sonraki: KAPANIS,
+        },
+        kadranZayifSecenegi,
       ],
     },
 
@@ -669,7 +696,7 @@ export const NEWCASTLE: BolumHikaye = {
       ruh: 'gururlu',
       sayfalar: [
         'Son gün bodrum katına inilir. Fırın soğuktur, çaydanlık sıcaktır; Mr. Pike iki fincan hazırlamıştır, ikisi de sütlü.',
-        'Ciltli tez masaya bırakılır. Pike kapağı açar, bir sayfa okur, kapatır. Sonra ikinci kez aynı kelimeyi söyledi: "Lovely."',
+        'Ciltli tez masaya bırakılır. Pike kapağı açar, bir sayfa okur, kapatır. Sonra bildiği en büyük övgüyü söyler: "Lovely."',
       ],
       cikis: true,
     },

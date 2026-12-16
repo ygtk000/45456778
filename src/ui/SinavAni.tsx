@@ -11,7 +11,7 @@ import { useGirisKilidi } from './girisKilidi';
 import { kolaylikCarpani } from '../engine/sinav';
 import {
   BUTCE_BIRIM, BUTCE_PROJE_TAVAN, butceHazirla, butceKademe, celiskiMi, cokluSecimHazirla, cokluSecimKademe, eslestirHazirla,
-  eslestirKademe, firinSicakligi, hafizaHazirla, hafizaKademe, mevzuatHazirla, mevzuatKademe, savunmaHazirla, savunmaKademe,
+  eslestirKademe, firinSicakligi, hafizaHazirla, hafizaKademe, mevzuatHazirla, mevzuatKademe, savunmaHazirla, savunmaKademe, savunmaUyarla, sicaklikMetni,
   sicaklikHazirla, sicaklikKademe, siralaHazirla, siralaKademe, tohumu,
 } from '../engine/sinavAni';
 import { KADEME_ADI } from './hikayeYardim';
@@ -23,6 +23,8 @@ type Props = SinavSecimi & {
   disiplin: number;
   /** Bölümün hazırlık bayrağı bu sınavda işliyor mu (ana sınava bir kerelik ek kolaylık). */
   hazirlik?: boolean;
+  /** Oyuncunun hikâye bayrakları: bazı sınavlar önceki seçimlere göre uyarlanır (ör. Newcastle savunması). */
+  bayrak?: readonly string[];
   /** Sonuç hesaplandığı anda bir kez çağrılır: kademe hemen kaydedilir (yeniden yüklemeyle sınav tekrarlanamaz). */
   onSonuc: (k: Kademe) => void;
   /** Sonuç ekranında "Devam"a basılınca bir kez çağrılır: panel kapanır. */
@@ -83,17 +85,20 @@ export function SinavAni(props: Props) {
     (ilk ?? el).focus({ preventScroll: true });
   }, [evre]);
   const ortak = { tohum, disiplin, hazirlik, bitir };
+  // Fırın hedefi kendi başlığını, anlatımını ve düğmesini getirebilir (ör. Newcastle'da "Fırını kapat").
+  const metin = props.tur === 'sicaklik' ? sicaklikMetni(props.parametre) : {};
+  const baslik = metin.baslik ?? SINAV_ADI[tur];
 
   return (
-    <div class={`sinav-ani sinav-${tur}`} role="dialog" aria-modal="true" aria-label={SINAV_ADI[tur]} ref={kok} tabIndex={-1}>
+    <div class={`sinav-ani sinav-${tur}`} role="dialog" aria-modal="true" aria-label={baslik} ref={kok} tabIndex={-1}>
       <div class="sinav-cerceve">
         <header class="sinav-ust">
           <small>Sınav anı</small>
-          <h2>{SINAV_ADI[tur]}</h2>
+          <h2>{baslik}</h2>
         </header>
         {evre === 'giris' && (
           <div class="sinav-giris">
-            <p class="sinav-nasil">{NASIL[tur]}</p>
+            <p class="sinav-nasil">{metin.nasil ?? NASIL[tur]}</p>
             {carpan > 1 && (
               <p class="sinav-disiplin">
                 <b>{hazirlik ? (disiplin > 0 ? 'Disiplin ve hazırlık' : 'Hazırlık') : 'Disiplin'}</b>
@@ -109,7 +114,7 @@ export function SinavAni(props: Props) {
           <div class="sinav-govde">
             {props.tur === 'hafiza' && <Hafiza p={props.parametre} {...ortak} />}
             {props.tur === 'cokluSecim' && <CokluSecim p={props.parametre} {...ortak} />}
-            {props.tur === 'savunma' && <Savunma p={props.parametre} {...ortak} />}
+            {props.tur === 'savunma' && <Savunma p={props.parametre} {...ortak} bayrak={props.bayrak ?? []} />}
             {props.tur === 'sicaklik' && <Sicaklik p={props.parametre} {...ortak} />}
             {props.tur === 'eslestir' && <Eslestir p={props.parametre} {...ortak} />}
             {props.tur === 'sirala' && <Sirala p={props.parametre} {...ortak} />}
@@ -305,8 +310,8 @@ function CokluSecim({ p, tohum, disiplin, hazirlik, bitir }: PanelProps<'cokluSe
 
 /* ---------------------------------------------------------------- Savunma */
 
-function Savunma({ p, tohum, disiplin, hazirlik, bitir }: PanelProps<'savunma'>) {
-  const h = useMemo(() => savunmaHazirla(p, tohum, disiplin, hazirlik), [tohum]);
+function Savunma({ p, tohum, disiplin, hazirlik, bitir, bayrak }: PanelProps<'savunma'> & { bayrak: readonly string[] }) {
+  const h = useMemo(() => savunmaUyarla(savunmaHazirla(p, tohum, disiplin, hazirlik), bayrak, tohum), [tohum]);
   const [i, setI] = useState(0);
   const [cevaplar, setCevaplar] = useState<{ dogru: boolean; sure: number }[]>([]);
   const [t0, setT0] = useState(() => Date.now());
@@ -435,7 +440,7 @@ function Sicaklik({ p, tohum, disiplin, hazirlik, bitir }: PanelProps<'sicaklik'
           </button>
         ) : !bitmis ? (
           <button class="altin-dugme su-ver" onClick={suVer}>
-            Su ver
+            {tur.eylem ?? 'Su ver'}
           </button>
         ) : (
           <button class="altin-dugme" onClick={sonraki}>
