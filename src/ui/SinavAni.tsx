@@ -25,6 +25,8 @@ type Props = SinavSecimi & {
   hazirlik?: boolean;
   /** Oyuncunun hikâye bayrakları: bazı sınavlar önceki seçimlere göre uyarlanır (ör. Newcastle savunması). */
   bayrak?: readonly string[];
+  /** Sızan soru kitapçığı açıldı mı (`sizanSoruVar`): üç soru "tanıdık" işaretli gelir. */
+  sizan?: boolean;
   /** Sonuç hesaplandığı anda bir kez çağrılır: kademe hemen kaydedilir (yeniden yüklemeyle sınav tekrarlanamaz). */
   onSonuc: (k: Kademe) => void;
   /** Sonuç ekranında "Devam"a basılınca bir kez çağrılır: panel kapanır. */
@@ -113,7 +115,7 @@ export function SinavAni(props: Props) {
         {evre === 'oyun' && (
           <div class="sinav-govde">
             {props.tur === 'hafiza' && <Hafiza p={props.parametre} {...ortak} />}
-            {props.tur === 'cokluSecim' && <CokluSecim p={props.parametre} {...ortak} />}
+            {props.tur === 'cokluSecim' && <CokluSecim p={props.parametre} {...ortak} sizan={props.sizan ?? false} />}
             {props.tur === 'savunma' && <Savunma p={props.parametre} {...ortak} bayrak={props.bayrak ?? []} />}
             {props.tur === 'sicaklik' && <Sicaklik p={props.parametre} {...ortak} />}
             {props.tur === 'eslestir' && <Eslestir p={props.parametre} {...ortak} />}
@@ -258,8 +260,8 @@ function Hafiza({ p, tohum, disiplin, hazirlik, bitir }: PanelProps<'hafiza'>) {
 
 /* ---------------------------------------------------------------- Çoktan seçmeli */
 
-function CokluSecim({ p, tohum, disiplin, hazirlik, bitir }: PanelProps<'cokluSecim'>) {
-  const h = useMemo(() => cokluSecimHazirla(p, tohum, disiplin, hazirlik), [tohum]);
+function CokluSecim({ p, tohum, disiplin, hazirlik, bitir, sizan }: PanelProps<'cokluSecim'> & { sizan: boolean }) {
+  const h = useMemo(() => cokluSecimHazirla(p, tohum, disiplin, hazirlik, sizan), [tohum]);
   const [i, setI] = useState(0);
   const [dy, setDy] = useState({ dogru: 0, yanlis: 0 });
   const bitti = useRef(false);
@@ -288,14 +290,16 @@ function CokluSecim({ p, tohum, disiplin, hazirlik, bitir }: PanelProps<'cokluSe
         <small>
           Soru {i + 1} / {h.sorular.length}
           {s.ders && ` · ${s.ders === 'turkce' ? 'Türkçe' : s.ders === 'fizik' ? 'Fizik' : 'Matematik'}`}
+          {s.isaret !== undefined && <span class="sinav-tanidik"> · Tanıdık</span>}
         </small>
         <p>{s.soru}</p>
       </div>
       <div class="sinav-siklar">
         {s.siklar.map((k, j) => (
-          <button key={`${s.id}-${j}`} class="sinav-secenek sik" onClick={() => cevap(j)}>
+          <button key={`${s.id}-${j}`} class={`sinav-secenek sik ${s.isaret === j ? 'isaretli' : ''}`} onClick={() => cevap(j)}>
             <b>{HARF[j]}</b>
             <span>{k.metin}</span>
+            {s.isaret === j && <i class="sinav-isaret" aria-label="Zarftaki cevap">zarftaki</i>}
           </button>
         ))}
       </div>

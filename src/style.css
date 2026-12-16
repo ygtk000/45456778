@@ -1626,6 +1626,9 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
 
 .sinav-secenek { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 9px 12px; border: 0; text-align: left; clip-path: var(--pah-kucuk);
   background: var(--cam-acik); color: #fff; font-size: .88rem; font-weight: 600; line-height: 1.3; box-shadow: inset 0 0 0 1px var(--hat-ince); transition: background .15s, box-shadow .15s, transform .08s; }
+.sinav-tanidik { color: var(--vurgu-koyu); }
+.sinav-secenek.isaretli { box-shadow: inset 0 0 0 1px var(--altin); }
+.sinav-isaret { margin-left: auto; align-self: center; flex: none; padding: 1px 6px; font-size: .58rem; font-style: normal; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--buton-yazi); background: var(--altin); }
 .sinav-secenek b { flex: none; min-width: 22px; color: var(--altin); font-weight: 800; font-variant-numeric: tabular-nums; }
 .sinav-secenek:not(:disabled):hover { box-shadow: inset 0 0 0 1px var(--hat), inset 3px 0 0 var(--altin); }
 .sinav-secenek:not(:disabled):active { transform: translateY(1px); }

@@ -202,16 +202,27 @@ export function sinavBitir(
   if (!bolum || !s?.sinav) return state;
   if (sinavId !== undefined && s.sinav.id !== sinavId) return state;
   const yol = { ...state.hikaye.yol, kademe: { ...state.hikaye.yol.kademe, [s.sinav.id]: kademe } };
-  const odendi = bilgiOde({ ...state, hikaye: { ...state.hikaye, yol } }, sinavOdulu(bolum.bolum, s.sinav.id, kademe));
+  // Tekrar sınavı olan bölümde hazırlık bir kez kullanılır (R18); kullanım yerel bayrakla kaydedilir.
+  const kullandi = !!BILGI_ODUL[bolum.bolum]?.tekrarSinav && hazirlikVar(state, bolum.bolum, s.sinav.id);
+  const bayrak = kullandi ? [...state.hikaye.bayrak, hazirlikKullanildi(bolum.bolum)] : state.hikaye.bayrak;
+  const odendi = bilgiOde({ ...state, hikaye: { ...state.hikaye, yol, bayrak } }, sinavOdulu(bolum.bolum, s.sinav.id, kademe));
   return gec(odendi, bolum, s, s.sinav.sonraki[kademe]);
 }
 
+/** Hazırlık bayrağının kullanıldığını kaydeden yerel bayrak (yalnız tekrar sınavı olan bölümlerde kurulur). */
+export const hazirlikKullanildi = (bolum: string): string => `${bolum}.yerel_hazirlik_kullanildi`;
+
 /**
  * Hazırlık bayrağı (`<bolum>.hazirlik`) kuruluysa bölümün ana sınavı bir kez ek kolaylık alır
- * (`HAZIRLIK_EK`, bkz. `kolaylikCarpani`). Ana sınav tek kez yapıldığı için ek de bir kez işler.
+ * (`HAZIRLIK_EK`, bkz. `kolaylikCarpani`). Tekrar sınavı olan bölümde (lise: `lise.sinav2`) bayrak,
+ * kurulduktan sonra ilk kayda geçen ana ya da tekrar sınavında bir kez işler (karar R18): ana sınavdan önce
+ * kurulduysa ana sınavı, dershane yılında kurulduysa tekrar sınavını kolaylaştırır.
  */
 export function hazirlikVar(state: GameState, bolum: string, sinavId: string): boolean {
-  return BILGI_ODUL[bolum]?.anaSinav === sinavId && state.hikaye.bayrak.includes(`${bolum}.hazirlik`);
+  const o = BILGI_ODUL[bolum];
+  if (!o || (o.anaSinav !== sinavId && o.tekrarSinav !== sinavId)) return false;
+  const b = state.hikaye.bayrak;
+  return b.includes(`${bolum}.hazirlik`) && !b.includes(hazirlikKullanildi(bolum));
 }
 
 /**
