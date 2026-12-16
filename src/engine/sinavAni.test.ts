@@ -3,9 +3,10 @@ import {
   HAKEM_ESLESMELERI, LISE_SORULARI, MEVZUAT_TASLAKLARI, NEWCASTLE_JURI, ODTU_HEDEFLERI, SABANCI_GUNDEMLERI, TUBITAK_SETLERI,
 } from '../data/hikaye/sinav';
 import {
-  butceHazirla, butceKademe, celiskiMi, cokluSecimHazirla, cokluSecimKademe, eslestirHazirla, eslestirKademe, firinSicakligi,
+  BUTCE_IPUCU_TABAN, BUTCE_PROJE_TAVAN, butceHazirla, butceKademe, celiskiMi, cokluSecimHazirla, cokluSecimKademe, eslestirHazirla, eslestirKademe, firinSicakligi,
   hafizaHazirla, hafizaKademe, mevzuatHazirla, mevzuatKademe, savunmaHazirla, savunmaKademe, sicaklikHazirla, sicaklikKademe,
-  SIZAN_ADET, siralaHazirla, siralaKademe, sinavParametreHatalari, sizanSoruVar, tohumu,
+  SIZAN_ADET, siralaHazirla, siralaKademe, sinavParametreHatalari, sizanSoruVar, tohumu, TUBITAK_DEFNE, TUBITAK_LISTE,
+  tubitakButceUyarla,
 } from './sinavAni';
 import { INGILIZCE_EK_SURE, savunmaUyarla, sicaklikMetni } from './sinavAni';
 
@@ -223,5 +224,51 @@ describe('Newcastle: bayrağa bağlı savunma ve fırın metinleri', () => {
     });
     expect(sicaklikMetni({ hedefler: [ODTU_HEDEFLERI[0].id] })).toEqual({ baslik: undefined, nasil: undefined, eylem: undefined });
     expect(sicaklikMetni({ adet: 2 })).toEqual({ baslik: undefined, nasil: undefined, eylem: undefined });
+  });
+});
+
+describe('TÜBİTAK bütçe paneli uyarlaması (defter 4.4)', () => {
+  const taban = (tohum = 4) => butceHazirla({ set: 'p1' }, tohum, 0);
+
+  it('uyarlamasız panelde bütün ipuçları açık, kilit yok', () => {
+    const b = taban();
+    expect(b.acik.every(Boolean)).toBe(true);
+    expect(b.kilitli).toEqual([0, 0, 0, 0, 0, 0]);
+  });
+
+  it('açık ipucu: taban 2, her 3 disiplin bir, hazırlık bir; en çok 6', () => {
+    const acik = (d: number, h: boolean) => tubitakButceUyarla(taban(), [], d, h, 4).acik.filter(Boolean).length;
+    expect(acik(0, false)).toBe(BUTCE_IPUCU_TABAN);
+    expect(acik(2, false)).toBe(2);
+    expect(acik(3, false)).toBe(3);
+    expect(acik(6, true)).toBe(5);
+    expect(acik(12, true)).toBe(6);
+    // Hangi ipuçlarının açık olduğu tohuma bağlıdır ama sabittir.
+    expect(tubitakButceUyarla(taban(9), [], 3, false, 9).acik).toEqual(tubitakButceUyarla(taban(9), [], 3, false, 9).acik);
+  });
+
+  it("revizyon: Dr. Yalın'ın projesi revizyonlu haliyle ve ipucu açık gelir", () => {
+    for (const t of [1, 2, 3, 4, 5]) {
+      const b = tubitakButceUyarla(taban(t), ['tubitak.revizyon'], 0, false, t);
+      const i = b.projeler.findIndex((p) => p.id === TUBITAK_DEFNE.proje);
+      expect(b.projeler[i].baslik).toBe(TUBITAK_DEFNE.baslik);
+      expect(b.acik[i]).toBe(true);
+    }
+    const yok = tubitakButceUyarla(taban(), [], 0, false, 4);
+    expect(yok.projeler.some((p) => p.baslik === TUBITAK_DEFNE.baslik)).toBe(false);
+  });
+
+  it('destek sırası: 8 birim listeden kilitli; en iyi oyun yeterli, kötü oyun zayıf', () => {
+    const b = tubitakButceUyarla(taban(), ['tubitak.destek_sirasi'], 10, true, 4);
+    expect(b.kilitli.reduce((a, x) => a + x, 0)).toBe(8);
+    expect(Object.values(TUBITAK_LISTE).reduce((a, x) => a + x, 0)).toBe(8);
+    const ile = (id: string, n: number) => b.projeler.map((p, i) => b.kilitli[i] + (p.id === id ? n : 0));
+    // Kalan iki birimin her yerleşimi en çok "yeterli" verir.
+    for (const p of b.projeler) {
+      if (b.kilitli[b.projeler.indexOf(p)] + 2 > BUTCE_PROJE_TAVAN) continue;
+      expect(butceKademe(b.projeler, ile(p.id, 2))).not.toBe('parlak');
+    }
+    expect(butceKademe(b.projeler, ile('bor', 2))).toBe('yeterli');
+    expect(butceKademe(b.projeler, ile('kuantum', 2))).toBe('zayif');
   });
 });

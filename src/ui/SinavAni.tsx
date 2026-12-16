@@ -12,7 +12,7 @@ import { kolaylikCarpani } from '../engine/sinav';
 import {
   BUTCE_BIRIM, BUTCE_PROJE_TAVAN, butceHazirla, butceKademe, celiskiMi, cokluSecimHazirla, cokluSecimKademe, eslestirHazirla,
   eslestirKademe, docentlikHakemKademe, docentlikHakemUyarla, firinSicakligi, hafizaHazirla, hafizaKademe, mevzuatHazirla, mevzuatKademe, savunmaHazirla, savunmaKademe, savunmaUyarla, sicaklikMetni,
-  sicaklikHazirla, sicaklikKademe, siralaHazirla, siralaKademe, tohumu,
+  sicaklikHazirla, sicaklikKademe, siralaHazirla, siralaKademe, tohumu, tubitakButceUyarla,
 } from '../engine/sinavAni';
 import { KADEME_ADI } from './hikayeYardim';
 
@@ -23,7 +23,7 @@ type Props = SinavSecimi & {
   disiplin: number;
   /** Bölümün hazırlık bayrağı bu sınavda işliyor mu (ana sınava bir kerelik ek kolaylık). */
   hazirlik?: boolean;
-  /** Oyuncunun hikâye bayrakları: bazı sınavlar önceki seçimlere göre uyarlanır (ör. Newcastle savunması, doçentlik hakem raporu). */
+  /** Oyuncunun hikâye bayrakları: bazı sınavlar önceki seçimlere göre uyarlanır (ör. Newcastle savunması, doçentlik hakem raporu, TÜBİTAK bütçe paneli). */
   bayrak?: readonly string[];
   /** Sınavın hikâyedeki id'si (ör. `docentlik.hakem`): bölüme özel uyarlama ve kademe buna bağlıdır. */
   sinavId?: string;
@@ -48,7 +48,7 @@ const NASIL: Record<SinavTur, string> = {
   eslestir: 'Bir hakem eleştirisi seç, sonra ona karşılık gelen düzeltmeyi. Yanlış eşleşme o eleştiriyi yakar.',
   sirala: 'Gündem maddelerine en acilden başlayarak sırayla dokun. Dokunduğun madde sıraya girer.',
   mevzuat: 'Birbirini çelen iki maddeyi sırayla işaretle. Yanlış çift yarım doğru götürür.',
-  butce: 'On birim bütçeyi altı projeye dağıt. İpuçlarını oku; bir projeye en çok dört birim verilir.',
+  butce: 'On birim bütçeyi altı projeye dağıt. Açık ipuçlarını oku; disiplin daha çok ipucu açar. Bir projeye en çok dört birim verilir.',
 };
 
 export function SinavAni(props: Props) {
@@ -123,7 +123,7 @@ export function SinavAni(props: Props) {
             {props.tur === 'eslestir' && <Eslestir p={props.parametre} {...ortak} bayrak={props.bayrak ?? []} sinavId={props.sinavId} />}
             {props.tur === 'sirala' && <Sirala p={props.parametre} {...ortak} />}
             {props.tur === 'mevzuat' && <Mevzuat p={props.parametre} {...ortak} />}
-            {props.tur === 'butce' && <Butce p={props.parametre} {...ortak} />}
+            {props.tur === 'butce' && <Butce p={props.parametre} {...ortak} bayrak={props.bayrak ?? []} />}
           </div>
         )}
         {evre === 'sonuc' && sonuc && (
@@ -625,22 +625,25 @@ function Mevzuat({ p, tohum, disiplin, hazirlik, bitir }: PanelProps<'mevzuat'>)
 
 /* ---------------------------------------------------------------- Bütçe */
 
-function Butce({ p, tohum, disiplin, hazirlik, bitir }: PanelProps<'butce'>) {
-  const h = useMemo(() => butceHazirla(p, tohum, disiplin, hazirlik), [tohum]);
-  const [dagitim, setDagitim] = useState<number[]>(() => h.projeler.map(() => 0));
+function Butce({ p, tohum, disiplin, hazirlik, bitir, bayrak }: PanelProps<'butce'> & { bayrak: readonly string[] }) {
+  const h = useMemo(() => tubitakButceUyarla(butceHazirla(p, tohum, disiplin, hazirlik), bayrak, disiplin, hazirlik, tohum), [tohum]);
+  const [dagitim, setDagitim] = useState<number[]>(() => [...h.kilitli]);
   const bitti = useRef(false);
+  const kilitToplam = h.kilitli.reduce((a, b) => a + b, 0);
   const kalanBirim = BUTCE_BIRIM - dagitim.reduce((a, b) => a + b, 0);
+  const acikSayi = h.acik.filter(Boolean).length;
   const son = (d: number[]) => {
     if (bitti.current) return;
     bitti.current = true;
     const en = [...h.projeler].sort((a, b) => b.kalite - a.kalite)[0];
     const pay = d[h.projeler.indexOf(en)];
-    bitir({ kademe: butceKademe(h.projeler, d), dokum: `Panelin en güçlü dosyası "${en.baslik}" idi; ona %${pay * 10} verdin.` });
+    const liste = kilitToplam ? ` Dağılımın ${kilitToplam} birimi listeden geldi.` : '';
+    bitir({ kademe: butceKademe(h.projeler, d), dokum: `Panelin en güçlü dosyası "${en.baslik}" idi; ona %${pay * 10} verdin.${liste}` });
   };
   const kalan = useGeriSayim(h.sure, () => son(dagitim));
   const degis = (j: number, f: number) => {
     const v = dagitim[j] + f;
-    if (v < 0 || v > BUTCE_PROJE_TAVAN || (f > 0 && kalanBirim <= 0)) return;
+    if (v < h.kilitli[j] || v > BUTCE_PROJE_TAVAN || (f > 0 && kalanBirim <= 0)) return;
     setDagitim(dagitim.map((x, k) => (k === j ? v : x)));
   };
   return (
@@ -649,20 +652,25 @@ function Butce({ p, tohum, disiplin, hazirlik, bitir }: PanelProps<'butce'>) {
       <p class="sinav-baslik-buyuk">
         {h.set.baslik} <span class="butce-kalan">Kalan {kalanBirim} / {BUTCE_BIRIM}</span>
       </p>
+      <p class="butce-bilgi">
+        Açık ipucu {acikSayi} / {h.projeler.length}
+        {kilitToplam > 0 && ` · Listeden ${kilitToplam} birim`}
+      </p>
       <div class="butce-liste">
         {h.projeler.map((pr, j) => (
           <article key={pr.id} class={`butce-proje ${dagitim[j] ? 'secili' : ''}`}>
             <div class="butce-metin">
               <strong>{pr.baslik}</strong>
-              <p>{pr.ipucu}</p>
+              {h.acik[j] ? <p>{pr.ipucu}</p> : <p class="butce-ozet">{pr.ozet}</p>}
+              {h.kilitli[j] > 0 && <small class="butce-liste-not">Listeden {h.kilitli[j]} birim</small>}
             </div>
             <div class="butce-ayar">
-              <button class="mini-dugme" aria-label="Azalt" disabled={!dagitim[j]} onClick={() => degis(j, -1)}>
+              <button class="mini-dugme" aria-label="Azalt" disabled={dagitim[j] <= h.kilitli[j]} onClick={() => degis(j, -1)}>
                 −
               </button>
               <span class="butce-pay">
                 {Array.from({ length: BUTCE_PROJE_TAVAN }, (_, k) => (
-                  <i class={k < dagitim[j] ? 'dolu' : ''} />
+                  <i class={k < h.kilitli[j] ? 'dolu kilitli' : k < dagitim[j] ? 'dolu' : ''} />
                 ))}
               </span>
               <button class="mini-dugme" aria-label="Artır" disabled={kalanBirim <= 0 || dagitim[j] >= BUTCE_PROJE_TAVAN} onClick={() => degis(j, 1)}>
@@ -673,7 +681,7 @@ function Butce({ p, tohum, disiplin, hazirlik, bitir }: PanelProps<'butce'>) {
         ))}
       </div>
       <Alt>
-        <button class="altin-dugme" disabled={kalanBirim === BUTCE_BIRIM} onClick={() => son(dagitim)}>
+        <button class="altin-dugme" disabled={kalanBirim === BUTCE_BIRIM - kilitToplam} onClick={() => son(dagitim)}>
           Kararı imzala
         </button>
       </Alt>
