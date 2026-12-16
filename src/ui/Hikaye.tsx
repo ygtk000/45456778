@@ -16,7 +16,7 @@ import { secenekUyarisi } from '../engine/uyari';
 import Decimal from 'break_infinity.js';
 import { spriteFor } from './Chibi';
 import {
-  BOLUM_KAPISI, BolumOzeti, Etiket, KADEME_ADI, basHarfler, bolumOzeti, etkiEtiketleri, hayaletIsareti, kisiAdi, kisiUnvani, ruhMood, sahneOzeti,
+  BOLUM_KAPISI, BolumOzeti, Etiket, KADEME_ADI, basHarfler, portreAnahtari, bolumOzeti, etkiEtiketleri, hayaletIsareti, kisiAdi, kisiUnvani, ruhMood, sahneOzeti,
 } from './hikayeYardim';
 import { SinavAni, SinavSecimi } from './SinavAni';
 import { sizanSoruVar, yokKendiMaddesiVar } from '../engine/sinavAni';
@@ -183,7 +183,7 @@ export function Hikaye({ state, setState, ileriRef }: Props) {
     const ozet = sahneOzeti(s);
     kart = (
       <section class="hikaye" aria-label="Hikâye" ref={kok}>
-        <KisiSerit s={s} stage={c.stage} goruldu={goruldu} />
+        <KisiSerit s={s} stage={c.stage} bolumId={c.id} goruldu={goruldu} />
         {atlanan === s.id && son && ozet && <p class="hatirla-ozet">Hatırlıyorsun: {ozet}</p>}
         <div
           class="hikaye-metin"
@@ -234,10 +234,10 @@ export function Hikaye({ state, setState, ileriRef }: Props) {
 }
 
 /** Konuşanın portresi ve adı; sahnenin "Yeni" ya da "Hatırlıyorsun" etiketi. */
-function KisiSerit({ s, stage, goruldu }: { s: Sahne; stage: number; goruldu: boolean }) {
+function KisiSerit({ s, stage, bolumId, goruldu }: { s: Sahne; stage: number; bolumId: string; goruldu: boolean }) {
   const ad = s.kisi ? kisiAdi(s.kisi) : null;
   const unvan = s.kisi ? kisiUnvani(s.kisi) : null;
-  const sprite = s.kisi === 'hasan' ? spriteFor(stage, ruhMood(s.ruh)) : s.kisi ? TANIDIK_PORTRE[s.kisi] : undefined;
+  const sprite = s.kisi === 'hasan' ? spriteFor(stage, ruhMood(s.ruh)) : s.kisi ? TANIDIK_PORTRE[portreAnahtari(s.kisi, bolumId)] : undefined;
   return (
     <header class="hikaye-kisi">
       {ad ? (

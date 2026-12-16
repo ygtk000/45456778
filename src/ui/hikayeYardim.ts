@@ -48,6 +48,21 @@ export function kisiUnvani(kisi: string): string | null {
 }
 
 /** Portre yoksa çerçevede gösterilen baş harfler (en çok iki). */
+/**
+ * Tanıdığın o bölümdeki yaşına göre portre varyantı. Tanıdık bu bölümlerde genç olduğundan
+ * yetişkin portresi gösterilmez: `tanidik-<anahtar>-<varyant>.webp` varsa o, yoksa baş harfler.
+ */
+export const GENC_PORTRE: Record<string, Record<string, string>> = {
+  cocukluk: { eskisehir: 'cocuk', lise: 'genc' },
+  labArkadasi: { odtu: 'genc' },
+};
+
+/** Konuşan şeridinde aranacak portre anahtarı (`tanidik-` önekinden sonrası). */
+export function portreAnahtari(kisi: string, bolumId: string): string {
+  const v = GENC_PORTRE[kisi]?.[bolumId];
+  return v ? `${kisi}-${v}` : kisi;
+}
+
 export function basHarfler(ad: string): string {
   return ad
     .split(/\s+/)

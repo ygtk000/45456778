@@ -234,12 +234,25 @@ Use the attached image only as an art style reference, not as the character. Cre
 
 ---
 
+
+## Adım 4c: Tanıdıkların genç hâlleri
+
+Cevdet ve Kemal prologun ilk bölümlerinde genç. Oyun o bölümlerde yetişkin portreyi göstermez; bu görsel gelene kadar baş harfler görünür.
+
+**Yükle:** 8 tanıdığın 4×2 ızgara görseli (yüzler ve stil için).
+**Gelince:** soldan sağa üç hücreye bölünür; `src/assets/tanidik/tanidik-cocukluk-cocuk.webp`, `tanidik-cocukluk-genc.webp`, `tanidik-labArkadasi-genc.webp`.
+
+```
+Use the attached image as the style and face reference. Draw three chibi characters side by side in one wide image, as a 3x1 grid with equal spacing, each character fully separate from the others. They are younger versions of two characters from the attached image, so keep their faces, eyebrows, hair color and proportions recognizable. Left: Cevdet (the man in navy work overalls, top left in the reference) as a 9-year-old boy in 1960s Eskişehir, Turkey: thick dark eyebrows, short messy dark hair, patched knees on short trousers, a striped knitted sweater, a scraped old leather football under one arm, a cheeky grin. Middle: the same Cevdet as a 16-year-old high school student in the late 1970s: same eyebrows and hair, grey school blazer with the tie loosened, sleeves pushed up, a small wrench in his hand, a cocky friendly smile, no glasses. Right: Kemal (the man with the mustache in the light blue lab coat, top row in the reference) as a 20-year-old university metallurgy student in the early 1980s: slim, a thin young mustache, slightly messy black hair, a pencil behind one ear, an oversized white lab coat over a checked shirt, holding a notebook and safety goggles, an easygoing grin. Art style: exactly like the attached image and Teamfight Tactics (TFT) chibi champion splash art. Oversized head about 55% of the total height, tiny stubby body, chunky hands, big rounded shoes, large glossy expressive eyes, soft painterly 3D-rendered shading, warm golden rim light, vibrant colors. Full body, three-quarter view, feet fully visible. No text, no labels, no captions, no logo, no frame. Background: perfectly flat solid magenta #FF00FF, no gradient, no texture, no shadow on the background.
+```
+
 ## Toplam
 
 - 9 hayat evresi (Adım 1–2)
 - 4 ruh hâli (Adım 3)
 - 1 yan karakter (Adım 4)
 - 8 tanıdık (Adım 4b)
+- 3 genç tanıdık (Adım 4c)
 
 **Toplam 22 görsel.** İşletmeler (kantin, arsa, çiftlik) için gereken görsellerin promptlarını Aşama 3'te ayrıca yazacağım.
 

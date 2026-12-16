@@ -141,3 +141,22 @@ describe('hikâye ekranı yardımcıları', () => {
     expect(sahneOzeti({ sayfalar: ['St. James\' Park dolu. Maç başlıyor.'] })).toBe('St. James\' Park dolu.');
   });
 });
+
+import { portreAnahtari } from './hikayeYardim';
+import { yuzStili } from './yuzKirp';
+
+describe('tanıdık portresi', () => {
+  it('genç olduğu bölümde yetişkin portresi seçilmez', () => {
+    expect(portreAnahtari('cocukluk', 'eskisehir')).toBe('cocukluk-cocuk');
+    expect(portreAnahtari('cocukluk', 'lise')).toBe('cocukluk-genc');
+    expect(portreAnahtari('cocukluk', 'sabanci')).toBe('cocukluk');
+    expect(portreAnahtari('labArkadasi', 'odtu')).toBe('labArkadasi-genc');
+    expect(portreAnahtari('labArkadasi', 'newcastle')).toBe('labArkadasi');
+    expect(portreAnahtari('danisman', 'newcastle')).toBe('danisman');
+  });
+
+  it('yüz kırpımı en uzun eşleşen anahtarı kullanır', () => {
+    expect(yuzStili('/assets/tanidik-cocukluk-AbC1.webp')).toBeDefined();
+    expect(yuzStili('/assets/tanidik-bilinmeyen-x.webp')).toBeUndefined();
+  });
+});

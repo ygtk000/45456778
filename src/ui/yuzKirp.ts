@@ -29,7 +29,10 @@ export const YUZ_KIRP: Record<string, [number, number, number]> = {
 
 /** Kırpımı img stiline çevirir. Görsel kare kabul edilir. */
 export function yuzStili(url: string): Record<string, string> | undefined {
-  const ad = Object.keys(YUZ_KIRP).find((k) => url.includes(k.replace('.webp', '')));
+  // En uzun eşleşen anahtar: "tanidik-cocukluk" ile "tanidik-cocukluk-cocuk" karışmasın.
+  const ad = Object.keys(YUZ_KIRP)
+    .filter((k) => url.includes(k.replace('.webp', '')))
+    .sort((a, b) => b.length - a.length)[0];
   if (!ad) return undefined;
   const [x, y, s] = YUZ_KIRP[ad];
   const k = 100 / s;
