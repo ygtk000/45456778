@@ -65,14 +65,21 @@ export interface TubitakSeti {
   projeler: TubitakProjesi[];
 }
 
-/** ODTÜ ısıl işlem fırını: hedef sıcaklık (°C) ve tolerans (±°C). */
+/** Fırın hedefi (ODTÜ ısıl işlem, Newcastle ateşleme): hedef sıcaklık (°C) ve tolerans (±°C). */
 export interface SicaklikHedefi {
   id: string;
+  /** Fırına giren parçanın ekrandaki adı (ODTÜ'de çelik; başka bölümlerde seramik numune de olabilir). */
   celik: string;
   islem: string;
   hedef: number;
   tolerans: number;
   not: string;
+  /** İsteğe bağlı: sınavın başlığı (yoksa `SINAV_ADI.sicaklik`). Sınavın ilk hedefininki kullanılır. */
+  baslik?: string;
+  /** İsteğe bağlı: giriş ekranındaki "nasıl oynanır" cümlesi (yoksa su verme anlatımı). */
+  nasil?: string;
+  /** İsteğe bağlı: fırını durduran düğmenin etiketi (yoksa "Su ver"). */
+  eylem?: string;
 }
 
 const secmeli = (id: string, ders: Ders | undefined, soru: string, siklar: string[], dogru: number): SecmeliSoru => ({
@@ -206,6 +213,35 @@ export const NEWCASTLE_JURI: SecmeliSoru[] = [
     'Tam yoğunluğa ulaşmak için gereken sinterleme süresini',
   ], 0),
 ];
+
+/**
+ * Newcastle savunmasının bayrağa bağlı özel soruları (`savunmaUyarla`, defter §4.4 / §5.4).
+ * `zayif`: üç ölçümü grafikten çıkaran adaya gelir; üç cevabın üçü de zayıftır (doğru şık yok).
+ * `iyi`: üç noktayı ayrı tartışan adaya gelir; en iyi cevap açıktır.
+ */
+export const NEWCASTLE_AYKIRI: { zayif: SecmeliSoru; iyi: SecmeliSoru } = {
+  zayif: {
+    id: 'j-aykiri',
+    soru: 'Jüri ham veriyi açar: "Your outliers, where are they?" Aykırı değerleriniz nerede?',
+    siklar: [
+      { metin: 'Ölçüm hatası olduklarını düşündüm, grafiğe koymadım', dogru: false },
+      { metin: 'Eğriyi bozuyorlardı; tezin akışı için çıkardım', dogru: false },
+      { metin: 'Sanırım defterde bir yerde duruyorlar', dogru: false },
+    ],
+  },
+  iyi: secmeli('j-aykiri', undefined, 'Jüri: "Your outliers, where are they?" Aykırı değerleriniz nerede?', [
+    'Ölçüm hatası olduklarını düşündüm, grafiğe koymadım',
+    'Dördüncü bölümde ayrı tartıştım; tane sınırı fazına işaret ediyorlar',
+    'Başka bir numuneye aittiler, karışmışlar',
+  ], 1),
+};
+
+/** `newcastle.pub_quiz`: savunmanın ilk sorusu İngilizce bir deyimdir. */
+export const NEWCASTLE_DEYIM: SecmeliSoru = secmeli('j-deyim', undefined, 'Jüri başkanı gülümser: "Well, the proof of the pudding is in the eating." Ne demek istiyor?', [
+  'Asıl kanıt sonuçtadır; numune ne diyorsa o',
+  'Sunum uzun sürdü; artık yemeğe geçelim',
+  'Tezin tadı tuzu yok, baştan yazılmalı',
+], 0);
 
 /** Doçentlik dosyası: hakemin eleştirisi ↔ adayın düzeltmesi. */
 export const HAKEM_ESLESMELERI: HakemEslesme[] = [
@@ -403,3 +439,25 @@ export const ODTU_HEDEFLERI: SicaklikHedefi[] = [
   { id: '52100-ost', celik: 'AISI 52100', islem: 'Östenitleme (rulman çeliği)', hedef: 845, tolerans: 8, not: 'Karbürler tam çözülmemeli; ölçü burada.' },
   { id: '52100-tem', celik: 'AISI 52100', islem: 'Temperleme', hedef: 175, tolerans: 8, not: 'Bilyeler sert kalmalı; asistan da sakin.' },
 ];
+
+/**
+ * Newcastle ilk ateşlemesi (önizlemedeki fırın): seramik numune, 1450 °C, ±40 (ODTÜ'deki gibi tolerans
+ * "tam" bandıdır; kademe bantları motorda). Yalnız `hedefler` ile seçilir; tohumlu rastgele seçim yalnız
+ * `ODTU_HEDEFLERI`nden yapılır (ODTÜ'nün çelik fırınına karışmaz).
+ */
+export const NEWCASTLE_HEDEFLERI: SicaklikHedefi[] = [
+  {
+    id: 'newcastle-alumina',
+    celik: 'Alümina numunesi',
+    islem: 'Sinterleme (ilk ateşleme)',
+    hedef: 1450,
+    tolerans: 40,
+    not: 'Seramik acele sevmez; fırını doğru anda kapat.',
+    baslik: 'İlk ateşleme',
+    nasil: 'Fırın ısınır. Sıcaklık hedef bandına girdiğinde fırını kapat. Numune bir kez puanlanır.',
+    eylem: 'Fırını kapat',
+  },
+];
+
+/** `sicaklik.hedefler` kimliklerinin arandığı bütün fırın hedefleri. */
+export const SICAKLIK_HEDEFLERI: SicaklikHedefi[] = [...ODTU_HEDEFLERI, ...NEWCASTLE_HEDEFLERI];

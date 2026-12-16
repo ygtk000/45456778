@@ -6,7 +6,7 @@
  */
 import {
   ESKISEHIR_PARCALARI, GundemSeti, HAKEM_ESLESMELERI, HakemEslesme, LISE_SORULARI, MEVZUAT_TASLAKLARI, MevzuatTaslagi,
-  NEWCASTLE_JURI, ODTU_HEDEFLERI, SABANCI_GUNDEMLERI, SecmeliSoru, SicaklikHedefi, Sik, TUBITAK_SETLERI, TubitakProjesi,
+  NEWCASTLE_AYKIRI, NEWCASTLE_DEYIM, NEWCASTLE_JURI, ODTU_HEDEFLERI, SABANCI_GUNDEMLERI, SICAKLIK_HEDEFLERI, SecmeliSoru, SicaklikHedefi, Sik, TUBITAK_SETLERI, TubitakProjesi,
   TubitakSeti,
 } from '../data/hikaye/sinav';
 import { SINAV_VARSAYILAN } from '../data/hikaye/sinavParametre';
@@ -151,6 +151,28 @@ export function savunmaHazirla(p: SinavParametreleri['savunma'], tohum: number, 
   };
 }
 
+/** `odtu.ingilizce_kursu`: İngilizce terimli jüri sorularında soru başına ek süre (sn). */
+export const INGILIZCE_EK_SURE = 2;
+
+/**
+ * Newcastle savunmasını önceki seçimlere göre uyarlar (defter §4.4 / §5.4); soru sayısı değişmez,
+ * tohumdan bağımsızdır (aynı girdi, aynı sınav).
+ * - `odtu.ingilizce_kursu`: soru başına süre +2 sn (bütün jüri soruları İngilizce terim içerir).
+ * - `newcastle.veri_temizligi`: son soru "aykırı değerler" olur ve doğru cevabı yoktur.
+ *   Yoksa `newcastle.aykiri_bolum`: aynı soru gelir, en iyi cevabı açıktır.
+ * - `newcastle.pub_quiz`: ilk soru İngilizce bir deyimdir (tek soruluk sınavda aykırı sorunun yerini alır).
+ */
+export function savunmaUyarla(h: SavunmaHazirlik, bayrak: readonly string[], tohum = 0): SavunmaHazirlik {
+  const bayrakli = (b: string) => bayrak.includes(b);
+  const sorular_ = [...h.sorular];
+  const hazirla = (s: SecmeliSoru, k: number): HazirSoru => ({ id: s.id, soru: s.soru, ...karistirSoru(s, tohum + 7919 * (k + 1)) });
+  const aykiri = bayrakli('newcastle.veri_temizligi') ? NEWCASTLE_AYKIRI.zayif : bayrakli('newcastle.aykiri_bolum') ? NEWCASTLE_AYKIRI.iyi : null;
+  if (aykiri && sorular_.length) sorular_[sorular_.length - 1] = hazirla(aykiri, sorular_.length - 1);
+  if (bayrakli('newcastle.pub_quiz') && sorular_.length) sorular_[0] = hazirla(NEWCASTLE_DEYIM, 0);
+  const ek = bayrakli('odtu.ingilizce_kursu') ? INGILIZCE_EK_SURE : 0;
+  return { sorular: sorular_, sinir: Math.round((h.sinir + ek) * 10) / 10 };
+}
+
 export function savunmaKademe(cevaplar: { dogru: boolean; sure: number }[], sinir: number): Kademe {
   return kademe(savunmaOran(cevaplar, sinir));
 }
@@ -169,7 +191,7 @@ export interface SicaklikHazirlik {
 }
 
 export function sicaklikHazirla(p: SinavParametreleri['sicaklik'], tohum: number, disiplin: number, hazirlik = false): SicaklikHazirlik {
-  const istenen = (Array.isArray(p?.hedefler) ? p.hedefler : []).map((id) => ODTU_HEDEFLERI.find((h) => h.id === id)).filter((h): h is SicaklikHedefi => !!h);
+  const istenen = (Array.isArray(p?.hedefler) ? p.hedefler : []).map((id) => SICAKLIK_HEDEFLERI.find((h) => h.id === id)).filter((h): h is SicaklikHedefi => !!h);
   const adet = tam(p?.adet, SINAV_VARSAYILAN.sicaklik.adet, 1, ODTU_HEDEFLERI.length);
   const hedefler = istenen.length ? istenen : karistir(ODTU_HEDEFLERI, tohum).slice(0, adet);
   const c = kolaylikCarpani(disiplin, hazirlik);
@@ -177,6 +199,13 @@ export function sicaklikHazirla(p: SinavParametreleri['sicaklik'], tohum: number
     turlar: hedefler.map((h) => ({ ...h, etkinTolerans: Math.round(h.tolerans * c * 10) / 10 })),
     sure: sayi(p?.sure, SINAV_VARSAYILAN.sicaklik.sure),
   };
+}
+
+/** Sınavın ilk istenen hedefinin başlık, anlatım ve düğme metinleri (yoksa boş: arayüz varsayılanı kullanır). */
+export function sicaklikMetni(p: SinavParametreleri['sicaklik']): Pick<SicaklikHedefi, 'baslik' | 'nasil' | 'eylem'> {
+  const id = Array.isArray(p?.hedefler) ? p.hedefler[0] : undefined;
+  const h = SICAKLIK_HEDEFLERI.find((x) => x.id === id);
+  return { baslik: h?.baslik, nasil: h?.nasil, eylem: h?.eylem };
 }
 
 /**
@@ -350,8 +379,8 @@ export function sinavParametreHatalari(tur: SinavTur, p: unknown): string[] {
     if (maks && !tamSayiMi(o.adet, tur === 'eslestir' ? 2 : 1, maks)) h.push(`adet: 1–${maks} arası tam sayı olmalı`);
   }
   if (tur === 'sicaklik' && var_('hedefler')) {
-    if (!Array.isArray(o.hedefler) || o.hedefler.some((x) => typeof x !== 'string')) h.push('hedefler: ODTU_HEDEFLERI kimliklerinden oluşan dizi olmalı');
-    else for (const id of o.hedefler as string[]) if (!ODTU_HEDEFLERI.some((x) => x.id === id)) h.push(`hedefler: bilinmeyen hedef ${id}`);
+    if (!Array.isArray(o.hedefler) || o.hedefler.some((x) => typeof x !== 'string')) h.push('hedefler: SICAKLIK_HEDEFLERI kimliklerinden oluşan dizi olmalı');
+    else for (const id of o.hedefler as string[]) if (!SICAKLIK_HEDEFLERI.some((x) => x.id === id)) h.push(`hedefler: bilinmeyen hedef ${id}`);
   }
   if (tur === 'sirala' && var_('set') && !SABANCI_GUNDEMLERI.some((x) => x.id === o.set)) h.push(`set: bilinmeyen gündem seti ${String(o.set)}`);
   if (tur === 'butce' && var_('set') && !TUBITAK_SETLERI.some((x) => x.id === o.set)) h.push(`set: bilinmeyen panel ${String(o.set)}`);
