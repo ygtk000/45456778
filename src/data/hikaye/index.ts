@@ -11,6 +11,7 @@ import { NEWCASTLE } from './newcastle';
 import { DOCENTLIK } from './docentlik';
 import { SABANCI } from './sabanci';
 import { TUBITAK } from './tubitak';
+import { YOK } from './yok';
 import type { Tohum } from '../../engine/hikayeDogrula';
 
 function yerTutucu(bolum: string, intro: string[], outro: string[]): BolumHikaye {
@@ -36,6 +37,7 @@ const YAZILAN: Record<string, BolumHikaye> = {
   docentlik: DOCENTLIK,
   sabanci: SABANCI,
   tubitak: TUBITAK,
+  yok: YOK,
 };
 
 export const BOLUM_SAHNELERI: Record<string, BolumHikaye> = Object.fromEntries(
@@ -46,7 +48,7 @@ export const BOLUM_SAHNELERI: Record<string, BolumHikaye> = Object.fromEntries(
  * İçeriği yazılmış (yer tutucu olmayan) bölümler. Doğrulayıcı bu bölümlere boyut ve sayı kurallarını da uygular;
  * her içerik görevi bölümünü buraya ekler.
  */
-export const ICERIK_HAZIR: string[] = ['eskisehir', 'lise', 'odtu', 'newcastle', 'docentlik', 'sabanci', 'tubitak'];
+export const ICERIK_HAZIR: string[] = ['eskisehir', 'lise', 'odtu', 'newcastle', 'docentlik', 'sabanci', 'yok', 'tubitak'];
 
 /**
  * Bölüm başına ek doğrulama başlangıçları: önceki bölümlerden gelen bayrak, tanıdık, kademe, iz ya da
@@ -228,5 +230,116 @@ export const BOLUM_TOHUMLARI: Record<string, Tohum[]> = {
     { bayrak: ['yok.liste_red'] },
     // Çevre kapanışı (eşik 7; bölüm en çok 1 çevre verir) ve Demirsoy'un yalın listesi, Whitfield sıcak, Ferit sıcak.
     { iz: { cevre: 6 }, bayrak: ['sabanci.bagis_laboratuvar'], tanidik: { danisman: 2, rakip: 2, mutevelli: 2 } },
+  ],
+  // YÖK: giriş (Sabancı'daki telefon), Ferit'in dört hali (şikâyet, dost, ilan, taban ve sayfa varyantları),
+  // Tarık Bey'in üç ilişki hali, Emre (Cevdet ve yeğen bayrakları), Kemal'in iki rotası, liste gündemi (zarf ihbarı
+  // ve disiplin), Nevzat Bey (≥2, cetvel, tören) ve disiplin kapanışı. Tohumlar durum sınırı için bölündü.
+  yok: [
+    { hayat: 2 },
+    {
+      bayrak: [
+        'sabanci.hemen_evet', 'sabanci.ilk_soz', 'sabanci.kadro_ilani_daraltma', 'sabanci.bagis_laboratuvar',
+        'docentlik.isim_eklemece', 'docentlik.kemal_makale', 'eskisehir.kutuphane_karti', 'lise.hesap_cetveli',
+        'docentlik.nevzat_toren',
+      ],
+      tanidik: { mutevelli: 2, ogretmen: 2, cocukluk: 1 },
+    },
+    {
+      bayrak: [
+        'sabanci.bir_gece', 'sabanci.yonetim_kursu', 'sabanci.ekibe_verdi', 'docentlik.emre_dogdu', 'sabanci.yegen_yol',
+        'sabanci.kemal_proje', 'lise.zarf_acildi',
+      ],
+      tanidik: { rakip: 2, cocukluk: 1, mutevelli: 1, ogretmen: 2 },
+    },
+    {
+      bayrak: [
+        'sabanci.rektore_danisti', 'docentlik.ferit_ilan', 'docentlik.emre_dogdu', 'sabanci.yegen_telefon', 'lise.zarf_ihbar',
+        'sabanci.juri_ilan',
+      ],
+      tanidik: { rakip: 1, cocukluk: 2, mutevelli: -1 },
+      iz: { disiplin: 2 },
+    },
+    {
+      bayrak: ['docentlik.ferit_cekisme', 'sabanci.acik_ilan', 'docentlik.emre_dogdu', 'lise.zarf_iade'],
+      tanidik: { cocukluk: 1 },
+    },
+    { bayrak: ['docentlik.kadro_yaris', 'docentlik.ferit_ortak', 'lise.zarf_iade'] },
+    { bayrak: ['sabanci.juri_ilan', 'docentlik.ferit_ilan'] },
+    { bayrak: ['sabanci.susmayi_ogrendi'] },
+    { iz: { disiplin: 4 } },
+    // Seçenek kopyaları (sayfa varyantı × sonraki sahne varyantı) birbirini dışlar; her kopyanın kendi koşulu ve
+    // girdiği sahnenin giriş koşulu birleştirilerek üretilmiş tohumlar (uyumlu olanlar tek tohumda).
+    {
+      bayrak: [
+        'sabanci.ekibe_verdi', 'sabanci.kadro_ilani_daraltma', 'sabanci.yonetim_kursu', 'lise.zarf_iade',
+        'docentlik.kemal_makale',
+      ],
+      tanidik: { mutevelli: 0, cocukluk: 1 }, iz: { disiplin: 5 }, hayat: 2,
+    },
+    {
+      bayrak: [
+        'sabanci.ekibe_verdi', 'docentlik.ferit_ilan', 'sabanci.ilk_soz', 'docentlik.ferit_cekisme',
+        'docentlik.ferit_ortak', 'sabanci.bagis_laboratuvar', 'docentlik.emre_dogdu', 'sabanci.yegen_yol',
+        'docentlik.kemal_makale',
+      ],
+      tanidik: { rakip: 1, mutevelli: 2, cocukluk: 1 }, iz: { disiplin: 5 }, hayat: 2,
+    },
+    {
+      bayrak: [
+        'sabanci.ekibe_verdi', 'sabanci.ilk_soz', 'docentlik.kadro_yaris', 'sabanci.acik_ilan', 'sabanci.bagis_laboratuvar',
+        'lise.zarf_iade', 'sabanci.kemal_proje',
+      ],
+      tanidik: { rakip: 1, mutevelli: 2, cocukluk: 0 }, iz: { disiplin: 5 }, hayat: 2,
+    },
+    {
+      bayrak: [
+        'sabanci.ekibe_verdi', 'docentlik.ferit_ilan', 'sabanci.ilk_soz', 'sabanci.juri_ilan', 'docentlik.emre_dogdu',
+        'sabanci.yegen_yol', 'docentlik.isim_eklemece',
+      ],
+      tanidik: { rakip: 0, mutevelli: 2, cocukluk: 1 }, iz: { disiplin: 5 }, hayat: 2,
+    },
+    {
+      bayrak: [
+        'sabanci.ilk_soz', 'sabanci.susmayi_ogrendi', 'docentlik.isim_eklemece', 'sabanci.kemal_proje', 'lise.zarf_ihbar',
+      ],
+      tanidik: { rakip: 2, mutevelli: 2, cocukluk: 0 }, iz: { disiplin: 3 }, hayat: 2,
+    },
+    {
+      bayrak: [
+        'sabanci.yonetim_kursu', 'docentlik.ferit_ilan', 'lise.zarf_ihbar', 'docentlik.kemal_makale',
+      ],
+      tanidik: { rakip: 1, cocukluk: 1, mutevelli: 2 }, iz: { disiplin: 3 }, hayat: 2,
+    },
+    { bayrak: ['sabanci.yonetim_kursu'], tanidik: { rakip: 1, mutevelli: -1, cocukluk: 0 }, hayat: 2 },
+    { bayrak: ['sabanci.yonetim_kursu', 'docentlik.ferit_ilan'], tanidik: { rakip: 0, cocukluk: 1, mutevelli: -1 }, hayat: 2 },
+    {
+      bayrak: [
+        'sabanci.kadro_ilani_daraltma', 'sabanci.yegen_telefon', 'docentlik.kemal_makale', 'docentlik.emre_dogdu',
+        'lise.zarf_ihbar',
+      ],
+      tanidik: { cocukluk: 1 }, iz: { disiplin: 3 }, hayat: 2,
+    },
+    {
+      bayrak: [
+        'sabanci.ekibe_verdi', 'sabanci.yegen_telefon', 'sabanci.kemal_proje', 'docentlik.emre_dogdu',
+      ],
+      tanidik: { rakip: 2, cocukluk: 1 }, iz: { disiplin: 5 }, hayat: 2,
+    },
+    {
+      bayrak: [
+        'sabanci.ilk_soz', 'sabanci.kadro_ilani_daraltma', 'lise.zarf_iade', 'docentlik.kemal_makale',
+        'docentlik.emre_dogdu',
+      ],
+      tanidik: { cocukluk: 1 }, hayat: 2,
+    },
+    {
+      bayrak: [
+        'sabanci.yonetim_kursu', 'lise.zarf_iade', 'sabanci.kemal_proje', 'docentlik.emre_dogdu', 'lise.zarf_ihbar',
+      ],
+      tanidik: { rakip: 2, cocukluk: 1 }, iz: { disiplin: 3 }, hayat: 2,
+    },
+    { bayrak: ['docentlik.ferit_ilan', 'docentlik.kemal_makale', 'docentlik.emre_dogdu'], tanidik: { rakip: 1, cocukluk: 1 }, hayat: 2 },
+    { bayrak: ['docentlik.ferit_ilan', 'sabanci.kemal_proje', 'docentlik.emre_dogdu'], tanidik: { rakip: 0, cocukluk: 1 }, hayat: 2 },
+    { bayrak: ['docentlik.emre_dogdu'], tanidik: { cocukluk: 1 } },
   ],
 };
