@@ -226,6 +226,25 @@ export function eslestirKademe(dogru: number, toplam: number): Kademe {
   return kademe(eslestirOran(dogru, toplam));
 }
 
+/** Newcastle'da veri temizliği yapılmışsa doçentlik hakem raporuna eklenen yedinci eleştiri (defter 4.4). */
+export const HAKEM_HAM_VERI: HakemEslesme = {
+  id: 'ham-veri',
+  elestiri: 'Ham veri eksik: tezden aktarılan grafikte üç ölçümün kaydı bulunmuyor.',
+  duzeltme: 'Ham veri eklendi; grafikten çıkarılmış üç ölçüm geri konup ayrıca tartışıldı.',
+};
+
+/**
+ * Doçentlik hakem raporunu önceki seçimlere göre uyarlar (defter §4.4 / §5.5): `newcastle.veri_temizligi` varsa
+ * yedinci eleştiri "Ham veri eksik" gelir; ona uyan tek düzeltme "Ham veriyi ekle"dir ve eşleşmeyen eleştiri
+ * yanlış sayılır (toplam yediye çıkar, süre değişmez). Düzeltmenin yeri tohumdan gelir (aynı girdi, aynı sınav).
+ */
+export function docentlikHakemUyarla(h: EslestirHazirlik, bayrak: readonly string[], tohum = 0): EslestirHazirlik {
+  if (!bayrak.includes('newcastle.veri_temizligi') || h.ciftler.some((c) => c.id === HAKEM_HAM_VERI.id)) return h;
+  const duzeltmeler = [...h.duzeltmeler];
+  duzeltmeler.splice(Math.abs(Math.floor(tohum)) % (duzeltmeler.length + 1), 0, HAKEM_HAM_VERI);
+  return { ...h, ciftler: [...h.ciftler, HAKEM_HAM_VERI], duzeltmeler };
+}
+
 /* ---------------------------------------------------------------- Sıralama */
 
 /** Karıştırılmış sıra; doğru sırayla aynı çıkarsa bir kaydırılır (iki ve daha uzun dizilerde). */
