@@ -555,7 +555,7 @@ export const TUBITAK: BolumHikaye = {
       id: 'tubitak.hazirlik',
       sayfalar: [
         'Destek kararından önce son panel toplanır: altı proje, bir bütçe, bir öğleden sonra. Özetler kısadır; kalite satır aralarındadır.',
-        'Bütçe tablosu boş bekler. Özetleri iki kez okuyan, ipucunu bir kez daha görür; okumayanın tablosu ilk satırda dolar.',
+        'Bütçe tablosu ekranda bekler. Özetleri iki kez okuyan, ipucunu bir kez daha görür; okumayan, tabloyu ilk satırdan doldurur.',
       ],
       secenekler: [
         ...kopyalar('oku', 'Altı özeti iki kez oku', OKU_ETKI, 'tubitak.butce', [
@@ -572,7 +572,7 @@ export const TUBITAK: BolumHikaye = {
           id: 'defne',
           metin: "Defne'ye özetleri sor",
           etki: { tanidik: { gencArastirmaci: 1 } },
-          sonuc: 'Defne özetleri bir öğleden sonrada okudu, kenarlara kısa notlar düştü. Notlardan biri krakerliydi.',
+          sonuc: 'Defne özetleri bir gecede okudu, nerede olursa olsun sabaha cevap yazdı. Notlardan biri krakerliydi.',
           sonraki: 'tubitak.butce',
         },
         {
@@ -587,7 +587,7 @@ export const TUBITAK: BolumHikaye = {
     {
       id: 'tubitak.butce',
       sayfalar: [
-        'Panel salonu. Altı proje özeti ekrandadır, bütçe tablosu boştur; on birim dağıtılacaktır. Bir projeye en çok dört birim verilir.',
+        'Panel salonu. Altı proje özeti ekrandadır, bütçe tablosu yanındadır; on birim dağıtılacaktır. Bir projeye en çok dört birim verilir.',
         'Her proje kendini en önemlisi sayar. Kalite özette yazmaz; ipuçlarında durur. Özetleri iki kez okuyan göz, daha çok ipucu görür.',
       ],
       sinav: {
@@ -675,7 +675,7 @@ export const TUBITAK: BolumHikaye = {
       kosul: { iz: { merak: 7 } },
       ruh: 'mutlu',
       sayfalar: [
-        'Son gün masada tek dosya kalmaz. Hasan, ilk gün istediği bütün dosyaları okumuştur; kenarlarında soru işaretleri vardır.',
+        'Son gün masada tek dosya kalmaz. Hasan, masaya gelen bütün dosyaları okumuştur; kenarlarında soru işaretleri vardır.',
         'Arşivci bunu bir tutanakla tespit etti: "Okunmamış dosya yoktur." Tutanak da okundu.',
       ],
       cikis: true,
