@@ -3,8 +3,13 @@
  * Metinler resmi dil + ironi; öğrenci DM'leri öğrenci ağzıyla.
  */
 import type { ChapterDef, StatKey } from './prolog';
+import type { IzId, Kosul } from './hikaye/tipler';
 
 export const ASISTAN = 'Özel Kalem Müdürü Nurten Hanım';
+
+/** Nurten Hanım'ın giriş sayfasının değişmeyen başı ve varsayılan son cümlesi (bkz. `NURTEN_CUMLELERI`). */
+export const NURTEN_BAS = `${ASISTAN} kapıyı çalar: "Hoş geldiniz efendim. Gelen kutunuz, telefonunuz ve takviminiz hazır.`;
+export const NURTEN_VARSAYILAN = 'Üçü de dolmaya meyilli.';
 
 export const RECTOR_CHAPTER: ChapterDef = {
   id: 'rektor',
@@ -15,7 +20,7 @@ export const RECTOR_CHAPTER: ChapterDef = {
   endless: true,
   intro: [
     'Ayazağa Yerleşkesi, Rektörlük binası. Masa geniş, evrak yığını daha geniş.',
-    `${ASISTAN} kapıyı çalar: "Hoş geldiniz efendim. Gelen kutunuz, telefonunuz ve takviminiz hazır. Üçü de dolmaya meyilli."`,
+    `${NURTEN_BAS} ${NURTEN_VARSAYILAN}"`,
   ],
   outro: [],
   upgrades: [
@@ -32,6 +37,62 @@ export const RECTOR_CHAPTER: ChapterDef = {
   ],
   ready: true,
 };
+
+/**
+ * Nurten Hanım'ın giriş cümlesi (hikâye defteri 6.2): rektörlük girişinin ikinci sayfasının başı aynı
+ * kalır, son cümlesi yaşanan yola göre değişir. İlk uyan seçilir; hiçbiri uymazsa `NURTEN_VARSAYILAN`.
+ */
+
+export interface NurtenCumlesi {
+  id: string;
+  /** Bütün alanları sağlanmalı. */
+  kosul?: Kosul;
+  /**
+   * "Ya da" koşulları: verilmişse en az biri tutmalı. `enYuksekIz`, eşitlikte merak, çevre, hırs,
+   * disiplin sırasıyla en yüksek pozitif izdir; `bayrak` listesindeki bayraklardan biri de yeter.
+   */
+  veya?: { enYuksekIz?: IzId; bayrak?: string[] };
+  cumle: string;
+  /** Bayrak varsa cümleye eklenen ikinci cümle. */
+  ek?: { bayrak: string; metin: string };
+}
+
+export const NURTEN_CUMLELERI: NurtenCumlesi[] = [
+  { id: 'N1', kosul: { vicdanEnCok: -4 }, cumle: 'Gelen kutunuzda imzasız bir zarf var; açmadım. Siz de açmayın derim.' },
+  {
+    id: 'N3', kosul: { bayrak: ['eskisehir.ansiklopedi_iade_yok'], bayrakYok: ['lise.cilt_iade', 'docentlik.cilt_iade'] },
+    cumle: "Bir de kargo geldi: bir ansiklopedi takımı, MA–ME cildi hariç. Notta 'takımı tamamlayın' yazıyor.",
+    ek: { bayrak: 'lise.tercih_cilt', metin: 'Hangi cildin eksik olduğunu sizin bileceğiniz söylendi.' },
+  },
+  {
+    id: 'N12', veya: { bayrak: ['yok.liste_gundem', 'yok.yonetmelik_duzeltildi'] },
+    cumle: 'Mevzuat birimimiz size bir teşekkür yazısı hazırlamış; yazıda tek bir çelişki yok, gurur duyuyorlar.',
+  },
+  {
+    id: 'N13', kosul: { bayrak: ['tubitak.butun_dosyalar'] }, veya: { enYuksekIz: 'merak' },
+    cumle: 'Rektörlüğün bütün bekleyen dosyalarını masanıza koydum; istediğinizi duydum. Masa da duydu.',
+  },
+  { id: 'N14', kosul: { bayrak: ['tubitak.bakanlik_cayi'] }, cumle: 'Bakanlıktan aradılar, çayınızı nasıl içtiğinizi sordular. Ben de bilmiyorum dedim; doğruydu.' },
+  { id: 'N15', kosul: { bayrak: ['tubitak.hata_aciklandi'] }, cumle: 'Basın biriminiz, hata kabul eden ilk açıklamanızı çerçeveletmiş. Yerini siz seçecekmişsiniz.' },
+  {
+    id: 'N8', veya: { bayrak: ['odtu.kantin_isi', 'sabanci.kantin_oturumu'] },
+    cumle: 'Kantin işletmecisi bir tost bırakmış; zam talebinden önce olduğunu özellikle belirtti.',
+  },
+  { id: 'N9', kosul: { bayrak: ['newcastle.pike_dostlugu'] }, cumle: 'Çayınız hazır; sütlü. Neden sütlü istediğinizi sormayacağım.' },
+  {
+    id: 'N5', kosul: { bayrak: ['eskisehir.luletasi'] },
+    cumle: 'Masanıza bir lületaşı parçası koydum; eşyalarınızın arasından çıktı.',
+    ek: { bayrak: 'newcastle.sepiyolit', metin: "Etiketinde 'sepiyolit' yazıyor; ne demek olduğunu sizden öğreneceğim." },
+  },
+  { id: 'N10', kosul: { bayrak: ['docentlik.ogrenci_adlari'] }, cumle: 'Kapıda eski öğrencileriniz var. Hepsi adlarını sizin hatırlayacağınızdan emin.' },
+  { id: 'N11', kosul: { bayrak: ['yok.mevzuat_ustasi'] }, cumle: "Mevzuat klasörleriniz yerleştirildi; 2547'yi en üste koydum, bildiğinizi biliyorum." },
+  { id: 'N7', kosul: { bayrak: ['sabanci.bagis_burs'] }, cumle: 'Burs komisyonu ilk toplantısını sizinle yapmak istiyor; gündemde yalnız bir madde var: daha çok burs.' },
+  { id: 'N2', veya: { enYuksekIz: 'merak' }, cumle: 'Kütüphane size bir okuma salonu anahtarı göndermiş; gece de geçerliymiş.' },
+  { id: 'N4c', veya: { enYuksekIz: 'cevre' }, cumle: 'Kapıda sizi tebrike gelen bir kuyruk var. Bir kısmını ben tanıyorum, büyük kısmını siz.' },
+  { id: 'N4', veya: { enYuksekIz: 'hirs', bayrak: ['tubitak.basin'] }, cumle: 'Basın bülteniniz hazır efendim. Henüz bir şey yapmadınız ama bülten hazır.' },
+  { id: 'N4d', veya: { enYuksekIz: 'disiplin' }, cumle: 'Takviminizi on beş dakikalık dilimlere böldüm; eski bir alışkanlığınız olduğunu duydum.' },
+  { id: 'N6', kosul: { bayrak: ['lise.derece'] }, cumle: 'Odanızda eski bir gazete kupürü buldum; bez torbanın içindeydi.' },
+];
 
 export type Channel = 'inbox' | 'dm' | 'takvim';
 

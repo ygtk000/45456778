@@ -1,9 +1,12 @@
-/** Prolog önizlemeleri: tetik, puanlama ve ödül. */
+/**
+ * Prolog önizlemeleri: puanlama ve ödül. Kendiliğinden tetiklenmez; içerikleri bölüm sahnelerine
+ * taşınır. Anılar'daki `onizleme:<id>` kayıtları okunmaya devam eder.
+ */
 import Decimal from 'break_infinity.js';
 import { ONIZLEMELER, ONIZLEME_SAHNE, OnizlemeDef, OnizlemeId } from '../data/onizleme';
 import { CHAPTERS } from '../data/prolog';
-import { earn, isRector } from './game';
-import { sahneEkle, sahneGosterildi } from './koleksiyon';
+import { earn } from './game';
+import { sahneGosterildi } from './koleksiyon';
 import type { GameState } from './state';
 
 export function onizlemeDef(id: string): OnizlemeDef | undefined {
@@ -11,18 +14,6 @@ export function onizlemeDef(id: string): OnizlemeDef | undefined {
 }
 
 export const onizlemeAnahtari = (id: OnizlemeId) => `${ONIZLEME_SAHNE}:${id}`;
-
-/** Bölüm hedefinin eşiği geçildiyse ve daha önce oynanmadıysa önizlemeyi kuyruğa ekler. */
-export function onizlemeTetik(state: GameState): GameState {
-  if (isRector(state)) return state;
-  const bolum = CHAPTERS[state.chapter];
-  const o = ONIZLEMELER.find((x) => x.bolum === bolum?.id);
-  if (!o) return state;
-  const key = onizlemeAnahtari(o.id);
-  if (state.seenScenes[key] || state.koleksiyon.bekleyen.includes(key)) return state;
-  if (state.chapterEarned.lt(bolum.goal * o.esik)) return state;
-  return sahneEkle(state, key);
-}
 
 /** Sıcaklık önizlemesinin başarısı (0–1). */
 export function sicaklikSkoru(o: OnizlemeDef, t: number): number {

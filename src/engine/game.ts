@@ -1,7 +1,8 @@
 import Decimal from 'break_infinity.js';
 import { CHAPTERS, ChapterDef, UpgradeDef } from '../data/prolog';
 import { RECTOR_CHAPTER } from '../data/rektor';
-import { bilgiCarpani, prologCarpani, sayginlikAgirligi, tikCarpani } from './bonus';
+import { bilgiCarpani, sayginlikAgirligi, tikCarpani } from './bonus';
+import { prologBitir } from './hikaye';
 import { GameState } from './state';
 
 /** Prolog bitti mi? (Bütün bölümler tamamlandıysa rektörlükteyiz.) */
@@ -32,6 +33,10 @@ export function rates(state: GameState): { perClick: Decimal; perSecond: Decimal
     if (u.kind === 'click') perClick += u.amount * n;
     else perSecond += u.amount * n;
   }
+  // Kariyer birikimi (hikâyeli prolog): tık tabanı rates()'in taban 1'ini içerir, iki kez sayılmaz.
+  const b = state.hikaye.birikim;
+  perSecond += b.bilgiSn;
+  perClick += Math.max(0, b.tik - 1);
   const m = statMultiplier(state) * bilgiCarpani(state);
   return { perClick: new Decimal(perClick).mul(m * tikCarpani(state)), perSecond: new Decimal(perSecond).mul(m) };
 }
@@ -77,10 +82,9 @@ export function buy(state: GameState, def: UpgradeDef): GameState {
   return { ...state, bilgi: state.bilgi.sub(cost), owned: { ...state.owned, [def.id]: owned + 1 } };
 }
 
-/** Aktif bölümün hedefi: yeni hayatlarda ve Kestirme yolla kısalır. */
+/** Tıklamalı prologun bölüm hedefi (hikâye ekranı gelene kadar arayüz ve hayat kartları için kalır). */
 export function bolumHedefi(state: GameState): Decimal {
-  const c = currentChapter(state);
-  return new Decimal(c.goal).mul(prologCarpani(state)).ceil();
+  return new Decimal(currentChapter(state).goal);
 }
 
 export function isChapterComplete(state: GameState): boolean {
@@ -88,9 +92,10 @@ export function isChapterComplete(state: GameState): boolean {
   return c.ready && !c.endless && state.chapterEarned.gte(bolumHedefi(state));
 }
 
-/** Bölümü bitirir; sonraki bölüme (son bölümden sonra rektörlüğe) geçer. */
+/** Bölümü bitirir; sonraki bölüme geçer. Son bölümden sonra prolog biter (kariyer birikimiyle rektörlük). */
 export function advanceChapter(state: GameState): GameState {
   if (!isChapterComplete(state)) return state;
+  if (state.chapter >= CHAPTERS.length - 1) return prologBitir(state);
   return { ...state, chapter: state.chapter + 1, chapterEarned: new Decimal(0) };
 }
 

@@ -1,8 +1,9 @@
 /**
- * Yeni hayat verisi (Aşama 4): Miras Puanı, hayat kararı kartları, hayaletler ve kalıcı ağaç.
+ * Yeni hayat verisi (Aşama 4): Miras Puanı, hayaletler ve kalıcı ağaç.
  * Tasarım ASAMA-4.md'de; denge sayıları burada.
  */
 import type { Mekan } from './isletme';
+import type { IzId } from './hikaye/tipler';
 
 /* ---------------------------------------------------------------- Miras Puanı */
 
@@ -33,95 +34,21 @@ export const MP_ESIKLER = [
   { id: 'say-95', stat: 'sayginlik', min: 95 },
 ] as const;
 
-/** Prolog her yeni hayatta bu oranla kısalır. */
-export const PROLOG_KISALMA = 0.8;
-/** Prolog hedefleri bu orandan aşağı inmez. */
-export const PROLOG_TABAN = 0.15;
+/* ---------------------------------------------------------------- Eski hayat kararları */
 
-/* ---------------------------------------------------------------- Hayat kararları */
-
+/**
+ * Hikâyeli prologdan önceki hayat kararı kartları. Artık seçilmez; eski kayıtlarda o hayat boyunca
+ * etkisini sürdürür (bonus.ts) ve kayıt taşınırken ize çevrilir (save.ts).
+ */
 export type KartTur = 'egitim' | 'mentor' | 'sans' | 'karanlik';
-export const KART_TURLERI: KartTur[] = ['egitim', 'mentor', 'sans', 'karanlik'];
-
-export const KART_ADI: Record<KartTur, string> = {
-  egitim: 'Eğitim yolu',
-  mentor: 'Mentor ve rehber',
-  sans: 'Şans olayı',
-  karanlik: 'Karanlık yol',
-};
 
 export const KART_ETKI = {
   /** Eğitim: Bilgi +%25. */
   egitimBilgi: 0.25,
-  /** Mentor: tık +%50, saygınlık +3. */
+  /** Mentor: tık +%50. */
   mentorTik: 0.5,
-  mentorSayginlik: 3,
-  /** Şans: kasaya SANS_TL × 4^bölüm TL, sevilirlik +3. */
-  sansTl: 400,
-  sansBuyume: 4,
-  sansSevilirlik: 3,
-  /** Karanlık: Bilgi +%40, sevilirlik −3, vicdan −1. */
+  /** Karanlık: Bilgi +%40. */
   karanlikBilgi: 0.4,
-  karanlikSevilirlik: 3,
-};
-
-export const KART_ETKI_YAZISI: Record<KartTur, string> = {
-  egitim: 'Bu hayat boyunca Bilgi +%25',
-  mentor: 'Tık gücü +%50, saygınlık +3',
-  sans: 'Kasaya TL, sevilirlik +3',
-  karanlik: 'Bilgi +%40, sevilirlik −3, vicdan −1',
-};
-
-/** Bölüm id'si -> dört kartın hikâyesi (başlık ve bir cümle). */
-export const HAYAT_KARARLARI: Record<string, Record<KartTur, { baslik: string; metin: string }>> = {
-  eskisehir: {
-    egitim: { baslik: 'Mahalle kütüphanesi', metin: 'Yazları kütüphanenin serin okuma salonunda geçer. Görevli teyze adını ezberler.' },
-    mentor: { baslik: 'Usta çırak', metin: 'Sanayideki tornacı ustası, metalin nasıl soğuduğunu ilk kez ona gösterir.' },
-    sans: { baslik: 'Milli piyango', metin: 'Babasının aldığı çeyrek bilet amorti değil, gerçekten ikramiye çıkar.' },
-    karanlik: { baslik: 'Karne düzeltmesi', metin: 'Bir "4" kalemle "9" olur. Kimse fark etmez, ama o fark eder.' },
-  },
-  lise: {
-    egitim: { baslik: 'Dershane birincisi', metin: 'Deneme sınavlarında adı her hafta panonun en üstündedir.' },
-    mentor: { baslik: 'Fizik öğretmeni', metin: 'Öğretmeni ona üniversite kitaplarını ödünç verir: "Bunlar seni bekliyor."' },
-    sans: { baslik: 'Sınavda bildik soru', metin: 'Sınavda çıkan üç soru, önceki gece çözdüğü testten birebir çıkar.' },
-    karanlik: { baslik: 'Sızan soru kitapçığı', metin: 'Sınavdan önceki gece bir zarf elden ele dolaşır. Zarfı açar.' },
-  },
-  odtu: {
-    egitim: { baslik: 'Laboratuvar gecesi', metin: 'Fırınların başında sabahlar. Mikroskop artık gözünün bir parçası.' },
-    mentor: { baslik: 'Bölüm başkanının gözdesi', metin: 'Bölüm başkanı onu asistan gibi projelere sokar.' },
-    sans: { baslik: 'Burs çıktı', metin: 'Adını hiç duymadığı bir vakıf, dört yıllık burs bağlar.' },
-    karanlik: { baslik: 'Ödev ortaklığı', metin: 'Dönem projesi bir arkadaşının defterinden "esinlenir".' },
-  },
-  newcastle: {
-    egitim: { baslik: 'Yağmurlu kütüphane', metin: 'İngiliz yağmuru ona okumaktan başka seçenek bırakmaz.' },
-    mentor: { baslik: 'Danışman profesör', metin: 'Danışmanı onu her konferansa yanında götürür ve herkese tanıştırır.' },
-    sans: { baslik: 'Sanayi ortağı', metin: 'Bir seramik firması tezini fonlamak ister. Çek İngiliz sterlini.' },
-    karanlik: { baslik: 'Veri temizliği', metin: 'Uymayan üç ölçüm grafikten sessizce çıkar. Tez daha "temiz" görünür.' },
-  },
-  docentlik: {
-    egitim: { baslik: 'Yayın maratonu', metin: 'Bir yılda dokuz makale. Atıf sayısı ilk kez üç haneye çıkar.' },
-    mentor: { baslik: 'Jüri dostluğu', metin: 'Doçentlik jürisindeki hoca, sonradan en yakın akıl hocası olur.' },
-    sans: { baslik: 'Patent geliri', metin: 'Yıllar önce aldığı küçük bir patent, beklenmedik şekilde lisanslanır.' },
-    karanlik: { baslik: 'İsim eklemece', metin: 'Hiç katkısı olmayan bir makaleye yazar olarak eklenir. Karşılığı sonra istenecek.' },
-  },
-  sabanci: {
-    egitim: { baslik: 'Yönetim eğitimi', metin: 'Akşamları üniversite yönetimi üzerine kurslara gider. Excel artık dostu.' },
-    mentor: { baslik: 'Kurucu rektörün yanında', metin: 'Rektör, kriz toplantılarına onu da çağırır. Nasıl susulacağını öğrenir.' },
-    sans: { baslik: 'Bağışçı yemeği', metin: 'Yemekte yanına oturan sanayici, laboratuvara bağış sözü verir.' },
-    karanlik: { baslik: 'Kadro ilanı', metin: 'Bir kadro ilanının şartları, tek bir adaya uyacak kadar daraltılır.' },
-  },
-  yok: {
-    egitim: { baslik: 'Mevzuat ustası', metin: '2547 sayılı kanunu madde madde ezbere bilir. Toplantılarda kimse itiraz edemez.' },
-    mentor: { baslik: 'Ankara koridorları', metin: 'Doğru kapıları çalmayı ona eski bir bürokrat öğretir.' },
-    sans: { baslik: 'Kurul kararı', metin: 'Beklenmedik bir kurul kararı, eski projesine ek bütçe getirir.' },
-    karanlik: { baslik: 'Torpil listesi', metin: 'Bir masada adı, bir başka listeye yazılır. Liste hiç resmî olmaz.' },
-  },
-  tubitak: {
-    egitim: { baslik: 'Proje değerlendirme', metin: 'Bin proje okur. Türkiye\'deki her laboratuvarın neyle uğraştığını bilir.' },
-    mentor: { baslik: 'Bakanlık çayı', metin: 'Bakanla içilen bir çay, rektörlük yolunu düzler.' },
-    sans: { baslik: 'Uluslararası fon', metin: 'Avrupa\'dan büyük bir fon onaylanır. Fotoğrafta en önde o durur.' },
-    karanlik: { baslik: 'Destek dağıtımı', metin: 'Destekler, kime gideceği önceden belli bir sırayla dağıtılır.' },
-  },
 };
 
 /* ---------------------------------------------------------------- Hayaletler */
@@ -143,14 +70,22 @@ export interface HayaletTipDef {
 }
 
 export const HAYALET_TIPLERI: Record<HayaletTip, HayaletTipDef> = {
-  oncu: { id: 'oncu', ad: 'Öncü', aciklama: 'İlk hayatın izi. Dengeli çalışır.', hiz: 1, gelir: 0.1, bekleme: 0.06, pencere: 0 },
-  hoca: { id: 'hoca', ad: 'Hoca', aciklama: 'Eğitim yolundan gelen. İşleri iki kat hızlı görür.', hiz: 2, gelir: 0.1, bekleme: 0.06, pencere: 0 },
-  rehber: { id: 'rehber', ad: 'Rehber', aciklama: 'Mentorlardan öğrenmiş. Geliri iki kat artırır.', hiz: 1, gelir: 0.2, bekleme: 0.06, pencere: 0 },
-  talihli: { id: 'talihli', ad: 'Talihli', aciklama: 'Şansı hiç dönmemiş. Minigame pencerelerini uzatır.', hiz: 1, gelir: 0.1, bekleme: 0, pencere: 10 },
+  oncu: { id: 'oncu', ad: 'Öncü', aciklama: 'Disiplinli bir hayatın izi. Dengeli çalışır.', hiz: 1, gelir: 0.1, bekleme: 0.06, pencere: 0 },
+  hoca: { id: 'hoca', ad: 'Hoca', aciklama: 'Merakla yaşanmış bir hayattan. İşleri iki kat hızlı görür.', hiz: 2, gelir: 0.1, bekleme: 0.06, pencere: 0 },
+  rehber: { id: 'rehber', ad: 'Rehber', aciklama: 'Çevresi geniş bir hayattan. Geliri iki kat artırır.', hiz: 1, gelir: 0.2, bekleme: 0.06, pencere: 0 },
+  talihli: { id: 'talihli', ad: 'Talihli', aciklama: 'Hırsla öne çıkmış, şansı hiç dönmemiş. Minigame pencerelerini uzatır.', hiz: 1, gelir: 0.1, bekleme: 0, pencere: 10 },
   golge: { id: 'golge', ad: 'Gölge', aciklama: 'Karanlık yolun hatırası. Geliri artırır, ama sessizce.', hiz: 1, gelir: 0.15, bekleme: 0.06, pencere: 0 },
 };
 
-export const KART_HAYALET: Record<KartTur, HayaletTip> = { egitim: 'hoca', mentor: 'rehber', sans: 'talihli', karanlik: 'golge' };
+/** Prologdaki hayalet işaretinin fiili (hikâye defteri 6.1): "<Tip> hayaletin burada '…' <fiil>." */
+export const HAYALET_FIIL: Record<HayaletTip, string> = {
+  hoca: 'demişti', rehber: 'önermişti', talihli: 'seçmişti', oncu: 'yazmıştı', golge: 'fısıldamıştı',
+};
+
+/** Hayalet tipi en yüksek izden (tasarım 7.2). */
+export const IZ_HAYALET: Record<IzId, HayaletTip> = { merak: 'hoca', cevre: 'rehber', hirs: 'talihli', disiplin: 'oncu' };
+/** Vicdan bu değer ya da altındaysa hayalet Gölge olur (−3'ün altı: en az dört karanlık seçim). */
+export const VICDAN_GOLGE = -4;
 
 /** Otomasyon: seviye başına saniyede dokunuş. */
 export const HAYALET_DOKUNUS = 0.5;
@@ -161,7 +96,7 @@ export const HAYALET_PENCERE_TAVAN = 90;
 export const GOREV_YERLERI: Mekan[] = ['rektorluk', 'kantin', 'arsa', 'ciftlik', 'yurt', 'seramik', 'teknokent', 'uzay'];
 
 export const GOREV_YAZISI: Record<Mekan, string> = {
-  rektorluk: 'Evrak imzalar, prologda ders çalışır',
+  rektorluk: 'Evrak imzalar; prologda eski seçimlerini hatırlatır',
   kantin: 'Kuyruğa servis yapar',
   arsa: 'Kira kasasını toplar',
   ciftlik: 'Olgun tarlaları hasat eder',
@@ -203,7 +138,7 @@ export interface DugumDef {
 
 export const AGAC: DugumDef[] = [
   { id: 'hizli-okuma', dal: 'bilgi', ad: 'Hızlı okuma', aciklama: 'Bilgi üretimi +%25', maks: 20, bedel: 1, buyume: 1.6 },
-  { id: 'kestirme', dal: 'bilgi', ad: 'Kestirme yol', aciklama: 'Prolog hedefleri −%8', maks: 8, bedel: 2, buyume: 1.8 },
+  { id: 'kestirme', dal: 'bilgi', ad: 'Kestirme yol', aciklama: 'Kariyer birikimi +%8', maks: 8, bedel: 2, buyume: 1.8 },
   { id: 'uzun-nobet', dal: 'bilgi', ad: 'Uzun nöbet', aciklama: 'Çevrimdışı limit +1 saat', maks: 10, bedel: 2, buyume: 1.7 },
   { id: 'kalem', dal: 'bilgi', ad: 'Kalem gücü', aciklama: 'Tık gücü +%50', maks: 20, bedel: 3, buyume: 1.6 },
   { id: 'arastirma', dal: 'bilgi', ad: 'Araştırma bütçesi', aciklama: 'Ar-Ge bedeli −%10', maks: 5, bedel: 5, buyume: 2 },

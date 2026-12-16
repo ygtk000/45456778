@@ -1,18 +1,18 @@
 /**
- * Yeni hayat (Aşama 4): Miras Puanı, hayatın sıfırlanması, hayat kararları, ağaç ve hayalet görevleri.
+ * Yeni hayat (Aşama 4): Miras Puanı, hayatın sıfırlanması, ağaç ve hayalet görevleri.
  */
 import Decimal from 'break_infinity.js';
 import type { Mekan } from '../data/isletme';
 import {
-  AGAC, AGAC_ETKI, DugumDef, DugumId, GOREV_SURESI_SAAT, GOREV_YERLERI, KART_ETKI, KART_HAYALET, KART_TURLERI, KartTur, MP_BILGI_ESIK,
-  MP_CESITLILIK, MP_TL_ESIK, MP_YENI_ESIK, MP_YENI_SON,
+  AGAC, AGAC_ETKI, DugumDef, DugumId, GOREV_SURESI_SAAT, GOREV_YERLERI, IZ_HAYALET, MP_BILGI_ESIK,
+  MP_CESITLILIK, MP_TL_ESIK, MP_YENI_ESIK, MP_YENI_SON, VICDAN_GOLGE,
 } from '../data/miras';
-import { CHAPTERS } from '../data/prolog';
 import { MEZUN_ETKI, MUTEVELLI_ETKI } from '../data/vakif';
 import { agacSv, cevrimdisiLimit, gorevKapasitesi, meydanTamam, mezunSayisi, mutevelliSv, yolEtkisi } from './bonus';
 import { MEYDAN_ODUL, MeydanId } from '../data/koleksiyon';
 import { hayatSonu, meydanAcik, sonuKaydet } from './koleksiyon';
-import { advanceChapter, isChapterComplete, isRector } from './game';
+import { isRector } from './game';
+import { enYuksekIz } from './hikaye';
 import { herhangiAcik } from './isletme';
 import { clampStat } from './rektor';
 import { GameState, Hayalet, START_STAT, newGame } from './state';
@@ -83,18 +83,14 @@ export function yeniHayatAcik(state: GameState): boolean {
   return yeniHayatEngeli(state) === null;
 }
 
-/** Bu hayattan doğacak hayaletin tipi: en çok seçilen kart türü (eşitlikte sıradaki ilk), yoksa Öncü. */
+/**
+ * Bu hayattan doğacak hayaletin tipi (tasarım 7.2): vicdan `VICDAN_GOLGE` ya da altındaysa Gölge;
+ * yoksa en yüksek iz (eşitlikte merak, çevre, hırs, disiplin); hiçbir iz pozitif değilse Öncü.
+ */
 export function hayaletTipi(state: GameState): Hayalet['tip'] {
-  let en: KartTur | null = null;
-  let say = 0;
-  for (const t of KART_TURLERI) {
-    const n = Object.values(state.hayat.kartlar).filter((k) => k === t).length;
-    if (n > say) {
-      en = t;
-      say = n;
-    }
-  }
-  return en ? KART_HAYALET[en] : 'oncu';
+  if (state.hayat.vicdan <= VICDAN_GOLGE) return 'golge';
+  const iz = enYuksekIz(state);
+  return iz ? IZ_HAYALET[iz] : 'oncu';
 }
 
 export function hayaletSeviyesi(state: GameState): number {
@@ -116,6 +112,7 @@ export function yeniHayalet(state: GameState): Hayalet {
     seviye: hayaletSeviyesi(state),
     bilgiLog: Number.isFinite(b) ? b : 0,
     tlLog: Number.isFinite(t) ? t : 0,
+    yol: { secim: { ...state.hikaye.yol.secim }, kademe: { ...state.hikaye.yol.kademe } },
   };
 }
 
@@ -160,36 +157,6 @@ export function baslangicStatlari(state: GameState): GameState['stats'] {
     sevilirlik: clampStat(START_STAT + sosyal + akr + pop + AGAC_ETKI.halkla * agacSv(state, 'halkla')),
     sayginlik: clampStat(START_STAT + sosyal + akr + AGAC_ETKI.kursu * agacSv(state, 'kursu')),
   };
-}
-
-/* ---------------------------------------------------------------- Hayat kararları */
-
-/** Bölüm biterken kart seçimi gerekiyor mu (ikinci hayattan itibaren, her prolog bölümünde bir kez). */
-export function kararGerekli(state: GameState): boolean {
-  return state.miras.hayat >= 2 && !isRector(state) && isChapterComplete(state) && !state.hayat.kartlar[CHAPTERS[state.chapter].id];
-}
-
-/** Şans kartının bu bölümde verdiği TL. */
-export function sansTl(chapter: number): number {
-  return KART_ETKI.sansTl * KART_ETKI.sansBuyume ** chapter;
-}
-
-/** Kartı seçer, etkisini uygular ve bölümü bitirir. */
-export function kartSec(state: GameState, tur: KartTur): GameState {
-  if (!kararGerekli(state)) return state;
-  const bolum = CHAPTERS[state.chapter].id;
-  let next: GameState = { ...state, hayat: { ...state.hayat, kartlar: { ...state.hayat.kartlar, [bolum]: tur } } };
-  const s = { ...next.stats };
-  if (tur === 'mentor') s.sayginlik = clampStat(s.sayginlik + KART_ETKI.mentorSayginlik);
-  if (tur === 'sans') {
-    s.sevilirlik = clampStat(s.sevilirlik + KART_ETKI.sansSevilirlik);
-    next = { ...next, tl: next.tl.add(sansTl(state.chapter)) };
-  }
-  if (tur === 'karanlik') {
-    s.sevilirlik = clampStat(s.sevilirlik - KART_ETKI.karanlikSevilirlik);
-    next = { ...next, hayat: { ...next.hayat, vicdan: next.hayat.vicdan - 1 } };
-  }
-  return advanceChapter({ ...next, stats: s });
 }
 
 /* ---------------------------------------------------------------- Ağaç */

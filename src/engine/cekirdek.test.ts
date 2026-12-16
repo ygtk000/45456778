@@ -16,7 +16,7 @@ import { yolSartiSaglaniyor } from './yol';
 import { donemCarpani } from './yurt';
 import { minigameBitir } from './minigame';
 import { nobetOrani, seramikAdim, tolerans, yakitGideri } from './seramik';
-import { onizlemeBitir, onizlemeOdulu, onizlemeTetik, sicaklikSkoru } from './onizleme';
+import { onizlemeBitir, onizlemeOdulu, sicaklikSkoru } from './onizleme';
 import { akisTetikAdim, etkinlikDef, haftaNo, haftaninEtkinligi, kampusAdim } from './kampus';
 import { kampusCarpani } from './bonus';
 import { koleksiyonAdim } from './koleksiyon';
@@ -114,20 +114,14 @@ describe('Fırın nöbeti ve parsel ihalesi', () => {
 });
 
 describe('Prolog önizlemeleri', () => {
-  it('bölüm hedefinin %30 una gelince bir kez kuyruğa girer, oynanınca Bilgi verir ve Anılara yazılır', () => {
+  it('oynanınca Bilgi verir ve Anılara yazılır; tekrar ödül vermez', () => {
     const odtu = CHAPTERS.findIndex((c) => c.id === 'odtu');
-    let s: GameState = { ...newGame(0), chapter: odtu, chapterEarned: new Decimal(CHAPTERS[odtu].goal * 0.1) };
-    expect(onizlemeTetik(s).koleksiyon.bekleyen).toEqual([]);
-    s = { ...s, chapterEarned: new Decimal(CHAPTERS[odtu].goal * 0.31) };
-    s = onizlemeTetik(s);
-    expect(s.koleksiyon.bekleyen).toEqual(['onizleme:odtu-dm']);
+    let s: GameState = { ...newGame(0), chapter: odtu };
     const once = s.bilgi.toNumber();
     s = onizlemeBitir(s, 'odtu-dm', 1);
     expect(s.koleksiyon.bekleyen).toEqual([]);
     expect(s.seenScenes['onizleme:odtu-dm']).toBe(true);
     expect(s.bilgi.toNumber() - once).toBe(onizlemeOdulu(ONIZLEMELER[0], 1));
-    // Tekrar tetiklenmez, tekrar ödül vermez.
-    expect(onizlemeTetik(s).koleksiyon.bekleyen).toEqual([]);
     expect(onizlemeBitir(s, 'odtu-dm', 1).bilgi.toNumber()).toBe(s.bilgi.toNumber());
   });
 
@@ -168,10 +162,10 @@ describe('Haftalık kampüs etkinliği', () => {
     expect(etkinlikDef('kayit').esya.ad).toBeTruthy();
   });
 
-  it('kayıt sürüm 9 olarak dönüp dolaşır', () => {
+  it('kayıt sürüm 10 olarak dönüp dolaşır', () => {
     const s = kampusAdim(rektor(), T0, 0);
     const geri = deserialize(serialize(s))!;
-    expect(geri.version).toBe(9);
+    expect(geri.version).toBe(10);
     expect(geri.koleksiyon.haftalik?.hafta).toBe(s.koleksiyon.haftalik?.hafta);
     expect(geri.koleksiyon.tetik).toEqual({});
   });

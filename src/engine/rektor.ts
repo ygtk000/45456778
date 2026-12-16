@@ -1,9 +1,13 @@
 import { sayacEkle } from './sayac';
 import type { StatKey } from '../data/prolog';
 import {
-  CHANNELS, Channel, EVENTS, EventDef, FIRST_EVENT_DELAY_SECONDS, MISSED_MEETING_PENALTY,
+  CHANNELS, Channel, EVENTS, EventDef, FIRST_EVENT_DELAY_SECONDS, MISSED_MEETING_PENALTY, NURTEN_BAS, NURTEN_CUMLELERI,
+  NURTEN_VARSAYILAN, NurtenCumlesi, RECTOR_CHAPTER,
 } from '../data/rektor';
+import { TANIDIK_KARTLARI, tanidikKartBayragi } from '../data/hikaye/tanidiklar';
 import { earn, isRector, rates } from './game';
+import { enYuksekIz, kosulTutar } from './hikaye';
+import { clampStat } from './sayi';
 import { makeRng, Rng } from './rng';
 import { OFFLINE_POST_LIMIT, POST_INTERVAL_SECONDS, makePost, pushPost } from './sosyal';
 import type { EventInstance, GameState } from './state';
@@ -13,12 +17,37 @@ const CHANNEL_LIST: Channel[] = ['inbox', 'dm', 'takvim'];
 const NOTICE_CAP = 20;
 
 export function eventDef(id: string): EventDef | undefined {
-  return EVENTS.find((e) => e.id === id);
+  return EVENTS.find((e) => e.id === id) ?? TANIDIK_KARTLARI.find((e) => e.id === id);
 }
 
-export function clampStat(v: number): number {
-  return Math.max(0, Math.min(100, v));
+/**
+ * Kanalın olay havuzu: stat şartı tutan olaylar ve koşulu tutan, bu hayatta henüz cevaplanmamış
+ * tanıdık kartları. Kuyrukta bekleyenler de havuzdadır (seçimde ayrıca dışlanır).
+ */
+export function olayHavuzu(state: GameState, channel: Channel): EventDef[] {
+  const genel = EVENTS.filter((e) => e.channel === channel && (!e.requires || state.stats[e.requires.stat] >= e.requires.min));
+  const tanidik = TANIDIK_KARTLARI.filter(
+    (k) => k.channel === channel && !state.hikaye.bayrak.includes(tanidikKartBayragi(k.id)) && kosulTutar(state, k.kosul),
+  );
+  return [...genel, ...tanidik];
 }
+
+function nurtenUyar(state: GameState, n: NurtenCumlesi): boolean {
+  if (!kosulTutar(state, n.kosul)) return false;
+  if (!n.veya) return true;
+  return (n.veya.enYuksekIz !== undefined && enYuksekIz(state) === n.veya.enYuksekIz)
+    || !!n.veya.bayrak?.some((b) => state.hikaye.bayrak.includes(b));
+}
+
+/** Rektörlüğün giriş sahnesi: Nurten Hanım'ın son cümlesi yaşanan yola göre değişir. */
+export function rektorGirisi(state: GameState): string[] {
+  const n = NURTEN_CUMLELERI.find((x) => nurtenUyar(state, x));
+  const ek = n?.ek && state.hikaye.bayrak.includes(n.ek.bayrak) ? ` ${n.ek.metin}` : '';
+  const cumle = n ? `${n.cumle}${ek}` : NURTEN_VARSAYILAN;
+  return [...RECTOR_CHAPTER.intro.slice(0, -1), `${NURTEN_BAS} ${cumle}"`];
+}
+
+export { clampStat };
 
 export function addNotice(state: GameState, at: number, text: string): GameState {
   const notice = { uid: state.nextUid, at, text };
@@ -38,12 +67,16 @@ export function queue(state: GameState, channel: Channel): EventInstance[] {
   return state.events.filter((e) => e.channel === channel);
 }
 
-/** Kanal için, stat şartları karşılanan ve şu an kuyrukta olmayan olaylardan birini seçer. */
+const tanidikKartiMi = (id: string) => TANIDIK_KARTLARI.some((k) => k.id === id);
+
+/**
+ * Kanal için, stat şartları karşılanan ve şu an kuyrukta olmayan olaylardan birini seçer.
+ * Kanalda bir tanıdık kartı zaten bekliyorsa başka tanıdık kartı seçilmez (kutu tanıdıklarla dolmasın).
+ */
 function pickEvent(state: GameState, channel: Channel, rng: Rng): EventDef | undefined {
   const waiting = new Set(state.events.map((e) => e.defId));
-  const pool = EVENTS.filter(
-    (e) => e.channel === channel && !waiting.has(e.id) && (!e.requires || state.stats[e.requires.stat] >= e.requires.min),
-  );
+  const tanidikBekliyor = queue(state, channel).some((e) => tanidikKartiMi(e.defId));
+  const pool = olayHavuzu(state, channel).filter((e) => !waiting.has(e.id) && !(tanidikBekliyor && tanidikKartiMi(e.id)));
   return pool.length ? rng.pick(pool) : undefined;
 }
 
@@ -51,7 +84,17 @@ function jitter(rng: Rng, seconds: number): number {
   return Math.round(seconds * (0.8 + rng.next() * 0.4) * 1000);
 }
 
-/** Süresi geçmiş takvim olaylarını düşürür; her kaçırılan toplantı saygınlıktan götürür. */
+/** Seçilen ya da kaçırılan tanıdık kartı bu hayatta bir daha gelmez. */
+function tanidikKartiKapandi(state: GameState, defId: string): GameState {
+  const b = tanidikKartBayragi(defId);
+  if (!tanidikKartiMi(defId) || state.hikaye.bayrak.includes(b)) return state;
+  return { ...state, hikaye: { ...state.hikaye, bayrak: [...state.hikaye.bayrak, b] } };
+}
+
+/**
+ * Süresi geçmiş takvim olaylarını düşürür; her kaçırılan toplantı saygınlıktan götürür.
+ * Kaçırılan tanıdık toplantısı da kapanmış sayılır.
+ */
 function expireMeetings(state: GameState, now: number): GameState {
   const missed = state.events.filter((e) => e.expiresAt !== undefined && e.expiresAt <= now);
   if (!missed.length) return state;
@@ -60,6 +103,7 @@ function expireMeetings(state: GameState, now: number): GameState {
     events: state.events.filter((e) => !missed.includes(e)),
     stats: { ...state.stats, sayginlik: clampStat(state.stats.sayginlik - MISSED_MEETING_PENALTY * missed.length) },
   };
+  for (const e of missed) next = tanidikKartiKapandi(next, e.defId);
   next = addNotice(next, now, `Efendim, ${missed.length} toplantıyı kaçırdık. Karşı taraf bunu not etti.`);
   return next;
 }
@@ -156,6 +200,7 @@ export function choose(state: GameState, uid: number, choiceIndex: number, now: 
     if (fx[key]) stats[key] = clampStat(stats[key] + fx[key]!);
   }
   let next: GameState = { ...state, stats, events: state.events.filter((e) => e.uid !== uid) };
+  next = tanidikKartiKapandi(next, inst.defId);
 
   if (fx.gelirSaniye) {
     const reward = rates(state).perSecond.mul(fx.gelirSaniye);

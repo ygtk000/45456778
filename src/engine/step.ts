@@ -1,6 +1,5 @@
 import { geciciAdim, sayacIzle } from './cevrimici';
 import { akisTetikAdim, kampusAdim } from './kampus';
-import { onizlemeTetik } from './onizleme';
 import { arsaAdim } from './arsa';
 import { ciftlikAdim } from './ciftlik';
 import { offlineSeconds, tick } from './game';
@@ -52,7 +51,7 @@ export function isletmeAdim(state: GameState, now: number, dtSeconds: number): G
 
 /** Bir canlı adım: dt saniye ekonomi ve işletmeler, sonra dünya (olaylar, gönderiler) ve lastSeen. */
 export function step(state: GameState, now: number, dtSeconds: number): GameState {
-  return { ...geciciAdim(sayacIzle(akisTetikAdim(onizlemeTetik(koleksiyonAdim(world(isletmeAdim(tick(state, dtSeconds), now, dtSeconds), now), now)), now), now, dtSeconds), now), lastSeen: now };
+  return { ...geciciAdim(sayacIzle(akisTetikAdim(koleksiyonAdim(world(isletmeAdim(tick(state, dtSeconds), now, dtSeconds), now), now), now), now, dtSeconds), now), lastSeen: now };
 }
 
 /**

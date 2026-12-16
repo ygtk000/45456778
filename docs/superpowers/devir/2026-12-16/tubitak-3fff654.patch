@@ -1,0 +1,1339 @@
+From 3fff6544b8cc9e4e21525fad113450de5b4eff77 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 16 Dec 2026 16:25:02 +0000
+Subject: [PATCH] =?UTF-8?q?Hik=C3=A2yeli=20prolog:=20T=C3=9CB=C4=B0TAK?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Son bölüm (tubitak) yazıldı: 20 sahne, her yol 12 sahne, yedi kapanış.
+Hakem masası Defne Yalın tanışması ve tubitak-makale önizleme anısını
+taşır; bakanlık çayı, AB fonu, Kemal, Ferit, destek sırası (karanlık
+seçim), Defne'nin yolu, hazırlık (hayat 2 tekrar dahil) ve bütçe sınavı.
+İlk gün girişe, atama sahnesi kademe sahnelerine katlandı.
+
+Bütçe paneli tubitakButceUyarla ile uyarlanır: disiplin ve hazırlık
+ipucu açar, revizyon Defne'nin projesini getirir, destek sırası listeyi
+kilitli önceden doldurur. Sınav anına bayrak aktarılır.
+
+BOLUM_TOHUMLARI.tubitak bölümler arası koşulları ve hayat 2'yi kapsar.
+Bölüm sonu prologBitir ile rektörlüğe geçer.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_012Lx7qgwtdSwsfU8dVsRBLX
+---
+ src/data/hikaye/index.ts        |  41 +-
+ src/data/hikaye/tubitak.test.ts | 206 +++++++++
+ src/data/hikaye/tubitak.ts      | 712 ++++++++++++++++++++++++++++++++
+ src/engine/sinavAni.test.ts     |  51 ++-
+ src/engine/sinavAni.ts          |  57 ++-
+ src/style.css                   |   4 +
+ src/ui/Hikaye.tsx               |   5 +-
+ src/ui/SinavAni.tsx             |  34 +-
+ 8 files changed, 1092 insertions(+), 18 deletions(-)
+ create mode 100644 src/data/hikaye/tubitak.test.ts
+ create mode 100644 src/data/hikaye/tubitak.ts
+
+diff --git a/src/data/hikaye/index.ts b/src/data/hikaye/index.ts
+index 9193966..0d35bdc 100644
+--- a/src/data/hikaye/index.ts
++++ b/src/data/hikaye/index.ts
+@@ -7,6 +7,7 @@ import type { BolumHikaye } from './tipler';
+ import { ESKISEHIR } from './eskisehir';
+ import { LISE } from './lise';
+ import { ODTU } from './odtu';
++import { TUBITAK } from './tubitak';
+ import type { Tohum } from '../../engine/hikayeDogrula';
+ 
+ function yerTutucu(bolum: string, intro: string[], outro: string[]): BolumHikaye {
+@@ -28,6 +29,7 @@ const YAZILAN: Record<string, BolumHikaye> = {
+   eskisehir: ESKISEHIR,
+   lise: LISE,
+   odtu: ODTU,
++  tubitak: TUBITAK,
+ };
+ 
+ export const BOLUM_SAHNELERI: Record<string, BolumHikaye> = Object.fromEntries(
+@@ -38,7 +40,7 @@ export const BOLUM_SAHNELERI: Record<string, BolumHikaye> = Object.fromEntries(
+  * İçeriği yazılmış (yer tutucu olmayan) bölümler. Doğrulayıcı bu bölümlere boyut ve sayı kurallarını da uygular;
+  * her içerik görevi bölümünü buraya ekler.
+  */
+-export const ICERIK_HAZIR: string[] = ['eskisehir', 'lise', 'odtu'];
++export const ICERIK_HAZIR: string[] = ['eskisehir', 'lise', 'odtu', 'tubitak'];
+ 
+ /**
+  * Bölüm başına ek doğrulama başlangıçları: önceki bölümlerden gelen bayrak, tanıdık, kademe, iz ya da
+@@ -85,4 +87,41 @@ export const BOLUM_TOHUMLARI: Record<string, Tohum[]> = {
+     { bayrak: ['eskisehir.torna_ustasi'] },
+     { iz: { disiplin: 1 } },
+   ],
++  // TÜBİTAK: YÖK, Sabancı, Doçentlik ve Newcastle bayrakları ile tanıdık ilişkileri. Her sahnenin varyant kopyaları
++  // öncelik zinciriyle birbirini dışladığı için kopyalar ayrı tohumlara dağıtıldı (girişte arşiv > mevzuat > düzeltildi >
++  // genelge; Demirsoy listesinde sıra > rehber > patent; Ferit'te dosya_rafa > sıcak > taban).
++  tubitak: [
++    { hayat: 2 },
++    { bayrak: ['yok.arsiv', 'sabanci.basin', 'yok.selahattin_haberi', 'sabanci.susmayi_ogrendi'], tanidik: { burokrat: 2 } },
++    {
++      bayrak: ['newcastle.konferans_sunumu', 'docentlik.kemal_kus', 'yok.beyan', 'yok.dosya_rafa', 'sabanci.bagis_laboratuvar'],
++      tanidik: { danisman: 2 },
++    },
++    {
++      bayrak: [
++        'yok.mevzuat_ustasi', 'yok.koridor', 'newcastle.whitfield_soz', 'newcastle.konferans_sunumu', 'docentlik.kemal_kus',
++        'yok.ferit_ortak_onerge', 'sabanci.bagis_laboratuvar', 'yok.demirsoy_sira',
++      ],
++      tanidik: { burokrat: 1, rakip: 2, mutevelli: 2 },
++    },
++    {
++      bayrak: [
++        'yok.yonetmelik_duzeltildi', 'sabanci.newcastle_ortaklik', 'newcastle.konferans_sunumu', 'yok.beyan',
++        'sabanci.bagis_laboratuvar', 'yok.demirsoy_rehber',
++      ],
++      tanidik: { burokrat: -1, labArkadasi: 2, rakip: 2, mutevelli: 2 },
++    },
++    { bayrak: ['yok.genelge', 'sabanci.newcastle_ortaklik', 'yok.cekildi', 'yok.uzlasma'] },
++    {
++      bayrak: ['sabanci.bagis_laboratuvar', 'docentlik.patent_geliri', 'yok.liste_gundem'],
++      tanidik: { labArkadasi: 2, mutevelli: 2 },
++    },
++    { bayrak: ['newcastle.whitfield_soz'] },
++    { bayrak: ['yok.oylama', 'yok.beyan', 'sabanci.bagis_laboratuvar', 'yok.torpil_listesi'], tanidik: { mutevelli: 1, burokrat: 2 } },
++    { bayrak: ['yok.liste_red', 'yok.dosya_rafa', 'sabanci.bagis_laboratuvar'] },
++    { bayrak: ['yok.torpil_listesi'] },
++    { bayrak: ['yok.liste_red'] },
++    // Çevre kapanışı (eşik 7; bölüm en çok 1 çevre verir) ve Demirsoy'un yalın listesi, Whitfield sıcak, Ferit sıcak.
++    { iz: { cevre: 6 }, bayrak: ['sabanci.bagis_laboratuvar'], tanidik: { danisman: 2, rakip: 2, mutevelli: 2 } },
++  ],
+ };
+diff --git a/src/data/hikaye/tubitak.test.ts b/src/data/hikaye/tubitak.test.ts
+new file mode 100644
+index 0000000..0b6a26a
+--- /dev/null
++++ b/src/data/hikaye/tubitak.test.ts
+@@ -0,0 +1,206 @@
++import { describe, expect, it } from 'vitest';
++import { TUBITAK } from './tubitak';
++import { BOLUM_SAHNELERI, BOLUM_TOHUMLARI } from '.';
++import type { Kademe } from './tipler';
++import { CHAPTERS } from '../prolog';
++import { ONIZLEMELER } from '../onizleme';
++import { NURTEN_CUMLELERI } from '../rektor';
++import { TANIDIKLAR } from './tanidiklar';
++import { acikSecenekler, aktifSahne, bolumBitir, devam, hikayeBaslat, secimYap, sinavBitir } from '../../engine/hikaye';
++import { baslangicProfilleri, butunYollar, tohumdanDurum, type Tohum } from '../../engine/hikayeDogrula';
++import { isRector } from '../../engine/game';
++import { GameState, newGame } from '../../engine/state';
++
++/** Defter 7.3: tubitak G = 8e11; parlak ≈ 1,5 G, zayıf ≈ 0,6 G. */
++const HEDEF: Record<Kademe, number> = { yeterli: 8e11, parlak: 1.2e12, zayif: 4.8e11 };
++const PAY = 0.25;
++const B = TUBITAK;
++const SINAV = 'tubitak.butce';
++
++function baslat(s: GameState = newGame(0)): GameState {
++  return hikayeBaslat(s, B);
++}
++
++interface Son {
++  kademe: Kademe;
++  bilgi: number;
++  karanlik: boolean;
++  kapanis: string;
++  sahne: number;
++  bayrak: string[];
++}
++
++function yollar(s0: GameState): Son[] {
++  const l: Son[] = [];
++  const yuru = (s: GameState, n: number) => {
++    const sahne = aktifSahne(s, B)!;
++    if (sahne.cikis) {
++      l.push({
++        kademe: s.hikaye.yol.kademe[SINAV], bilgi: s.hikaye.bolumBilgi, karanlik: s.hikaye.bayrak.includes('tubitak.destek_sirasi'),
++        kapanis: sahne.id, sahne: n, bayrak: s.hikaye.bayrak,
++      });
++      return;
++    }
++    if (sahne.secenekler) for (const x of acikSecenekler(s, sahne)) yuru(secimYap(s, x.id, B), n + 1);
++    else if (sahne.sinav) for (const k of ['parlak', 'yeterli', 'zayif'] as const) yuru(sinavBitir(s, k, B), n + 1);
++    else yuru(devam(s, B), n + 1);
++  };
++  yuru(baslat(s0), 1);
++  return l;
++}
++
++function yuru(secim: Record<string, string>, kademe: Kademe, s0: GameState = newGame(0)): GameState {
++  let s = baslat(s0);
++  for (let i = 0; i < 50; i++) {
++    const sahne = aktifSahne(s, B)!;
++    if (sahne.cikis) return s;
++    if (sahne.secenekler) {
++      const acik = acikSecenekler(s, sahne);
++      s = secimYap(s, (acik.find((x) => x.id === secim[sahne.id]) ?? acik[acik.length - 1]).id, B);
++    } else if (sahne.sinav) s = sinavBitir(s, kademe, B);
++    else s = devam(s, B);
++  }
++  throw new Error('çıkışa varılmadı');
++}
++
++const tohumlu = () => (BOLUM_TOHUMLARI.tubitak as Tohum[]).flatMap((t) => yollar(tohumdanDurum(t)));
++
++/** İz seçen yol: K1 dosyalar (merak), K2 git (merak), K3 oku (disiplin); destek sırası panel puanına bağlı. */
++const IZ_YOLU = {
++  'tubitak.giris': 'dosyalar', 'tubitak.destek_sirasi': 'panel', 'tubitak.defne': 'git', 'tubitak.hazirlik': 'oku',
++};
++
++describe('tubitak', () => {
++  const hepsi = yollar(newGame(0));
++
++  it('iz seçen yol: Bilgi yeterli/parlak ±%5, zayıf ±%10 (karar R19)', () => {
++    const pay: Record<Kademe, number> = { yeterli: 0.05, parlak: 0.05, zayif: 0.1 };
++    for (const k of ['yeterli', 'parlak', 'zayif'] as const) {
++      const s = yuru(IZ_YOLU, k);
++      expect(s.hikaye.yol.secim['tubitak.hazirlik']).toBe('oku');
++      expect(s.hikaye.yol.secim['tubitak.giris']).toBe('dosyalar');
++      expect(s.hikaye.yol.secim['tubitak.defne']).toBe('git');
++      expect(Math.abs(s.hikaye.bolumBilgi / HEDEF[k] - 1), `${k}: ${s.hikaye.bolumBilgi}`).toBeLessThanOrEqual(pay[k]);
++      expect(s.bilgi.toNumber()).toBe(s.hikaye.bolumBilgi);
++    }
++  });
++
++  it('karanlık olmayan bütün yollarda Bilgi, kademenin hedefinin ±%25 içinde', () => {
++    for (const k of ['yeterli', 'parlak', 'zayif'] as const) {
++      const b = hepsi.filter((y) => y.kademe === k && !y.karanlik).map((y) => y.bilgi);
++      expect(b.length).toBeGreaterThan(0);
++      const en = b.reduce((a, x) => Math.min(a, x), Infinity);
++      const cok = b.reduce((a, x) => Math.max(a, x), 0);
++      expect(en).toBeGreaterThanOrEqual(HEDEF[k] * (1 - PAY));
++      expect(cok).toBeLessThanOrEqual(HEDEF[k] * (1 + PAY));
++    }
++  });
++
++  it('karanlık seçim ayrıca 0,2 G getirir, vicdan −1, hırs +1, mütevelli +1', () => {
++    const t = tohumdanDurum({ tanidik: { mutevelli: 1 } });
++    const durust = yuru({ ...IZ_YOLU, 'tubitak.destek_sirasi': 'panel' }, 'yeterli', t);
++    const karanlik = yuru({ ...IZ_YOLU, 'tubitak.destek_sirasi': 'sira', 'tubitak.hazirlik': 'oku_liste' }, 'yeterli', t);
++    expect(karanlik.hikaye.yol.secim['tubitak.hazirlik']).toBe('oku_liste');
++    expect(karanlik.hikaye.bolumBilgi - durust.hikaye.bolumBilgi).toBe(1.6e11);
++    expect(karanlik.hayat.vicdan - durust.hayat.vicdan).toBe(-1);
++    expect(karanlik.hikaye.iz.hirs - durust.hikaye.iz.hirs).toBe(1);
++    expect(karanlik.hikaye.tanidik.mutevelli).toBe(2);
++    expect(durust.hikaye.tanidik.mutevelli).toBe(0);
++    // Demirsoy listesi de aynı karanlık seçenektir.
++    const d = yuru({ 'tubitak.destek_sirasi': 'sira_demirsoy' }, 'yeterli', tohumdanDurum({ bayrak: ['sabanci.bagis_laboratuvar'], tanidik: { mutevelli: 2 } }));
++    expect(d.hikaye.bayrak).toContain('tubitak.destek_sirasi');
++  });
++
++  it('her yol 12 sahne görür; yedi kapanışın hepsi seçilir; tohumlu profillerde takılma yok', () => {
++    const n = hepsi.map((y) => y.sahne);
++    expect(Math.min(...n)).toBe(12);
++    expect(Math.max(...n)).toBe(12);
++    const profiller = baslangicProfilleri().flatMap((p) => yollar(p));
++    expect(new Set([...hepsi, ...profiller, ...tohumlu()].map((y) => y.kapanis))).toEqual(new Set(B.kapanis));
++    for (const t of BOLUM_TOHUMLARI.tubitak as Tohum[]) expect(butunYollar(B, tohumdanDurum(t)).takilan).toEqual([]);
++  });
++
++  it("defter 3.8'deki bütün tubitak bayrakları bir yolda kurulur; rektörlüğün okuduğu adlar birebir", () => {
++    const kurulan = new Set([...hepsi, ...tohumlu()].flatMap((y) => y.bayrak));
++    const defter = [
++      'butun_dosyalar', 'basin', 'revizyon', 'ret', 'bor_kabul', 'bakanlik_cayi', 'destek_sirasi', 'panel_puani', 'seffaflik',
++      'ab_fonu', 'fotograf_on', 'defne_on', 'defne_kaldi', 'defne_gitti', 'defne_yonetici', 'hata_aciklandi', 'hazirlik',
++    ];
++    for (const f of defter) expect(kurulan.has(`tubitak.${f}`), f).toBe(true);
++    // Rektörlük (tanıdık kartları ve Nurten Hanım) yalnız bu bölümün kurduğu tubitak bayraklarını okur.
++    const okunan = [
++      ...Object.values(TANIDIKLAR).flatMap((t) => t.kartlar.flatMap((k) => [...(k.kosul?.bayrak ?? []), ...(k.kosul?.bayrakYok ?? [])])),
++      ...NURTEN_CUMLELERI.flatMap((c) => [...(c.kosul?.bayrak ?? []), ...(c.veya?.bayrak ?? [])]),
++    ].filter((f) => f.startsWith('tubitak.'));
++    expect(okunan.length).toBeGreaterThan(0);
++    for (const f of okunan) expect(kurulan.has(f), f).toBe(true);
++  });
++
++  it('tanışma: hakem masasının her seçeneği Defne ilişkisine dokunur; önizleme seçenekleri ve sonuçları korunur', () => {
++    const masa = B.sahneler.find((s) => s.id === 'tubitak.hakem_masasi')!;
++    expect(masa.ani).toBe('tubitak-makale');
++    expect(B.sahneler.filter((s) => s.ani).map((s) => s.id)).toEqual(['tubitak.hakem_masasi']);
++    for (const x of masa.secenekler!) expect(x.etki?.tanidik?.gencArastirmaci, x.id).toBeDefined();
++    const on = ONIZLEMELER.find((o) => o.id === 'tubitak-makale')!;
++    expect(masa.secenekler!.map((x) => x.metin)).toEqual(on.secenekler!.map((x) => x.metin));
++    expect(masa.secenekler!.map((x) => x.sonuc)).toEqual(on.secenekler!.map((x) => x.cevap));
++  });
++
++  it('hazırlık sınavdan önce disiplin ve hazırlık bayrağı verir; ikinci hayatta tanıdık özet seçeneği açılır', () => {
++    const s = yuru(IZ_YOLU, 'yeterli');
++    expect(s.hikaye.iz.disiplin).toBe(1);
++    expect(s.hikaye.bayrak).toContain('tubitak.hazirlik');
++    let t = baslat(tohumdanDurum({ hayat: 2 }));
++    while (aktifSahne(t, B)!.id !== 'tubitak.hazirlik') {
++      const sahne = aktifSahne(t, B)!;
++      t = sahne.secenekler ? secimYap(t, acikSecenekler(t, sahne)[0].id, B) : devam(t, B);
++    }
++    expect(acikSecenekler(t, aktifSahne(t, B)!).map((x) => x.id)).toContain('tekrar');
++    expect(acikSecenekler(baslat(), B.sahneler.find((x) => x.id === 'tubitak.hazirlik')!).map((x) => x.id)).not.toContain('tekrar');
++  });
++
++  it('bir sahnede en çok üç seçenek görünür (tohumlu profiller dahil)', () => {
++    const profiller = [newGame(0), ...baslangicProfilleri(), ...(BOLUM_TOHUMLARI.tubitak as Tohum[]).map(tohumdanDurum)];
++    for (const p of profiller) {
++      const gez = (s: GameState) => {
++        const sahne = aktifSahne(s, B)!;
++        if (sahne.cikis) return;
++        if (sahne.secenekler) {
++          const acik = acikSecenekler(s, sahne);
++          expect(acik.length, sahne.id).toBeGreaterThanOrEqual(1);
++          expect(acik.length, sahne.id).toBeLessThanOrEqual(3);
++          for (const x of acik.slice(0, 2)) gez(secimYap(s, x.id, B));
++        } else if (sahne.sinav) for (const k of ['parlak', 'zayif'] as const) gez(sinavBitir(s, k, B));
++        else gez(devam(s, B));
++      };
++      gez(baslat(p));
++    }
++  });
++
++  it('seçenek ve sonuç metinleri yazım kurallarına uyar', () => {
++    for (const s of B.sahneler) {
++      for (const p of s.sayfalar) {
++        expect(p, s.id).not.toMatch(/kurgu/i);
++        expect(p.length, s.id).toBeLessThanOrEqual(320);
++      }
++      for (const x of s.secenekler ?? []) {
++        expect(x.metin, `${s.id}/${x.id}`).not.toMatch(/Hasan/);
++        expect(x.metin.length, `${s.id}/${x.id}`).toBeLessThanOrEqual(60);
++        expect(x.sonuc, `${s.id}/${x.id}`).toBeTruthy();
++        expect(x.sonuc!.length, `${s.id}/${x.id}`).toBeLessThanOrEqual(140);
++      }
++    }
++  });
++
++  it('son bölüm: kapanıştan sonra prolog biter, rektörlük başlar', () => {
++    expect(CHAPTERS[CHAPTERS.length - 1].id).toBe('tubitak');
++    expect(BOLUM_SAHNELERI.tubitak).toBe(B);
++    let s: GameState = { ...newGame(0), chapter: CHAPTERS.length - 1 };
++    s = yuru(IZ_YOLU, 'parlak', s);
++    expect(aktifSahne(s)!.id).toBe('tubitak.kapanis_parlak');
++    s = bolumBitir(s);
++    expect(isRector(s)).toBe(true);
++    expect(s.koleksiyon.hikaye.kapanis['tubitak.kapanis_parlak']).toBe(true);
++    expect(s.koleksiyon.hikaye.sonYol?.secim['tubitak.giris']).toBe('dosyalar');
++  });
++});
+diff --git a/src/data/hikaye/tubitak.ts b/src/data/hikaye/tubitak.ts
+new file mode 100644
+index 0000000..a26a43a
+--- /dev/null
++++ b/src/data/hikaye/tubitak.ts
+@@ -0,0 +1,712 @@
++/**
++ * Ankara, TÜBİTAK, 2010'ların sonu: bilimin bütçesi; hakem masası; Defne; eski tanıdıkların başvuruları;
++ * destek sırası; bütçe sınavı; Resmî Gazete'de İTÜ. Prologun son bölümü: kapanış rektörlüğe köprüdür.
++ * Harita: hikâye defteri 5.8; bayraklar 3.8 (okunanlar 3.4–3.7); iz kapıları 4.2; sınav 4.4; Bilgi 7.3.
++ * Bu bölümün bayraklarını yalnız rektörlük okur (tanıdık kartları, Nurten Hanım'ın cümlesi).
++ *
++ * Yapı (her yol 12 sahne, giriş ve kapanış dahil):
++ *   giris (K1, ilk gün) -> hakem_masasi (önizleme, `ani: 'tubitak-makale'`, Defne tanışma) -> bakanlik_cayi
++ *   (Selahattin Bey) -> ab_fonu (Whitfield) -> kemal -> ferit -> destek_sirasi (KK) -> defne (K2)
++ *   -> hazirlik (K3) -> butce (bütçe sınavı) -> butce_parlak | butce_yeterli | butce_zayif -> kapanış (ilk uyan).
++ *
++ * Defterin iskeleti her yolda 14 sahne tutar (giriş, ilk gün, ..., kademe sahnesi, atama, kapanış); doğrulayıcının
++ * üst sınırı 12'dir. İki birleştirme yapıldı:
++ * - `tubitak.ilk_gun` girişle birleşti: defterde girişin ve ilk günün sayfaları aynı anı anlatır ("masada yüzlerce
++ *   dosya"). Giriş sahnesi K1 kapısıdır; girişin `.duzeltildi` / `.genelge` ve ilk günün sayfa varyantları,
++ *   seçeneklerin birbirini dışlayan kopyalarının sonuç cümlelerine taşındı.
++ * - `tubitak.atama` kademe sahnelerine katıldı: her kademe sahnesinin son sayfası (zayıfta sonuç cümlesi) Resmî
++ *   Gazete satırıdır.
++ * Girişte üç iz/tanıdık seçeneğinin yanına ikinci hayat seçeneği sığmaz (en çok üç seçenek); motorda hayat sırasının
++ * üst sınırı da olmadığından `hakem_masasi.tekrar` ayrı sahneye yönlendirilemez. İkinci hayat anı ("bu özeti daha önce
++ * okumuş gibi") bu yüzden hazırlık sahnesinde, `hayatEnAz: 2` taşıyan bir seçenektir.
++ *
++ * Motorda varyant grubu yoktur ve her seçimli sahnede koşulsuz bir seçenek bulunmalıdır (karar R13); tanıdık
++ * dönüşlerinin sıcak / nötr / soğuk halleri ve bayrak varyantları, aynı sahnede birbirini dışlayan koşullu seçenek
++ * kümeleridir (ODTÜ ve Newcastle'daki kalıp). Sayfalar her halde doğru kalan nötr anlatımdır.
++ *
++ * Bilgi (defter 7.4): sahne taşı, sınav ve kapanış ödülünü motor öder (`BILGI_ODUL.tubitak`).
++ * Seçeneklerde yalnız iz kapısı ($S) ve karanlık seçenek ($D) Bilgi taşır.
++ */
++import { BILGI_ODUL } from './bilgiOdul';
++import type { BolumHikaye, Etki, Kosul, Secenek } from './tipler';
++
++const S = BILGI_ODUL.tubitak.iz;
++const D = BILGI_ODUL.tubitak.karanlik;
++
++const KAPANIS = 'tubitak.kapanis_golge';
++
++/** Aynı seçeneğin varyant kopyaları: her kopya kendi koşulu ve sonuç cümlesiyle; kopyalar birbirini dışlar. */
++function kopyalar(
++  id: string, metin: string, etki: Etki | undefined, sonraki: string, varyant: { ek: string; kosul: Kosul; sonuc: string; metin?: string }[],
++): Secenek[] {
++  return varyant.map((v) => ({
++    id: v.ek ? `${id}_${v.ek}` : id, metin: v.metin ?? metin, kosul: v.kosul, etki, sonuc: v.sonuc, sonraki,
++  }));
++}
++
++/* ---------------------------------------------------------------- Giriş (K1) */
++
++/**
++ * Bekleyen dosyalar: girişin ve ilk günün sayfa varyantları önceliğe göre
++ * (arşiv > mevzuat ustası > yönetmelik düzeltildi > genelge > taban).
++ */
++const YOK_IZLERI = ['yok.arsiv', 'yok.mevzuat_ustasi', 'yok.yonetmelik_duzeltildi', 'yok.genelge'];
++const DOSYA_VARYANT = [
++  {
++    ek: 'arsiv', kosul: { bayrak: ['yok.arsiv'] },
++    sonuc: "Dosyaları arşivci getirdi. YÖK'teki emsal aramasını duymuştu; makbuzu kesmeden önce Hasan'a selam verdi.",
++  },
++  {
++    ek: 'mevzuat', kosul: { bayrak: ['yok.mevzuat_ustasi'], bayrakYok: YOK_IZLERI.slice(0, 1) },
++    sonuc: "İlk dosya bir mevzuat klasörüydü. Hasan 2547'yi madde madde bildiği için klasörü en alta koydu, öbürlerini açtı.",
++  },
++  {
++    ek: 'duzeltildi', kosul: { bayrak: ['yok.yonetmelik_duzeltildi'], bayrakYok: YOK_IZLERI.slice(0, 2) },
++    sonuc: "Dosyaların arasında YÖK yönetmeliğinin düzeltilmiş hali vardı. Bir birim başkanı üstüne \"Sizin eseriniz\" yazmıştı.",
++  },
++  {
++    ek: 'genelge', kosul: { bayrak: ['yok.genelge'], bayrakYok: YOK_IZLERI.slice(0, 3) },
++    sonuc: "Dosyaların arasında YÖK genelgesi de vardı. Kenarına biri not düşmüştü: 81 yorumun 80'i genelgeyle birleşti.",
++  },
++  {
++    ek: '', kosul: { bayrakYok: YOK_IZLERI },
++    sonuc: 'Dosyalar iki el arabasıyla geldi. Arşivci makbuz kesti; makbuz da dosyalandı.',
++  },
++];
++
++/* ---------------------------------------------------------------- Whitfield: Avrupa fonu */
++
++/** Sıcak hal üç kapıdan açılır: danisman ≥2, ya da `newcastle.whitfield_soz`, ya da `sabanci.newcastle_ortaklik`. */
++const AB_SICAK: { ek: string; kosul: Kosul }[] = [
++  { ek: 'sicak', kosul: { tanidik: { danisman: 2 } } },
++  { ek: 'soz', kosul: { bayrak: ['newcastle.whitfield_soz'], tanidikEnCok: { danisman: 1 } } },
++  { ek: 'ortaklik', kosul: { bayrak: ['sabanci.newcastle_ortaklik'], bayrakYok: ['newcastle.whitfield_soz'], tanidikEnCok: { danisman: 1 } } },
++];
++const AB_NOTR: Kosul = { tanidikEnCok: { danisman: 1 }, bayrakYok: ['newcastle.whitfield_soz', 'sabanci.newcastle_ortaklik'] };
++
++const birlestir = (a: Kosul, b: Kosul): Kosul => ({
++  ...a, ...b,
++  bayrak: [...(a.bayrak ?? []), ...(b.bayrak ?? [])],
++  bayrakYok: [...(a.bayrakYok ?? []), ...(b.bayrakYok ?? [])],
++});
++
++const abSecenekleri: Secenek[] = AB_SICAK.flatMap(({ ek, kosul }) => [
++  {
++    id: `one_gec_${ek}_sunum`, metin: 'Fotoğrafta öne geç', kosul: birlestir(kosul, { bayrak: ['newcastle.konferans_sunumu'] }),
++    etki: { bayrak: ['tubitak.ab_fonu', 'tubitak.fotograf_on'] },
++    sonuc: "Prof. Whitfield, Birmingham'daki sunumu salona anlattı. Fotoğrafta Hasan ortadaydı; Defne kadrajın kenarında kaldı.",
++    sonraki: 'tubitak.kemal',
++  },
++  {
++    id: `one_gec_${ek}`, metin: 'Fotoğrafta öne geç', kosul: birlestir(kosul, { bayrakYok: ['newcastle.konferans_sunumu'] }),
++    etki: { bayrak: ['tubitak.ab_fonu', 'tubitak.fotograf_on'] },
++    sonuc: 'Fotoğrafta Hasan ortadaydı, Prof. Whitfield yanında. Fotoğrafçı herkesi sığdırdı; Defne kadrajın kenarında kaldı.',
++    sonraki: 'tubitak.kemal',
++  },
++  {
++    id: `defne_on_${ek}`, metin: "Fotoğrafta Defne'yi öne al", kosul,
++    etki: { tanidik: { gencArastirmaci: 1 }, bayrak: ['tubitak.ab_fonu', 'tubitak.defne_on'] },
++    sonuc: 'Defne fotoğrafın ortasına geçti, krakeri cebinden çıkarmayı unuttu. Prof. Whitfield bir şey demedi; gülümsedi.',
++    sonraki: 'tubitak.kemal',
++  },
++]);
++
++/* ---------------------------------------------------------------- Kemal */
++
++const KEMAL_KUS: Kosul = { bayrak: ['docentlik.kemal_kus'] };
++const KEMAL_SICAK: Kosul = { tanidik: { labArkadasi: 2 }, bayrakYok: ['docentlik.kemal_kus'] };
++/** Çekilme sonucu: `yok.beyan` varsa "Alışkanlık." */
++const beyanli = (k: Kosul, sonuc: string, beyan: string) => [
++  { ek: 'beyan', kosul: birlestir(k, { bayrak: ['yok.beyan'] }), sonuc: beyan },
++  { ek: '', kosul: birlestir(k, { bayrakYok: ['yok.beyan'] }), sonuc },
++];
++
++/* ---------------------------------------------------------------- Ferit */
++
++const FERIT_RAFA: Kosul = { bayrak: ['yok.dosya_rafa'] };
++const FERIT_SICAK: Kosul = { tanidik: { rakip: 2 }, bayrakYok: ['yok.dosya_rafa'] };
++const FERIT_TABAN: Kosul = { tanidikEnCok: { rakip: 1 }, bayrakYok: ['yok.dosya_rafa'] };
++
++/* ---------------------------------------------------------------- Destek sırası */
++
++/** Demirsoy varyantı: `sabanci.bagis_laboratuvar` ve mutevelli ≥2. Öteki iki kopya bunun tümleyenidir. */
++const DEMIRSOY: Kosul = { bayrak: ['sabanci.bagis_laboratuvar'], tanidik: { mutevelli: 2 } };
++const DEMIRSOY_DEGIL: Kosul[] = [
++  { bayrakYok: ['sabanci.bagis_laboratuvar'] },
++  { bayrak: ['sabanci.bagis_laboratuvar'], tanidikEnCok: { mutevelli: 1 } },
++];
++const SIRA_ETKI: Etki = {
++  iz: { hirs: 1 }, vicdan: -1, tanidik: { mutevelli: 1 }, bayrak: ['tubitak.destek_sirasi'], bilgi: D,
++};
++
++const siraSecenekleri: Secenek[] = [
++  ...kopyalar('sira_demirsoy', "Destekleri Tarık Bey'in listesindeki sırayla dağıt", SIRA_ETKI, 'tubitak.defne', [
++    {
++      ek: 'sira', kosul: birlestir(DEMIRSOY, { bayrak: ['yok.demirsoy_sira'] }),
++      sonuc: 'Liste "Bu kez sırayı biz belirledik" notuyla gelmişti. Destekler o sırayla dağıtıldı. Kimse fark etmedi. Hasan fark etti.',
++    },
++    {
++      ek: 'rehber', kosul: birlestir(DEMIRSOY, { bayrak: ['yok.demirsoy_rehber'], bayrakYok: ['yok.demirsoy_sira'] }),
++      sonuc: 'Notta "Eksiklerimizi siz söylemiştiniz; bu kez eksiğimiz yok" yazıyordu. Destekler listeyle dağıtıldı. Hasan fark etti.',
++    },
++    {
++      ek: 'patent', kosul: birlestir(DEMIRSOY, { bayrak: ['docentlik.patent_geliri'], bayrakYok: ['yok.demirsoy_sira', 'yok.demirsoy_rehber'] }),
++      sonuc: 'Tarık Bey patentinizi de anmıştı: "Sanayiyi bilirsiniz." Destekler listeyle dağıtıldı. Kimse fark etmedi. Hasan fark etti.',
++    },
++    {
++      ek: '', kosul: birlestir(DEMIRSOY, { bayrakYok: ['yok.demirsoy_sira', 'yok.demirsoy_rehber', 'docentlik.patent_geliri'] }),
++      sonuc: 'Liste "Laboratuvarı hatırlarsınız" notuyla gelmişti. Destekler o sırayla dağıtıldı. Kimse fark etmedi. Hasan fark etti.',
++    },
++  ]),
++  ...DEMIRSOY_DEGIL.flatMap((k, i) =>
++    kopyalar(`sira${i ? '_b' : ''}`, 'Destekleri listedeki sırayla dağıt', SIRA_ETKI, 'tubitak.defne', [
++      {
++        ek: 'torpil', kosul: birlestir(k, { bayrak: ['yok.torpil_listesi'] }),
++        sonuc: 'İkinci liste birinciden kolaydı. Destekler listedeki sırayla dağıtıldı. Kimse fark etmedi. Hasan fark etti.',
++      },
++      {
++        ek: 'red', kosul: birlestir(k, { bayrak: ['yok.liste_red'], bayrakYok: ['yok.torpil_listesi'] }),
++        sonuc: 'Bir kez hayır denmişti; ikincisi daha zordu, ama denmedi. Destekler listeyle dağıtıldı. Hasan fark etti.',
++      },
++      {
++        ek: '', kosul: birlestir(k, { bayrakYok: ['yok.torpil_listesi', 'yok.liste_red'] }),
++        sonuc: 'Liste "yukarıdan" gelmişti; destekler o sırayla dağıtıldı. Kimse fark etmedi. Hasan fark etti.',
++      },
++    ]),
++  ),
++];
++
++/* ---------------------------------------------------------------- Defne (K2) */
++
++const DEFNE_SICAK_REV: Kosul = { tanidik: { gencArastirmaci: 1 }, bayrak: ['tubitak.revizyon'] };
++const DEFNE_SICAK: Kosul = { tanidik: { gencArastirmaci: 1 }, bayrakYok: ['tubitak.revizyon'] };
++const DEFNE_TABAN: Kosul = { tanidikEnCok: { gencArastirmaci: 0 } };
++
++/* ---------------------------------------------------------------- Hazırlık (K3) */
++
++const OKU_ETKI: Etki = { iz: { disiplin: 1 }, bayrak: ['tubitak.hazirlik'], bilgi: S };
++
++export const TUBITAK: BolumHikaye = {
++  bolum: 'tubitak',
++  giris: 'tubitak.giris',
++  kapanis: [
++    'tubitak.kapanis_golge',
++    'tubitak.kapanis_parlak',
++    'tubitak.kapanis_defne',
++    'tubitak.kapanis_merak',
++    'tubitak.kapanis_hirs',
++    'tubitak.kapanis_cevre',
++    'tubitak.kapanis_varsayilan',
++  ],
++  sahneler: [
++    /* ------------------------------------------------------------ Giriş ve ilk gün (K1) */
++    {
++      id: 'tubitak.giris',
++      sayfalar: [
++        'TÜBİTAK. Bilimin bütçesi, bütçenin bilimi. Masada yüzlerce proje dosyası vardır.',
++        'Her dosyanın sahibi kendi projesinin en önemlisi olduğuna inanır. Hasan hepsini okumaya niyetlidir; hangisinden başlayacağı ise ilk günün kararıdır.',
++        'Başkanlık odası ilk sabah sessizdir. Arşiv dosyaları beklemektedir, birim başkanları koridordadır, basın birimi telefonun başındadır.',
++      ],
++      secenekler: [
++        ...kopyalar('dosyalar', 'Bekleyen bütün dosyaları iste', { iz: { merak: 1 }, bayrak: ['tubitak.butun_dosyalar'], bilgi: S }, 'tubitak.hakem_masasi', DOSYA_VARYANT),
++        ...kopyalar('basin', 'İlk gün basın açıklaması yap', { iz: { hirs: 1 }, bayrak: ['tubitak.basin'], bilgi: S }, 'tubitak.hakem_masasi', [
++          {
++            ek: 'tanidik', kosul: { bayrak: ['sabanci.basin'] },
++            sonuc: "Gazeteciler onu Tuzla'daki kriz açıklamasından tanıdı. İlk soru yeni başkana değil, eski açıklamaya geldi.",
++          },
++          {
++            ek: '', kosul: { bayrakYok: ['sabanci.basin'] },
++            sonuc: 'Açıklama öğlen yapıldı. Gazeteciler not aldı; Hasan da onların sorularını not aldı.',
++          },
++        ]),
++        {
++          id: 'birimler',
++          metin: 'Birim başkanlarıyla tek tek görüş',
++          etki: { bayrak: ['tubitak.yerel_birimler'] },
++          sonuc: 'On iki görüşme yapıldı, on iki çay içildi. Her birim başkanı kendi biriminin en önemlisi olduğuna inanıyordu.',
++          sonraki: 'tubitak.hakem_masasi',
++        },
++      ],
++    },
++
++    /* ------------------------------------------------------------ Önizleme: hakem masası (Defne tanışma) */
++    {
++      id: 'tubitak.hakem_masasi',
++      kisi: 'gencArastirmaci',
++      ruh: 'saskin',
++      ani: 'tubitak-makale',
++      sayfalar: [
++        'TÜBİTAK, değerlendirme odası. Masada bir proje özeti vardır; yürütücüsü Dr. Defne Yalın adında genç bir araştırmacıdır.',
++        '"Yeni bir bor katkılı seramik kaplama, ısıl şoka karşı yüzde 300 daha dayanıklıdır. Sonuç, üç numune üzerinde yapılan tek bir deneye dayanmaktadır."',
++        'Dr. Yalın kapının önünde bekler; gözlüğü başında, önlüğünün cebinde bir paket kraker vardır. Panel, kararı hakemden ister.',
++      ],
++      secenekler: [
++        {
++          id: 'revizyon',
++          metin: 'Revizyon: deney tekrarlansın, numune artırılsın.',
++          etki: { tanidik: { gencArastirmaci: 1 }, bayrak: ['tubitak.revizyon'] },
++          sonuc: 'Yazar deneyi otuz numuneyle tekrarladı. Sonuç yüzde 300 değil, yüzde 140 çıktı. Yine de çok iyi.',
++          sonraki: 'tubitak.bakanlik_cayi',
++        },
++        {
++          id: 'ret',
++          metin: 'Ret: iddia fazla büyük.',
++          etki: { tanidik: { gencArastirmaci: -1 }, bayrak: ['tubitak.ret'] },
++          sonuc: 'Proje reddedildi. İki yıl sonra başka bir ülkede yayımlandı. Hasan biraz düşündü.',
++          sonraki: 'tubitak.bakanlik_cayi',
++        },
++        {
++          id: 'kabul',
++          metin: 'Kabul: bor bizim madenimiz.',
++          etki: { tanidik: { gencArastirmaci: 0 }, bayrak: ['tubitak.bor_kabul'] },
++          sonuc: 'Proje kabul edildi. Üçüncü numune sonradan çatladı. Komisyon bir sonraki toplantıda sessizdi.',
++          sonraki: 'tubitak.bakanlik_cayi',
++        },
++      ],
++    },
++
++    /* ------------------------------------------------------------ Tanıdık dönüşü: Selahattin Bey */
++    {
++      id: 'tubitak.bakanlik_cayi',
++      kisi: 'burokrat',
++      sayfalar: [
++        "Bakanlıktan bir yazı gelir. İlgi (a): TÜBİTAK bütçesi. İlgi (b): görüşme talebi. Yazının altında Selahattin Bey'in parafı vardır.",
++        "Ankara'da bir görüşmenin nasıl geçeceği, davetin hangi kapıdan geldiğine bağlıdır. Bazı davetler çay bardağıyla gelir, bazıları sayı ve tarihle.",
++      ],
++      secenekler: [
++        ...kopyalar('dinle', 'Çayı iç, rektörlük konusunu dinle', { bayrak: ['tubitak.bakanlik_cayi'] }, 'tubitak.ab_fonu', [
++          {
++            ek: 'haber', kosul: { tanidik: { burokrat: 2 }, bayrak: ['yok.selahattin_haberi'] },
++            sonuc: "Bakan İstanbul'da boşalacak bir rektörlükten söz etti. Selahattin Bey bunu önceden söylemişti; Hasan şaşırmış gibi yaptı.",
++          },
++          {
++            ek: '', kosul: { tanidik: { burokrat: 2 }, bayrakYok: ['yok.selahattin_haberi'] },
++            sonuc: "Bakan çayını karıştırdı: \"İstanbul'da bir rektörlük boşalacak.\" Selahattin Bey pencereye baktı, bilmiyormuş gibi.",
++          },
++        ]),
++        ...kopyalar('butce', 'Çayı iç, yalnız bütçeyi konuş', { bayrak: ['tubitak.yerel_butce_cayi'] }, 'tubitak.ab_fonu', [
++          {
++            ek: 'sus', kosul: { tanidik: { burokrat: 2 }, bayrak: ['sabanci.susmayi_ogrendi'] },
++            sonuc: 'Bakan başka bir konu açmak istedi. Hasan susmanın zamanını bilirdi; bütçe satır satır konuşuldu, çay iki kez tazelendi.',
++          },
++          {
++            ek: '', kosul: { tanidik: { burokrat: 2 }, bayrakYok: ['sabanci.susmayi_ogrendi'] },
++            sonuc: 'Bütçe satır satır konuşuldu. Bakan bir ara İstanbul dedi; Hasan bir sonraki satıra geçti.',
++          },
++        ]),
++        ...kopyalar('resmi', 'Bakanlıktaki resmî görüşmeye git', undefined, 'tubitak.ab_fonu', [
++          {
++            ek: 'koridor', kosul: { tanidik: { burokrat: 0 }, tanidikEnCok: { burokrat: 1 }, bayrak: ['yok.koridor'] },
++            sonuc: 'Hasan koridoru YÖK yıllarından biliyordu; doğru kapı ilk denemede açıldı. Görüşme kırk dakika, resmî ve kısaydı.',
++          },
++          {
++            ek: '', kosul: { tanidik: { burokrat: 0 }, tanidikEnCok: { burokrat: 1 }, bayrakYok: ['yok.koridor'] },
++            sonuc: 'Görüşme bakanlık ofisinde, tutanaklı yapıldı. Çay geldi; kimse içmedi, herkes not aldı.',
++          },
++        ]),
++        {
++          id: 'randevu',
++          metin: 'Bakanlığı ara, yeni randevu iste',
++          kosul: { tanidikEnCok: { burokrat: -1 } },
++          sonuc: 'Santral not aldı. Randevu bir sonraki aya yazıldı; mürekkeple değil, kurşunkalemle.',
++          sonraki: 'tubitak.ab_fonu',
++        },
++        {
++          id: 'dosyala',
++          metin: 'Yazıyı dosyala, panellere dön',
++          sonuc: 'Yazı dosyalandı. Görüşme ikinci bir yazıyla ertelendi; erteleme yazısı iki sayfaydı.',
++          sonraki: 'tubitak.ab_fonu',
++        },
++      ],
++    },
++
++    /* ------------------------------------------------------------ Tanıdık dönüşü: Prof. Whitfield */
++    {
++      id: 'tubitak.ab_fonu',
++      kisi: 'danisman',
++      sayfalar: [
++        "Avrupa'dan bir e-posta gelir: Newcastle'ın yürüttüğü bir araştırma konsorsiyumu TÜBİTAK'ı ortak olarak önerir. İmzada Prof. Margaret Whitfield yazar.",
++        "Konsorsiyumun Türkiye ayağında genç bir yürütücü de vardır: Dr. Defne Yalın. E-postanın ekinde bir dosya ve bir imza töreni için fotoğraf talebi durur.",
++      ],
++      secenekler: [
++        ...abSecenekleri,
++        {
++          id: 'cevap',
++          metin: 'Kibar bir cevap yaz, eki oku',
++          kosul: AB_NOTR,
++          sonuc: 'Cevap "Dear Margaret" diye başladı. Gelen cevap "Dear Hasan, how is Ankara?" diye. Konsorsiyum bir sonraki çağrıya kaldı.',
++          sonraki: 'tubitak.kemal',
++        },
++        {
++          id: 'dosyala',
++          metin: 'E-postayı dosyala, eki sonra aç',
++          sonuc: 'E-posta dosyalandı; ek sonra da açılmadı. Avrupa beklemeyi bilir, ama sonsuza kadar değil.',
++          sonraki: 'tubitak.kemal',
++        },
++      ],
++    },
++
++    /* ------------------------------------------------------------ Tanıdık dönüşü: Kemal */
++    {
++      id: 'tubitak.kemal',
++      kisi: 'labArkadasi',
++      sayfalar: [
++        'Sanayi Ar-Ge çağrısının başvuruları masaya gelir. Hasan listede soyadlarına bakar; eski bir alışkanlıktır, çoğu zaman bir şey çıkmaz.',
++        "Çıktığında dosya ağırlaşır. Başkan bir dosyayı değerlendirirse adı, değerlendirmezse çekimserliği tutanağa geçer.",
++      ],
++      secenekler: [
++        ...kopyalar('kus_cekil', 'Eski defterin fotokopisini gör, dosyadan çekil', { tanidik: { labArkadasi: 1 } }, 'tubitak.ferit',
++          beyanli(
++            KEMAL_KUS,
++            'Ertan Malzeme\'nin ekinde eski bir proje defterinin fotokopisi vardı: "önceki çalışma". Hasan dosyadan çekildi.',
++            'Ekte eski bir proje defterinin fotokopisi vardı: "önceki çalışma". Hasan dosyadan çekildi. Alışkanlık.',
++          )),
++        ...kopyalar('sicak_cekil', "Kemal'in şirketinin dosyasından çekil", { tanidik: { labArkadasi: 0 }, bayrak: ['tubitak.yerel_kemal_cekildi'] }, 'tubitak.ferit',
++          beyanli(
++            KEMAL_SICAK,
++            'Ertan Malzeme Ltd. dosyası panele başkansız gitti. Kemal telefonda güldü: "Sen hep böyleydin."',
++            'Ertan Malzeme Ltd. dosyası panele başkansız gitti. Kemal telefonda güldü. Hasan omuz silkti: Alışkanlık.',
++          )),
++        {
++          id: 'yol',
++          metin: "Kemal'e başvuru yolunu anlat",
++          kosul: KEMAL_SICAK,
++          etki: { tanidik: { labArkadasi: 1 } },
++          sonuc: 'Hasan çağrı metnini Kemal\'e satır satır anlattı, kendi puanını vermeden. Kemal kalemi kulağından indirip not aldı.',
++          sonraki: 'tubitak.ferit',
++        },
++        {
++          id: 'tara',
++          metin: 'Soyadlarını bir kez daha tara',
++          kosul: { tanidikEnCok: { labArkadasi: 1 }, bayrakYok: ['docentlik.kemal_kus'] },
++          sonuc: "Listede tanıdık bir soyadı yoktu. Kemal'in şirketi bu çağrıya başvurmamıştı; belki bir sonrakine.",
++          sonraki: 'tubitak.ferit',
++        },
++        {
++          id: 'panel',
++          metin: 'Bütün dosyaları panele bırak',
++          etki: { tanidik: { labArkadasi: 0 } },
++          sonuc: 'Dosyalar panele olduğu gibi gitti. Tanıdık bir ad varsa da panel onu bir başvuru numarası olarak okudu.',
++          sonraki: 'tubitak.ferit',
++        },
++      ],
++    },
++
++    /* ------------------------------------------------------------ Tanıdık dönüşü: Ferit Kalaycı */
++    {
++      id: 'tubitak.ferit',
++      kisi: 'rakip',
++      sayfalar: [
++        "Malzeme paneli listesinde Prof. Ferit Kalaycı'nın projesi vardır: seramik tokluğu, her zamanki gibi titiz, bütçesi her zamanki gibi bir beden büyük.",
++        'Kurala göre eski bir rakibin dosyasını değerlendirmek yasak değildir. Kurala göre pek çok şey yasak değildir.',
++      ],
++      secenekler: [
++        ...kopyalar('rafa_cekil', 'Bu kez dosyadan çekil', { tanidik: { rakip: 1 }, bayrak: ['tubitak.yerel_ferit_cekildi'] }, 'tubitak.destek_sirasi',
++          beyanli(
++            FERIT_RAFA,
++            'Ferit\'in ön yazısı "Bu kez dosyamı rafa kaldırmazsınız umarım" diyordu. Hasan dosyadan çekildi; raf boş kaldı.',
++            'Ferit "Bu kez dosyamı rafa kaldırmazsınız umarım" diye yazmıştı. Hasan dosyadan çekildi. Alışkanlık.',
++          )),
++        {
++          id: 'rafa_degerlendir',
++          metin: 'Bu dosyayı da kendin değerlendir',
++          kosul: FERIT_RAFA,
++          etki: { tanidik: { rakip: -1 } },
++          sonuc: 'Ferit "Bu kez rafa kaldırmazsınız umarım" diye yazmıştı. Dosya kaldırılmadı; Ferit puanı okurken rafı düşündü.',
++          sonraki: 'tubitak.destek_sirasi',
++        },
++        ...kopyalar('sicak_cekil', 'Dosyadan çekil, ortaklığı sonraya bırak', { tanidik: { rakip: 1 }, bayrak: ['tubitak.yerel_ferit_cekildi'] }, 'tubitak.destek_sirasi', [
++          {
++            ek: 'onerge', kosul: birlestir(FERIT_SICAK, { bayrak: ['yok.ferit_ortak_onerge'] }),
++            sonuc: 'Ferit, YÖK\'teki ortak önergeden sonra ortak bir başvuru önermişti. Hasan dosyadan çekildi; ortaklık sonraki çağrıya kaldı.',
++          },
++          ...beyanli(
++            birlestir(FERIT_SICAK, { bayrakYok: ['yok.ferit_ortak_onerge'] }),
++            'Ferit ortak bir başvuru önermişti. Hasan önce dosyadan çekildi; ortaklık sonraki çağrıya kaldı. Ferit bunu ciddiye aldı.',
++            'Ferit ortak bir başvuru önermişti. Hasan dosyadan çekildi, ortaklığı sonraya bıraktı. Alışkanlık.',
++          ).map((v) => ({ ...v, ek: v.ek || 'duz' })),
++        ]),
++        {
++          id: 'sicak_degerlendir',
++          metin: 'Ortak başvuru önerisini kendin değerlendir',
++          kosul: FERIT_SICAK,
++          etki: { tanidik: { rakip: 0 } },
++          sonuc: 'Hasan öneriyi titizlikle okudu ve üç soru yazdı. Ferit üçünü de cevapladı; ciddiye alınmaktan memnundu.',
++          sonraki: 'tubitak.destek_sirasi',
++        },
++        ...kopyalar('cekil', 'Dosyadan çekil', { tanidik: { rakip: 1 }, bayrak: ['tubitak.yerel_ferit_cekildi'] }, 'tubitak.destek_sirasi', [
++          {
++            ek: 'yine', kosul: birlestir(FERIT_TABAN, { bayrak: ['yok.cekildi'] }),
++            sonuc: "Ferit, YÖK'te de dosyadan çekildiğinizi hatırlattı. Hasan yine çekildi; Ferit bu kez teşekkür etti.",
++          },
++          ...beyanli(
++            birlestir(FERIT_TABAN, { bayrakYok: ['yok.cekildi'] }),
++            'Hasan dosyadan çekildi. Ferit tutanağı okudu ve bir şey demedi; diyecek bir şey bırakılmamıştı.',
++            'Hasan dosyadan çekildi. Tutanağa bir satır düşüldü; Ferit satırı okudu. Alışkanlık.',
++          ).map((v) => ({ ...v, ek: v.ek || 'duz' })),
++        ]),
++        ...kopyalar('degerlendir', 'Dosyayı kendin değerlendir', { tanidik: { rakip: 0 } }, 'tubitak.destek_sirasi', [
++          {
++            ek: 'uzlasma', kosul: birlestir(FERIT_TABAN, { bayrak: ['yok.uzlasma'] }),
++            sonuc: "YÖK'teki kahve hâlâ hatırlanıyordu. Hasan dosyayı sert ama adil okudu; Ferit raporu kahvesiz kabul etti.",
++          },
++          {
++            ek: 'oylama', kosul: birlestir(FERIT_TABAN, { bayrak: ['yok.oylama'], bayrakYok: ['yok.uzlasma'] }),
++            sonuc: 'Ferit itiraz dilekçesinin başına yazmıştı: "Bu kez oylama yok, panel var." Hasan dosyayı panel usulüyle okudu.',
++          },
++          {
++            ek: '', kosul: birlestir(FERIT_TABAN, { bayrakYok: ['yok.uzlasma', 'yok.oylama'] }),
++            sonuc: 'Hasan dosyayı iki gün okudu. Rapor sert ama doğruydu; Ferit kendi raporlarını hatırladı.',
++          },
++        ]),
++        {
++          id: 'sira',
++          metin: 'Dosyayı panelin sırasına koy',
++          sonuc: "Ferit'in dosyası sıradaki yerini aldı. Ferit sırayı ciddiye aldı; Hasan'ı da.",
++          sonraki: 'tubitak.destek_sirasi',
++        },
++      ],
++    },
++
++    /* ------------------------------------------------------------ Beat 2: destek sırası (KK) */
++    {
++      id: 'tubitak.destek_sirasi',
++      sayfalar: [
++        'Destek dönemi açılır. Başkanın masasına, panel kararlarından önce bir liste gelir: hangi projenin hangi sırayla destekleneceği yazılıdır.',
++        'Listede imza yoktur; listenin kendisi imza gibidir. Panel puanları henüz gelmemiştir; gelince listeyle aynı sırada olup olmayacakları belli değildir.',
++      ],
++      secenekler: [
++        ...siraSecenekleri,
++        {
++          id: 'panel',
++          metin: 'Sırayı panel puanına bağla',
++          etki: { tanidik: { mutevelli: -1 }, bayrak: ['tubitak.panel_puani'] },
++          sonuc: 'Liste çekmeceye girdi, puanlar tabloya. Listede ilk sırada olanların bazıları tabloda da ilk sıradaydı; bazıları değildi.',
++          sonraki: 'tubitak.defne',
++        },
++        {
++          id: 'kamu',
++          metin: 'Listeyi kamuya aç',
++          kosul: { iz: { hirs: 6 }, bayrakYok: ['yok.liste_gundem'] },
++          etki: { tanidik: { burokrat: -1 }, bayrak: ['tubitak.seffaflik'] },
++          sonuc: 'Liste kurumun sayfasında yayımlandı. Bakanlıktan bir telefon geldi; Selahattin Bey çok nazikti, kapı da öyle kapandı.',
++          sonraki: 'tubitak.defne',
++        },
++        {
++          id: 'kamu_gundem',
++          metin: 'Listeyi kamuya aç',
++          kosul: { bayrak: ['yok.liste_gundem'] },
++          etki: { tanidik: { burokrat: -1 }, bayrak: ['tubitak.seffaflik'] },
++          sonuc: "YÖK'te bir liste kurul gündemine alınmıştı; bu liste de kamuya açıldı. Selahattin Bey kapıyı nazikçe kapattı.",
++          sonraki: 'tubitak.defne',
++        },
++      ],
++    },
++
++    /* ------------------------------------------------------------ Beat 3: Defne (K2) */
++    {
++      id: 'tubitak.defne',
++      kisi: 'gencArastirmaci',
++      sayfalar: [
++        "Dr. Defne Yalın'a yurt dışından bir iş teklifi gelir: büyük bir laboratuvar, büyük bir bütçe, küçük bir oda. Haber Başkanlığa da ulaşır.",
++        'Haber bazen kapıdan, bir kraker paketiyle gelir; bazen koridordan, başkasının ağzından. Defne henüz karar vermemiştir.',
++      ],
++      secenekler: [
++        {
++          id: 'git',
++          metin: 'Git, kapıyı açık bırak de',
++          etki: { iz: { merak: 1 }, bayrak: ['tubitak.defne_gitti'], bilgi: S },
++          sonuc: 'Defne gitmeye karar verdi. Hasan bir kâğıda "kapı açık" yazıp imzaladı; kâğıt valizin ön cebine girdi.',
++          sonraki: 'tubitak.hazirlik',
++        },
++        ...kopyalar('yonetici', 'Seni proje yöneticisi yapayım de', { iz: { hirs: 1 }, tanidik: { gencArastirmaci: 1 }, bayrak: ['tubitak.defne_yonetici'], bilgi: S }, 'tubitak.hazirlik', [
++          {
++            ek: 'rev', kosul: DEFNE_SICAK_REV,
++            sonuc: 'Otuz numuneyi tek tek ölçen birine proje yönetmek kolay geldi. Defne kaldı; yönetici odasına ilk gün kraker taşıdı.',
++          },
++          {
++            ek: '', kosul: DEFNE_SICAK,
++            sonuc: 'Defne teklifi önce Hasan\'a danışmıştı; cevap bir unvan oldu. Kaldı, yönetici odasına ilk gün kraker taşıdı.',
++          },
++          {
++            ek: 'taban', kosul: DEFNE_TABAN,
++            sonuc: 'Teklifi Hasan\'a bir başkası söylemişti. Hasan Defne\'yi aradı ve bir unvan önerdi; Defne düşündü, kaldı.',
++          },
++        ]),
++        ...kopyalar('kal', 'Kal, burada laboratuvar kur de', { iz: { cevre: 1 }, tanidik: { gencArastirmaci: 1 }, bayrak: ['tubitak.defne_kaldi'], bilgi: S }, 'tubitak.hazirlik', [
++          {
++            ek: 'rev', kosul: DEFNE_SICAK_REV,
++            sonuc: 'Otuz numunelik dolap küçük bir odaya sığmazdı. Defne kaldı; iki odalık laboratuvarın ilk rafına numuneler dizildi.',
++          },
++          {
++            ek: '', kosul: DEFNE_SICAK,
++            sonuc: 'Defne önce Hasan\'a danışmıştı; cevap bir anahtar oldu. Kaldı, iki odalık bir laboratuvar kurdu.',
++          },
++          {
++            ek: 'taban', kosul: DEFNE_TABAN,
++            sonuc: 'Teklifi Hasan\'a bir başkası söylemişti. Hasan Defne\'yi aradı, bir laboratuvar anahtarı önerdi; Defne kaldı.',
++          },
++        ]),
++      ],
++    },
++
++    /* ------------------------------------------------------------ Beat 4: hazırlık (K3) ve bütçe sınavı */
++    {
++      id: 'tubitak.hazirlik',
++      sayfalar: [
++        'Destek kararından önce son panel toplanır: altı proje, bir bütçe, bir öğleden sonra. Özetler kısadır; kalite satır aralarındadır.',
++        'Bütçe tablosu boş bekler. Özetleri iki kez okuyan, ipucunu bir kez daha görür; okumayanın tablosu ilk satırda dolar.',
++      ],
++      secenekler: [
++        ...kopyalar('oku', 'Altı özeti iki kez oku', OKU_ETKI, 'tubitak.butce', [
++          {
++            ek: 'liste', kosul: { bayrak: ['tubitak.destek_sirasi'] },
++            sonuc: 'Özetler iki kez okundu. Tablonun büyük kısmı listeden önceden dolmuştu; okunan özetler kalan iki satır içindi.',
++          },
++          {
++            ek: '', kosul: { bayrakYok: ['tubitak.destek_sirasi'] },
++            sonuc: 'Altı özet iki kez okundu, her birinin kenarına bir soru yazıldı. İkinci okumada iki ipucu daha çıktı.',
++          },
++        ]),
++        {
++          id: 'defne',
++          metin: "Defne'ye özetleri sor",
++          etki: { tanidik: { gencArastirmaci: 1 } },
++          sonuc: 'Defne özetleri bir öğleden sonrada okudu, kenarlara kısa notlar düştü. Notlardan biri krakerliydi.',
++          sonraki: 'tubitak.butce',
++        },
++        {
++          id: 'tekrar',
++          metin: 'Özetlerdeki tanıdık cümleyi ara',
++          kosul: { hayatEnAz: 2 },
++          sonuc: 'Hasan bu özetleri daha önce okumuş gibiydi. Üç numune, yüzde 300; bu kez hiçbir özette yoktu.',
++          sonraki: 'tubitak.butce',
++        },
++      ],
++    },
++    {
++      id: 'tubitak.butce',
++      sayfalar: [
++        'Panel salonu. Altı proje özeti ekrandadır, bütçe tablosu boştur; on birim dağıtılacaktır. Bir projeye en çok dört birim verilir.',
++        'Her proje kendini en önemlisi sayar. Kalite özette yazmaz; ipuçlarında durur. Özetleri iki kez okuyan göz, daha çok ipucu görür.',
++      ],
++      sinav: {
++        id: 'tubitak.butce',
++        tur: 'butce',
++        parametre: { set: 'p1' },
++        sonraki: { parlak: 'tubitak.butce_parlak', yeterli: 'tubitak.butce_yeterli', zayif: 'tubitak.butce_zayif' },
++      },
++    },
++    {
++      id: 'tubitak.butce_parlak',
++      ruh: 'gururlu',
++      sayfalar: [
++        'Desteklenen projelerden biri uluslararası bir ödül alır. Tören fotoğrafında proje ekibi öndedir; Başkan arka sıradadır, yarısı kadrajın dışında.',
++        "İki dönem tamamlanır. Resmî Gazete'de bir satır belirir: İstanbul Teknik Üniversitesi Rektörlüğü.",
++      ],
++      sonraki: KAPANIS,
++    },
++    {
++      id: 'tubitak.butce_yeterli',
++      sayfalar: [
++        'Desteklenen projelerin çoğu iyi gider; biri yalnızca iyi gider. Raporlar zamanında gelir, biri bir gün gecikmeyle ve özür dilekçesiyle.',
++        "İki dönem tamamlanır. Resmî Gazete'de bir satır belirir: İstanbul Teknik Üniversitesi Rektörlüğü.",
++      ],
++      sonraki: KAPANIS,
++    },
++    {
++      id: 'tubitak.butce_zayif',
++      ruh: 'yorgun',
++      sayfalar: [
++        'Desteklenen bir proje kamuoyu önünde başarısız olur: tanıtım günü numune çatlar, kameralar çatlağı yakından çeker.',
++        "Basın birimi iki taslak hazırlar: biri hatayı anlatır, biri anlatmaz. İki dönem bitmek üzeredir; Resmî Gazete'nin yeni sayısı yoldadır.",
++      ],
++      secenekler: [
++        {
++          id: 'acikla',
++          metin: 'Hatayı kamuya açıkla',
++          etki: { bayrak: ['tubitak.hata_aciklandi'] },
++          sonuc: "Açıklama yapıldı: \"Desteği biz verdik, hatayı da biz üstleniyoruz.\" Ertesi hafta Resmî Gazete'de İTÜ Rektörlüğü yazıyordu.",
++          sonraki: KAPANIS,
++        },
++        {
++          id: 'sessiz',
++          metin: 'Sessiz kal',
++          sonuc: "Taslak dosyaya girdi. Ertesi hafta Resmî Gazete'de bir satır vardı: İTÜ Rektörlüğü. Çatlaktan söz eden yoktu.",
++          sonraki: KAPANIS,
++        },
++      ],
++    },
++
++    /* ------------------------------------------------------------ Kapanışlar (ilk uyan; rektörlüğe köprü) */
++    {
++      id: 'tubitak.kapanis_golge',
++      kosul: { vicdanEnCok: -4 },
++      ruh: 'yorgun',
++      sayfalar: [
++        "Ankara'daki son gün dosyalar teslim edilir. Ayazağa'da bir makam odası beklemektedir.",
++        'Masada imzasız bir zarf vardı; kimse koymadı, herkes gördü.',
++      ],
++      cikis: true,
++    },
++    {
++      id: 'tubitak.kapanis_parlak',
++      kosul: { kademe: { sinav: 'tubitak.butce', kademe: ['parlak'] } },
++      ruh: 'gururlu',
++      sayfalar: [
++        'Ödül fotoğrafı çerçevelenir. Kurum onu Başkanın odasına asmak ister; Hasan çerçeveyi koltuğunun altına alıp koridora çıkar.',
++        'Fotoğraf laboratuvarın duvarına asıldı. Hasan ertesi gün Ayazağa yoluna çıktı; çivi yerinde kaldı.',
++      ],
++      cikis: true,
++    },
++    {
++      id: 'tubitak.kapanis_defne',
++      kosul: { tanidik: { gencArastirmaci: 2 } },
++      kisi: 'gencArastirmaci',
++      ruh: 'mutlu',
++      sayfalar: [
++        'Son gün telefona kısa bir mesaj düşer. Gönderen Dr. Defne Yalın\'dır; mesajın sonunda bir kraker resmi vardır.',
++        '"Ayazağa\'da görüşürüz Hocam." Hasan mesajı defterine, tarihiyle birlikte yazdı.',
++      ],
++      cikis: true,
++    },
++    {
++      id: 'tubitak.kapanis_merak',
++      kosul: { iz: { merak: 7 } },
++      ruh: 'mutlu',
++      sayfalar: [
++        'Son gün masada tek dosya kalmaz. Hasan, ilk gün istediği bütün dosyaları okumuştur; kenarlarında soru işaretleri vardır.',
++        'Arşivci bunu bir tutanakla tespit etti: "Okunmamış dosya yoktur." Tutanak da okundu.',
++      ],
++      cikis: true,
++    },
++    {
++      id: 'tubitak.kapanis_hirs',
++      kosul: { iz: { hirs: 7 } },
++      ruh: 'gururlu',
++      sayfalar: [
++        'Resmî Gazete daha basılmadan basın birimi telefonu açar. Bülten taslağı hazırdır; başlık iki satırdır, fotoğraf seçilmiştir.',
++        'Basın bülteni atamadan önce hazırdı. Gazete çıktığında yalnız tarihi değiştirildi.',
++      ],
++      cikis: true,
++    },
++    {
++      id: 'tubitak.kapanis_cevre',
++      kosul: { iz: { cevre: 7 } },
++      ruh: 'mutlu',
++      sayfalar: [
++        'Veda töreni küçük salona konur. Davetli listesi kısadır; gelenlerin listesi uzar.',
++        'Salon değil koridor doldu. Hasan herkesin elini sıktı; sıra Ayazağa kapısına kadar uzandı.',
++      ],
++      cikis: true,
++    },
++    {
++      id: 'tubitak.kapanis_varsayilan',
++      sayfalar: [
++        "Ankara'daki son gün dosyalar teslim edilir. Masa ilk günkü gibi kalabalık, oda ilk günkü gibi sessizdir.",
++        "Ayazağa'da bir makam odası, bir masa ve hiç bitmeyen bir gelen kutusu hazırlandı.",
++      ],
++      cikis: true,
++    },
++  ],
++};
+diff --git a/src/engine/sinavAni.test.ts b/src/engine/sinavAni.test.ts
+index 306a2ee..dee82e6 100644
+--- a/src/engine/sinavAni.test.ts
++++ b/src/engine/sinavAni.test.ts
+@@ -3,9 +3,10 @@ import {
+   HAKEM_ESLESMELERI, LISE_SORULARI, MEVZUAT_TASLAKLARI, NEWCASTLE_JURI, ODTU_HEDEFLERI, SABANCI_GUNDEMLERI, TUBITAK_SETLERI,
+ } from '../data/hikaye/sinav';
+ import {
+-  butceHazirla, butceKademe, celiskiMi, cokluSecimHazirla, cokluSecimKademe, eslestirHazirla, eslestirKademe, firinSicakligi,
++  BUTCE_IPUCU_TABAN, BUTCE_PROJE_TAVAN, butceHazirla, butceKademe, celiskiMi, cokluSecimHazirla, cokluSecimKademe, eslestirHazirla, eslestirKademe, firinSicakligi,
+   hafizaHazirla, hafizaKademe, mevzuatHazirla, mevzuatKademe, savunmaHazirla, savunmaKademe, sicaklikHazirla, sicaklikKademe,
+-  SIZAN_ADET, siralaHazirla, siralaKademe, sinavParametreHatalari, sizanSoruVar, tohumu,
++  SIZAN_ADET, siralaHazirla, siralaKademe, sinavParametreHatalari, sizanSoruVar, tohumu, TUBITAK_DEFNE, TUBITAK_LISTE,
++  tubitakButceUyarla,
+ } from './sinavAni';
+ 
+ describe('sınav anı: parametre → havuz → kademe', () => {
+@@ -167,3 +168,49 @@ describe('sinavParametreHatalari', () => {
+     expect(h.turlar).toHaveLength(2);
+   });
+ });
++
++describe('TÜBİTAK bütçe paneli uyarlaması (defter 4.4)', () => {
++  const taban = (tohum = 4) => butceHazirla({ set: 'p1' }, tohum, 0);
++
++  it('uyarlamasız panelde bütün ipuçları açık, kilit yok', () => {
++    const b = taban();
++    expect(b.acik.every(Boolean)).toBe(true);
++    expect(b.kilitli).toEqual([0, 0, 0, 0, 0, 0]);
++  });
++
++  it('açık ipucu: taban 2, her 3 disiplin bir, hazırlık bir; en çok 6', () => {
++    const acik = (d: number, h: boolean) => tubitakButceUyarla(taban(), [], d, h, 4).acik.filter(Boolean).length;
++    expect(acik(0, false)).toBe(BUTCE_IPUCU_TABAN);
++    expect(acik(2, false)).toBe(2);
++    expect(acik(3, false)).toBe(3);
++    expect(acik(6, true)).toBe(5);
++    expect(acik(12, true)).toBe(6);
++    // Hangi ipuçlarının açık olduğu tohuma bağlıdır ama sabittir.
++    expect(tubitakButceUyarla(taban(9), [], 3, false, 9).acik).toEqual(tubitakButceUyarla(taban(9), [], 3, false, 9).acik);
++  });
++
++  it("revizyon: Dr. Yalın'ın projesi revizyonlu haliyle ve ipucu açık gelir", () => {
++    for (const t of [1, 2, 3, 4, 5]) {
++      const b = tubitakButceUyarla(taban(t), ['tubitak.revizyon'], 0, false, t);
++      const i = b.projeler.findIndex((p) => p.id === TUBITAK_DEFNE.proje);
++      expect(b.projeler[i].baslik).toBe(TUBITAK_DEFNE.baslik);
++      expect(b.acik[i]).toBe(true);
++    }
++    const yok = tubitakButceUyarla(taban(), [], 0, false, 4);
++    expect(yok.projeler.some((p) => p.baslik === TUBITAK_DEFNE.baslik)).toBe(false);
++  });
++
++  it('destek sırası: 8 birim listeden kilitli; en iyi oyun yeterli, kötü oyun zayıf', () => {
++    const b = tubitakButceUyarla(taban(), ['tubitak.destek_sirasi'], 10, true, 4);
++    expect(b.kilitli.reduce((a, x) => a + x, 0)).toBe(8);
++    expect(Object.values(TUBITAK_LISTE).reduce((a, x) => a + x, 0)).toBe(8);
++    const ile = (id: string, n: number) => b.projeler.map((p, i) => b.kilitli[i] + (p.id === id ? n : 0));
++    // Kalan iki birimin her yerleşimi en çok "yeterli" verir.
++    for (const p of b.projeler) {
++      if (b.kilitli[b.projeler.indexOf(p)] + 2 > BUTCE_PROJE_TAVAN) continue;
++      expect(butceKademe(b.projeler, ile(p.id, 2))).not.toBe('parlak');
++    }
++    expect(butceKademe(b.projeler, ile('bor', 2))).toBe('yeterli');
++    expect(butceKademe(b.projeler, ile('kuantum', 2))).toBe('zayif');
++  });
++});
+diff --git a/src/engine/sinavAni.ts b/src/engine/sinavAni.ts
+index 958dce9..8d54d9f 100644
+--- a/src/engine/sinavAni.ts
++++ b/src/engine/sinavAni.ts
+@@ -298,17 +298,72 @@ export interface ButceHazirlik {
+   /** Projelerin gösterim sırası (karışık). */
+   projeler: TubitakProjesi[];
+   sure: number;
++  /** Gösterim sırasıyla: ipucu açık mı (kapalıysa yalnız özet görünür). */
++  acik: boolean[];
++  /** Gösterim sırasıyla: listeden önceden doldurulmuş, oyuncunun azaltamadığı birimler. */
++  kilitli: number[];
+ }
+ 
+ export function butceHazirla(p: SinavParametreleri['butce'], tohum: number, disiplin: number, hazirlik = false): ButceHazirlik {
+   const set = setSec(TUBITAK_SETLERI, p?.set, tohum);
++  const projeler = karistir(set.projeler, tohum + 5);
+   return {
+     set,
+-    projeler: karistir(set.projeler, tohum + 5),
++    projeler,
+     sure: Math.round(sayi(p?.sure, SINAV_VARSAYILAN.butce.sure) * kolaylikCarpani(disiplin, hazirlik)),
++    acik: projeler.map(() => true),
++    kilitli: projeler.map(() => 0),
+   };
+ }
+ 
++/* ---------------------------------------------------------------- TÜBİTAK bütçe paneline özgü (defter 4.4) */
++
++/** Disiplinsiz ve hazırlıksız açık ipucu sayısı; her `BUTCE_IPUCU_DISIPLIN` disiplin puanı bir ipucu daha açar. */
++export const BUTCE_IPUCU_TABAN = 2;
++export const BUTCE_IPUCU_DISIPLIN = 3;
++
++/**
++ * Destek sırası (`tubitak.destek_sirasi`): "yukarıdan" gelen liste dağılımın %80'ini (8 birim) önceden doldurur;
++ * oyuncu yalnız kalan 2 birimi oynatır. Liste Malzeme Paneli'nin (`p1`) projeleriyle kuruludur; en iyi oyunda
++ * verim ≈ %58 (yeterli), kötü oyunda zayıf: kademe pratikte en çok "yeterli".
++ */
++export const TUBITAK_LISTE: Record<string, number> = { refrakter: 3, nano: 3, kuantum: 2 };
++
++/** Hakem masasında revizyon istenmişse (`tubitak.revizyon`) Dr. Yalın'ın otuz numunelik projesi panele gelir, ipucu açık. */
++export const TUBITAK_DEFNE = {
++  proje: 'bor',
++  baslik: 'Bor katkılı seramik kaplama (Dr. Defne Yalın)',
++  ozet: 'Isıl şoka dayanıklı bor katkılı kaplama; revizyondan sonra yeniden başvuru.',
++  ipucu: 'Deney otuz numuneyle tekrarlanmış; dayanım yüzde 300 değil, yüzde 140. İddia küçülmüş, kanıt büyümüş.',
++} as const;
++
++/**
++ * TÜBİTAK bütçe paneli uyarlaması (defter 4.4, kurucuya notlar):
++ * - İpuçları: `BUTCE_IPUCU_TABAN` + her `BUTCE_IPUCU_DISIPLIN` disiplin puanına bir + hazırlıkta bir ipucu açık; hangilerinin
++ *   açık olduğu tohumla seçilir. Kapalı projede yalnız özet görünür.
++ * - `tubitak.revizyon`: Dr. Yalın'ın projesi (`bor` yuvası) onun revizyonlu haliyle gelir ve ipucu her zaman açıktır.
++ * - `tubitak.destek_sirasi`: `TUBITAK_LISTE`deki birimler önceden doldurulur ve kilitlidir.
++ * Panelde liste ya da Defne'nin projesi yoksa (başka set) ilgili kısım uygulanmaz.
++ */
++export function tubitakButceUyarla(
++  h: ButceHazirlik, bayrak: readonly string[], disiplin: number, hazirlik: boolean, tohum: number,
++): ButceHazirlik {
++  const d = Number.isFinite(disiplin) ? Math.max(0, disiplin) : 0;
++  const n = h.projeler.length;
++  const adet = Math.min(n, BUTCE_IPUCU_TABAN + Math.floor(d / BUTCE_IPUCU_DISIPLIN) + (hazirlik ? 1 : 0));
++  const sira = karistir(h.projeler.map((_, i) => i), tohum ^ 0x7e1b);
++  const acik = h.projeler.map((_, i) => sira.indexOf(i) < adet);
++  const defne = bayrak.includes('tubitak.revizyon');
++  const projeler = h.projeler.map((pr, i) => {
++    if (!defne || pr.id !== TUBITAK_DEFNE.proje) return pr;
++    acik[i] = true;
++    return { ...pr, baslik: TUBITAK_DEFNE.baslik, ozet: TUBITAK_DEFNE.ozet, ipucu: TUBITAK_DEFNE.ipucu };
++  });
++  const liste = bayrak.includes('tubitak.destek_sirasi');
++  const kilitli = projeler.map((pr) => (liste ? TUBITAK_LISTE[pr.id] ?? 0 : 0));
++  return { ...h, projeler, acik, kilitli };
++}
++
+ /** `dagitim`: gösterilen projelerin sırasıyla birim sayıları. Hiç dağıtılmamışsa zayıf. */
+ export function butceKademe(projeler: TubitakProjesi[], dagitim: number[]): Kademe {
+   return kademe(butceOran(projeler.map((p) => p.kalite), dagitim));
+diff --git a/src/style.css b/src/style.css
+index 2b0fed9..c26d977 100644
+--- a/src/style.css
++++ b/src/style.css
+@@ -1689,6 +1689,10 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
+ .butce-pay { display: flex; gap: 2px; }
+ .butce-pay i { width: 6px; height: 10px; background: rgba(255, 255, 255, .14); }
+ .butce-pay i.dolu { background: var(--altin); }
++.butce-pay i.kilitli { background: var(--yazi-acik); opacity: .55; }
++.butce-bilgi { margin: -2px 0 6px; font-size: .7rem; letter-spacing: .04em; color: var(--yazi-acik); }
++.butce-metin p.butce-ozet { font-style: italic; opacity: .75; }
++.butce-liste-not { display: block; margin-top: 2px; font-size: .64rem; letter-spacing: .05em; text-transform: uppercase; color: var(--vurgu); }
+ 
+ /* Sonuç */
+ .sinav-sonuc { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: auto 0; padding: 26px 18px 20px; text-align: center; clip-path: var(--pah); background: linear-gradient(180deg, var(--kagit), var(--kagit-koyu)); color: var(--murekkep); box-shadow: inset 0 3px 0 var(--altin); animation: kart-gir .35s cubic-bezier(.2, 1.3, .4, 1); }
+diff --git a/src/ui/Hikaye.tsx b/src/ui/Hikaye.tsx
+index 6952721..1d33025 100644
+--- a/src/ui/Hikaye.tsx
++++ b/src/ui/Hikaye.tsx
+@@ -45,6 +45,7 @@ interface AcikSinav {
+   disiplin: number;
+   hazirlik: boolean;
+   sizan: boolean;
++  bayrak: readonly string[];
+ }
+ 
+ export function Hikaye({ state, setState, ileriRef }: Props) {
+@@ -89,7 +90,7 @@ export function Hikaye({ state, setState, ileriRef }: Props) {
+   };
+   // Sınav paneli kartın dışında durur: kartın clip-path'i sabit konumlu paneli kırpmasın.
+   const panel = sinav && (
+-    <SinavAni key={sinav.sahneId} {...sinav.secim} disiplin={sinav.disiplin} hazirlik={sinav.hazirlik} sizan={sinav.sizan} onSonuc={sinavSonucu(sinav.sinavId)} onBitir={sinavKapat} />
++    <SinavAni key={sinav.sahneId} {...sinav.secim} disiplin={sinav.disiplin} hazirlik={sinav.hazirlik} sizan={sinav.sizan} bayrak={sinav.bayrak} onSonuc={sinavSonucu(sinav.sinavId)} onBitir={sinavKapat} />
+   );
+ 
+   let kart;
+@@ -156,7 +157,7 @@ export function Hikaye({ state, setState, ileriRef }: Props) {
+       setState((st) => secimYap(st, id));
+     });
+     const sinavAc = koru(() => {
+-      if (s.sinav) setSinav({ sahneId: s.id, sinavId: s.sinav.id, secim: { tur: s.sinav.tur, parametre: s.sinav.parametre } as SinavSecimi, disiplin: state.hikaye.iz.disiplin, hazirlik: hazirlikVar(state, bolum.bolum, s.sinav.id), sizan: sizanSoruVar(s.sinav.id, state.hikaye.bayrak) });
++      if (s.sinav) setSinav({ sahneId: s.id, sinavId: s.sinav.id, secim: { tur: s.sinav.tur, parametre: s.sinav.parametre } as SinavSecimi, disiplin: state.hikaye.iz.disiplin, hazirlik: hazirlikVar(state, bolum.bolum, s.sinav.id), sizan: sizanSoruVar(s.sinav.id, state.hikaye.bayrak), bayrak: state.hikaye.bayrak });
+     });
+     const metinTus = (e: KeyboardEvent) => {
+       if (e.key !== 'Enter' && e.key !== ' ') return;
+diff --git a/src/ui/SinavAni.tsx b/src/ui/SinavAni.tsx
+index f9ce004..f92295a 100644
+--- a/src/ui/SinavAni.tsx
++++ b/src/ui/SinavAni.tsx
+@@ -12,7 +12,7 @@ import { kolaylikCarpani } from '../engine/sinav';
+ import {
+   BUTCE_BIRIM, BUTCE_PROJE_TAVAN, butceHazirla, butceKademe, celiskiMi, cokluSecimHazirla, cokluSecimKademe, eslestirHazirla,
+   eslestirKademe, firinSicakligi, hafizaHazirla, hafizaKademe, mevzuatHazirla, mevzuatKademe, savunmaHazirla, savunmaKademe,
+-  sicaklikHazirla, sicaklikKademe, siralaHazirla, siralaKademe, tohumu,
++  sicaklikHazirla, sicaklikKademe, siralaHazirla, siralaKademe, tohumu, tubitakButceUyarla,
+ } from '../engine/sinavAni';
+ import { KADEME_ADI } from './hikayeYardim';
+ 
+@@ -25,6 +25,8 @@ type Props = SinavSecimi & {
+   hazirlik?: boolean;
+   /** Sızan soru kitapçığı açıldı mı (`sizanSoruVar`): üç soru "tanıdık" işaretli gelir. */
+   sizan?: boolean;
++  /** Hikâye bayrakları: bölüme özgü sınav uyarlamaları (TÜBİTAK bütçe paneli: destek listesi, Defne'nin projesi). */
++  bayrak?: readonly string[];
+   /** Sonuç hesaplandığı anda bir kez çağrılır: kademe hemen kaydedilir (yeniden yüklemeyle sınav tekrarlanamaz). */
+   onSonuc: (k: Kademe) => void;
+   /** Sonuç ekranında "Devam"a basılınca bir kez çağrılır: panel kapanır. */
+@@ -44,7 +46,7 @@ const NASIL: Record<SinavTur, string> = {
+   eslestir: 'Bir hakem eleştirisi seç, sonra ona karşılık gelen düzeltmeyi. Yanlış eşleşme o eleştiriyi yakar.',
+   sirala: 'Gündem maddelerine en acilden başlayarak sırayla dokun. Dokunduğun madde sıraya girer.',
+   mevzuat: 'Birbirini çelen iki maddeyi sırayla işaretle. Yanlış çift yarım doğru götürür.',
+-  butce: 'On birim bütçeyi altı projeye dağıt. İpuçlarını oku; bir projeye en çok dört birim verilir.',
++  butce: 'On birim bütçeyi altı projeye dağıt. Açık ipuçlarını oku; disiplin daha çok ipucu açar. Bir projeye en çok dört birim verilir.',
+ };
+ 
+ export function SinavAni(props: Props) {
+@@ -116,7 +118,7 @@ export function SinavAni(props: Props) {
+             {props.tur === 'eslestir' && <Eslestir p={props.parametre} {...ortak} />}
+             {props.tur === 'sirala' && <Sirala p={props.parametre} {...ortak} />}
+             {props.tur === 'mevzuat' && <Mevzuat p={props.parametre} {...ortak} />}
+-            {props.tur === 'butce' && <Butce p={props.parametre} {...ortak} />}
++            {props.tur === 'butce' && <Butce p={props.parametre} {...ortak} bayrak={props.bayrak ?? []} />}
+           </div>
+         )}
+         {evre === 'sonuc' && sonuc && (
+@@ -614,22 +616,25 @@ function Mevzuat({ p, tohum, disiplin, hazirlik, bitir }: PanelProps<'mevzuat'>)
+ 
+ /* ---------------------------------------------------------------- Bütçe */
+ 
+-function Butce({ p, tohum, disiplin, hazirlik, bitir }: PanelProps<'butce'>) {
+-  const h = useMemo(() => butceHazirla(p, tohum, disiplin, hazirlik), [tohum]);
+-  const [dagitim, setDagitim] = useState<number[]>(() => h.projeler.map(() => 0));
++function Butce({ p, tohum, disiplin, hazirlik, bitir, bayrak }: PanelProps<'butce'> & { bayrak: readonly string[] }) {
++  const h = useMemo(() => tubitakButceUyarla(butceHazirla(p, tohum, disiplin, hazirlik), bayrak, disiplin, hazirlik, tohum), [tohum]);
++  const [dagitim, setDagitim] = useState<number[]>(() => [...h.kilitli]);
+   const bitti = useRef(false);
++  const kilitToplam = h.kilitli.reduce((a, b) => a + b, 0);
+   const kalanBirim = BUTCE_BIRIM - dagitim.reduce((a, b) => a + b, 0);
++  const acikSayi = h.acik.filter(Boolean).length;
+   const son = (d: number[]) => {
+     if (bitti.current) return;
+     bitti.current = true;
+     const en = [...h.projeler].sort((a, b) => b.kalite - a.kalite)[0];
+     const pay = d[h.projeler.indexOf(en)];
+-    bitir({ kademe: butceKademe(h.projeler, d), dokum: `Panelin en güçlü dosyası "${en.baslik}" idi; ona %${pay * 10} verdin.` });
++    const liste = kilitToplam ? ` Dağılımın ${kilitToplam} birimi listeden geldi.` : '';
++    bitir({ kademe: butceKademe(h.projeler, d), dokum: `Panelin en güçlü dosyası "${en.baslik}" idi; ona %${pay * 10} verdin.${liste}` });
+   };
+   const kalan = useGeriSayim(h.sure, () => son(dagitim));
+   const degis = (j: number, f: number) => {
+     const v = dagitim[j] + f;
+-    if (v < 0 || v > BUTCE_PROJE_TAVAN || (f > 0 && kalanBirim <= 0)) return;
++    if (v < h.kilitli[j] || v > BUTCE_PROJE_TAVAN || (f > 0 && kalanBirim <= 0)) return;
+     setDagitim(dagitim.map((x, k) => (k === j ? v : x)));
+   };
+   return (
+@@ -638,20 +643,25 @@ function Butce({ p, tohum, disiplin, hazirlik, bitir }: PanelProps<'butce'>) {
+       <p class="sinav-baslik-buyuk">
+         {h.set.baslik} <span class="butce-kalan">Kalan {kalanBirim} / {BUTCE_BIRIM}</span>
+       </p>
++      <p class="butce-bilgi">
++        Açık ipucu {acikSayi} / {h.projeler.length}
++        {kilitToplam > 0 && ` · Listeden ${kilitToplam} birim`}
++      </p>
+       <div class="butce-liste">
+         {h.projeler.map((pr, j) => (
+           <article key={pr.id} class={`butce-proje ${dagitim[j] ? 'secili' : ''}`}>
+             <div class="butce-metin">
+               <strong>{pr.baslik}</strong>
+-              <p>{pr.ipucu}</p>
++              {h.acik[j] ? <p>{pr.ipucu}</p> : <p class="butce-ozet">{pr.ozet}</p>}
++              {h.kilitli[j] > 0 && <small class="butce-liste-not">Listeden {h.kilitli[j]} birim</small>}
+             </div>
+             <div class="butce-ayar">
+-              <button class="mini-dugme" aria-label="Azalt" disabled={!dagitim[j]} onClick={() => degis(j, -1)}>
++              <button class="mini-dugme" aria-label="Azalt" disabled={dagitim[j] <= h.kilitli[j]} onClick={() => degis(j, -1)}>
+                 −
+               </button>
+               <span class="butce-pay">
+                 {Array.from({ length: BUTCE_PROJE_TAVAN }, (_, k) => (
+-                  <i class={k < dagitim[j] ? 'dolu' : ''} />
++                  <i class={k < h.kilitli[j] ? 'dolu kilitli' : k < dagitim[j] ? 'dolu' : ''} />
+                 ))}
+               </span>
+               <button class="mini-dugme" aria-label="Artır" disabled={kalanBirim <= 0 || dagitim[j] >= BUTCE_PROJE_TAVAN} onClick={() => degis(j, 1)}>
+@@ -662,7 +672,7 @@ function Butce({ p, tohum, disiplin, hazirlik, bitir }: PanelProps<'butce'>) {
+         ))}
+       </div>
+       <Alt>
+-        <button class="altin-dugme" disabled={kalanBirim === BUTCE_BIRIM} onClick={() => son(dagitim)}>
++        <button class="altin-dugme" disabled={kalanBirim === BUTCE_BIRIM - kilitToplam} onClick={() => son(dagitim)}>
+           Kararı imzala
+         </button>
+       </Alt>
+-- 
+2.43.0
+

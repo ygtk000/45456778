@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { ASISTAN } from './data/rektor';
-import { advanceChapter, click, currentChapter, isRector, markSeen, rates } from './engine/game';
+import { click, currentChapter, isRector, markSeen, rates } from './engine/game';
 import { formatDuration, formatNumber } from './engine/format';
-import { choose, markNoticesRead, queue, unreadNotices } from './engine/rektor';
+import { choose, markNoticesRead, queue, rektorGirisi, unreadNotices } from './engine/rektor';
 import { loadFromStorage, saveToStorage } from './engine/save';
 import { GameState, newGame } from './engine/state';
 import { applyOffline, step } from './engine/step';
@@ -20,9 +20,6 @@ import { Arge, Harita, Hayvanlar, Menu, Mutfak, OyunListesi, Portfoy, Silo, Sube
 import { IsletmeSahne } from './ui/IsletmeSahne';
 import { MekanSeridi } from './ui/MekanSeridi';
 import { Minigame } from './ui/Minigame';
-import { Onizleme } from './ui/Onizleme';
-import { onizlemeBitir, onizlemeDef } from './engine/onizleme';
-import type { OnizlemeId } from './data/onizleme';
 import { formatNumber as fmt } from './engine/format';
 import Decimal from 'break_infinity.js';
 import { Olaylar } from './ui/Olaylar';
@@ -34,9 +31,11 @@ import { TopBar } from './ui/TopBar';
 import { yuzStili } from './ui/yuzKirp';
 import { Yol } from './ui/Yol';
 import nurtenUrl from './assets/chibi/nurten.webp';
-import { kararGerekli, kartSec, yeniHayat } from './engine/miras';
-import { HayatKarari, HayaletIzi, Miras, roma } from './ui/Miras';
-import { KartTur, YENI_HAYAT_HIKAYESI } from './data/miras';
+import { yeniHayat } from './engine/miras';
+import { HayaletIzi, Miras, roma } from './ui/Miras';
+import { Hikaye } from './ui/Hikaye';
+import { aktifSahne } from './engine/hikaye';
+import { YENI_HAYAT_HIKAYESI } from './data/miras';
 import { TUCCAR_ILK_IS, TUCCAR_TANISMA } from './data/golge';
 import { TANISMA_ANAHTARI, baskinGoruldu, tanis, tanisildi, tuccarGelebilir } from './engine/golge';
 import { BaskinEkrani, GolgeSerit, Tuccar, VicdanPerdesi } from './ui/Golge';
@@ -71,7 +70,11 @@ interface Scene {
 
 /** Chibi ifadesi statlara bağlı: sevilen rektör gülümser, saygın rektör gururlu, ikisi de düşükse yorgun. */
 function moodOf(state: GameState): Mood {
-  if (!isRector(state)) return 'mutlu';
+  if (!isRector(state)) {
+    // Prologda Hasan'ın ifadesi sahnenin ruh hâlini izler.
+    const ruh = aktifSahne(state)?.ruh;
+    return ruh === 'saskin' ? 'sasirmis' : ruh ?? 'mutlu';
+  }
   const { sevilirlik, sayginlik } = state.stats;
   if (sevilirlik < 35 && sayginlik < 35) return 'yorgun';
   if (sayginlik >= 70) return 'gururlu';
@@ -105,8 +108,6 @@ export function App() {
   /** Açık minigame ve işletme eyleminin son kazancı (sahnede yükselen yazı). */
   const [oyun, setOyun] = useState<MinigameDef['id'] | null>(null);
   const kazanc = useRef('');
-  /** Hayat kararı ekranı açık mı (ikinci hayattan itibaren bölüm sonunda). */
-  const [karar, setKarar] = useState(false);
   /** Yönetim kurulu ekranı: kartlar gelince açılır; "Sonra" denirse o toplantı için kapanır. */
   const [kurulAcik, setKurulAcik] = useState(false);
   const kurulErtelendi = useRef(0);
@@ -137,16 +138,16 @@ export function App() {
   const chapter = currentChapter(state);
   const now = state.lastSeen;
 
-  // Bölüm girişi sahnesi: görülmediyse göster.
+  // Rektörlük girişi sahnesi: görülmediyse göster. Prolog bölümleri hikâye ekranında (Hikaye) oynanır.
   useEffect(() => {
     const key = `${chapter.id}:intro`;
-    if (chapter.ready && !state.seenScenes[key] && !scene) {
-      setScene({ key, title: chapter.title, pages: chapter.intro });
+    if (isRector(state) && chapter.ready && !state.seenScenes[key] && !scene) {
+      setScene({ key, title: chapter.title, pages: rektorGirisi(state) });
     }
   }, [state.chapter, state.seenScenes, scene]);
 
   // Tüccar: rektör bir işletme açınca kapıyı çalar. Sonraki hayatlarda tanışma sahnesi tekrarlanmaz.
-  const golgeMesgul = !!scene || karar || !!oyun;
+  const golgeMesgul = !!scene || !!oyun;
   useEffect(() => {
     if (golgeMesgul || !tuccarGelebilir(state) || tanisildi(state)) return;
     if (state.seenScenes[TANISMA_ANAHTARI]) {
@@ -173,7 +174,6 @@ export function App() {
   const bekleyen = state.koleksiyon.bekleyen[0];
   useEffect(() => {
     if (!bekleyen || golgeMesgul || kurulAcik || panel) return;
-    if (bekleyen.startsWith('onizleme:')) return;
     const sahne = koleksiyonSahnesi(bekleyen);
     if (!sahne) {
       setState((s) => sahneGosterildi(s, bekleyen));
@@ -190,17 +190,6 @@ export function App() {
       return after ? after(seen) : seen;
     });
     setScene(null);
-  };
-
-
-  const finishChapter = () => {
-    if (kararGerekli(state)) return setKarar(true);
-    setScene({ key: `${chapter.id}:outro`, title: chapter.title, pages: chapter.outro, after: advanceChapter });
-  };
-
-  const kartSecildi = (tur: KartTur) => {
-    setKarar(false);
-    setScene({ key: `${chapter.id}:outro`, title: chapter.title, pages: chapter.outro, after: (s) => kartSec(s, tur) });
   };
 
   const hayatiTamamla = (meydan: MeydanId | null) => {
@@ -228,7 +217,12 @@ export function App() {
     setScene({ key: `yol:${state.yol.sayi + 1}`, title: yolDef(id).ad, pages: YOL_GIRIS[id] });
   };
 
-  /** Koleksiyondaki bir anıyı ya da hikâye sonunu yeniden okur. */
+  /**
+   * Koleksiyondaki bir anıyı ya da hikâye sonunu yeniden okur.
+   * Rektörlük girişi (`rektor:intro`) Anılar'da listelenmez. Listelenirse varsayılan metin
+   * (`RECTOR_CHAPTER.intro`) gösterilmeli: hangi Nurten varyantının görüldüğü kayıtta tutulmuyor,
+   * `rektorGirisi` de yalnız bu hayatın izleri ve bayraklarıyla hesaplanabilir.
+   */
   const aniOku = (key: string) => {
     const c = CHAPTERS.find((x) => `${x.id}:intro` === key);
     const sahne = c ? { title: c.title, pages: c.intro } : koleksiyonSahnesi(key);
@@ -271,7 +265,11 @@ export function App() {
    */
   const kokRef = useRef<HTMLDivElement | null>(null);
   const bosAcik = useRef(false);
-  bosAcik.current = mekan === 'rektorluk' && !scene && !panel && !kurulAcik;
+  bosAcik.current = rector && mekan === 'rektorluk' && !scene && !panel && !kurulAcik;
+  /** Prologda boş alana dokunuş Bilgi vermez; hikâye kartının metnini ilerletir (spec 5.3). */
+  const prologAcik = useRef(false);
+  prologAcik.current = !rector && !scene && !panel;
+  const hikayeIleri = useRef<(() => void) | null>(null);
   const tapRef = useRef(tap);
   tapRef.current = tap;
   const kazancYazi = useRef('');
@@ -292,6 +290,10 @@ export function App() {
       window.setTimeout(() => setBosFx((l) => l.filter((f) => f.id !== id)), 900);
     };
     const dokun = (e: TouchEvent) => {
+      if (prologAcik.current) {
+        if (Array.from(e.changedTouches).some((t) => !ozelMi(t.target))) hikayeIleri.current?.();
+        return;
+      }
       if (!bosAcik.current) return;
       let sayildi = false;
       for (const t of Array.from(e.changedTouches)) {
@@ -302,9 +304,14 @@ export function App() {
       if (sayildi && e.cancelable) e.preventDefault();
     };
     const bas = (e: PointerEvent) => {
-      if (e.pointerType === 'touch' || !bosAcik.current) return;
+      if (e.pointerType === 'touch') return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       if (ozelMi(e.target)) return;
+      if (prologAcik.current) {
+        hikayeIleri.current?.();
+        return;
+      }
+      if (!bosAcik.current) return;
       say(e.clientX, e.clientY);
     };
     kok.addEventListener('touchstart', dokun, { passive: false });
@@ -418,7 +425,11 @@ export function App() {
             </span>
             <span class="bildirim-metin">
               <strong>Hoş geldin</strong>
-              <span>Yokken {formatDuration(init.current!.away)} çalıştın, Bilgi birikti.</span>
+              <span>
+                {rector || rates(state).perSecond.gt(0)
+                  ? `Yokken ${formatDuration(init.current!.away)} çalıştın, Bilgi birikti.`
+                  : `Yokken ${formatDuration(init.current!.away)} geçti. Hikâye kaldığın yerde bekliyor.`}
+              </span>
             </span>
           </button>
         )}
@@ -442,14 +453,15 @@ export function App() {
         key={chapter.stage}
         stage={chapter.stage}
         mood={moodOf(state)}
-        gainText={`+${formatNumber(rates(state).perClick)}`}
+        gainText={rector ? `+${formatNumber(rates(state).perClick)}` : ''}
         badges={counts}
         owned={state.owned}
         pulse={pulse}
-        onTikla={tap}
+        onTikla={rector ? tap : () => hikayeIleri.current?.()}
         onOpen={setPanel}
       />
       )}
+      {!rector && <Hikaye state={state} setState={setState} ileriRef={hikayeIleri} />}
       <VicdanPerdesi vicdan={state.hayat.vicdan} />
       <HayaletIzi state={state} mekan={mekan} onClick={() => setPanel('miras')} />
       {rector && tanisildi(state) && <GolgeSerit state={state} onClick={() => setPanel('tuccar')} />}
@@ -466,7 +478,6 @@ export function App() {
                   setPulse((n) => n + 1);
                 }
           }
-          onFinishChapter={finishChapter}
           onOpen={setPanel}
         />
       </div>
@@ -528,15 +539,6 @@ export function App() {
       {oyun && <Minigame id={oyun} state={state} onBitir={oyunBitti} />}
       {state.golge.sonBaskin && !scene && <BaskinEkrani state={state} onKapat={() => setState(baskinGoruldu)} />}
       {kurulAcik && state.holding.kartlar.length > 0 && !scene && <KurulEkrani state={state} onSec={kurulKarari} onSonra={kurulSonra} />}
-      {karar && <HayatKarari state={state} onSec={kartSecildi} />}
-      {bekleyen?.startsWith('onizleme:') && !golgeMesgul && !kurulAcik && !panel && onizlemeDef(bekleyen.slice(9)) && (
-        <Onizleme
-          key={bekleyen}
-          def={onizlemeDef(bekleyen.slice(9))!}
-          stage={chapter.stage}
-          onBitir={(skor) => setState((s) => onizlemeBitir(s, bekleyen.slice(9) as OnizlemeId, skor))}
-        />
-      )}
       {scene && <SceneModal title={scene.title} stage={chapter.stage} pages={scene.pages} onClose={closeScene} />}
       {c.cakisma && <CakismaEkrani c={c} />}
     </div>
