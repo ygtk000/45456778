@@ -297,6 +297,19 @@ export const SABANCI_GUNDEMLERI: GundemSeti[] = [
       { id: 'kedi', metin: 'Kampüs kedisinin isim oylaması; katılım beklentinin üzerinde.' },
     ],
   },
+  {
+    // Hikâye defteri 5.6: `sabanci.kriz` sahnesinin gündemi (sahne bu seti adıyla ister).
+    id: 'g4',
+    baslik: 'Kriz toplantısı',
+    maddeler: [
+      { id: 'alarm', metin: 'Laboratuvar binasında yangın alarmı çalıyor; bina boşaltılıyor.' },
+      { id: 'su', metin: 'Yurtta sabahtan beri su yok; akşam yemeği saatine kadar gelmeyecek.' },
+      { id: 'haber', metin: 'Bir gazetede üniversite hakkında yanlış bir haber çıktı; telefonlar susmuyor.' },
+      { id: 'senato', metin: 'Senatoda bir yönetmelik maddesi üzerine tartışma; oylama yarın.' },
+      { id: 'cadir', metin: 'Mezuniyet töreni için kurulacak çadırın yeri.' },
+      { id: 'tost', metin: 'Kantinde tost fiyatına zam; öğrenci temsilcisi görüşme istiyor.' },
+    ],
+  },
 ];
 
 /** YÖK taslakları: dört çift madde birbirini çeler, kalanlar masum. */
