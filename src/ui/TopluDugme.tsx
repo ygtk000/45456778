@@ -4,6 +4,7 @@ import type { GameState } from '../engine/state';
 import { type Adim, type BedelFn, type Birim, topluOnizle, topluUygula, TOPLU_TAVAN } from '../engine/toplu';
 import { MIKTARLAR, useAlimMiktari, useBasiliTut } from './alim';
 import { Ikon } from './Ikon';
+import { ses } from '../ses';
 
 /** ×1 · ×10 · ×100 · Maks seçici. Bütün yükseltme listelerinde ortak, seçim hatırlanır. */
 export function AlimSecici() {
@@ -47,11 +48,15 @@ export function TopluDugme({
     const hedef = m === 'maks' ? TOPLU_TAVAN : m;
     const r = topluUygula(state, adim, hedef);
     // ×N tam alınamıyorsa hiç almaz; Maks paranın yettiği kadar alır.
-    if (r.adet > 0 && (m === 'maks' || r.adet >= Math.min(hedef, o.adet))) onSet(r.state);
+    if (r.adet > 0 && (m === 'maks' || r.adet >= Math.min(hedef, o.adet))) {
+      // Basılı tutunca alımlar art arda gelir: kombo perdesi tırmanır.
+      ses.tik(r.adet > 1 ? 'topluAlim' : 'alim');
+      onSet(r.state);
+    }
   }, ok);
   const deger = formatNumber(o.bedel);
   return (
-    <button class={`fiyat toplu ${m !== 1 ? 'coklu' : ''}`} disabled={!ok} {...basili}>
+    <button class={`fiyat toplu ${m !== 1 ? 'coklu' : ''}`} disabled={!ok} data-ses {...basili}>
       <Ikon ad={birim === 'tl' ? 'tl' : 'bilgi'} boyut={16} />
       <span class="toplu-bedel">
         {onek ? `${onek} ` : ''}
@@ -75,9 +80,12 @@ export function TekrarDugme({
   children: ComponentChildren;
   class?: string;
 }) {
-  const basili = useBasiliTut(onAl, etkin);
+  const basili = useBasiliTut(() => {
+    ses.tik('alim');
+    onAl();
+  }, etkin);
   return (
-    <button class={sinif} disabled={!etkin} {...basili}>
+    <button class={sinif} disabled={!etkin} data-ses {...basili}>
       {children}
     </button>
   );

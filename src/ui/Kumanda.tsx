@@ -35,7 +35,7 @@ export type PanelAdi =
   | 'portfoy' | 'oyun' | 'miras' | 'tuccar' | 'mutfak' | 'menu' | 'sube' | 'harita' | 'arsa-arge' | 'tarla' | 'hayvan' | 'silo' | 'ciftlik-arge'
   | 'vakif' | 'holding' | 'ucyol' | 'koleksiyon'
   | 'yurt-oda' | 'yurt-hizmet' | 'yurt-arge' | 'firin' | 'siparis' | 'seramik-arge' | 'girisim' | 'patent' | 'teknokent-arge'
-  | 'hat' | 'firlatma' | 'uzay-arge' | 'sicil' | 'siralama';
+  | 'hat' | 'firlatma' | 'uzay-arge' | 'sicil' | 'siralama' | 'ses';
 
 export const PANEL_ADI: Record<PanelAdi, string> = {
   inbox: 'Gelen evrak',
@@ -74,6 +74,7 @@ export const PANEL_ADI: Record<PanelAdi, string> = {
   'uzay-arge': 'Uzay Ar-Ge',
   sicil: 'Üniversite Sicil Kartı',
   siralama: 'Sıralama',
+  ses: 'Ses',
 };
 
 interface Raf {

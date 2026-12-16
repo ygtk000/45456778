@@ -22,6 +22,15 @@ import { SinavAni, SinavSecimi } from './SinavAni';
 import { sizanSoruVar, yokKendiMaddesiVar } from '../engine/sinavAni';
 import { useGirisKilidi } from './girisKilidi';
 import { yuzStili } from './yuzKirp';
+import { efekt } from '../ses';
+import { useArtinca } from './sesYardim';
+
+/** Tanıdık portreleri: `src/assets/tanidik/tanidik-<anahtar>.webp`. Görseli olmayan için baş harfler gösterilir. */
+const TANIDIK_PORTRE: Record<string, string> = Object.fromEntries(
+  Object.entries(import.meta.glob('../assets/tanidik/tanidik-*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>).map(
+    ([yol, url]) => [/tanidik-([^/]+)\.webp$/.exec(yol)![1], url],
+  ),
+);
 
 interface Props {
   state: GameState;
@@ -78,8 +87,13 @@ export function Hikaye({ state, setState, ileriRef }: Props) {
   useEffect(() => setGecOnay(false), [state.chapter]);
 
   const ileri = koru(() => {
-    if (s && !son && !geri && !ozet && !sinav) setSayfaKayit({ id: s.id, n: sayfa + 1 });
+    if (s && !son && !geri && !ozet && !sinav) {
+      efekt('sayfa');
+      setSayfaKayit({ id: s.id, n: sayfa + 1 });
+    }
   });
+  // Yeni tanıdık: ilişki defterine ilk kez giren kişi.
+  useArtinca(Object.keys(state.hikaye.tanidik).length, 'tanidik');
   if (ileriRef) ileriRef.current = ileri;
 
   if (!c || !bolum) return null;
@@ -153,6 +167,7 @@ export function Hikaye({ state, setState, ileriRef }: Props) {
     const sec = koru((id: string) => {
       const x = acikSecenekler(state, s).find((o) => o.id === id);
       if (!x) return;
+      efekt('secim');
       const etiketler = etkiEtiketleri(x.etki);
       if (x.sonuc || etiketler.length) setGeri({ sonuc: x.sonuc, etiketler });
       setState((st) => secimYap(st, id));
@@ -201,7 +216,10 @@ export function Hikaye({ state, setState, ileriRef }: Props) {
             </div>
           )
         ) : (
-          <Eylemler state={state} s={s} onSec={sec} onSinav={sinavAc} onDevam={koru(() => setState((x) => devam(x)))} onBitir={koru(() => setOzet(bolumOzeti(state, bolum)))} />
+          <Eylemler state={state} s={s} onSec={sec} onSinav={sinavAc} onDevam={koru(() => setState((x) => devam(x)))} onBitir={koru(() => {
+            efekt('fanfar');
+            setOzet(bolumOzeti(state, bolum));
+          })} />
         )}
       </section>
     );
@@ -219,14 +237,14 @@ export function Hikaye({ state, setState, ileriRef }: Props) {
 function KisiSerit({ s, stage, goruldu }: { s: Sahne; stage: number; goruldu: boolean }) {
   const ad = s.kisi ? kisiAdi(s.kisi) : null;
   const unvan = s.kisi ? kisiUnvani(s.kisi) : null;
-  const sprite = s.kisi === 'hasan' ? spriteFor(stage, ruhMood(s.ruh)) : undefined;
+  const sprite = s.kisi === 'hasan' ? spriteFor(stage, ruhMood(s.ruh)) : s.kisi ? TANIDIK_PORTRE[s.kisi] : undefined;
   return (
     <header class="hikaye-kisi">
       {ad ? (
         <>
           <span class="hikaye-portre">
             {sprite ? (
-              <span class="yuz-kirp">
+              <span class={`yuz-kirp ${s.kisi === 'hasan' ? '' : 'tanidik-yuz'}`}>
                 <img src={sprite} style={yuzStili(sprite)} alt="" />
               </span>
             ) : (

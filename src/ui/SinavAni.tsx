@@ -8,6 +8,8 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { SINAV_ADI } from '../data/hikaye/sinavParametre';
 import type { Kademe, SinavParametreleri, SinavTur } from '../data/hikaye/tipler';
 import { useGirisKilidi } from './girisKilidi';
+import { efekt, useMuzik } from '../ses';
+import { useSayacSesi } from './sesYardim';
 import { kolaylikCarpani } from '../engine/sinav';
 import {
   BUTCE_BIRIM, BUTCE_PROJE_TAVAN, butceHazirla, butceKademe, celiskiMi, cokluSecimHazirla, cokluSecimKademe, eslestirHazirla,
@@ -82,6 +84,11 @@ export function SinavAni(props: Props) {
     onBitir(k);
   };
   const koru = useGirisKilidi(evre);
+  useMuzik('sinav');
+  // Sonuç ekranı açılınca kademenin sesi: parlak → seviye arpeji, yeterli → doğru, zayıf → yumuşak yanlış.
+  useEffect(() => {
+    if (evre === 'sonuc' && sonuc) efekt(sonuc.kademe === 'parlak' ? 'seviye' : sonuc.kademe === 'zayif' ? 'yanlis' : 'dogru');
+  }, [evre]);
   // Diyalog açılınca ve her evrede odak panelin içine taşınır.
   const kok = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
@@ -168,6 +175,7 @@ function useGeriSayim(toplam: number, onBitti: () => void, aktif = true): number
 
 function SureCubugu({ kalan, toplam, etiket }: { kalan: number; toplam: number; etiket?: string }) {
   const oran = toplam > 0 ? kalan / toplam : 0;
+  useSayacSesi(kalan);
   return (
     <div class={`sinav-sure ${oran < 0.25 ? 'az' : ''}`} role="timer" aria-label="Kalan süre">
       <div style={{ width: `${oran * 100}%` }} />
@@ -211,12 +219,15 @@ function Hafiza({ p, tohum, disiplin, hazirlik, bitir }: PanelProps<'hafiza'>) {
     if (goster !== null || hata || girilen.length >= n) return;
     const i = girilen.length;
     if (x !== h.dizi[i]) {
+      efekt('yanlis');
       setHata(x);
       const dogru = n > h.baslangic ? n - 1 : 0;
       bitir({ kademe: hafizaKademe(dogru, h.hedef), dokum: dogru ? `${dogru} parçalık diziyi eksiksiz geri taktın (hedef ${h.hedef}).` : 'İlk dizide bir parça yanlış yere girdi. Radyo cızırdadı.' }, 700);
       return;
     }
     const yeni = [...girilen, x];
+    // Her doğru parça bir öncekinden biraz tiz: dizi ilerledikçe tırmanır.
+    efekt(yeni.length === n ? 'dogru' : 'secim', 1 + i * 0.05);
     setGirilen(yeni);
     if (yeni.length === n) {
       if (n >= h.hedef) {
@@ -282,6 +293,8 @@ function CokluSecim({ p, tohum, disiplin, hazirlik, bitir, sizan }: PanelProps<'
   const kalan = useGeriSayim(h.sure, () => son(dy));
   const s = h.sorular[i];
   const cevap = (k: number | null) => {
+    // Gerçek sınav gibi: doğru/yanlış belli edilmez, yalnız nötr onay sesi.
+    if (k !== null) efekt('secim');
     const d = k === null ? dy : k === s.dogruIndeks ? { ...dy, dogru: dy.dogru + 1 } : { ...dy, yanlis: dy.yanlis + 1 };
     setDy(d);
     if (i + 1 >= h.sorular.length) son(d);
@@ -330,6 +343,7 @@ function Savunma({ p, tohum, disiplin, hazirlik, bitir, bayrak }: PanelProps<'sa
 
   const cevapla = (c: { dogru: boolean; sure: number }) => {
     if (kilit.current) return;
+    efekt('secim');
     const l = [...cevaplar, c];
     setCevaplar(l);
     if (i + 1 >= h.sorular.length) {
@@ -399,6 +413,8 @@ function Sicaklik({ p, tohum, disiplin, hazirlik, bitir }: PanelProps<'sicaklik'
 
   const suVer = () => {
     if (bas === null || bitmis) return;
+    // Su verme: kızgın çeliğin cızırtısı.
+    efekt('woosh', 1.7);
     setOlculen([...olculen, Math.round(firinSicakligi(tur, h.sure, (Date.now() - bas) / 1000))]);
   };
   const sonraki = () => {
@@ -483,6 +499,7 @@ function Eslestir({ p, tohum, disiplin, hazirlik, bitir, bayrak, sinavId }: Pane
   const duzeltmeSec = (id: string) => {
     if (!secili) return;
     const r = { ...sonuc, [secili]: secili === id };
+    efekt(secili === id ? 'dogru' : 'yanlis');
     setSonuc(r);
     setSecili(null);
     if (Object.keys(r).length >= h.ciftler.length) son(r, 400);
@@ -592,6 +609,7 @@ function Mevzuat({ p, tohum, disiplin, hazirlik, bitir, kendiMaddesi }: PanelPro
     const l = [...ciftler, c];
     setCiftler(l);
     setSecili(null);
+    efekt(celiskiMi(t, c[0], c[1]) ? 'dogru' : 'yanlis');
     if (!celiskiMi(t, c[0], c[1])) {
       setYanlis(c);
       window.setTimeout(() => setYanlis(null), 700);

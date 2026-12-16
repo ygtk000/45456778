@@ -59,6 +59,10 @@ import { Koleksiyon, UcYol } from './ui/UcYol';
 import { CakismaEkrani, SicilKarti, SicilOnerisi, Siralama } from './ui/Cevrimici';
 import { metaOku, metaYaz, saatKilidiUygula, useCevrimici } from './net/useCevrimici';
 import { donemeGirebilir } from './engine/cevrimici';
+import { efekt, ses } from './ses';
+import { useArtinca } from './ui/sesYardim';
+import { SesAyarlari } from './ui/SesAyarlari';
+import { rozetSayisi } from './engine/bonus';
 
 interface Scene {
   key: string;
@@ -194,24 +198,28 @@ export function App() {
 
   const hayatiTamamla = (meydan: MeydanId | null) => {
     const n = state.miras.hayat + 1;
+    efekt('rebirth');
     setState((s) => yeniHayat(s, Date.now(), meydan));
     setPanel(null);
     setScene({ key: `hayat:${n}`, title: `${roma(n)}. hayat`, pages: YENI_HAYAT_HIKAYESI });
   };
 
   const vakfiKur = () => {
+    efekt('rebirth', 0.89);
     setState((s) => vakifKur(s, Date.now()));
     setPanel(null);
     setScene({ key: `vakif:${state.vakif.sayi + 1}`, title: 'Vakıf', pages: VAKIF_HIKAYESI });
   };
 
   const holdingiKur = () => {
+    efekt('rebirth', 0.8);
     setState((s) => holdingKur(s, Date.now()));
     setPanel(null);
     setScene({ key: `holding:${state.holding.sayi + 1}`, title: 'Holding', pages: HOLDING_HIKAYESI });
   };
 
   const yoluKur = (id: YolId) => {
+    efekt('rebirth', 0.75);
     setState((s) => yolKur(s, id, Date.now()));
     setPanel(null);
     setScene({ key: `yol:${state.yol.sayi + 1}`, title: yolDef(id).ad, pages: YOL_GIRIS[id] });
@@ -251,6 +259,7 @@ export function App() {
     : {};
 
   const tap = () => {
+    ses.tik();
     setState((s) => click(s));
     setTik((n) => n + 1);
   };
@@ -324,6 +333,7 @@ export function App() {
 
   /** İşletme mekânının ana eylemi: servis, kira, hasat. Kazanç yazısı sahnede yükselir. */
   const isletmeEylem = () => {
+    ses.tik();
     setState((s) => {
       const t = Date.now();
       if (s.mekan === 'kantin') {
@@ -391,6 +401,15 @@ export function App() {
     setOyun(null);
   };
 
+  // Taban müzik: prologda hikâye teması, rektörlükte ve işletmelerde ana döngü.
+  // Sınav, minigame ve gölge hat açıkken kendi müziklerini öne alır (useMuzik).
+  useEffect(() => ses.muzikSahne(rector ? 'rektorluk' : 'prolog'), [rector]);
+  useArtinca(unread, 'bildirim');
+  useArtinca(rozetSayisi(state), 'rozet');
+  useEffect(() => {
+    if (panel) efekt('woosh');
+  }, [panel]);
+
   const isletmeVar = rector && herhangiAcik(state);
   const tlSaniye = isletmeVar ? ISLETMELER.reduce((t, i) => t + isletmeGeliri(state, i.id, now), 0) : 0;
 
@@ -413,6 +432,7 @@ export function App() {
         tlOnde={mekan !== 'rektorluk'}
         hayat={state.miras.hayat}
         sicil={{ durum: c.profil ? (c.durum === 'hata' ? 'hata' : 'bagli') : 'misafir', onClick: () => setPanel('sicil') }}
+        onSes={() => setPanel('ses')}
       />
       <div class="bildirimler">
         {oneri && c.hazir && !c.oturum && donemeGirebilir(state) && !scene && (
@@ -510,6 +530,7 @@ export function App() {
           {panel === 'menu' && <Menu state={state} onSet={setState} />}
           {panel === 'sube' && <Sube state={state} onSet={setState} />}
           {panel === 'harita' && <Harita state={state} now={now} onSet={setState} />}
+          {panel === 'ses' && <SesAyarlari />}
           {panel === 'sicil' && <SicilKarti state={state} c={c} onSet={setState} />}
           {panel === 'siralama' && <Siralama state={state} c={c} onSicil={() => setPanel('sicil')} />}
           {panel === 'arsa-arge' && <Arge state={state} isletme="arsa" onSet={setState} />}

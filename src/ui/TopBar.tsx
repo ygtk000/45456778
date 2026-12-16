@@ -24,6 +24,8 @@ interface Props {
   hayat?: number;
   /** Sicil kartı simgesi: misafir, bağlı ya da eşitleme hatası. */
   sicil?: { durum: 'misafir' | 'bagli' | 'hata'; onClick: () => void };
+  /** Ses ayarları panelini açar. */
+  onSes?: () => void;
 }
 
 /** Prolog bölüm sayısı: üst bar ve bölüm kapısı aynı numarayı gösterir ("Bölüm n/8"). */
@@ -80,7 +82,7 @@ function Stat({ ad, value, label }: { ad: 'kalp' | 'yildiz'; value: number; labe
 }
 
 /** Oyunun üst paneli: kimlik satırı (portre, bölüm sırası, bölüm adı, statlar) ve kasa satırı (Bilgi, TL). */
-export function TopBar({ stage, mood, chapterTitle, bilgi, perSecond, stats, tik = 0, tl, tlOnde, hayat = 1, sicil }: Props) {
+export function TopBar({ stage, mood, chapterTitle, bilgi, perSecond, stats, tik = 0, tl, tlOnde, hayat = 1, sicil, onSes }: Props) {
   const bolum = Math.min(BOLUM_SAYISI, stage + 1);
   const paralar = [
     <Para key="bilgi" tur="bilgi" miktar={bilgi} oran={perSecond} birim="Bilgi" onde={!tl || !tlOnde} tik={tik} />,
@@ -102,6 +104,11 @@ export function TopBar({ stage, mood, chapterTitle, bilgi, perSecond, stats, tik
             {sicil && (
               <button class={`sicil-simge sicil-${sicil.durum}`} onClick={sicil.onClick} aria-label="Üniversite Sicil Kartı" title="Üniversite Sicil Kartı">
                 <Ikon ad="sicil" boyut={14} />
+              </button>
+            )}
+            {onSes && (
+              <button class={`sicil-simge ses-simge ${sicil ? '' : 'yalniz'}`} onClick={onSes} aria-label="Ses ayarları" title="Ses ayarları">
+                <Ikon ad="ses" boyut={14} />
               </button>
             )}
           </div>

@@ -9,7 +9,11 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       // Chibi görselleri çevrimdışı da görünsün.
-      workbox: { globPatterns: ['**/*.{js,css,html,png,webp,woff2}'] },
+      // Ses dosyaları büyük: ön belleğe alınmaz, ilk çalışta indirilip saklanır.
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,png,webp,woff2}'],
+        runtimeCaching: [{ urlPattern: /\.(?:mp3|ogg|m4a)$/, handler: 'CacheFirst', options: { cacheName: 'ses', rangeRequests: true } }],
+      },
       manifest: {
         name: 'Idle Mandal Tycoon',
         short_name: 'Mandal Tycoon',

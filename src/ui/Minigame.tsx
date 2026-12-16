@@ -4,6 +4,8 @@
  * Oyun 30 saniye sürer; her doğru hamle seri bonusuyla puan verir, ödül oyun sonunda ödenir.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { efekt, useMuzik } from '../ses';
+import { useSayacSesi } from './sesYardim';
 import { EVRAK_SAHTE, EVRAK_TEMIZ, FIRIN_NOBET, MAHALLELER, MINIGAMES, MinigameDef, PARSEL_IHALE } from '../data/isletme';
 import { piyasa } from '../engine/zaman';
 import { seramikUrun } from '../engine/seramik';
@@ -36,6 +38,11 @@ export function Minigame({ id, state, onBitir }: Props) {
   const bitti = kalan <= 0;
   // Puan değeri oyun başında sabitlenir: oyun sürerken gelir değişse de ödül tutarlı kalır.
   const deger = useRef(puanDegeri(state, id, Date.now()) * pencereCarpani(state, id));
+  useMuzik(bitti ? null : 'minigame');
+  useSayacSesi(kalan, !bitti);
+  useEffect(() => {
+    if (bitti) efekt(puan > 0 ? 'fanfar' : 'yanlis');
+  }, [bitti]);
 
   useEffect(() => {
     if (bitti) return;
@@ -47,10 +54,13 @@ export function Minigame({ id, state, onBitir }: Props) {
     if (bitti) return;
     if (ok) {
       const s = seri + 1;
+      // Seri uzadıkça doğru sesi hafifçe tırmanır.
+      efekt('dogru', 1 + Math.min(s - 1, 10) * 0.03);
       setSeri(s);
       setPuan((p) => p + (deger ?? seriPuani(s)));
       setDogru((n) => n + 1);
     } else {
+      efekt('yanlis');
       setSeri(0);
       setYanlis((n) => n + 1);
     }

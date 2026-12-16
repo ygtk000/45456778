@@ -2,6 +2,7 @@ import type { Channel } from '../data/rektor';
 import { formatDuration } from '../engine/format';
 import { eventDef, queue } from '../engine/rektor';
 import type { GameState } from '../engine/state';
+import { efekt } from '../ses';
 
 interface Props {
   state: GameState;
@@ -34,7 +35,14 @@ export function Olaylar({ state, channel, now, onChoose }: Props) {
             <p>{def.text}</p>
             <div class="secimler">
               {def.choices.map((c, i) => (
-                <button onClick={() => onChoose(inst.uid, i)}>{c.label}</button>
+                <button
+                  onClick={() => {
+                    efekt('secim');
+                    onChoose(inst.uid, i);
+                  }}
+                >
+                  {c.label}
+                </button>
               ))}
             </div>
           </li>

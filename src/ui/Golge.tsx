@@ -2,7 +2,8 @@
  * Gölge hat arayüzü (Aşama 5): Tüccar paneli (işler, aklama, riskli seçenekler ve bağış),
  * kara kasa ve denetim şeridi, baskın ekranı ve vicdanın odaya düşen gölgesi.
  */
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
+import { efekt, useMuzik } from '../ses';
 import {
   AKLAMA_YOLLARI, BASKIN, BASKIN_HIKAYESI, INCELEME_SURE, RISKLI, TEKLIF_OMUR, TUCCAR, VICDAN_EN_COK, vicdanAdi,
 } from '../data/golge';
@@ -77,6 +78,7 @@ type Sekme = 'isler' | 'aklama' | 'riskli';
 
 export function Tuccar({ state, now, onSet }: { state: GameState; now: number; onSet: (s: GameState) => void }) {
   const [sekme, setSekme] = useState<Sekme>('isler');
+  useMuzik('golge');
   const g = state.golge;
   const sekmeler: [Sekme, string][] = [
     ['isler', `İşler${g.teklifler.length ? ` ${g.teklifler.length}` : ''}`],
@@ -332,6 +334,10 @@ function Riskli({ state, now, onSet }: { state: GameState; now: number; onSet: (
 /** Baskın ekranı: el konan para, cezalar ve kilitlenen hayalet. */
 export function BaskinEkrani({ state, onKapat }: { state: GameState; onKapat: () => void }) {
   const b = state.golge.sonBaskin;
+  useMuzik(b ? 'golge' : null);
+  useEffect(() => {
+    if (b) efekt('denetim');
+  }, [!!b]);
   if (!b) return null;
   const h = hayaletBul(state, b.hayalet);
   return (
