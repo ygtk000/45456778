@@ -40,6 +40,28 @@ interface Calan {
   kazanc: GainNode;
 }
 
+/**
+ * MP3 kodlayıcısı başa ve sona birkaç milisaniyelik sessiz dolgu ekler; tarayıcıların bir kısmı bunu atmaz.
+ * Döngü dosyaları sessizlikle başlamadığı için baştaki ve sondaki tam sessiz örnekler dolgudur:
+ * döngü bu aralığın içinde kurulur, ek yerinde boşluk duyulmaz. Dönen değerler saniye.
+ */
+export function donguSiniri(buf: Pick<AudioBuffer, 'numberOfChannels' | 'length' | 'sampleRate' | 'getChannelData'>, esik = 1e-4): [number, number] {
+  const n = buf.length;
+  let bas = n;
+  let son = 0;
+  for (let k = 0; k < buf.numberOfChannels; k++) {
+    const d = buf.getChannelData(k);
+    let i = 0;
+    while (i < n && Math.abs(d[i]) < esik) i++;
+    let j = n - 1;
+    while (j > i && Math.abs(d[j]) < esik) j--;
+    bas = Math.min(bas, i);
+    son = Math.max(son, j + 1);
+  }
+  if (son <= bas) return [0, n / buf.sampleRate];
+  return [bas / buf.sampleRate, son / buf.sampleRate];
+}
+
 function sinirla(x: number): number {
   return Number.isFinite(x) ? Math.max(0, Math.min(1, x)) : 0;
 }
@@ -280,9 +302,16 @@ export class SesMotoru {
       const src = this.ctx.createBufferSource();
       src.buffer = buf;
       src.loop = true;
+      let ofset = 0;
+      if (typeof buf.getChannelData === 'function') {
+        const [bas, son] = donguSiniri(buf);
+        src.loopStart = bas;
+        src.loopEnd = son;
+        ofset = bas;
+      }
       src.connect(kazanc);
       const t0 = this.ctx.currentTime;
-      src.start(t0);
+      src.start(t0, ofset);
       kazanc.gain.setValueAtTime(0, t0);
       kazanc.gain.linearRampToValueAtTime(1, t0 + GECIS_SN);
       calan.kaynak = src;

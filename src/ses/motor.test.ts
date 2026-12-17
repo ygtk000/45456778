@@ -176,3 +176,14 @@ describe('ses motoru', () => {
     expect(GECIS_SN).toBeGreaterThan(0);
   });
 });
+
+describe('döngü sınırı', () => {
+  it('MP3 dolgusu olan baş ve son sessiz örnekleri döngü dışında bırakır', async () => {
+    const { donguSiniri } = await import('./motor');
+    const d = new Float32Array(1000);
+    for (let i = 100; i < 950; i++) d[i] = 0.3;
+    const buf = { numberOfChannels: 1, length: 1000, sampleRate: 1000, getChannelData: () => d };
+    expect(donguSiniri(buf)).toEqual([0.1, 0.95]);
+    expect(donguSiniri({ ...buf, getChannelData: () => new Float32Array(1000) })).toEqual([0, 1]);
+  });
+});
