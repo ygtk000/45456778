@@ -25,5 +25,6 @@ export default defineConfig({
       },
     }),
   ],
-  test: { environment: 'node', exclude: [...configDefaults.exclude, '.claude/**'] },
+  // Hikâye yol simülasyonları yerelde 1–3 sn sürer; CI makinesi yaklaşık iki kat yavaş, 5 sn'lik varsayılan sınır dar kalıyor.
+  test: { environment: 'node', testTimeout: 20_000, exclude: [...configDefaults.exclude, '.claude/**'] },
 });
