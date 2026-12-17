@@ -289,12 +289,12 @@ function Satir({ raf, onOpen, children }: { raf: Raf[]; onOpen: (p: PanelAdi) =>
     onOpen(p);
   };
   const daha = tasan ? (
-    <button key="daha" class={`raf-dugme ${cekmece ? 'secili' : ''} ${gizli.some((r) => r.n > 0 && DAVETKAR.has(r.ad)) ? 'davetkar' : ''}`} onClick={() => setCekmece(!cekmece)} aria-label="Daha" aria-expanded={cekmece}>
+    <button key="daha" class={`raf-dugme ${cekmece ? 'secili' : ''} ${gizli.some((r) => r.n > 0 && DAVETKAR.has(r.ad)) ? 'davetkar' : ''}`} onClick={() => setCekmece(!cekmece)} aria-expanded={cekmece}>
       <span class="raf-tas">
         <Ikon ad="daha" boyut={26} />
       </span>
       <span class="raf-ad">Daha</span>
-      {!cekmece && gizli.some((r) => r.n > 0) && <span class="rozet raf-rozet">{gizli.reduce((t, r) => t + r.n, 0)}</span>}
+      {!cekmece && gizli.some((r) => r.n > 0) && <span class="rozet raf-rozet" aria-hidden="true">{gizli.reduce((t, r) => t + r.n, 0)}</span>}
     </button>
   ) : null;
   const ogeler = [...gorunen.map((r) => <RafDugme key={r.ad} {...r} onOpen={ac} />), ...(daha ? [daha] : [])];
@@ -320,14 +320,16 @@ const DAVETKAR = new Set<PanelAdi>(['gelisim', 'oyun', 'miras', 'tuccar', 'holdi
 
 function RafDugme({ ad, ikon, label, n, onOpen }: Raf & { onOpen: (p: PanelAdi) => void }) {
   return (
-    <button class={`raf-dugme ${DAVETKAR.has(ad) && n > 0 ? 'davetkar' : ''}`} onClick={() => onOpen(ad)} aria-label={label}>
+    <button class={`raf-dugme ${DAVETKAR.has(ad) && n > 0 ? 'davetkar' : ''}`} onClick={() => onOpen(ad)}>
       <span class="raf-tas">
         <Ikon ad={ikon} boyut={26} />
       </span>
       <span class="raf-ad">{label}</span>
       {n > 0 && (
         <span key={n} class="rozet raf-rozet">
+          <span class="ekran-okuyucu">, </span>
           {n}
+          <span class="ekran-okuyucu"> yeni</span>
         </span>
       )}
     </button>

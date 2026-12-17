@@ -10,10 +10,15 @@ const DILIM = 10;
 function Duzey({ deger, etkin, etiket, onDegis }: { deger: number; etkin: boolean; etiket: string; onDegis: (v: number) => void }) {
   const n = Math.round(deger * DILIM);
   const tus = (e: KeyboardEvent) => {
-    const fark = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0;
-    if (!fark) return;
+    const hedef =
+      e.key === 'ArrowRight' || e.key === 'ArrowUp' ? n + 1
+      : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? n - 1
+      : e.key === 'Home' ? 0
+      : e.key === 'End' ? DILIM
+      : null;
+    if (hedef === null) return;
     e.preventDefault();
-    onDegis(Math.max(0, Math.min(DILIM, n + fark)) / DILIM);
+    onDegis(Math.max(0, Math.min(DILIM, hedef)) / DILIM);
   };
   return (
     <div
@@ -24,20 +29,19 @@ function Duzey({ deger, etkin, etiket, onDegis }: { deger: number; etkin: boolea
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={n * 10}
+      aria-valuetext={`%${n * 10}`}
       onKeyDown={tus}
     >
       {Array.from({ length: DILIM }, (_, i) => (
-        <button
+        <span
           key={i}
-          class={i < n ? 'dolu' : ''}
+          class={`dilim ${i < n ? 'dolu' : ''}`}
           style={{ height: `${40 + i * 6}%` }}
-          tabIndex={-1}
-          data-ses
-          aria-label={`%${(i + 1) * 10}`}
+          aria-hidden="true"
           onClick={() => onDegis((i + 1 === n ? i : i + 1) / DILIM)}
         />
       ))}
-      <b>%{n * 10}</b>
+      <b aria-hidden="true">%{n * 10}</b>
     </div>
   );
 }

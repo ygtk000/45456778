@@ -1747,8 +1747,14 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
 .ses-anahtar.acik i::after { transform: translateX(16px); background: var(--altin-acik); }
 .ses-duzey { display: flex; align-items: flex-end; gap: 4px; height: 30px; outline: none; }
 .ses-duzey:focus-visible { box-shadow: 0 0 0 2px var(--vurgu); }
-.ses-duzey button { flex: 1; min-width: 0; padding: 0; border: 0; clip-path: polygon(3px 0, 100% 0, 100% 100%, 0 100%, 0 3px); background: rgba(255, 255, 255, .1); touch-action: manipulation; }
-.ses-duzey button.dolu { background: linear-gradient(180deg, var(--altin-acik), var(--altin)); }
-.ses-duzey.sonuk button.dolu { background: rgba(var(--yazi-acik-rgb), .3); }
+.ses-duzey .dilim { flex: 1; cursor: pointer; min-width: 0; padding: 0; border: 0; clip-path: polygon(3px 0, 100% 0, 100% 100%, 0 100%, 0 3px); background: rgba(255, 255, 255, .1); touch-action: manipulation; }
+.ses-duzey .dilim.dolu { background: linear-gradient(180deg, var(--altin-acik), var(--altin)); }
+.ses-duzey.sonuk .dilim.dolu { background: rgba(var(--yazi-acik-rgb), .3); }
 .ses-duzey b { width: 42px; flex: none; align-self: center; text-align: right; font-size: .76rem; font-variant-numeric: tabular-nums; color: var(--yazi-acik); }
 .ses-not { margin: 2px 2px 0; font-size: .72rem; color: var(--soluk-yazi); }
+
+/* Yalnız ekran okuyucuya görünen metin. */
+.ekran-okuyucu {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}

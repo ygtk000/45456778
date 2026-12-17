@@ -295,12 +295,12 @@ Prolog evrelerini yüz portreleriyle bir yol olarak gösterir; altında "Rektör
 | 7. Üç yol, meydan okumalar, koleksiyon, sonlar | Bitti |
 | 8. Sunucu (leaderboard, Ayazağa Panosu, bulut kaydı) | Bitti |
 | Hikâyeli prolog | Bitti |
-| **9. Cila** | **Sürüyor** (ses, müzik ve tanıdık portreleri bitti) |
+| **9. Cila** | **Sürüyor** (ses, müzik, tanıdık portreleri, performans ve erişilebilirlik bitti) |
 
 **Aşama 9 (cila), kalanlar:**
 - İşletme ve bölüm başına ayrı müzik (şimdilik prolog bölümleri ve işletmeler ortak parça çalar).
-- Sayısal denge cilası (maliyetler, gelirler, katman süreleri, ödül oranları).
-- Erişilebilirlik ve performans.
+- iPhone'da ses denemesi.
+- Sayısal denge: simülasyon hedefleri tutuyor; vakıf eşiği ve yurt açılış maliyeti kararları gerçek oyun denemesini bekliyor.
 
 ## 17. Üzerine düşünmen istenen sorular
 

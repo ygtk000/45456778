@@ -14,7 +14,21 @@ const CLOSE_MS = 200;
 export function Panel({ title, onClose, children }: Props) {
   const [closing, setClosing] = useState(false);
   const timer = useRef<number | undefined>(undefined);
+  const kapatRef = useRef<HTMLButtonElement>(null);
+  const kapatFn = useRef<() => void>(() => {});
   useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  // Klavye: açılınca odak panele geçer, Esc kapatır, kapanınca odak açan düğmeye döner.
+  useEffect(() => {
+    const onceki = document.activeElement as HTMLElement | null;
+    kapatRef.current?.focus({ preventScroll: true });
+    const tus = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); kapatFn.current(); } };
+    window.addEventListener('keydown', tus);
+    return () => {
+      window.removeEventListener('keydown', tus);
+      if (onceki && document.contains(onceki)) onceki.focus({ preventScroll: true });
+    };
+  }, []);
 
   const close = () => {
     if (closing) return;
@@ -23,17 +37,18 @@ export function Panel({ title, onClose, children }: Props) {
     setClosing(true);
     timer.current = window.setTimeout(onClose, CLOSE_MS);
   };
+  kapatFn.current = close;
 
   return (
     <div class={`panel-arka ${closing ? 'kapaniyor' : ''}`} onClick={close}>
       <section class="panel" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
-        <header class="panel-baslik">
+        <div class="panel-baslik">
           <h2 class="serit">{title}</h2>
-          <button class="kapat" onClick={close} aria-label="Kapat">
+          <button class="kapat" ref={kapatRef} onClick={close} aria-label="Kapat">
             <Ikon ad="kapat" boyut={18} />
           </button>
-        </header>
-        <div class="panel-icerik">{children}</div>
+        </div>
+        <div class="panel-icerik" tabIndex={0}>{children}</div>
       </section>
     </div>
   );

@@ -272,7 +272,7 @@ export function App() {
    * uzun basma, büyüteç) durdurulur: iOS bu algılama sürerken peş peşe dokunuşları yutabiliyor.
    * Fare ve kalem pointerdown ile sayılır.
    */
-  const kokRef = useRef<HTMLDivElement | null>(null);
+  const kokRef = useRef<HTMLElement | null>(null);
   const bosAcik = useRef(false);
   bosAcik.current = rector && mekan === 'rektorluk' && !scene && !panel && !kurulAcik;
   /** Prologda boş alana dokunuş Bilgi vermez; hikâye kartının metnini ilerletir (spec 5.3). */
@@ -414,7 +414,8 @@ export function App() {
   const tlSaniye = isletmeVar ? ISLETMELER.reduce((t, i) => t + isletmeGeliri(state, i.id, now), 0) : 0;
 
   return (
-    <div class={`oyun oda oda-${chapter.stage} ${isletmeVar ? 'cift-sayac' : ''}`} ref={kokRef}>
+    <main class={`oyun oda oda-${chapter.stage} ${isletmeVar ? 'cift-sayac' : ''}`} ref={kokRef}>
+      <h1 class="ekran-okuyucu">Idle Mandal Tycoon</h1>
       <div class="bos-fx" aria-hidden="true">
         {bosFx.map((f) => (
           <span key={f.id} class="fx-sayi" style={{ left: `${f.x}px`, top: `${f.y}px` }}>{f.t}</span>
@@ -562,6 +563,6 @@ export function App() {
       {kurulAcik && state.holding.kartlar.length > 0 && !scene && <KurulEkrani state={state} onSec={kurulKarari} onSonra={kurulSonra} />}
       {scene && <SceneModal title={scene.title} stage={chapter.stage} pages={scene.pages} onClose={closeScene} />}
       {c.cakisma && <CakismaEkrani c={c} />}
-    </div>
+    </main>
   );
 }

@@ -364,14 +364,14 @@ function NesneDugme({ n, src, rozet, onClick }: { n: Nesne; src?: string; rozet:
     <button
       class={`nesne nesne-${n.id} ${n.yukseltme ? 'nesne-yeni' : ''}`}
       style={{ left: `${n.x - n.w / 2}%`, bottom: `${100 - n.alt}%`, width: `${n.w}%` }}
-      aria-label={n.label}
+      aria-label={[n.label, n.yazi, rozet > 0 ? `${rozet} yeni` : ''].filter(Boolean).join(' ')}
       title={n.label}
       onClick={(e) => onClick(e as unknown as MouseEvent)}
     >
       <img src={src} alt="" draggable={false} />
-      {n.yazi && <span class="nesne-yazi">{n.yazi}</span>}
+      {n.yazi && <span class="nesne-yazi" aria-hidden="true">{n.yazi}</span>}
       {rozet > 0 && (
-        <span key={rozet} class="rozet sahne-rozet">
+        <span key={rozet} class="rozet sahne-rozet" aria-hidden="true">
           {rozet}
         </span>
       )}

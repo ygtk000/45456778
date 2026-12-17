@@ -2,22 +2,40 @@
  * Sunucu bağlantısı (Aşama 8): Supabase istemcisi ve mandal_* uzak çağrılarının tipli sarmalayıcıları.
  * Oyun tabloları tarayıcıya kapalıdır; istemci yalnızca bu fonksiyonları çağırır.
  */
-import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
+import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import type { KayitOzeti, Lig } from '../engine/cevrimici';
 
 const URL = 'https://vdsempwzyqcuhhtmmnac.supabase.co';
 /** Yayınlanabilir anahtar: tarayıcıda durması için tasarlanmıştır, yetkiler sunucu tarafında. */
 const ANAHTAR = 'sb_publishable_bXrSG9N3-DrhYknaDUXjXA_ASCBrsCi';
 
-let istemci: SupabaseClient | null = null;
+let istemci: Promise<SupabaseClient> | null = null;
 
-export function sb(): SupabaseClient {
+/**
+ * İstemci ilk sunucu çağrısında yüklenir: Supabase paketi açılış paketinin yaklaşık yarısıdır,
+ * oyunun ilk karesini beklemesin diye ayrı parçaya bölünür.
+ */
+export function sb(): Promise<SupabaseClient> {
   if (!istemci) {
-    istemci = createClient(URL, ANAHTAR, {
-      auth: { persistSession: true, autoRefreshToken: true, storageKey: 'idle-mandal-tycoon/oturum' },
-    });
+    istemci = import('@supabase/supabase-js').then(({ createClient }) =>
+      createClient(URL, ANAHTAR, {
+        auth: { persistSession: true, autoRefreshToken: true, storageKey: 'idle-mandal-tycoon/oturum' },
+      }),
+    );
+    istemci.catch(() => { istemci = null; }); // ağ hatasında sonraki çağrı yeniden dener
   }
   return istemci;
+}
+
+/** Sunucu saati: açılışta istemci paketini beklemeden düz bir istekle sorulur. */
+async function sunucuSaati(): Promise<string> {
+  const y = await fetch(`${URL}/rest/v1/rpc/mandal_sunucu_saati`, {
+    method: 'POST',
+    headers: { apikey: ANAHTAR, 'Content-Type': 'application/json' },
+    body: '{}',
+  });
+  if (!y.ok) throw new Error(`sunucu saati: ${y.status}`);
+  return (await y.json()) as string;
 }
 
 /** Sunucunun Türkçe hata metnini oyuncuya gösterilecek hale getirir. */
@@ -35,7 +53,7 @@ export function hataMetni(e: unknown): string {
 }
 
 async function rpc<T>(ad: string, args?: Record<string, unknown>): Promise<T> {
-  const { data, error } = await sb().rpc(ad, args ?? {});
+  const { data, error } = await (await sb()).rpc(ad, args ?? {});
   if (error) throw new Error(error.message);
   return data as T;
 }
@@ -123,18 +141,24 @@ export interface Yorum {
 /* ------------------------------------------------------------------ Oturum */
 
 export async function oturumAl(): Promise<Session | null> {
-  const { data } = await sb().auth.getSession();
+  const { data } = await (await sb()).auth.getSession();
   return data.session;
 }
 
 export function oturumDinle(fn: (s: Session | null) => void): () => void {
-  const { data } = sb().auth.onAuthStateChange((_olay, s) => fn(s));
-  return () => data.subscription.unsubscribe();
+  let bitti = false;
+  let birak = () => { bitti = true; };
+  sb().then((c) => {
+    if (bitti) return;
+    const { data } = c.auth.onAuthStateChange((_olay, s) => fn(s));
+    birak = () => data.subscription.unsubscribe();
+  }).catch(() => {});
+  return () => birak();
 }
 
 /** Yeni hesap. E-posta onayı açıksa oturum dönmez (onay bekleniyor). */
 export async function kayitOl(eposta: string, sifre: string): Promise<{ oturum: Session | null }> {
-  const { data, error } = await sb().auth.signUp({ email: eposta, password: sifre });
+  const { data, error } = await (await sb()).auth.signUp({ email: eposta, password: sifre });
   if (error) throw error;
   // Kayıtlı e-postaya tekrar kayıtta Supabase kimlik listesi boş bir kullanıcı döndürür.
   if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
@@ -144,19 +168,19 @@ export async function kayitOl(eposta: string, sifre: string): Promise<{ oturum: 
 }
 
 export async function girisYap(eposta: string, sifre: string): Promise<Session> {
-  const { data, error } = await sb().auth.signInWithPassword({ email: eposta, password: sifre });
+  const { data, error } = await (await sb()).auth.signInWithPassword({ email: eposta, password: sifre });
   if (error) throw error;
   return data.session;
 }
 
 export async function cikisYap(): Promise<void> {
-  await sb().auth.signOut();
+  await (await sb()).auth.signOut();
 }
 
 /* ------------------------------------------------------------------ Uzak çağrılar */
 
 export const api = {
-  sunucuSaati: () => rpc<string>('mandal_sunucu_saati'),
+  sunucuSaati,
   profil: () => rpc<Profil | null>('mandal_profil'),
   sicilAc: (rumuz: string) => rpc<Profil>('mandal_sicil_ac', { p_nickname: rumuz }),
   rumuzDegistir: (rumuz: string) => rpc<Profil>('mandal_rumuz_degistir', { p_nickname: rumuz }),
