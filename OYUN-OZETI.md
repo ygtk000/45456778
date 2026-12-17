@@ -1,6 +1,6 @@
 # Idle Mandal Tycoon: oyunun bütün hâli
 
-> **Gemini'ye not:** Bu metin, geliştirilmekte olan bir tarayıcı oyununun tam özetidir. Oyunun yapımcısıyla birlikte oyunu düşünmen, eleştirmen ve yeni fikirler üretmen için yazıldı. Oyunun neredeyse tamamı kodlandı ve çalışıyor; sayısal denge, ses ve çevrimiçi özellikler henüz yapılmadı. En sonda açık sorular ve sıradaki işler listesi var. Fikir önerirken mevcut sistemlerle nasıl bağlanacağını da düşün: oyunun bütün parçaları birbirini besleyecek şekilde kuruldu.
+> **Gemini'ye not:** Bu metin, geliştirilmekte olan bir tarayıcı oyununun tam özetidir. Oyunun yapımcısıyla birlikte oyunu düşünmen, eleştirmen ve yeni fikirler üretmen için yazıldı. Oyunun neredeyse tamamı kodlandı ve çalışıyor; çevrimiçi özellikler, ses ve müzik de yapıldı. Sayısal dengenin cilası, erişilebilirlik ve performans kaldı. En sonda açık sorular ve sıradaki işler listesi var. Fikir önerirken mevcut sistemlerle nasıl bağlanacağını da düşün: oyunun bütün parçaları birbirini besleyecek şekilde kuruldu.
 
 ---
 
@@ -20,7 +20,8 @@
 - **Karakter tarzı:** TFT (Teamfight Tactics) tarzı chibi: büyük, yana eğik kafa, minik gövde, iri tombul eller, kocaman ayakkabılar, parlak renkli gözler, kalın kaşlar, yumuşak gölgeler, kontur yok. Sıcak ve sevimli.
 - **Arayüz kabuğu:** Sahne sıcak ve sevimliyken arayüz keskin ve modern: pahlı (köşesi kesik) kutular, ince altın çizgiler, koyu cam görünümlü yüzeyler, büyük harfli küçük etiketler. Sıradan web formu görüntüsü ve emoji kullanılmaz; ikonlar özel çizilmiş vektörler.
 - **Chibi evreleri:** Hasan dokuz görünümde: çocuk, lise öğrencisi, ODTÜ öğrencisi, doktora öğrencisi, doçent/profesör, rektör yardımcısı, YÖK yöneticisi, TÜBİTAK başkanı, rektör. Rektör görünümünün ifadeleri statlara göre değişir (mutlu, gururlu, şaşırmış, yorgun).
-- **Görseller:** Sahne görselleri Gemini (Nano Banana) ile üretiliyor; prompt'ları geliştirici yazıyor, yapımcı Gemini'de çizdiriyor, sonra oyuna kesilip yerleştiriliyor. Rektörlük, sekiz prolog evresi ve yedi işletmenin odaları çizildi.
+- **Görseller:** Sahne görselleri Gemini (Nano Banana) ile üretiliyor; prompt'ları geliştirici yazıyor, yapımcı Gemini'de çizdiriyor, sonra oyuna kesilip yerleştiriliyor. Rektörlük, sekiz prolog evresi ve yedi işletmenin odaları çizildi. Sekiz tanıdığın da chibi portresi var; hikâye kartında konuşanın yüzü görünür. Cevdet ve Kemal genç oldukları bölümlerde genç hâlleriyle çizildi.
+- **Ses:** Sahneye göre beş müzik (prolog, rektörlük ve işletmeler, gölge hat, sınav, minigame), aralarında yumuşak geçiş. Sıcak, parlak, hafif büyülü efektler: dokunuş (art arda dokunuşlarda perde tırmanır), alım, toplu alım, bildirim, sayfa, seçim, sayaç tıkırtısı (son saniyelerde hızlanır), doğru/yanlış, bölüm sonu fanfarı, rozet, yeni hayat, yeni tanıdık, denetim alarmı. Müzik ve efektler ayrı ayrı açılıp kısılabilir.
 - **Üst bar (HUD):** Solda yuvarlak çerçevede Hasan'ın yüz portresi, evre numarası ("Evre 9/9"), kaçıncı hayat olduğu (Roma rakamıyla), bölüm adı ve rektörlükte iki stat çubuğu. Sağda para birimleri (Bilgi ampul ikonuyla, TL ₺ ikonuyla), her birinin saniyelik artışı.
 - **Bölüm hedefi çubuğu:** Prologda ekranın altında "Bölüm hedefi n / m" yazısı ve yükleme ekranlarındaki gibi eğik çizgili (/ / /), parıltılı altın bir ilerleme çubuğu.
 - **Alt raf:** Ekranın altında ikonlu düğmeler (Gelişim, Oyunlar, Miras vb.). Dörtten fazlası "Daha" çekmecesine gider. Ortada büyük ana eylem düğmesi ("İmza at" gibi).
@@ -292,18 +293,14 @@ Prolog evrelerini yüz portreleriyle bir yol olarak gösterir; altında "Rektör
 | 5. Gölge hat | Bitti |
 | 6. Vakıf, Holding, dört yeni işletme | Bitti |
 | 7. Üç yol, meydan okumalar, koleksiyon, sonlar | Bitti |
-| **8. Sunucu** | **Sırada** |
-| 9. Cila | Bekliyor |
+| 8. Sunucu (leaderboard, Ayazağa Panosu, bulut kaydı) | Bitti |
+| Hikâyeli prolog | Bitti |
+| **9. Cila** | **Sürüyor** (ses, müzik ve tanıdık portreleri bitti) |
 
-**Aşama 8 (sunucu):**
-- **Leaderboard:** Oyuncuların birbirleriyle karşılaştırılması. Önerilen ayrı tablolar: toplam Miras Puanı, sezonluk gelir, meydan okuma tamamlama, kara para ilişkisi. Sezonlar olacak. Hile önleme: sunucu imkânsız değerleri (örneğin bir saatte aşırı yüksek puanı) reddeder.
-- **Öğrenci gönderileri:** Oyuncular oyun içi kampüs akışına öğrenci gibi gönderi yazabilecek. Serbest metin; sunucuda küfür ve kişisel veri filtresi ve moderasyon gerekir.
-- Hesap sistemi gerekmiyor (şu an yok); sunucu için hafif bir kimlik çözümü düşünülmeli.
-
-**Aşama 9 (cila):**
-- Ses efektleri ve her bölüme, her işletmeye özel müzik (telifsiz ya da üretilmiş).
-- Sayısal denge (maliyetler, gelirler, katman süreleri, ödül oranları).
-- Erişilebilirlik, performans, son görseller.
+**Aşama 9 (cila), kalanlar:**
+- İşletme ve bölüm başına ayrı müzik (şimdilik prolog bölümleri ve işletmeler ortak parça çalar).
+- Sayısal denge cilası (maliyetler, gelirler, katman süreleri, ödül oranları).
+- Erişilebilirlik ve performans.
 
 ## 17. Üzerine düşünmen istenen sorular
 
