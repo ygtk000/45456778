@@ -1,4 +1,4 @@
-// Gerçek oyundan kare kare görüntü alır: node klip.cjs <adres> <çıktı klasörü> [ad…]
+// Gerçek oyundan kare kare görüntü alır: [YUK=yükseklik] [SN=saniye] node klip.cjs <adres> <çıktı klasörü> [ad…]
 // Saat sahtedir; her karede oyun 1/30 sn ilerler, CSS animasyonları da elle sarılır. Böylece takılma olmaz.
 const { chromium } = require('playwright'); const fs = require('fs');
 const [, , URL, CIKTI, ...SEC] = process.argv; const TEMEL = fs.readFileSync(__dirname + '/kayit.json', 'utf8');
@@ -29,7 +29,7 @@ const K = {
     g.chapter = 8; g.mekan = 'rektorluk'; g.isletme.acik = Object.fromEntries(['kantin', 'arsa', 'ciftlik', 'yurt', 'seramik', 'teknokent', 'uzay'].map((k) => [k, n])); g.tl = '1.845e13'; g.bilgi = '7.6e17';
     g.miras.puan = 500; g.miras.hayat = 2; g.miras.golgeAcik = true; g.vakif.sayi = 1; g.vakif.puan = 20; g.holding.sayi = 1; g.holding.hisse = 20; g.yol.sayi = 1; g.yol.secili = 'bilim'; g.yol.acik = { uluslararasi: true, bilim: true, golge: true }; g.yol.nisan = 20;
     g.golge.tanisma = n; g.golge.tanisildi = true; g.seenScenes['donum:iki-kahve'] = true; for (const x of ['malzeme', 'hazirlik', 'pisirme', 'servis']) g.isletme.kantin.istasyon[x] = 25; g.isletme.kantin.kuyruk = 14; g.isletme.kantin.menu = ['cay', 'simit', 'tost', 'corba']; g.stats = { sevilirlik: 82, sayginlik: 74 }; is.g?.(g);
-    const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, serviceWorkers: 'block', timezoneId: 'Europe/Istanbul' }); const p = await c.newPage(); p.on('pageerror', (e) => console.log(ad, e.message));
+    const c = await b.newContext({ viewport: { width: 390, height: +process.env.YUK || 844 }, deviceScaleFactor: 2, serviceWorkers: 'block', timezoneId: 'Europe/Istanbul' }); const p = await c.newPage(); p.on('pageerror', (e) => console.log(ad, e.message));
     await p.clock.install({ time: BAS });
     await p.addInitScript(([t, m]) => { localStorage.setItem('idle-mandal-tycoon/save', t); localStorage.setItem('idle-mandal-tycoon/gorunum', m); localStorage.setItem('idle-mandal-tycoon/meta', JSON.stringify({ oneri: true })); }, [JSON.stringify(s), is.mod || 'acik']);
     const sar = (ms) => p.evaluate((ms) => { for (const a of document.getAnimations()) { if (a.playState === 'finished') continue; a.pause(); const son = a.effect.getComputedTiming().endTime; const t = +(a.currentTime ?? 0) + (a.__g ? ms : 0); a.__g = 1; if (t >= son) a.finish(); else a.currentTime = t; } }, ms);
