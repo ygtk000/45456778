@@ -63,7 +63,7 @@ export function Kart({ baslik, adet, aciklama, etki, children, kilitli, vurgu, r
   children?: ComponentChildren;
   kilitli?: boolean;
   vurgu?: boolean;
-  /** `RESIMLER` anahtarı. */
+  /** Yükseltme resminin anahtarı (`Resim`). */
   resim?: string;
 }) {
   return (

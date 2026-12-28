@@ -33,7 +33,6 @@
   --para-tl: #117545;
   --para-bilgi: #b86a00;
   --golge: 0 3px 12px rgba(20, 24, 40, .2);
-  --resim: .5;
 }
 /* Koyu mod; ayrıca kendi hikâyesi gereği hep karanlık kalan yerler (gölge işleri, karar gecesi, fırlatma). */
 :root[data-mod='koyu'],
@@ -57,7 +56,6 @@
   --para-tl: #74d99c;
   --para-bilgi: #ffc46b;
   --golge: 0 3px 12px rgba(0, 0, 0, .5);
-  --resim: .42;
 }
 /* Eski adlar: tek eylem rengi, tek yüzey. Karanlık adalarda yeniden hesaplanması için onlarda da yazılır. */
 :root, .golge-serit, .tuccar-ust, .teklif-kart, .is-kart, .aklama-kart, .riskli-kart, .baskin-modal, .karar-modal, .gece-kart,
@@ -190,22 +188,14 @@
 :where(button, a, [tabindex]):focus-visible { outline: 2px solid var(--altin); outline-offset: 2px; }
 
 /*
- * Yükseltme resimleri: yazının arkasında, kartın sağında. Resim sağda net, sola doğru solar;
- * fiyat düğmesi altında durur ki nesne görünsün. Yazı her modda kart renginin üstünde okunur.
+ * Yükseltme kartları: resim bütün kartı kaplar (kurallar dosyanın sonunda, `.kart-foto`);
+ * fiyat düğmesi sağ altta durur ki resimdeki nesne görünsün.
  */
 .kart, .dugum, .mahalle { position: relative; isolation: isolate; overflow: hidden; }
-.kart-resim {
-  position: absolute; z-index: -1; right: -4px; top: 2px; width: 138px; height: 86px; pointer-events: none;
-  stroke: var(--kontur); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
-  -webkit-mask-image: linear-gradient(90deg, transparent 16%, #000 48%); mask-image: linear-gradient(90deg, transparent 16%, #000 48%);
-}
-:root[data-mod='koyu'] .kart-resim { filter: brightness(.86); }
 .kart { min-height: 122px; }
 .kart > .fiyat, .kart > .kart-kilit { align-self: end; }
 .dugum { min-height: 116px; }
-.dugum > .kart-resim { opacity: 1; }
 .dugum > .fiyat, .dugum > .kart-kilit, .dugum > .dugum-tam { align-self: flex-end; }
-.kilitli > .kart-resim { filter: grayscale(.8) brightness(.95); opacity: .5; }
 
 /* Yeni yüzeylerde eski köşe ve çizgi artıkları */
 .raf-sik .raf-tas { border-radius: 12px; }
@@ -220,7 +210,7 @@
 .dalga-levha.yogun { color: var(--buton-yazi); background: var(--altin); }
 .dalga-levha.yogun small, .dalga-levha.yogun b { color: inherit; }
 
-/* Geniş içerikli kartlarda resim başlık bandında durur. */
+/* Geniş içerikli kartlarda başlık bandı resme yer açar. */
 .mahalle { border: 0; border-radius: var(--r); clip-path: none; box-shadow: none; padding: 10px; }
 .mahalle-ust { min-height: 72px; align-items: flex-start; flex-wrap: wrap; align-content: flex-start; margin-right: 116px; }
 .mahalle-ust .piyasa { margin-left: 0; border: 0; border-radius: 7px; clip-path: none; }
@@ -231,7 +221,7 @@
 .mevsim-yaz strong { color: #a35f00; }
 :root[data-mod='koyu'] .mevsim-levha strong { color: var(--altin); }
 .dugum::before { display: none; }
-.kart:not(:has(> .kart-resim, > .kart-foto)) { min-height: 0; }
+.kart:not(:has(> .kart-foto)) { min-height: 0; }
 .altin-dugme:disabled { background: var(--cam); color: var(--soluk-yazi); filter: none; opacity: 1; }
 .fiyat.oyna { text-shadow: none; }
 .pencere-cip { border-radius: 99px; clip-path: none; }
@@ -263,3 +253,4 @@
 .mezunlar li small { grid-column: 1 / -1; }
 .kart.bursiyer-kart.bos { display: block; }
 .kart.bursiyer-kart.bos > .kart-aciklama { margin: 4px 0 8px; max-width: none; text-align: left; }
+:root[data-mod='koyu'] .yol-dal .panel-ara { color: var(--yol); }

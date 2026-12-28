@@ -12,7 +12,12 @@ export default defineConfig({
       // Ses dosyaları büyük: ön belleğe alınmaz, ilk çalışta indirilip saklanır.
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,webp,woff2}'],
-        runtimeCaching: [{ urlPattern: /\.(?:wav|mp3|ogg|m4a)$/, handler: 'CacheFirst', options: { cacheName: 'ses', rangeRequests: true } }],
+        // Yükseltme resimleri (6,5 MB) ilk açılışta inmez; paneli açıldıkça indirilip saklanır.
+        globIgnores: ['**/yukseltme/**'],
+        runtimeCaching: [
+          { urlPattern: /\/yukseltme\/.*\.webp$/, handler: 'CacheFirst', options: { cacheName: 'yukseltme', expiration: { maxEntries: 200 } } },
+          { urlPattern: /\.(?:wav|mp3|ogg|m4a)$/, handler: 'CacheFirst', options: { cacheName: 'ses', rangeRequests: true } },
+        ],
       },
       manifest: {
         name: 'Idle Mandal Tycoon',
@@ -25,6 +30,11 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rollupOptions: {
+      output: { assetFileNames: (a) => (a.originalFileNames.some((d) => d.includes('/yukseltme/')) ? 'assets/yukseltme/[name]-[hash][extname]' : 'assets/[name]-[hash][extname]') },
+    },
+  },
   // Hikâye yol simülasyonları yerelde 1–3 sn sürer; CI makinesi yaklaşık iki kat yavaş, 5 sn'lik varsayılan sınır dar kalıyor.
   test: { environment: 'node', testTimeout: 20_000, exclude: [...configDefaults.exclude, '.claude/**'] },
 });
