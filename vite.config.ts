@@ -12,7 +12,7 @@ export default defineConfig({
       // Ses dosyaları büyük: ön belleğe alınmaz, ilk çalışta indirilip saklanır.
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,webp,woff2}'],
-        runtimeCaching: [{ urlPattern: /\.(?:mp3|ogg|m4a)$/, handler: 'CacheFirst', options: { cacheName: 'ses', rangeRequests: true } }],
+        runtimeCaching: [{ urlPattern: /\.(?:wav|mp3|ogg|m4a)$/, handler: 'CacheFirst', options: { cacheName: 'ses', rangeRequests: true } }],
       },
       manifest: {
         name: 'Idle Mandal Tycoon',

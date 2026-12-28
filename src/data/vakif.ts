@@ -5,7 +5,7 @@
 import type { StatKey } from './prolog';
 
 /** Vakıf kurmak için bu dönemde kazanılmış en az MP. */
-export const VAKIF_ESIK = 300;
+export const VAKIF_ESIK = 350;
 /** VP = ⌊√(dönem MP ÷ bölen) × çarpan⌋. */
 export const VP_BOLEN = 10;
 

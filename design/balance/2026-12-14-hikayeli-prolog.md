@@ -54,3 +54,5 @@ Tasarımın mutlak hedefleri tutuyor: ilk vakıf 2–4 hafta (ortalama 12–14 g
 ## Kurucuya kalan karar
 
 Tempo kaynaklı bu erkene çekilme kabul edilebilir mi? Kabul edilmezse sabitlere değil üst katman eşiklerine dokunmak gerekir (`VAKIF_ESIK` 300 → yaklaşık 400 ortalama ilk vakfı 20 güne yaklaştırır; ölçülmedi). Bu belge bir değişiklik önermez; ilk oyun testindeki gerçek prolog süresi beklenmeli.
+
+**Karar (2026-12-28):** `VAKIF_ESIK` 350. 400 ölçüldü ve ortalama ilk vakfı geciktirmedi; bkz. `2026-12-28-son-kararlar.md`.

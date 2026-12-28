@@ -3,8 +3,9 @@
  * Motor oyun durumundan habersizdir; arayüz `efekt`, `tik`, `muzikSahne` ve `muzikIste` çağırır.
  * Bağımlılıklar (AudioContext yapıcı, depolama, saat, dosya yükleyici) dışarıdan verilir; testler sahtelerini geçer.
  */
+import { mp3Bilgi, mp3Sinir } from './mp3';
 import { sentezle } from './sentez';
-import type { EfektAdi, MuzikAdi, SesAyar } from './tipler';
+import { yedekMuzik, type EfektAdi, type MuzikAdi, type SesAyar } from './tipler';
 
 export const AYAR_ANAHTARI = 'mandal-ses';
 
@@ -15,6 +16,15 @@ export const VARSAYILAN_AYAR: SesAyar = { muzik: true, muzikDuzey: 0.35, efekt: 
 export const MUZIK_TAVAN = 0.5;
 /** Sahne değişince müzikler arası geçiş süresi (sn). */
 export const GECIS_SN = 1.2;
+/** Solma sürerken yeni bir geçiş olursa eski parça bu sürede (sn) susar: hızlı gezintide parçalar üst üste binmesin. */
+export const HIZLI_SOLMA_SN = 0.15;
+/**
+ * Çalan parçanın yanında çözülmüş halde tutulan müzik sayısı. Çözülmüş bir parça 20–50 MB tutar;
+ * bir tane yeter: mekân ile rektörlük arasında gidip gelmek ve sınavdan dönmek yeniden yükletmez.
+ */
+export const MUZIK_ONBELLEK = 1;
+/** Yüklenemeyen dosya bu süre (ms) dolmadan yeniden denenmez; çevrimdışıyken her dokunuş istek atmasın. */
+export const TEKRAR_MS = 15_000;
 /** Art arda tıklar bu süreden (ms) yakınsa kombo sürer; duraklayınca sıfırlanır. */
 export const KOMBO_ARALIK_MS = 450;
 /** Kombo başına perde artışı ve en çok kaç adım tırmanacağı. */
@@ -36,14 +46,18 @@ export interface Bagimlilik {
 
 interface Calan {
   ad: MuzikAdi;
+  url: string;
   kaynak: AudioBufferSourceNode | null;
   kazanc: GainNode;
+  /** Solan parçanın duracağı an (ctx saati). */
+  bitis: number;
 }
 
 /**
  * MP3 kodlayıcısı başa ve sona birkaç milisaniyelik sessiz dolgu ekler; tarayıcıların bir kısmı bunu atmaz.
  * Döngü dosyaları sessizlikle başlamadığı için baştaki ve sondaki tam sessiz örnekler dolgudur:
  * döngü bu aralığın içinde kurulur, ek yerinde boşluk duyulmaz. Dönen değerler saniye.
+ * Dosyada LAME etiketi varsa kesin sınır oradan gelir (`mp3.ts`); bu işlev etiketsiz dosyalar içindir.
  */
 export function donguSiniri(buf: Pick<AudioBuffer, 'numberOfChannels' | 'length' | 'sampleRate' | 'getChannelData'>, esik = 1e-4): [number, number] {
   const n = buf.length;
@@ -88,7 +102,14 @@ export class SesMotoru {
   private efektKanal: GainNode | null = null;
   private muzikKanal: GainNode | null = null;
   private tampon = new Map<string, AudioBuffer>();
+  /** Müzik dosyasının etiketinden okunan kesin döngü sınırı; tampondan ayrı, küçük olduğu için atılmaz. */
+  private sinir = new Map<string, [number, number]>();
+  /** Yalnız süren yüklemeler; bitince silinir ki bellekten atılan tampon burada tutulmasın. */
   private yukleniyor = new Map<string, Promise<AudioBuffer | null>>();
+  /** Yüklenemeyen dosya → yeniden denenebileceği an. */
+  private hatali = new Map<string, number>();
+  /** İstenen müzik dosyaları, en son istenen sonda. Efektler burada yer almaz, o yüzden hiç atılmaz. */
+  private muzikSira: string[] = [];
   private ayar: SesAyar;
   private dinleyiciler = new Set<(a: SesAyar) => void>();
 
@@ -99,6 +120,7 @@ export class SesMotoru {
   private istekler: { id: number; ad: MuzikAdi }[] = [];
   private istekNo = 0;
   private calan: Calan | null = null;
+  private solanlar = new Set<Calan>();
   private gizli = false;
 
   constructor(b: Bagimlilik) {
@@ -132,8 +154,9 @@ export class SesMotoru {
       this.efektKanal.connect(ctx.destination);
       this.muzikKanal.connect(ctx.destination);
       this.kazancUygula();
-      this.muzikGuncelle();
     }
+    // Yüklenemeyen müzik sonraki dokunuşlarda yeniden denenir.
+    if (!this.calan) this.muzikGuncelle();
     if (this.ctx.state === 'suspended' && !this.gizli) void this.ctx.resume().catch(() => {});
   }
 
@@ -229,19 +252,39 @@ export class SesMotoru {
     for (const url of Object.values(this.b.efektUrl)) if (url) void this.yukle(url);
   }
 
-  private yukle(url: string): Promise<AudioBuffer | null> {
+  private hataBekliyor(url: string): boolean {
+    return this.b.saat() < (this.hatali.get(url) ?? -Infinity);
+  }
+
+  /** `istenir` verilirse dosya indikten sonra sorulur; artık istenmeyen parça boşuna çözülmez. */
+  private yukle(url: string, istenir?: () => boolean): Promise<AudioBuffer | null> {
     const ctx = this.ctx;
-    if (!ctx) return Promise.resolve(null);
+    if (!ctx || this.hataBekliyor(url)) return Promise.resolve(null);
+    const hazir = this.tampon.get(url);
+    if (hazir) return Promise.resolve(hazir);
     const var_ = this.yukleniyor.get(url);
     if (var_) return var_;
     const p = this.b
       .getir(url)
-      .then((ham) => ctx.decodeAudioData(ham))
-      .then((buf) => {
-        this.tampon.set(url, buf);
+      .then(async (ham) => {
+        if (istenir && !istenir()) return null;
+        // Çözme ham tamponu boşaltabilir: etiket önce okunur.
+        const bilgi = mp3Bilgi(ham);
+        const buf = await ctx.decodeAudioData(ham);
+        const sinir = bilgi && mp3Sinir(bilgi, buf.duration);
+        if (sinir) this.sinir.set(url, sinir);
         return buf;
       })
-      .catch(() => null);
+      .then((buf) => {
+        this.hatali.delete(url);
+        if (buf) this.tampon.set(url, buf);
+        return buf;
+      })
+      .catch(() => {
+        this.hatali.set(url, this.b.saat() + TEKRAR_MS);
+        return null;
+      })
+      .finally(() => this.yukleniyor.delete(url));
     this.yukleniyor.set(url, p);
     return p;
   }
@@ -274,37 +317,71 @@ export class SesMotoru {
     return this.calan?.ad ?? null;
   }
 
+  /** Çözülmüş halde bellekte duran müzik dosyaları. */
+  get bellektekiMuzik(): string[] {
+    return this.muzikSira.filter((u) => this.tampon.has(u));
+  }
+
+  /** Çalan parça ve en son istenen `MUZIK_ONBELLEK` parça dışındakileri bırakır; solan kaynak kendi tamponunu tutar. */
+  private muzikBuda(): void {
+    const digerleri = this.bellektekiMuzik.filter((u) => u !== this.calan?.url);
+    for (const u of digerleri.slice(0, Math.max(0, digerleri.length - MUZIK_ONBELLEK))) this.tampon.delete(u);
+  }
+
+  private sondur(c: Calan, sure: number): void {
+    const t = this.ctx!.currentTime;
+    if (!c.kaynak) {
+      c.kazanc.disconnect();
+      return;
+    }
+    if (c.bitis <= t + sure + 0.05) return;
+    c.bitis = t + sure + 0.05;
+    c.kazanc.gain.cancelScheduledValues(t);
+    c.kazanc.gain.setValueAtTime(c.kazanc.gain.value, t);
+    c.kazanc.gain.linearRampToValueAtTime(0, t + sure);
+    c.kaynak.stop(c.bitis);
+    this.solanlar.add(c);
+  }
+
   private muzikGuncelle(): void {
     const ctx = this.ctx;
     if (!ctx || !this.muzikKanal) return;
     const hedef = this.ayar.muzik && this.ayar.muzikDuzey > 0 ? this.istenenMuzik : null;
-    if (hedef === (this.calan?.ad ?? null)) return;
-    const t = ctx.currentTime;
-    const eski = this.calan;
-    if (eski) {
-      eski.kazanc.gain.cancelScheduledValues(t);
-      eski.kazanc.gain.setValueAtTime(eski.kazanc.gain.value, t);
-      eski.kazanc.gain.linearRampToValueAtTime(0, t + GECIS_SN);
-      eski.kaynak?.stop(t + GECIS_SN + 0.05);
+    const yedek = hedef && yedekMuzik(hedef);
+    const url = (hedef && this.b.muzikUrl[hedef]) ?? (yedek && this.b.muzikUrl[yedek]);
+    if (hedef && url && this.calan?.url === url) {
+      // Aynı dosyaya düşen iki sahne: parça kesilmeden sürer.
+      this.calan.ad = hedef;
+      return;
     }
-    this.calan = null;
-    if (!hedef) return;
-    const url = this.b.muzikUrl[hedef];
-    if (!url) return;
+    const oncekiler = [...this.solanlar];
+    if (this.calan) {
+      this.sondur(this.calan, GECIS_SN);
+      this.calan = null;
+    }
+    if (!hedef || !url || this.hataBekliyor(url)) return;
+    for (const c of oncekiler) this.sondur(c, HIZLI_SOLMA_SN);
+    this.muzikSira = [...this.muzikSira.filter((u) => u !== url), url];
     const kazanc = ctx.createGain();
     kazanc.gain.value = 0;
     kazanc.connect(this.muzikKanal);
-    const calan: Calan = { ad: hedef, kaynak: null, kazanc };
+    const calan: Calan = { ad: hedef, url, kaynak: null, kazanc, bitis: Infinity };
     this.calan = calan;
-    void this.yukle(url).then((buf) => {
+    void this.yukle(url, () => this.calan?.url === url).then((buf) => {
+      this.muzikBuda();
       // Yüklenirken sahne değiştiyse bu parça artık istenmiyor.
-      if (!buf || this.calan !== calan || !this.ctx) return;
+      if (this.calan !== calan || !this.ctx) return;
+      if (!buf) {
+        kazanc.disconnect();
+        this.calan = null;
+        return;
+      }
       const src = this.ctx.createBufferSource();
       src.buffer = buf;
       src.loop = true;
       let ofset = 0;
       if (typeof buf.getChannelData === 'function') {
-        const [bas, son] = donguSiniri(buf);
+        const [bas, son] = this.sinir.get(url) ?? donguSiniri(buf);
         src.loopStart = bas;
         src.loopEnd = son;
         ofset = bas;
@@ -315,6 +392,10 @@ export class SesMotoru {
       kazanc.gain.setValueAtTime(0, t0);
       kazanc.gain.linearRampToValueAtTime(1, t0 + GECIS_SN);
       calan.kaynak = src;
+      src.onended = () => {
+        kazanc.disconnect();
+        this.solanlar.delete(calan);
+      };
     });
   }
 }

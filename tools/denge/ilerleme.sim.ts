@@ -43,6 +43,9 @@ if (process.env.HEDEF_CARPAN) {
 }
 if (process.env.KANTIN_BEDEL) ISLETMELER.find((i) => i.id === 'kantin')!.bedel = Number(process.env.KANTIN_BEDEL);
 
+/** YURT_BEDEL: özel yurdun satın alma bedeli (TL). */
+if (process.env.YURT_BEDEL) ISLETMELER.find((i) => i.id === 'yurt')!.bedel = Number(process.env.YURT_BEDEL);
+
 const GUN = Number(process.env.GUN ?? 30);
 const TOHUM = Number(process.env.TOHUM ?? 3);
 
@@ -55,7 +58,7 @@ it('ilerleme', () => {
     }
   })();
   const satirlar: string[] = [];
-  const ayar = Object.fromEntries(['MP_BILGI_ESIK', 'MP_TL_ESIK', 'VAKIF_ESIK', 'HOLDING_ESIK', 'HEDEF_CARPAN', 'KANTIN_BEDEL', 'ZIRVE_ORANI', 'REKTOR_BEKLE', 'KIRA_ORANI', 'GETIRI', 'YONET'].filter((k) => process.env[k]).map((k) => [k, process.env[k]]));
+  const ayar = Object.fromEntries(['MP_BILGI_ESIK', 'MP_TL_ESIK', 'VAKIF_ESIK', 'HOLDING_ESIK', 'HEDEF_CARPAN', 'KANTIN_BEDEL', 'YURT_BEDEL', 'ZIRVE_ORANI', 'HEMEN', 'REKTOR_BEKLE', 'KIRA_ORANI', 'GETIRI', 'YONET'].filter((k) => process.env[k]).map((k) => [k, process.env[k]]));
   for (const a of ARKETIPLER) {
     for (let tohum = 1; tohum <= TOHUM; tohum++) {
       const bas = Date.now();

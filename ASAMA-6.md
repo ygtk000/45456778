@@ -16,7 +16,7 @@ Bütün katmanlarda kalanlar: görülmüş sahneler, toplam MP, toplam VP, topla
 
 ## Katman 2: Vakıf
 
-**Şart:** rektörlük, en az bir açık işletme ve bu dönemde (son vakıftan beri) kazanılan MP, şu anki hayatın MP'siyle birlikte **en az 300** (2026-12-14 dengesi; önce 100). Rektörlük görev süresi (36 saat) dolmuş olmalı.
+**Şart:** rektörlük, en az bir açık işletme ve bu dönemde (son vakıftan beri) kazanılan MP, şu anki hayatın MP'siyle birlikte **en az 350** (2026-12-28 dengesi; önce 300, ondan önce 100). Rektörlük görev süresi (36 saat) dolmuş olmalı.
 
 **VP = ⌊√(dönem MP ÷ 10) × VP çarpanı⌋.** 100 MP → 3 VP, 400 MP → 6 VP, 1000 MP → 10 VP.
 

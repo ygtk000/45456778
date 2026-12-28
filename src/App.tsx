@@ -59,7 +59,7 @@ import { Koleksiyon, UcYol } from './ui/UcYol';
 import { CakismaEkrani, SicilKarti, SicilOnerisi, Siralama } from './ui/Cevrimici';
 import { metaOku, metaYaz, saatKilidiUygula, useCevrimici } from './net/useCevrimici';
 import { donemeGirebilir } from './engine/cevrimici';
-import { efekt, ses } from './ses';
+import { efekt, ses, tabanMuzik } from './ses';
 import { useArtinca } from './ui/sesYardim';
 import { SesAyarlari } from './ui/SesAyarlari';
 import { rozetSayisi } from './engine/bonus';
@@ -401,9 +401,10 @@ export function App() {
     setOyun(null);
   };
 
-  // Taban müzik: prologda hikâye teması, rektörlükte ve işletmelerde ana döngü.
+  // Taban müzik: prologda bölümün, rektörlükte bulunulan mekânın müziği.
   // Sınav, minigame ve gölge hat açıkken kendi müziklerini öne alır (useMuzik).
-  useEffect(() => ses.muzikSahne(rector ? 'rektorluk' : 'prolog'), [rector]);
+  const taban = tabanMuzik(state, scene?.key);
+  useEffect(() => ses.muzikSahne(taban), [taban]);
   useArtinca(unread, 'bildirim');
   useArtinca(rozetSayisi(state), 'rozet');
   useEffect(() => {

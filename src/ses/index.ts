@@ -1,14 +1,17 @@
 /**
  * Oyunun tek ses motoru ve arayüz yardımcıları. Ses dosyaları `src/assets/ses/` altında:
- * `sfx-<efekt>.mp3` ve `muzik-<sahne>.mp3`. Dosyası olmayan efekt sentezlenir; dosyası olmayan müzik çalmaz.
+ * `sfx-<efekt>.wav` ve `muzik-<ad>.mp3`. Dosyası olmayan efekt sentezlenir; dosyası olmayan bölüm ve
+ * işletme müziğinin yerine prolog ve rektörlük müziği çalar.
  */
 import { useEffect, useState } from 'preact/hooks';
 import { SesMotoru } from './motor';
+import { MUZIKLER } from './sahne';
 import { EFEKTLER, type EfektAdi, type MuzikAdi, type SesAyar } from './tipler';
 
+export { tabanMuzik } from './sahne';
 export type { EfektAdi, MuzikAdi, SesAyar } from './tipler';
 
-const DOSYALAR = import.meta.glob('../assets/ses/*.{mp3,ogg,m4a}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const DOSYALAR = import.meta.glob('../assets/ses/*.{wav,mp3,ogg,m4a}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
 function dosyaBul(onek: string, ad: string): string | undefined {
   const k = Object.keys(DOSYALAR).find((p) => /\/([^/]+)\.\w+$/.exec(p)?.[1] === `${onek}-${ad}`);
@@ -21,7 +24,7 @@ for (const e of EFEKTLER) {
   if (u) efektUrl[e] = u;
 }
 const muzikUrl: Partial<Record<MuzikAdi, string>> = {};
-for (const m of ['prolog', 'rektorluk', 'golge', 'sinav', 'minigame'] as MuzikAdi[]) {
+for (const m of MUZIKLER) {
   const u = dosyaBul('muzik', m);
   if (u) muzikUrl[m] = u;
 }

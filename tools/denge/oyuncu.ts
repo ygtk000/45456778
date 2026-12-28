@@ -4,7 +4,7 @@
  */
 import { CHAPTERS } from '../../src/data/prolog';
 import { RECTOR_CHAPTER } from '../../src/data/rektor';
-import { BINALAR, EKINLER, ISLETMELER, ISTASYONLAR, MAHALLELER, PARSEL_SAYISI } from '../../src/data/isletme';
+import { BINALAR, EKINLER, ISLETMELER, ISTASYONLAR, MAHALLELER, PARSEL_SAYISI, type IsletmeId } from '../../src/data/isletme';
 import { HIZMETLER, YURT_BLOK_EN_FAZLA } from '../../src/data/isletme2';
 import { binaYap, kiraTopla, mahalleGelistir, parselAl, parselBul } from '../../src/engine/arsa';
 import { ek, ekilebilir, ekin, hasat, olgunTarla, tarlaAl, tarlaYukselt, urunSat } from '../../src/engine/ciftlik';
@@ -19,7 +19,7 @@ import { AGAC } from '../../src/data/miras';
 import {
   advanceChapter, buy, canBuy, click, currentChapter, isChapterComplete, isRector, rates, upgradeCost,
 } from '../../src/engine/game';
-import { acikMi, acilabilir, isletmeAc } from '../../src/engine/isletme';
+import { acikMi, acilabilir, isletmeAc, isletmeGorunur, satinAlmaBedeli, sermaye } from '../../src/engine/isletme';
 import { istasyonBedel, kantinHizi, istasyonYukselt, servisEt } from '../../src/engine/kantin';
 import {
   agacAl, agacAlinabilir, agacBedeli, mirasKazanci, yeniHayat, yeniHayatAcik,
@@ -57,6 +57,8 @@ export const ZIRVE_ORANI = Number(process.env.ZIRVE_ORANI ?? 0.85);
 /** 0: eski bot (yalnızca kantin istasyonu). */
 export const YONET = process.env.YONET !== '0';
 export const REKTOR_BEKLE = Number(process.env.REKTOR_BEKLE ?? 0);
+/** HEMEN=1: aceleci oyuncu. Vakfı ve holdingi zirveyi beklemeden, düğme açılır açılmaz kurar (eşiklerin alt sınırını ölçer). */
+export const HEMEN = process.env.HEMEN === '1';
 
 export const ARKETIPLER: Arketip[] = [
   { ad: 'rahat', ziyaret: 5, sure: 3 * 60, tik: 1, kademe: { parlak: 0.1, yeterli: 0.7 } },
@@ -336,6 +338,25 @@ export function oynat(a: Arketip, tohum: number, gun: number, adim = 2): Sonuc {
   let holdingZirve = 0;
   const aralik = (16 * SAAT) / a.ziyaret;
   let oturumSonu = 0;
+  /**
+   * Holding şirketi açılışları, hayat başına bir kez. `holdingHayat`: son holdingden beri kaçıncı hayat (1 = ilk).
+   * `tlYetti:x` TL'nin bedeli ilk karşıladığı an, `sirketAc:x` satın alındığı an; aradaki fark stat şartıdır.
+   */
+  let holdingHayat = 0;
+  let hayattaGorulen = new Set<string>();
+  const hayatDegisti = () => {
+    if (s.holding.sayi > 0) holdingHayat++;
+    hayattaGorulen = new Set();
+  };
+  const sirketOlayi = (tur: string, id: IsletmeId, now: number, ek: Olay['ek'] = {}) => {
+    const ad = `${tur}:${id}`;
+    if (hayattaGorulen.has(ad)) return;
+    hayattaGorulen.add(ad);
+    kayit(ad, now, {
+      holding: s.holding.sayi, holdingHayat, hayatSaat: +((now - hayatBas) / 1000 / SAAT).toFixed(2),
+      holdingSaat: +((now - holdingBas) / 1000 / SAAT).toFixed(2), ...ek,
+    });
+  };
   for (let g = 0; g < gun; g++) {
     for (let z = 0; z < a.ziyaret; z++) {
       const bas = t0 + (g * GUN + z * aralik) * 1000;
@@ -383,7 +404,16 @@ export function oynat(a: Arketip, tohum: number, gun: number, adim = 2): Sonuc {
         if (t % 20 === 0) {
           s = yukseltmeAl(s, a.tik);
           s = olaylariCevapla(s, now);
+          const sirketler = ISLETMELER.filter((d) => d.holding && isletmeGorunur(s, d.id) && !acikMi(s, d.id));
+          for (const d of sirketler) if (s.tl.gte(satinAlmaBedeli(s, d.id))) sirketOlayi('tlYetti', d.id, now);
+          const oncekiGelir = sirketler.length ? Math.round(temizGelir(s, now)) : 0;
           s = isletmeleriAc(s);
+          for (const d of sirketler) {
+            if (!acikMi(s, d.id)) continue;
+            sirketOlayi('sirketAc', d.id, now, {
+              netBedel: satinAlmaBedeli(s, d.id) - sermaye(s, d.id), gelir: Math.round(isletmeGeliriOf(s, d.id, now)), oncekiGelir,
+            });
+          }
           s = YONET ? isletmeYonet(s, now, alimlar) : kantinYatirim(s);
         }
         while (isChapterComplete(s)) {
@@ -412,16 +442,18 @@ export function oynat(a: Arketip, tohum: number, gun: number, adim = 2): Sonuc {
           const hiz = mp / Math.max(1, now - hayatBas);
           hayatZirve = Math.max(hayatZirve, hiz);
           const bekledi = (now - rektorBas) / 1000 / SAAT >= REKTOR_BEKLE;
-          if (bekledi && hiz < ZIRVE_ORANI * hayatZirve) {
+          if ((bekledi && hiz < ZIRVE_ORANI * hayatZirve) || (HEMEN && !vakifEngeli(s))) {
             // Üst katman da hazırsa ve onun saatlik kazancı düşmeye başladıysa önce onu kur.
             if (!holdingEngeli(s)) {
               const h = hisseKazanci(s);
               holdingZirve = Math.max(holdingZirve, h / Math.max(1, now - holdingBas));
-              if (h / Math.max(1, now - holdingBas) < ZIRVE_ORANI * holdingZirve) {
+              if (HEMEN || h / Math.max(1, now - holdingBas) < ZIRVE_ORANI * holdingZirve) {
                 kayit('holding', now, { hisse: h, holding: s.holding.sayi + 1 });
                 s = holdingKur(s, now);
                 holdingBas = vakifBas = hayatBas = now;
                 holdingZirve = vakifZirve = hayatZirve = 0;
+                holdingHayat = 0;
+                hayatDegisti();
                 rektorBas = 0;
                 continue;
               }
@@ -429,11 +461,12 @@ export function oynat(a: Arketip, tohum: number, gun: number, adim = 2): Sonuc {
             if (!vakifEngeli(s)) {
               const v = vakifKazanci(s);
               vakifZirve = Math.max(vakifZirve, v / Math.max(1, now - vakifBas));
-              if (v >= 1 && v / Math.max(1, now - vakifBas) < ZIRVE_ORANI * vakifZirve) {
+              if (v >= 1 && (HEMEN || v / Math.max(1, now - vakifBas) < ZIRVE_ORANI * vakifZirve)) {
                 kayit('vakif', now, { vp: v, vakif: s.vakif.sayi + 1, donemMp: donemMp(s) });
                 s = vakifKur(s, now);
                 vakifBas = hayatBas = now;
                 vakifZirve = hayatZirve = 0;
+                hayatDegisti();
                 rektorBas = 0;
                 continue;
               }
@@ -443,6 +476,7 @@ export function oynat(a: Arketip, tohum: number, gun: number, adim = 2): Sonuc {
               bilgiLog: +s.hayat.bilgi.log10().toFixed(1), tlLog: s.hayat.tl.gt(0) ? +s.hayat.tl.log10().toFixed(1) : 0,
             });
             s = agacHarca(yeniHayat(s, now));
+            hayatDegisti();
             hayatBas = now;
             hayatZirve = 0;
             rektorBas = 0;

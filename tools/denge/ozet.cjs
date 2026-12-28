@@ -20,5 +20,19 @@ for (const [ad, rs] of Object.entries(gruplar)) {
   console.log('  hayat süresi medyan', f(med(araliklar)), ' rektörlükte geçen medyan', f(med(rektorSaat)));
   console.log('  vakıf açık (ilk)   ', f(med(ilk('vakifAcik:v0'))), '  ilk vakıf', f(med(ilk('vakif'))));
   console.log('  holding açık (ilk) ', f(med(ilk('holdingAcik:k0'))), '  ilk holding', f(med(ilk('holding'))));
+  // Holding şirketleri: ilk holdingden açılışa süre ve hayat sırası (medyan; açılmadıysa sayılmaz).
+  const yaz2 = (x) => (Number.isFinite(x) ? x.toFixed(1) : '-');
+  for (const id of ['yurt', 'seramik', 'teknokent', 'uzay']) {
+    const ilkAc = rs.map((r) => r.olaylar.find((o) => o.ad === `sirketAc:${id}`)).filter(Boolean);
+    const hepsi = rs.flatMap((r) => r.olaylar.filter((o) => o.ad === `sirketAc:${id}`));
+    if (!ilkAc.length) continue;
+    // İlk holdingden sonra tamamlanan hayatların kaçında açıldı.
+    const hayat = rs.reduce((t, r) => { const h = r.olaylar.find((o) => o.ad === 'holding'); return t + (h ? r.olaylar.filter((o) => ['yeniHayat', 'vakif', 'holding'].includes(o.ad) && o.gercek > h.gercek).length : 0); }, 0);
+    const geri = hepsi.map((o) => o.ek.netBedel / o.ek.gelir / 3600);
+    console.log(`  ${id.padEnd(10)} ilk açılış: holdingden`, ilkAc.map((o) => `${yaz2(o.ek.holdingSaat)}s (${o.ek.holdingHayat}. hayat)`).join(' / '),
+      `| hayat içinde medyan ${yaz2(med(hepsi.map((o) => o.ek.hayatSaat)))}s`, `| açılan/biten hayat ${hepsi.length}/${hayat}`,
+      `| net bedel medyan ${(med(hepsi.map((o) => o.ek.netBedel)) / 1e6).toFixed(0)} M, geri ödeme ${yaz2(med(geri))}s`,
+      `| gelir/önceki ${yaz2(med(hepsi.map((o) => o.ek.gelir / Math.max(1, o.ek.oncekiGelir))))}×`);
+  }
   console.log('  son: hayat', med(rs.map((r) => r.son.hayat)), 'MP', med(rs.map((r) => r.son.mpToplam)), 'vakıf', med(rs.map((r) => r.son.vakif)), 'VP', med(rs.map((r) => r.son.vpToplam)), 'holding', med(rs.map((r) => r.son.holding)));
 }

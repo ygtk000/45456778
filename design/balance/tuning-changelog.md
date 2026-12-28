@@ -32,3 +32,9 @@
 **Beklenen:** Oyun başı varış bilgiSn 0,95–1,28×, tik 0,98–1,24×, Bilgi 1,32–1,81× (taban: ortalama arketip). Prolog ilk hayatta tek oturumda 45 dakika–2 saat. İlk vakıf rahat 16, ortalama 12–14, tutkulu 10 gün; ilk holding 88 / 78–80 / 76 gün.
 **Kontrol:** İlk oyun testi. Ortalama oyuncuda ilk vakıf 10 günün altına inerse `VAKIF_ESIK` yükseltilecek (birikim sabitleri bu günü değiştirmiyor, yarıya indirme deneyiyle görüldü).
 **Eski kayıtlar:** Prolog ortasındaki v9 kayıtlarında tamamlanmış bölümler için ortalama yol birikimi yazılır; rektörlükteki kayıtlar değişmez.
+
+## 2026-12-28 — VAKIF_ESIK 300 → 350; yurt açılış bedeli 100 M TL kaldı
+**Neden:** `design/balance/2026-12-28-son-kararlar.md`. 350, sık oynayanın ilk vakfını 10. günden 14. güne taşıyor. 400 ilk vakıfta bundan fazlasını vermiyor, işletmelerini yönetmeyen oyuncunun ilk holdingini 150 günün ötesine atıyor. Yurt 100 M ile de ilk holding hayatının içinde açılıyor; 50 M bunu en çok 4 saat öne alıyor.
+**Beklenen:** İlk vakıf rahat 16, ortalama 12–14, tutkulu 14 gün; ilk holding 80–96 gün, işletme yönetmeyende 126–130 gün. Yurt ilk holdingden 13–34 saat sonra.
+**Kontrol:** Oyun testi. Ortalama oyuncu ilk vakfı 10 günden önce kuruyorsa (düğme açılır açılmaz basan bot 7,5. günde kuruyor) 450 denenecek; ilk vakıf 35 günü ya da ilk holding 5 ayı geçerse 300'e dönülecek. Yurt ilk holding hayatında açılamıyorsa 75 M.
+**Eski kayıtlar:** Eşik yalnızca kuruluş anında sınanır. Kurulmuş vakıflar etkilenmez; dönem MP'si 300–349 olan kayıtta düğme 350'ye kadar yeniden kilitlenir, MP kaybolmaz.

@@ -21,7 +21,7 @@
 - **Arayüz kabuğu:** Sahne sıcak ve sevimliyken arayüz keskin ve modern: pahlı (köşesi kesik) kutular, ince altın çizgiler, koyu cam görünümlü yüzeyler, büyük harfli küçük etiketler. Sıradan web formu görüntüsü ve emoji kullanılmaz; ikonlar özel çizilmiş vektörler.
 - **Chibi evreleri:** Hasan dokuz görünümde: çocuk, lise öğrencisi, ODTÜ öğrencisi, doktora öğrencisi, doçent/profesör, rektör yardımcısı, YÖK yöneticisi, TÜBİTAK başkanı, rektör. Rektör görünümünün ifadeleri statlara göre değişir (mutlu, gururlu, şaşırmış, yorgun).
 - **Görseller:** Sahne görselleri Gemini (Nano Banana) ile üretiliyor; prompt'ları geliştirici yazıyor, yapımcı Gemini'de çizdiriyor, sonra oyuna kesilip yerleştiriliyor. Rektörlük, sekiz prolog evresi ve yedi işletmenin odaları çizildi. Sekiz tanıdığın da chibi portresi var; hikâye kartında konuşanın yüzü görünür. Cevdet ve Kemal genç oldukları bölümlerde genç hâlleriyle çizildi.
-- **Ses:** Sahneye göre beş müzik (prolog, rektörlük ve işletmeler, gölge hat, sınav, minigame), aralarında yumuşak geçiş. Sıcak, parlak, hafif büyülü efektler: dokunuş (art arda dokunuşlarda perde tırmanır), alım, toplu alım, bildirim, sayfa, seçim, sayaç tıkırtısı (son saniyelerde hızlanır), doğru/yanlış, bölüm sonu fanfarı, rozet, yeni hayat, yeni tanıdık, denetim alarmı. Müzik ve efektler ayrı ayrı açılıp kısılabilir.
+- **Ses:** Her prolog bölümüne ve her işletmeye ayrı müzik; rektörlük, gölge hat, sınav ve minigame için de birer parça, aralarında yumuşak geçiş. Sıcak, parlak, hafif büyülü efektler: dokunuş (art arda dokunuşlarda perde tırmanır), alım, toplu alım, bildirim, sayfa, seçim, sayaç tıkırtısı (son saniyelerde hızlanır), doğru/yanlış, bölüm sonu fanfarı, rozet, yeni hayat, yeni tanıdık, denetim alarmı. Müzik ve efektler ayrı ayrı açılıp kısılabilir.
 - **Üst bar (HUD):** Solda yuvarlak çerçevede Hasan'ın yüz portresi, evre numarası ("Evre 9/9"), kaçıncı hayat olduğu (Roma rakamıyla), bölüm adı ve rektörlükte iki stat çubuğu. Sağda para birimleri (Bilgi ampul ikonuyla, TL ₺ ikonuyla), her birinin saniyelik artışı.
 - **Bölüm hedefi çubuğu:** Prologda ekranın altında "Bölüm hedefi n / m" yazısı ve yükleme ekranlarındaki gibi eğik çizgili (/ / /), parıltılı altın bir ilerleme çubuğu.
 - **Alt raf:** Ekranın altında ikonlu düğmeler (Gelişim, Oyunlar, Miras vb.). Dörtten fazlası "Daha" çekmecesine gider. Ortada büyük ana eylem düğmesi ("İmza at" gibi).
@@ -202,7 +202,7 @@ Her katman bir öncekinden çok daha uzun sürer, daha büyük kalıcı güç ve
 - **Meydan okuma seçimi:** Yeni hayata başlarken bir meydan okuma seçilebilir (bkz. 11).
 
 ### Katman 2: Vakıf (haftalar)
-- **Şart:** Bu dönemde en az 300 MP ve dolmuş bir rektörlük görev süresi.
+- **Şart:** Bu dönemde en az 350 MP ve dolmuş bir rektörlük görev süresi.
 - Miras Puanı, ağaç ve hayaletler sıfırlanır. Hayaletler **emekli** olur ve kalıcı bir "emekli gücü" bırakır (bütün gelire çarpan).
 - **Burs fonu ve bursiyerler:** Dört alanda öğrenci okutulur (Mühendislik, İşletme, Sosyal bilimler, Hukuk). Mezunlar kalıcı bonus verir (Bilgi, TL, başlangıç statları, denetim direnci).
 - **Fon kaynakları:** Bağış, dört kampanya (sosyal medya kampanyası, mezunlar gecesi, sanayici turu, yıldızlar gecesi), bağış minigame'i.
@@ -295,12 +295,7 @@ Prolog evrelerini yüz portreleriyle bir yol olarak gösterir; altında "Rektör
 | 7. Üç yol, meydan okumalar, koleksiyon, sonlar | Bitti |
 | 8. Sunucu (leaderboard, Ayazağa Panosu, bulut kaydı) | Bitti |
 | Hikâyeli prolog | Bitti |
-| **9. Cila** | **Sürüyor** (ses, müzik, tanıdık portreleri, performans ve erişilebilirlik bitti) |
-
-**Aşama 9 (cila), kalanlar:**
-- İşletme ve bölüm başına ayrı müzik (şimdilik prolog bölümleri ve işletmeler ortak parça çalar).
-- iPhone'da ses denemesi.
-- Sayısal denge: simülasyon hedefleri tutuyor; vakıf eşiği ve yurt açılış maliyeti kararları gerçek oyun denemesini bekliyor.
+| 9. Cila | Bitti |
 
 ## 17. Üzerine düşünmen istenen sorular
 
