@@ -3,6 +3,7 @@
  * kayıt dosyasına girmez. Düzey çubuğu pahlı dilimlerden oluşur (düz form kaydırıcısı yerine).
  */
 import { efekt, useSesAyar, type SesAyar } from '../ses';
+import { useMod, type Mod } from './tema';
 import { Ikon, type IkonAdi } from './Ikon';
 
 const DILIM = 10;
@@ -64,6 +65,28 @@ function Satir({ ikon, ad, acik, duzey, onAcik, onDuzey }: { ikon: IkonAdi; ad: 
   );
 }
 
+const MODLAR: { id: Mod; ad: string }[] = [
+  { id: 'sistem', ad: 'Telefon gibi' },
+  { id: 'acik', ad: 'Açık' },
+  { id: 'koyu', ad: 'Koyu' },
+];
+
+function Gorunum() {
+  const [mod, setMod] = useMod();
+  return (
+    <div class="gorunum" role="radiogroup" aria-label="Görünüm">
+      <strong>Görünüm</strong>
+      <div class="gorunum-sec">
+        {MODLAR.map((m) => (
+          <button key={m.id} role="radio" aria-checked={mod === m.id} class={mod === m.id ? 'secili' : ''} onClick={() => setMod(m.id)}>
+            {m.ad}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function SesAyarlari() {
   const [a, ayarla] = useSesAyar();
   // Efekt düzeyi ya da anahtarı değişince yeni düzeyde kısa bir örnek çalar.
@@ -73,6 +96,7 @@ export function SesAyarlari() {
   };
   return (
     <div class="ses-ayar">
+      <Gorunum />
       <Satir ikon="muzik" ad="Müzik" acik={a.muzik} duzey={a.muzikDuzey} onAcik={(v) => ayarla({ muzik: v })} onDuzey={(v) => ayarla({ muzikDuzey: v, muzik: v > 0 ? true : a.muzik })} />
       <Satir ikon="ses" ad="Efektler" acik={a.efekt} duzey={a.efektDuzey} onAcik={(v) => efektAyarla({ efekt: v })} onDuzey={(v) => efektAyarla({ efektDuzey: v, efekt: v > 0 ? true : a.efekt })} />
       <p class="ses-not">Ayarlar bu cihazda saklanır. Sekme arka plana geçince ses durur.</p>

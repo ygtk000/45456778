@@ -22,6 +22,7 @@ import {
   bitenProje, donemHisse, nisanKazanci, projeBaslat, projeBedeli, projeEngeli, projeSuresi, sonsuzMu, yolDef, yolDugum,
   yolDugumAl, yolDugumAlinabilir, yolDugumBedeli, yolEngeli, yolEsyalari, yolSartiSaglaniyor, yolSecilebilir,
 } from '../engine/yol';
+import { Resim } from './Resim';
 import { Ikon, IkonAdi } from './Ikon';
 import { Ozet, tl } from './Isletme';
 
@@ -268,6 +269,7 @@ function YolDugum({ state, id, onSet }: { state: GameState; id: YolDugumId; onSe
   const dolu = sv >= d.maks;
   return (
     <li class={`dugum ${sv > 0 ? 'alinmis' : ''}`}>
+      <Resim ad={`yol-${id}`} />
       <div class="dugum-govde">
         <strong>{d.ad}</strong>
         <span>{d.aciklama}</span>

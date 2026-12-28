@@ -1,0 +1,240 @@
+/*
+ * Sade görünüm. Bütün arayüz renkleri burada üretilir: mekân bir ton (--ton) ve doygunluk (--doygun)
+ * verir (`ui/tema.ts`), açıklıklar moda göre sabittir. Bileşenler renk değil anlam kullanır
+ * (--kart, --murekkep, --altin = eylem rengi). `style.css`'ten sonra yüklenir.
+ */
+:root {
+  --font: 'Bitter', Georgia, serif;
+  --ton: 268;
+  --doygun: .15;
+  --kontur: #22150b;
+  --r: 14px;
+  --rk: 9px;
+  --pah: inset(0 round var(--r));
+  --pah-kucuk: inset(0 round var(--rk));
+  font-family: var(--font);
+}
+:root[data-mod='acik'], :root {
+  color-scheme: light;
+  --altin: oklch(.49 var(--doygun) var(--ton));
+  --buton-yazi: #fff;
+  --kagit: oklch(.95 .012 var(--ton));
+  --kart: #fff;
+  --cam: oklch(.915 calc(var(--doygun) * .17) var(--ton));
+  --yuzey: #fff;
+  --cizgi: oklch(.84 .025 var(--ton));
+  --murekkep: oklch(.25 .035 var(--ton));
+  --soluk-yazi: oklch(.46 .03 var(--ton));
+  --kirmizi: #b92b31;
+  --yesil: #1c7549;
+  --mor: #5b47c9;
+  --iyi-zemin: #dcf3e4;
+  --kotu-zemin: #fde3e1;
+  --para-tl: #117545;
+  --para-bilgi: #b86a00;
+  --golge: 0 3px 12px rgba(20, 24, 40, .2);
+  --resim: .5;
+}
+/* Koyu mod; ayrıca kendi hikâyesi gereği hep karanlık kalan yerler (gölge işleri, karar gecesi, fırlatma). */
+:root[data-mod='koyu'],
+.golge-serit, .tuccar-ust, .teklif-kart, .is-kart, .aklama-kart, .riskli-kart, .baskin-modal, .karar-modal, .gece-kart,
+.pencere-levha, .pencere-mini, .isi-levha, .menu-tahtasi, .hafiza-tezgah, .firin, .hayalet-onizleme, .miras-puan, .meydan-durum, .gizli-not {
+  color-scheme: dark;
+  --altin: oklch(.8 calc(var(--doygun) * .85) var(--ton));
+  --buton-yazi: oklch(.2 .04 var(--ton));
+  --kagit: oklch(.2 .018 var(--ton));
+  --kart: oklch(.27 .022 var(--ton));
+  --cam: oklch(.33 .032 var(--ton));
+  --yuzey: oklch(.23 .02 var(--ton));
+  --cizgi: oklch(.45 .03 var(--ton));
+  --murekkep: oklch(.95 .01 var(--ton));
+  --soluk-yazi: oklch(.78 .02 var(--ton));
+  --kirmizi: #ff958d;
+  --yesil: #74d99c;
+  --mor: #b9abff;
+  --iyi-zemin: #1d3d2b;
+  --kotu-zemin: #4a2325;
+  --para-tl: #74d99c;
+  --para-bilgi: #ffc46b;
+  --golge: 0 3px 12px rgba(0, 0, 0, .5);
+  --resim: .42;
+}
+/* Eski adlar: tek eylem rengi, tek yüzey. Karanlık adalarda yeniden hesaplanması için onlarda da yazılır. */
+:root, .golge-serit, .tuccar-ust, .teklif-kart, .is-kart, .aklama-kart, .riskli-kart, .baskin-modal, .karar-modal, .gece-kart,
+.pencere-levha, .pencere-mini, .isi-levha, .menu-tahtasi, .hafiza-tezgah, .firin, .hayalet-onizleme, .miras-puan, .meydan-durum, .gizli-not {
+  --altin-acik: var(--altin);
+  --altin-koyu: var(--altin);
+  --vurgu: var(--altin);
+  --vurgu-koyu: var(--altin);
+  --cam-acik: var(--cam);
+  --kagit-koyu: var(--kagit);
+  --yazi-acik: var(--murekkep);
+  --etiket: var(--soluk-yazi);
+  --hat: transparent;
+  --hat-ince: transparent;
+  --lacivert: var(--cam);
+  --lacivert-koyu: var(--cam);
+  --yuzey-3: var(--cam);
+}
+.karar-modal, .baskin-modal, .gece-kart { color: var(--murekkep); }
+
+/* Üst panel */
+.hud { gap: 6px; }
+.hud-kimlik, .para { clip-path: none; border-radius: var(--r); background: var(--yuzey); box-shadow: var(--golge); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.hud-kimlik::after, .para::before, .kumanda::before { display: none; }
+.hud-kasa.iki .para:not(.onde) { opacity: 1; }
+.portre { padding: 0; background: none; box-shadow: none; }
+.portre .yuz-kirp { border: 0; background: color-mix(in oklab, var(--altin) 35%, var(--kart)); }
+.kimlik-ust { font-size: .74rem; font-weight: 500; }
+.kimlik-ad { font-size: .98rem; font-weight: 800; line-height: 1.2; }
+.sicil-simge { clip-path: none; border-radius: var(--rk); background: var(--cam); color: var(--altin); box-shadow: none; }
+.sicil-simge.sicil-bagli { color: var(--buton-yazi); background: var(--altin); box-shadow: none; }
+.evre-izi i { height: 5px; border-radius: 3px; background: var(--cizgi); }
+.evre-izi i.gecti { background: color-mix(in oklab, var(--altin) 55%, var(--cizgi)); }
+.evre-izi i.simdi { background: var(--altin); box-shadow: none; }
+.statlar { border-left-color: var(--cizgi); }
+.stat b { font-size: .78rem; font-weight: 700; }
+.stat-cubuk { height: 7px; border-radius: 4px; background: var(--cam); }
+.stat-cubuk span { border-radius: 4px; }
+.stat-kalp .stat-cubuk span { background: #e5484d; }
+.stat-yildiz .stat-cubuk span { background: #f0a020; }
+.stat-kalp .ikon { color: #e5484d; }
+.stat-yildiz .ikon { color: #f0a020; }
+.para, .para-tl { --renk: var(--para-bilgi); --renk-acik: var(--para-bilgi); }
+.para-tl { --renk: var(--para-tl); --renk-acik: var(--para-tl); }
+.para-cip { clip-path: none; border-radius: 10px; background: color-mix(in srgb, var(--renk) 18%, transparent); box-shadow: none; }
+.para-simge { stroke-width: 2; filter: none; }
+.para-parilti { stroke: var(--renk); }
+.para-metin small { font-size: .72rem; font-weight: 500; color: var(--soluk-yazi); }
+.para-metin strong { font-weight: 800; line-height: 1.15; text-shadow: none; }
+.para-oran, .hud-kasa.iki .para-oran { font-size: .7rem; }
+
+/* Bildirim, kumanda, mekân sekmeleri */
+.bildirimler { margin-top: 6px; }
+.bildirim { clip-path: none; border-radius: var(--r); background: var(--kart); box-shadow: var(--golge); }
+.bildirim-metin strong { font-size: .8rem; color: var(--altin); }
+.bildirim-tas { clip-path: none; border-radius: 10px; color: var(--altin); }
+.kumanda { background: var(--yuzey); box-shadow: none; }
+.hedef-ust small { font-size: .76rem; font-weight: 500; }
+.hedef-ust span { font-size: .82rem; }
+.hedef-cubuk { -webkit-mask: none; mask: none; border-radius: 5px; }
+.hedef-cubuk::before { background: var(--cam); }
+.ana-eylem { clip-path: none; border-radius: 18px; background: var(--altin); box-shadow: none; }
+.ana-eylem:active { box-shadow: none; filter: brightness(.9); }
+.ana-eylem-ad { font-size: 1.2rem; line-height: 1.08; text-wrap: balance; }
+.ana-eylem small { font-size: .8rem; opacity: 1; }
+.raf-tas { clip-path: none; border-radius: var(--r); background: var(--cam); color: var(--altin); box-shadow: none; }
+.raf-dugme:active .raf-tas, .raf-dugme.secili .raf-tas, .davetkar .raf-tas { box-shadow: inset 0 0 0 2px var(--altin); }
+.raf-ad { font-size: .74rem; font-weight: 700; white-space: nowrap; text-shadow: none; }
+.raf-cekmece { clip-path: none; border-radius: var(--r); background: var(--yuzey); box-shadow: var(--golge); }
+.rozet { clip-path: none; border-radius: 99px; background: #d93a44; color: #fff; }
+.mekan-sekme { clip-path: none; border-radius: 12px 12px 0 0; padding: 5px 9px; background: rgba(22, 24, 34, .8); color: #fff; box-shadow: none; font-size: .76rem; font-weight: 700; }
+.mekan-sekme.secili { padding-top: 8px; background: var(--yuzey); color: var(--altin); }
+.mekan-sekme.kilitli { background: rgba(22, 24, 34, .8); color: #c3c7d4; }
+
+/* Düğmeler */
+.altin-dugme, .fiyat, .fiyat.oyna { clip-path: none; border-radius: var(--rk); background: var(--altin); color: var(--buton-yazi); box-shadow: none; }
+.altin-dugme:active, .fiyat:not(:disabled):active { box-shadow: none; filter: brightness(.9); }
+.fiyat .ikon { color: inherit; }
+.fiyat .ikon path { fill: none; stroke-width: 2.2; }
+.fiyat:disabled { background: var(--cam); color: var(--soluk-yazi); box-shadow: none; }
+.fiyat:disabled .toplu-adet { background: var(--kagit); color: inherit; }
+.ikincil-dugme { clip-path: none; border-radius: var(--rk); background: var(--cam); color: var(--altin); box-shadow: none; }
+.mini-dugme { clip-path: none; border-radius: var(--rk); color: var(--murekkep); box-shadow: none; }
+.mini-dugme.secili { color: var(--buton-yazi); background: var(--altin); box-shadow: none; }
+
+/* Panel ve kartlar */
+.panel { clip-path: none; border-radius: 22px 22px 0 0; background: var(--kagit); box-shadow: none; }
+.panel-baslik { height: 54px; background: var(--yuzey); box-shadow: none; }
+.panel-baslik .serit { background: none; box-shadow: none; color: var(--murekkep); font-size: 1.25rem; font-weight: 800; }
+.kapat { clip-path: none; top: 10px; border-radius: 10px; background: none; color: var(--murekkep); box-shadow: none; }
+.panel-ara { font-size: .92rem; }
+.panel-ara::after { background: var(--cizgi); }
+.sekmeler, .alim-secici { clip-path: none; border-radius: var(--rk); box-shadow: none; }
+.alim-secici { background: var(--kart); }
+.sekmeler .secili, .alim-secici .secili { clip-path: none; border-radius: 7px; }
+.ozet div { clip-path: none; border-radius: var(--rk); box-shadow: none; }
+.ozet dt { font-size: .74rem; font-weight: 500; }
+.ozet dd { font-weight: 800; }
+.kart { clip-path: none; border-radius: var(--r); box-shadow: none; }
+.kart-vurgu { box-shadow: inset 0 0 0 2px var(--altin); }
+.kart-ust strong { font-size: 1.05rem; font-weight: 800; }
+.kart-adet { clip-path: none; border-radius: 7px; background: var(--cam); color: var(--altin); font-size: .72rem; font-weight: 700; }
+.kart-etki { clip-path: none; border-radius: 7px; font-size: .74rem; font-weight: 500; }
+
+/* Pencereler ve hikâye */
+.modal-kart, .oyun-kart { clip-path: none; border-radius: 20px; background: var(--kagit); box-shadow: 0 20px 50px rgba(0, 0, 0, .45); }
+.modal { background: rgba(10, 12, 20, .78); }
+.modal .serit { clip-path: none; border-radius: var(--rk); background: var(--altin); color: var(--buton-yazi); box-shadow: none; }
+.sayfa-noktalari .aktif { background: var(--altin); }
+.hikaye { clip-path: none; border-radius: 20px 20px 0 0; background: var(--kart); box-shadow: none; }
+.hikaye-kisi strong { font-size: .95rem; }
+.hikaye-metin p { font-size: 1.04rem; }
+.hikaye-metin:focus-visible { box-shadow: none; }
+.hikaye-sayfa small { font-size: .76rem; }
+.hikaye-portre { background: var(--altin); }
+.kapi-baslik { text-shadow: none; }
+.portre-harf, .hikaye-secenek { box-shadow: none; }
+.sinav-ani { background: var(--kagit); }
+.sinav-nasil, .sinav-soru, .sinav-sonuc, .firin-hedef { background: var(--kart); box-shadow: none; }
+
+/* Sahnedeki kâğıt levhalar moda uyar; menü tahtası ve ısı göstergesi kendi karanlığında kalır. */
+.dalga-levha, .harita-levha, .mevsim-levha, .donem-levha, .memnuniyet-levha, .pitch-levha { border: 0; border-radius: var(--rk); background: var(--kart); color: var(--murekkep); box-shadow: var(--golge); }
+
+/* Görünüm seçimi */
+.gorunum { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: var(--r); background: var(--cam); }
+.gorunum strong { font-size: .95rem; }
+.gorunum-sec { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 11px; background: var(--kart); }
+.gorunum-sec button { min-height: 44px; border: 0; border-radius: 8px; background: none; color: var(--murekkep); font-size: .85rem; font-weight: 700; }
+.gorunum-sec .secili { background: var(--altin); color: var(--buton-yazi); }
+:where(button, a, [tabindex]):focus-visible { outline: 2px solid var(--altin); outline-offset: 2px; }
+
+/*
+ * Yükseltme resimleri: yazının arkasında, kartın sağında. Resim sağda net, sola doğru solar;
+ * fiyat düğmesi altında durur ki nesne görünsün. Yazı her modda kart renginin üstünde okunur.
+ */
+.kart, .dugum, .mahalle { position: relative; isolation: isolate; overflow: hidden; }
+.kart-resim {
+  position: absolute; z-index: -1; right: -4px; top: 2px; width: 138px; height: 86px; pointer-events: none;
+  stroke: var(--kontur); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  -webkit-mask-image: linear-gradient(90deg, transparent 16%, #000 48%); mask-image: linear-gradient(90deg, transparent 16%, #000 48%);
+}
+:root[data-mod='koyu'] .kart-resim { filter: brightness(.86); }
+.kart { min-height: 122px; }
+.kart > .fiyat, .kart > .kart-kilit { align-self: end; }
+.dugum { min-height: 116px; }
+.dugum > .kart-resim { opacity: 1; }
+.dugum > .fiyat, .dugum > .kart-kilit, .dugum > .dugum-tam { align-self: flex-end; }
+.kilitli > .kart-resim { filter: grayscale(.8) brightness(.95); opacity: .5; }
+
+/* Yeni yüzeylerde eski köşe ve çizgi artıkları */
+.raf-sik .raf-tas { border-radius: 12px; }
+.ses-satir, .ses-satir.acik { clip-path: none; border-radius: var(--r); box-shadow: none; }
+.ses-ust strong { font-size: .95rem; color: var(--murekkep); }
+.ses-anahtar, .ses-anahtar.acik { clip-path: none; border-radius: 99px; box-shadow: none; background: none; color: var(--murekkep); }
+.ses-anahtar i, .ses-anahtar i::after, .ses-tas { clip-path: none; border-radius: 99px; }
+.ses-tas { border-radius: 10px; }
+.mini-dugme:disabled { box-shadow: none; }
+.anahtar-tus, .anahtar-tus::after { border: 0; border-radius: 99px; clip-path: none; }
+.anahtar { clip-path: none; border-radius: var(--rk); box-shadow: none; }
+.dalga-levha.yogun { color: var(--buton-yazi); background: var(--altin); }
+.dalga-levha.yogun small, .dalga-levha.yogun b { color: inherit; }
+
+/* Geniş içerikli kartlarda resim başlık bandında durur. */
+.mahalle { border: 0; border-radius: var(--r); clip-path: none; box-shadow: none; padding: 10px; }
+.mahalle-ust { min-height: 72px; align-items: flex-start; flex-wrap: wrap; align-content: flex-start; margin-right: 116px; }
+.mahalle-ust .piyasa { margin-left: 0; border: 0; border-radius: 7px; clip-path: none; }
+.tarla-kart > .kart-ust { min-height: 72px; align-items: flex-start; margin-right: 116px; flex-wrap: wrap; align-content: flex-start; }
+.agil-kart > .kart-aciklama { max-width: calc(100% - 122px); min-height: 44px; }
+.ekin-sec .mini-dugme { background: var(--cam); }
+.ayar, .memnuniyet, .olaylar li, .akis li, .bagis, .bagisci, .temsilci, .proje-sira, .etkinlik-kart, .cakisma-kart, .meydan-sec, .pano-yaz-ac, .pano-yaz, .defter-blok, .parsel-dosya, .yol-kart, .son-kart, .miras-ust > div, .donem-tema, .dugum, .hayalet-kart { box-shadow: none; }
+.mevsim-yaz strong { color: #a35f00; }
+:root[data-mod='koyu'] .mevsim-levha strong { color: var(--altin); }
+.dugum::before { display: none; }
+.kart:not(:has(> .kart-resim)) { min-height: 0; }
+.altin-dugme:disabled { background: var(--cam); color: var(--soluk-yazi); filter: none; opacity: 1; }
+.fiyat.oyna { text-shadow: none; }
+.pencere-cip { border-radius: 99px; clip-path: none; }
+.hikaye-secenek:hover { filter: none; }
+.sinav-secenek { color: var(--murekkep); }
+.sinav-sure span { color: #fff; }

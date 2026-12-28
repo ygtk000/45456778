@@ -74,7 +74,7 @@ export const PANEL_ADI: Record<PanelAdi, string> = {
   'uzay-arge': 'Uzay Ar-Ge',
   sicil: 'Üniversite Sicil Kartı',
   siralama: 'Sıralama',
-  ses: 'Ses',
+  ses: 'Ses ve görünüm',
 };
 
 interface Raf {

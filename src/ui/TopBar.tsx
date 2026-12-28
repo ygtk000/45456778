@@ -107,7 +107,7 @@ export function TopBar({ stage, mood, chapterTitle, bilgi, perSecond, stats, tik
               </button>
             )}
             {onSes && (
-              <button class={`sicil-simge ses-simge ${sicil ? '' : 'yalniz'}`} onClick={onSes} aria-label="Ses ayarları" title="Ses ayarları">
+              <button class={`sicil-simge ses-simge ${sicil ? '' : 'yalniz'}`} onClick={onSes} aria-label="Ses ve görünüm" title="Ses ve görünüm">
                 <Ikon ad="ses" boyut={14} />
               </button>
             )}

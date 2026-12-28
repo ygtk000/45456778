@@ -61,6 +61,7 @@ import { metaOku, metaYaz, saatKilidiUygula, useCevrimici } from './net/useCevri
 import { donemeGirebilir } from './engine/cevrimici';
 import { efekt, ses, tabanMuzik } from './ses';
 import { useArtinca } from './ui/sesYardim';
+import { useMekanTonu } from './ui/tema';
 import { SesAyarlari } from './ui/SesAyarlari';
 import { rozetSayisi } from './engine/bonus';
 
@@ -403,6 +404,7 @@ export function App() {
 
   // Taban müzik: prologda bölümün, rektörlükte bulunulan mekânın müziği.
   // Sınav, minigame ve gölge hat açıkken kendi müziklerini öne alır (useMuzik).
+  useMekanTonu(state);
   const taban = tabanMuzik(state, scene?.key);
   useEffect(() => ses.muzikSahne(taban), [taban]);
   useArtinca(unread, 'bildirim');

@@ -1,15 +1,20 @@
 import { render } from 'preact';
-import '@fontsource/baloo-2/latin-600.css';
-import '@fontsource/baloo-2/latin-800.css';
-import '@fontsource/baloo-2/latin-ext-600.css';
-import '@fontsource/baloo-2/latin-ext-800.css';
+import '@fontsource/bitter/latin-500.css';
+import '@fontsource/bitter/latin-700.css';
+import '@fontsource/bitter/latin-800.css';
+import '@fontsource/bitter/latin-ext-500.css';
+import '@fontsource/bitter/latin-ext-700.css';
+import '@fontsource/bitter/latin-ext-800.css';
 import { App } from './App';
 import './style.css';
+import './tema.css';
 
 import { saatKilidiHazirla } from './net/useCevrimici';
 import { sesiBagla } from './ses';
+import { temayiBagla } from './ui/tema';
 import { arayuzSesleriniBagla } from './ui/sesYardim';
 
+temayiBagla();
 // Ses ilk dokunuşta açılır; düğmelerin ortak sesleri tek dinleyiciyle bağlanır.
 sesiBagla();
 arayuzSesleriniBagla();

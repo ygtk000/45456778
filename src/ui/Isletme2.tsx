@@ -29,6 +29,7 @@ import {
 } from '../engine/uzay';
 import { Ikon } from './Ikon';
 import { AlimSecici, TopluDugme } from './TopluDugme';
+import { Resim } from './Resim';
 import { Baslik, Kart, Ozet, TlDugme, saatYaz, tl } from './Isletme';
 
 type Set = (s: GameState) => void;
@@ -117,6 +118,7 @@ export function YurtOdalar({ state, now, onSet }: { state: GameState; now: numbe
       <ul class="kartlar">
         {y.bloklar.map((kat, i) => (
           <li key={i} class="kart blok-kart">
+            <Resim ad="tesis-blok" />
             <div class="kart-ust">
               <strong>{String.fromCharCode(65 + i)} Blok</strong>
               <span class="kart-adet">
@@ -136,7 +138,7 @@ export function YurtOdalar({ state, now, onSet }: { state: GameState; now: numbe
           </li>
         ))}
         {blokEklenebilir(state) && (
-          <Kart baslik="Yeni blok" aciklama={`Bahçenin öbür ucuna. Tek katla başlar. En çok ${YURT_BLOK_EN_FAZLA} blok.`}>
+          <Kart resim="tesis-blok" baslik="Yeni blok" aciklama={`Bahçenin öbür ucuna. Tek katla başlar. En çok ${YURT_BLOK_EN_FAZLA} blok.`}>
             <TopluDugme state={state} onSet={onSet} birim="tl" adim={blokEkle} bedel={blokBedeli} />
           </Kart>
         )}
@@ -172,6 +174,7 @@ export function YurtHizmet({ state, now, onSet }: { state: GameState; now: numbe
           return (
             <Kart
               key={h.id}
+              resim={`hizmet-${h.id}`}
               baslik={h.ad}
               adet={var_ ? 'Var' : undefined}
               vurgu={var_}
@@ -240,10 +243,10 @@ export function Firin({ state, onSet }: { state: GameState; onSet: Set }) {
       {s.urun === 'kalkan' && <p class="panel-not">Isı kalkanı karoları uzay şirketine gider (depo {Math.floor(s.kalkan)}/{KALKAN_DEPO}); fazlası satılır.</p>}
       <Baslik>Fabrika</Baslik>
       <ul class="kartlar">
-        <Kart baslik="Fırınlar" adet={`${s.firin}/${FIRIN_EN_FAZLA}`} aciklama="Her fırın üretimi bir kat artırır; yakıtı da." etki={<FirinSirasi n={s.firin} />}>
+        <Kart resim="tesis-firin" baslik="Fırınlar" adet={`${s.firin}/${FIRIN_EN_FAZLA}`} aciklama="Her fırın üretimi bir kat artırır; yakıtı da." etki={<FirinSirasi n={s.firin} />}>
           {s.firin < FIRIN_EN_FAZLA && <TopluDugme state={state} onSet={onSet} birim="tl" adim={firinEkle} bedel={firinBedeli} />}
         </Kart>
-        <Kart baslik="Hat seviyesi" adet={`Sv ${s.seviye}`} aciklama="Bant hızı, kalıp, ustabaşının sabrı." etki={`Fırın başına +%25 üretim`}>
+        <Kart resim="tesis-hat" baslik="Hat seviyesi" adet={`Sv ${s.seviye}`} aciklama="Bant hızı, kalıp, ustabaşının sabrı." etki={`Fırın başına +%25 üretim`}>
           <TopluDugme state={state} onSet={onSet} birim="tl" adim={seviyeYukselt} bedel={seviyeBedeli} />
         </Kart>
       </ul>
@@ -391,6 +394,7 @@ export function Girisimler({ state, now, onSet }: { state: GameState; now: numbe
         {SEKTORLER.map((sk) => (
           <Kart
             key={sk.id}
+            resim={`sektor-${sk.id}`}
             baslik={sk.ad}
             aciklama={sk.aciklama}
             etki={`Başarı ${yuzde(sk.basari)}/aşama · ${formatDuration(asamaSuresi(state, sk.id, 0, 0) / 1000)} · çıkış ×${virgul(sk.carpan)} · patent ${yuzde(patentOlasiligi(state, sk.id))}`}
@@ -399,7 +403,7 @@ export function Girisimler({ state, now, onSet }: { state: GameState; now: numbe
             {girisimKurulabilir(state) && <TlDugme bedel={asamaYatirimi(state, sk.id, 0, now)} state={state} onClick={() => onSet(girisimKur(state, sk.id, now))} />}
           </Kart>
         ))}
-        <Kart baslik="Mühendis al" adet={`${t.muhendis}`} aciklama="İTÜ mezunu, gece yarısı commit atan cinsten." etki="Atandığı girişime başarı +%3, hız +%15">
+        <Kart resim="tesis-muhendis" baslik="Mühendis al" adet={`${t.muhendis}`} aciklama="İTÜ mezunu, gece yarısı commit atan cinsten." etki="Atandığı girişime başarı +%3, hız +%15">
           <TopluDugme state={state} onSet={onSet} birim="tl" adim={muhendisAl} bedel={muhendisBedeli} />
         </Kart>
       </ul>
@@ -429,7 +433,7 @@ export function Patentler({ state }: { state: GameState }) {
       {!p.length && <p class="panel-not">Henüz patent yok. Çıkış yapan girişimler bazen patentlerini bize bırakır.</p>}
       <ul class="kartlar">
         {p.map((x, i) => (
-          <Kart key={i} baslik={x.ad} adet={sektor(x.sektor).ad} etki={`${tl(x.telif)}/sn telif${x.sektor === 'malzeme' ? ' · fırın toleransı' : x.sektor === 'savunma' ? ' · fırlatma başarısı' : ''}`} />
+          <Kart key={i} resim={`sektor-${x.sektor}`} baslik={x.ad} adet={sektor(x.sektor).ad} etki={`${tl(x.telif)}/sn telif${x.sektor === 'malzeme' ? ' · fırın toleransı' : x.sektor === 'savunma' ? ' · fırlatma başarısı' : ''}`} />
         ))}
       </ul>
     </>
@@ -449,6 +453,7 @@ export function Hatlar({ state, onSet }: { state: GameState; onSet: Set }) {
           const n = u.parca[h.id];
           return (
             <li key={h.id} class={`kart hat-kart ${n >= 1 ? '' : 'kart-vurgu'}`}>
+              <Resim ad={`hat-${h.id}`} />
               <div class="kart-ust">
                 <strong>{h.ad}</strong>
                 <span class="kart-adet">Sv {u.hat[h.id]}</span>

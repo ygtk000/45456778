@@ -14,6 +14,7 @@ import {
 } from '../engine/miras';
 import type { GameState, Hayalet } from '../engine/state';
 import { Chibi } from './Chibi';
+import { Resim } from './Resim';
 import { Ikon } from './Ikon';
 import { TekrarDugme } from './TopluDugme';
 import { isletmeGorunur } from '../engine/isletme';
@@ -196,6 +197,7 @@ function Dugum({ state, id, onSet }: { state: GameState; id: DugumId; onSet: (s:
   const dolu = sv >= d.maks;
   return (
     <li class={`dugum ${acik ? '' : 'kilitli'} ${sv > 0 ? 'alinmis' : ''}`}>
+      <Resim ad={`miras-${id}`} />
       <div class="dugum-govde">
         <strong>{d.ad}</strong>
         <span>{d.aciklama}</span>

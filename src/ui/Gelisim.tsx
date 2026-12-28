@@ -3,6 +3,7 @@ import { useState } from 'preact/hooks';
 import { buy, currentChapter, isUnlocked, upgradeCost } from '../engine/game';
 import { formatNumber } from '../engine/format';
 import type { GameState } from '../engine/state';
+import { Resim } from './Resim';
 import { Ikon } from './Ikon';
 import { AlimSecici, TopluDugme } from './TopluDugme';
 
@@ -23,6 +24,7 @@ export function Gelisim({ state, onBuy }: { state: GameState; onBuy: (next: Game
         const lit = flash?.id === u.id;
         return (
           <li key={u.id} class={`kart ${unlocked ? '' : 'kilitli'}`}>
+            <Resim ad={`gelisim-${u.id}`} />
             {lit && <i key={flash!.n} class="parla-katman" aria-hidden="true" />}
             <div class="kart-ust">
               <strong>{u.name}</strong>

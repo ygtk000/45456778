@@ -26,6 +26,7 @@ import { VAKIF_ESIK } from '../data/vakif';
 import { gorevKalan } from '../engine/miras';
 import { Ikon } from './Ikon';
 import { TekrarDugme } from './TopluDugme';
+import { Resim } from './Resim';
 import { Baslik, Kart, Ozet, TlDugme, saatYaz, tl } from './Isletme';
 
 type Set = (s: GameState) => void;
@@ -46,11 +47,12 @@ function Sekmeler<T extends string>({ sekme, setSekme, liste }: { sekme: T; setS
 }
 
 /** Ağaç düğümü (mütevelli ve yönetim için ortak). */
-function Dugum({ ad, aciklama, sv, maks, bedel, ok, birim, onAl }: {
-  ad: string; aciklama: string; sv: number; maks: number; bedel: number; ok: boolean; birim: 'VP' | 'Hisse'; onAl: () => void;
+function Dugum({ resim, ad, aciklama, sv, maks, bedel, ok, birim, onAl }: {
+  resim: string; ad: string; aciklama: string; sv: number; maks: number; bedel: number; ok: boolean; birim: 'VP' | 'Hisse'; onAl: () => void;
 }) {
   return (
     <li class={`dugum ${sv > 0 ? 'alinmis' : ''}`}>
+      <Resim ad={resim} />
       <div class="dugum-govde">
         <strong>{ad}</strong>
         <span>{aciklama}</span>
@@ -220,6 +222,7 @@ export function Vakif({ state, now, onSet }: { state: GameState; now: number; on
             {MUTEVELLI.map((d) => (
               <Dugum
                 key={d.id}
+                resim={`mutevelli-${d.id}`}
                 ad={d.ad}
                 aciklama={d.aciklama}
                 sv={mutevelliSv(state, d.id as MutevelliId)}
@@ -316,7 +319,7 @@ function Fon({ state, now, onSet }: { state: GameState; now: number; onSet: Set 
   return (
     <>
       <ul class="kartlar">
-        <Kart baslik="Bağış yap" aciklama="Kasadan temiz para, fona bir birim. Her bağışta bedel artar; yeni hayatta sıfırlanır." etki="+1 Fon">
+        <Kart resim="tesis-bagis" baslik="Bağış yap" aciklama="Kasadan temiz para, fona bir birim. Her bağışta bedel artar; yeni hayatta sıfırlanır." etki="+1 Fon">
           <TlDugme bedel={vakifBagisBedeli(state, now)} state={state} onClick={() => onSet(vakifBagis(state, now))} />
         </Kart>
       </ul>
@@ -335,6 +338,7 @@ function Fon({ state, now, onSet }: { state: GameState; now: number; onSet: Set 
           return (
             <Kart
               key={d.id}
+              resim={`kampanya-${d.id}`}
               baslik={d.ad}
               aciklama={d.metin}
               etki={`${d.saat} saat · +${virgul(kampanyaKazanci(state, d))} Fon${vicdanKampanyaCarpani(state.hayat.vicdan) < 1 ? ` · vicdan ${yuzdeKisa(vicdanKampanyaCarpani(state.hayat.vicdan))}` : ''}`}
@@ -393,6 +397,7 @@ export function Holding({ state, now, onSet, onAc, onKurul }: { state: GameState
             {YONETIM.map((d) => (
               <Dugum
                 key={d.id}
+                resim={`yonetim-${d.id}`}
                 ad={d.ad}
                 aciklama={d.aciklama}
                 sv={yonetimSv(state, d.id as YonetimId)}
@@ -416,10 +421,10 @@ function Sirketler({ state, now, onSet, onAc }: { state: GameState; now: number;
       <ul class="kartlar">
         {HOLDING_ISLETMELERI.map((id) => {
           const d = isletmeDef(id);
-          if (acikMi(state, id)) return <Kart key={id} baslik={d.ad} adet="Bizim" aciklama={d.giris[1]} />;
+          if (acikMi(state, id)) return <Kart key={id} resim={`isletme-${id}`} baslik={d.ad} adet="Bizim" aciklama={d.giris[1]} />;
           const sart = sartTamam(state, d);
           return (
-            <Kart key={id} baslik={d.ihale} aciklama={d.giris[0]} etki={`Başlangıç sermayesi ${tl(d.sermaye)}`} kilitli={!sart}>
+            <Kart key={id} resim={`isletme-${id}`} baslik={d.ihale} aciklama={d.giris[0]} etki={`Başlangıç sermayesi ${tl(d.sermaye)}`} kilitli={!sart}>
               {!sart && d.sart ? (
                 <div class="kart-kilit">
                   <Ikon ad="kilit" boyut={16} /> {STAT_ADI[d.sart.stat]} en az {d.sart.min}
@@ -441,7 +446,7 @@ function Sirketler({ state, now, onSet, onAc }: { state: GameState; now: number;
           const ortak = b.ortaklar.map((o) => ISLETMELER.find((x) => x.id === o)!.ad).join(' + ');
           const eksik = b.ortaklar.filter((o) => !acikMi(state, o));
           return (
-            <Kart key={b.id} baslik={b.ad} adet={yapildi ? 'İmzalandı' : ortak} vurgu={yapildi} aciklama={yapildi ? ortak : undefined} etki={b.etki} kilitli={!yapildi && eksik.length > 0}>
+            <Kart key={b.id} resim={`birlesme-${b.id}`} baslik={b.ad} adet={yapildi ? 'İmzalandı' : ortak} vurgu={yapildi} aciklama={yapildi ? ortak : undefined} etki={b.etki} kilitli={!yapildi && eksik.length > 0}>
               {yapildi ? null : eksik.length ? (
                 <div class="kart-kilit">
                   <Ikon ad="kilit" boyut={16} /> {eksik.map((o) => isletmeDef(o).ad).join(', ')} gerekir
