@@ -12,10 +12,10 @@ export default defineConfig({
       // Ses dosyaları büyük: ön belleğe alınmaz, ilk çalışta indirilip saklanır.
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,webp,woff2}'],
-        // Yükseltme resimleri (6,5 MB) ilk açılışta inmez; paneli açıldıkça indirilip saklanır.
+        // Kart resimleri (8,4 MB) ilk açılışta inmez; paneli açıldıkça indirilip saklanır.
         globIgnores: ['**/yukseltme/**'],
         runtimeCaching: [
-          { urlPattern: /\/yukseltme\/.*\.webp$/, handler: 'CacheFirst', options: { cacheName: 'yukseltme', expiration: { maxEntries: 200 } } },
+          { urlPattern: /\/yukseltme\/.*\.webp$/, handler: 'CacheFirst', options: { cacheName: 'yukseltme', expiration: { maxEntries: 400 } } },
           { urlPattern: /\.(?:wav|mp3|ogg|m4a)$/, handler: 'CacheFirst', options: { cacheName: 'ses', rangeRequests: true } },
         ],
       },
@@ -26,7 +26,11 @@ export default defineConfig({
         display: 'standalone',
         background_color: '#ffffff',
         theme_color: '#ffffff',
-        icons: [],
+        icons: [
+          { src: 'ikon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'ikon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'ikon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
       },
     }),
   ],

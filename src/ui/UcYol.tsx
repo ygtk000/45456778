@@ -364,7 +364,8 @@ function Rozetler({ state }: { state: GameState }) {
               return (
                 <li key={r.id} class={`rozet-kart ${var_ ? 'var' : ''}`}>
                   <span class="rozet-madalya">
-                    <Ikon ad={var_ ? 'rozet' : 'kilit'} boyut={var_ ? 22 : 16} />
+                    <Resim ad={`rozet-${r.id}`} sinif="rozet-foto" />
+                    {!var_ && <Ikon ad="kilit" boyut={16} />}
                   </span>
                   <strong>{r.ad}</strong>
                   <small>{r.aciklama}</small>
@@ -434,6 +435,7 @@ function Sonlar({ state, onOku }: { state: GameState; onOku: (key: string) => vo
         return (
           <li key={s.id}>
             <button class={`son-kart son-${s.id} ${n ? 'var' : ''}`} disabled={!n} onClick={() => onOku(`son:${s.id}`)}>
+              <Resim ad={`son-${s.id}`} />
               <strong>{n ? s.ad : 'Bilinmeyen son'}</strong>
               <small>{s.sart}</small>
               {n > 0 && <span class="son-sayi">{n}×</span>}
@@ -445,15 +447,27 @@ function Sonlar({ state, onOku }: { state: GameState; onOku: (key: string) => vo
   );
 }
 
+/** Kazanılmamış eşya bulanık durur, üstünde kilit vardır. */
+function EsyaResmi({ ad, var_ }: { ad: string; var_: boolean }) {
+  return (
+    <span class="esya-resim">
+      <Resim ad={ad} sinif="esya-foto" />
+      {!var_ && <Ikon ad="kilit" boyut={18} />}
+    </span>
+  );
+}
+
 function Esyalar({ state }: { state: GameState }) {
   const kampus = [
     ...ETKINLIKLER.map((e) => ({
+      id: e.id as string,
       ad: e.esya.ad,
       metin: `${e.esya.metin} ${e.pasif.isletmeler.length > 2 ? 'Teknoloji işletmeleri' : 'Kantin ve yurt'} +%${Math.round(e.pasif.oran * 100)} (${Math.min(e.pasif.tavan, state.koleksiyon.etkinlik[e.id] ?? 0)}/${e.pasif.tavan}).`,
       var: (state.koleksiyon.etkinlik[e.id] ?? 0) > 0,
       ipucu: e.ad,
     })),
     ...(Object.entries(DONUM_ESYALARI) as [DonumId, { ad: string; metin: string }][]).map(([id, e]) => ({
+      id: id as string,
       ad: e.ad,
       metin: e.metin,
       var: !!state.seenScenes[`donum:${id}`],
@@ -467,6 +481,7 @@ function Esyalar({ state }: { state: GameState }) {
         <ul class="esya-liste">
           {kampus.map((e) => (
             <li key={e.ad} class={`esya ${e.var ? 'var' : ''} esya-kampus`}>
+              <EsyaResmi ad={`esya-${e.id}`} var_={e.var} />
               <strong>{e.var ? e.ad : '???'}</strong>
               <small>{e.var ? e.metin : e.ipucu}</small>
             </li>
@@ -477,8 +492,9 @@ function Esyalar({ state }: { state: GameState }) {
         <section key={y.id}>
           <h3 class="panel-ara">{y.kisa}</h3>
           <ul class="esya-liste">
-            {yolEsyalari(state, y.id).map((e) => (
+            {yolEsyalari(state, y.id).map((e, i) => (
               <li key={e.ad} class={`esya ${e.var ? 'var' : ''} yol-${y.id}`}>
+                <EsyaResmi ad={`esya-${y.id}-${i + 1}`} var_={e.var} />
                 <strong>{e.var ? e.ad : '???'}</strong>
                 <small>{e.var ? e.metin : `Proje: ${e.proje}`}</small>
               </li>

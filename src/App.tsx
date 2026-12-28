@@ -69,6 +69,8 @@ interface Scene {
   key: string;
   title: string;
   pages: string[];
+  /** Sayfa başına resim anahtarı (`ui/Resim`). */
+  resimler?: (string | undefined)[];
   /** Sahne kapanınca yapılacak ek iş (ör. bölümü ilerletmek). */
   after?: (s: GameState) => GameState;
 }
@@ -564,7 +566,7 @@ export function App() {
       {oyun && <Minigame id={oyun} state={state} onBitir={oyunBitti} />}
       {state.golge.sonBaskin && !scene && <BaskinEkrani state={state} onKapat={() => setState(baskinGoruldu)} />}
       {kurulAcik && state.holding.kartlar.length > 0 && !scene && <KurulEkrani state={state} onSec={kurulKarari} onSonra={kurulSonra} />}
-      {scene && <SceneModal title={scene.title} stage={chapter.stage} pages={scene.pages} onClose={closeScene} />}
+      {scene && <SceneModal title={scene.title} stage={chapter.stage} pages={scene.pages} resimler={scene.resimler} onClose={closeScene} />}
       {c.cakisma && <CakismaEkrani c={c} />}
     </main>
   );

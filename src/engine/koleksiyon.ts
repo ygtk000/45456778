@@ -225,6 +225,8 @@ export function koleksiyonAdim(state: GameState, now: number): GameState {
 export interface KoleksiyonSahnesi {
   title: string;
   pages: string[];
+  /** Sayfa başına resim anahtarı (`ui/Resim`); boş sayfada Hasan durur. */
+  resimler?: (string | undefined)[];
 }
 
 /** Kuyruktaki ya da anılardaki bir sahnenin başlığı ve sayfaları. */
@@ -236,7 +238,7 @@ export function koleksiyonSahnesi(key: string): KoleksiyonSahnesi | null {
   }
   if (tur === 'son') {
     const s = SONLAR.find((x) => x.id === a);
-    return s ? { title: s.ad, pages: s.sayfalar } : null;
+    return s ? { title: s.ad, pages: s.sayfalar, resimler: s.sayfalar.map(() => `son-${s.id}`) } : null;
   }
   if (tur === 'donum') {
     const d = DONUMLER.find((x) => x.id === a);
@@ -248,7 +250,7 @@ export function koleksiyonSahnesi(key: string): KoleksiyonSahnesi | null {
   }
   if (tur === 'proje') {
     const p = YOL_PROJELERI[a as YolId]?.[Number(b)];
-    return p ? { title: p.ad, pages: [p.metin, `Ofis eşyası: ${p.esya.ad}. ${p.esya.metin}`] } : null;
+    return p ? { title: p.ad, pages: [p.metin, `Ofis eşyası: ${p.esya.ad}. ${p.esya.metin}`], resimler: [undefined, `esya-${a}-${Number(b) + 1}`] } : null;
   }
   if (tur === 'final') {
     const f = YOL_FINALLERI[a as YolId]?.[b as 'iyi' | 'karanlik'];

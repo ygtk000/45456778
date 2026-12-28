@@ -629,7 +629,7 @@ export function OyunListesi({ state, now, onOyna }: { state: GameState; now: num
         const d = minigameDurumu(state, m, now);
         const pencereler = m.pencereler.map((p) => `${saatYaz(dakikaMs(p.bas))}–${saatYaz(dakikaMs(p.bit))}`).join(', ');
         return (
-          <Kart key={m.id} baslik={m.ad} aciklama={m.aciklama} etki={`${m.id === 'gece' ? 'Yarı risk' : `×${PENCERE_CARPANI} ödül`}: ${pencereler} · ${m.sure} sn · bekleme ${formatDuration(m.bekleme)}`} kilitli={!d.acik}>
+          <Kart key={m.id} resim={`oyun-${m.id}`} baslik={m.ad} aciklama={m.aciklama} etki={`${m.id === 'gece' ? 'Yarı risk' : `×${PENCERE_CARPANI} ödül`}: ${pencereler} · ${m.sure} sn · bekleme ${formatDuration(m.bekleme)}`} kilitli={!d.acik}>
             {d.acik ? (
               <div class="oyna-kutu">
                 {d.pencere ? (

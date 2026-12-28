@@ -477,7 +477,7 @@ function Kurul({ state, now, onKurul }: { state: GameState; now: number; onKurul
       <ul class="kartlar">
         {h.etkiler.map((e) => {
           const d = kurulKarti(e.id);
-          return <Kart key={e.id} baslik={d.ad} adet={formatDuration(Math.max(0, e.bitis - now) / 1000)} etki={d.etki} vurgu />;
+          return <Kart key={e.id} resim={`kurul-${e.id}`} baslik={d.ad} adet={formatDuration(Math.max(0, e.bitis - now) / 1000)} etki={d.etki} vurgu />;
         })}
       </ul>
       <p class="panel-not">Destede {KURUL_KARTLARI.length} kart var. Halka arz nadir gelir.</p>
@@ -499,6 +499,7 @@ export function KurulEkrani({ state, onSec, onSonra }: { state: GameState; onSec
             const d = kurulKarti(id);
             return (
               <button key={id} class={`karar-kart kurul-kart ${d.agirlik < 1 ? 'nadir' : ''}`} style={{ animationDelay: `${i * 70}ms` }} onClick={() => onSec(id)}>
+                <Resim ad={`kurul-${id}`} sinif="kurul-foto" />
                 <span class="karar-tur">{d.sureli ? '4 saat' : 'Anında'}</span>
                 <strong>{d.ad}</strong>
                 <p>{d.metin}</p>

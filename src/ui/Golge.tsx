@@ -16,27 +16,16 @@ import {
 } from '../engine/golge';
 import { acikMi, isletmeDef, isletmeGorunur } from '../engine/isletme';
 import type { GameState } from '../engine/state';
+import tuccarUrl from '../assets/chibi/tuccar.webp';
 import { Ikon } from './Ikon';
 import { tl } from './Isletme';
 
 const yuzde = (x: number) => `%${Math.round(x * 100)}`;
 const sure = (ms: number) => formatDuration(Math.max(0, ms) / 1000);
 
-/** Tüccar: fötr şapkalı, yakası kalkık bir siluet. Yüzü hiç görünmez. */
+/** Tüccar: fötr şapkalı, yakası kalkık; yüzü karanlıkta, yalnızca gözleri görünür. */
 export function TuccarPortre({ boyut = 56 }: { boyut?: number }) {
-  return (
-    <svg class="tuccar-portre" width={boyut} height={boyut} viewBox="0 0 64 64" aria-hidden="true">
-      <rect width="64" height="64" fill="#0d1d21" />
-      <path d="M0 64 C2 50 14 44 32 44 C50 44 62 50 64 64 Z" fill="#1b1410" />
-      <path d="M22 46 L32 60 L42 46 L38 44 L32 52 L26 44 Z" fill="#2c211a" />
-      <path d="M31 52 L33 52 L34 64 L30 64 Z" fill="#b23a2e" />
-      <path d="M22 30 C22 40 26 46 32 46 C38 46 42 40 42 30 Z" fill="#14100d" />
-      <path d="M8 27 C14 23 50 23 56 27 C52 30 12 30 8 27 Z" fill="#2a1f18" />
-      <path d="M17 26 C17 14 22 9 32 9 C42 9 47 14 47 26 Z" fill="#2a1f18" />
-      <path d="M17 22 H47 V26 H17 Z" fill="#ff9f43" opacity=".85" />
-      <path d="M26 35 h4 M34 35 h4" stroke="#ff9f43" stroke-width="1.6" stroke-linecap="round" opacity=".9" />
-    </svg>
-  );
+  return <img class="tuccar-portre" src={tuccarUrl} width={boyut} height={boyut} alt="" />;
 }
 
 /** Denetim göstergesi: 50'de sarı, 80'de kırmızı ve nabız. */
