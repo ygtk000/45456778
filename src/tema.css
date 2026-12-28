@@ -255,4 +255,5 @@
 .kart-foto[data-ad='mahalle-kadikoy'] { transform: scale(1.55); transform-origin: 72% 100%; }
 /* Düğmesiz kartta uzun yazı resmin öznesine taşmasın. */
 .kart:has(> .kart-foto) > .kart-aciklama { max-width: 70%; }
-.tarla-kart:has(> .kart-foto) .tarla-ekin { padding: 1px 8px; border-radius: 7px; background: var(--kart); }
+.tarla-kart:has(> .kart-foto) .tarla-ekin { padding: 1px 8px; border-radius: 7px; background: var(--kart); color: var(--murekkep); }
+.kart.kilitli:has(> .kart-foto) :is(strong, .kart-aciklama), .dugum.kilitli:has(> .kart-foto) .dugum-govde { opacity: .88; }
