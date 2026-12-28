@@ -259,3 +259,7 @@
 .kart.kilitli:has(> .kart-foto) :is(strong, .kart-aciklama), .dugum.kilitli:has(> .kart-foto) .dugum-govde { opacity: .88; }
 .dugum:has(> .kart-foto) > .dugum-govde { max-width: 62%; }
 .dugum:has(> .kart-foto) > .dugum-govde ~ * { margin-left: auto; justify-self: end; }
+.mezunlar li { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 1px 6px; font-size: .82rem; opacity: .85; }
+.mezunlar li small { grid-column: 1 / -1; }
+.kart.bursiyer-kart.bos { display: block; }
+.kart.bursiyer-kart.bos > .kart-aciklama { margin: 4px 0 8px; max-width: none; text-align: left; }
