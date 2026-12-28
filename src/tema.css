@@ -248,3 +248,11 @@
 .kilitli > .kart-foto { filter: grayscale(.8); }
 :is(.kart, .dugum):has(> .kart-foto) > :is(.kart-aciklama, .dugum-govde) { --soluk-yazi: var(--murekkep); }
 :is(.kart, .dugum):has(> .kart-foto) > .kart-kilit { padding: 3px 8px; border-radius: 7px; background: var(--kart); }
+/* Mahallede parseller resmin altını örter: üstte daha çok yer, resim yukarı yaslı. */
+.mahalle:has(> .kart-foto) > .mahalle-ust { min-height: 96px; margin-right: 0; }
+.mahalle > .kart-foto { object-position: 50% 30%; }
+.mahalle:has(> .kart-foto) > .mahalle-alt { color: var(--murekkep); }
+.kart-foto[data-ad='mahalle-kadikoy'] { transform: scale(1.55); transform-origin: 72% 100%; }
+/* Düğmesiz kartta uzun yazı resmin öznesine taşmasın. */
+.kart:has(> .kart-foto) > .kart-aciklama { max-width: 70%; }
+.tarla-kart:has(> .kart-foto) .tarla-ekin { padding: 1px 8px; border-radius: 7px; background: var(--kart); }
