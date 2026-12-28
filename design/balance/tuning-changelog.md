@@ -42,5 +42,5 @@
 ## 2026-12-28 — Sermaye düğümü holding şirketlerine uygulanmaz (B13)
 **Neden:** Holding şirketi TL ile alınıyor, açılış sermayesi de TL. Düğüm sermayeyi ×11'e kadar büyüttüğü için Sv 4'te yurt bedavaya geliyor, üstünde para kazandırıyordu. Kullanıcı onayıyla ayrıldı; kantin, arsa ve çiftlikte aynen sürüyor.
 **Beklenen:** Yurdun net bedeli indirimsiz 80 M TL. Yalnızca Satın alma ekibi Sv 5 ve Lobi kartı birlikteyken bedel (17,5 M) sermayenin (20 M) biraz altına iner; fark önemsiz sayıldı.
-**Kontrol:** Yurt ilk holding hayatında (en az 48 saat) açılabiliyor olmalı; açılamıyorsa bedel 75 M.
+**Kontrol:** Yurt ilk holding hayatında (en az 48 saat) açılabiliyor olmalı; açılamıyorsa bedel 75 M. Ölçüldü (120 gün, 2 tohum): holdingden 34 / 24 / 13 saat sonra, düzeltme öncesiyle aynı; net bedel medyanı 80 M.
 **Eski kayıtlar:** Açılmış şirketler etkilenmez.
