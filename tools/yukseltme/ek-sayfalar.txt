@@ -1,0 +1,102 @@
+# Ek resimler. "# sayfa <no> | <sütun>x<satır>"; altında soldan sağa, yukarıdan aşağı kareler: <anahtar> | <sahne>. Sıra değişmez.
+# sayfa 3 | 3x3
+oyun-evrak | rector's desk with papers flying past, a hand stamping one while a red warning glow marks a forged one
+oyun-servis | canteen counter seen from the server's side, tray with tea and toast, impatient chibi students in a queue
+oyun-parsel | table with sliding land plot folders and tiny house models, an auction paddle raised
+oyun-firin | big temperature gauge with a trembling needle beside a roaring ceramic kiln
+oyun-bagis | donors in a waiting room, small models of a library, a lab, a dormitory and a football on the table
+oyun-pazarlik | two chibi businessmen facing each other across a boardroom table, a stack of gold coins between them, tense light
+oyun-zirve | two chibi university presidents in academic robes signing an agreement at a round table, globe behind
+oyun-hakem | huge pile of manuscripts on a reviewer's desk, magnifying glass, one green and one red ink stamp
+oyun-gece | dim basement at night, chibi workers carrying wooden crates with flashlights
+# sayfa 4 | 3x3
+son-golgede | half empty farewell hall in dim light, an open empty safe in a desk drawer in the foreground, long shadows
+son-efsane | students in yellow and black striped shirts forming a cheering corridor in front of a grand university building, confetti
+son-temiz | sunlit tidy desk with a clean sealed report in an open drawer, white curtains, fresh morning light
+son-halkin | canteen full of happy students raising simit and tea, football and dorm scarves around
+son-fildisi | tall lonely ivory tower with medals and journals glowing in its window, empty campus path below
+son-korkulan | long dark university corridor, students standing aside against the walls, a huge shadow of a man with a briefcase on the floor
+son-unutulan | dusty storage room, an unlabeled framed portrait turned to the wall, a wilted plant, a single light beam
+son-dengeli | old brass balance scale in perfect balance on a park bench at sunset, university behind, autumn leaves
+- | plain empty wooden desk surface in warm light
+# sayfa 5 | 4x3
+kurul-buyume | fist hitting a boardroom table, coffee cups jumping, steep golden arrow behind
+kurul-temettu | gold coins being poured into several outstretched hands
+kurul-arge-butcesi | glowing flask and blueprints on a boardroom table beside stacks of coins
+kurul-kucultme | thick report and big scissors next to a row of empty office chairs
+kurul-sosyal-sorumluluk | small village school with a colorful new library, chibi children carrying books
+kurul-halka-arz | big golden gong being struck in a stock exchange hall, sparks and confetti
+kurul-lobi | endless row of tea glasses on a long meeting table in a government building, briefcases
+kurul-yeni-pazar | delegation in white robes arriving by plane at sunset, desert skyline
+kurul-kriz | press microphones in front of a man hiding behind a big blank paper, storm outside the window
+kurul-transfer | two engineers from different countries assembling a glowing machine together
+kurul-birlesme-firsati | open golden door in a rival company's lobby, an abandoned office chair spinning
+kurul-prim | happy employees and a cute translucent blue ghost receiving envelopes with coins
+# sayfa 6 | 4x4
+esya-kayit | slightly dented brass desk bell
+esya-teknofest | desktop model of a white and red rocket on a wooden stand
+esya-iki-kahve | set of six ornate Turkish coffee cups on a copper tray
+esya-gece-caycisi | tea-stained canteen apron hanging on a hook
+esya-uluslararasi-1 | door sign covered with rows of tiny flags
+esya-uluslararasi-2 | round Dutch cookie tin, open and empty except for crumbs, one stroopwafel crumb
+esya-uluslararasi-3 | very wide wooden sign board with a flower pot hiding its end
+esya-uluslararasi-4 | conference name badge on a blue lanyard
+esya-uluslararasi-5 | loose curled ribbon string with a small bee charm, no balloon
+esya-uluslararasi-6 | framed screenshot of a phone screen on a wall
+esya-uluslararasi-7 | nine round wall clocks side by side
+esya-uluslararasi-8 | presidential wooden gavel with a tiny pen scratch
+esya-bilim-1 | old brass laboratory key on a flask-shaped key ring
+esya-bilim-2 | burnt computer processor chip still smoking slightly
+esya-bilim-3 | long paper invoice with a red wax seal and a coin on top
+esya-bilim-4 | thank-you letter in an open envelope with a small metro train toy
+# sayfa 7 | 4x4
+esya-bilim-5 | miniature model of a science city under a glass dome
+esya-bilim-6 | photograph of a bright comet in the night sky, taped corners
+esya-bilim-7 | worn school chemistry notebook with flask doodles
+esya-bilim-8 | small table flag with a grid of colored squares, one square shining
+esya-golge-1 | thick deck of black business cards tied with a rubber band
+esya-golge-2 | small safe key under a lifted clay flower pot
+esya-golge-3 | pile of blank visitor badges
+esya-golge-4 | tulip-shaped tea glass on a saucer, mysterious green light
+esya-golge-5 | folded newspaper inside a locked drawer
+esya-golge-6 | postcard of a tropical island with a palm tree
+esya-golge-7 | table plan drawing with seven chairs, the head seat empty
+esya-golge-8 | dark fedora hat left alone on a meeting table
+rozet-koltuk | majestic red leather rector's chair
+rozet-trilyon | open bank vault overflowing with gold
+rozet-bilgi-dev | giant glowing light bulb with a brain inside
+rozet-ilk-miras | golden phoenix rising from a book
+# sayfa 8 | 4x4
+rozet-miras-100 | old oak tree with deep golden roots
+rozet-miras-10k | royal crown above a family crest shield
+rozet-vakif | two hands holding a glowing red heart
+rozet-vakif-100 | marble temple with golden columns
+rozet-holding | tall golden skyscraper
+rozet-holding-100 | wooden gavel in front of a tiny boardroom table
+rozet-yol | signpost at a fork in the road
+rozet-uc-yol | three glowing paths, blue, green and red, meeting at a star
+rozet-final | open book on its last page with a feather quill
+rozet-uc-final | three golden trophies
+rozet-sonsuz | glowing golden infinity loop in space
+rozet-imparatorluk | seven tiny buildings circling a golden dome
+rozet-birlesme | two interlocked golden wedding rings
+rozet-tum-birlesme | golden chain linking five little factories in a circle
+rozet-mezun-10 | graduation cap with a golden tassel over a diploma
+rozet-populer | big shiny heart surrounded by cheering tiny hands
+# sayfa 9 | 4x4
+rozet-saygin | brilliant five-pointed star with laurel wreath
+rozet-temiz-vicdan | white dove with soft halo light
+rozet-karanlik | dark crescent moon with a sinister red eye
+rozet-kara-mr | washing machine full of soapy banknotes
+rozet-meydan | crossed sword and fountain pen
+rozet-dort-meydan | four colored shields around a flame
+rozet-tum-sonlar | eight small doors in a circle, each with different light
+rozet-donem-birincisi | gold medal on a winners' podium
+rozet-istikrarli | three identical stone pillars holding a golden star
+rozet-cok-yonlu | prism splitting light into three colored beams
+rozet-kampusun-sesi | shining golden megaphone with sound waves
+- | plain empty wooden desk surface in warm light
+- | plain empty wooden desk surface in warm light
+- | plain empty wooden desk surface in warm light
+- | plain empty wooden desk surface in warm light
+- | plain empty wooden desk surface in warm light

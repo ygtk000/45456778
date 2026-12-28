@@ -1,0 +1,150 @@
+I am making pictures for a mobile idle game. Two pictures are attached. Picture A (three rooms side by side) shows the game's art style. Picture B shows the game's main character, a cartoon rector. Match the style of picture A exactly: richly detailed hand-painted cartoon illustration with thin dark brown ink outlines, soft shading, visible material textures (wood grain, brass, tile, cloth), warm cinematic lighting, saturated but cozy colors. NOT flat icons, NOT vector art, NOT clip art, NOT photos.
+
+You will draw 9 images, ONE image per reply, always at the highest resolution you can make. Draw image 1 now and nothing else. When I write "next", draw the next image from the list. When I write "again", redraw the same image.
+
+Rules for every image:
+- No letters, no numbers, no words, no logos, no captions, no watermark. Signs, papers, badges and screens carry only simple shapes or scribbles.
+- People, when mentioned, are chibi: big head, small body. The character from picture B appears ONLY in image 1.
+- No outer border and no rounded corners.
+
+Extra rules for the sheets (images 3 to 9):
+- Each sheet is a perfect grid of exactly equal panels, separated only by thin straight solid magenta (#FF00FF) lines. No magenta anywhere else.
+- Every panel is its own complete painted scene that fills its whole panel up to the lines, with a real background. Nothing crosses from one panel to another.
+- Keep the panel order exactly as listed: left to right, then the next row.
+
+IMAGE 1: app icon, square 1:1. The character from picture B, same face, hair, glasses, mustache and smile, head and shoulders only, big and centered, looking at the viewer, wearing the dark suit and golden rector chain. Behind him a simple warm golden glow over a softly blurred wooden office. Strong, clear silhouette that still reads when the image is tiny. Keep the whole head inside the central 70% of the image, and let the background fill the image to all four edges.
+
+IMAGE 2: character portrait, square 1:1. The mysterious merchant: a chibi man in a dark fedora with an orange hat band and a long dark coat with the collar turned up, dark red tie. His face is completely hidden in black shadow under the hat; only two small glowing orange eyes are visible. Head and shoulders, big and centered, foggy dark teal alley with one street lamp behind him.
+
+IMAGE 3: sheet, landscape 16:9, grid of 3 columns x 3 rows = 9 panels. Text will cover the LEFT half of each panel, so put the main subject in the RIGHT half, vertically centered, and keep the left half calmer but still painted.
+Row 1:
+1. rector's desk with papers flying past, a hand stamping one while a red warning glow marks a forged one
+2. canteen counter seen from the server's side, tray with tea and toast, impatient chibi students in a queue
+3. table with sliding land plot folders and tiny house models, an auction paddle raised
+Row 2:
+4. big temperature gauge with a trembling needle beside a roaring ceramic kiln
+5. donors in a waiting room, small models of a library, a lab, a dormitory and a football on the table
+6. two chibi businessmen facing each other across a boardroom table, a stack of gold coins between them, tense light
+Row 3:
+7. two chibi university presidents in academic robes signing an agreement at a round table, globe behind
+8. huge pile of manuscripts on a reviewer's desk, magnifying glass, one green and one red ink stamp
+9. dim basement at night, chibi workers carrying wooden crates with flashlights
+
+IMAGE 4: sheet, landscape 16:9, grid of 3 columns x 3 rows = 9 panels. Emotional story ending scenes. Keep the main subject in the center.
+Row 1:
+1. half empty farewell hall in dim light, an open empty safe in a desk drawer in the foreground, long shadows
+2. students in yellow and black striped shirts forming a cheering corridor in front of a grand university building, confetti
+3. sunlit tidy desk with a clean sealed report in an open drawer, white curtains, fresh morning light
+Row 2:
+4. canteen full of happy students raising simit and tea, football and dorm scarves around
+5. tall lonely ivory tower with medals and journals glowing in its window, empty campus path below
+6. long dark university corridor, students standing aside against the walls, a huge shadow of a man with a briefcase on the floor
+Row 3:
+7. dusty storage room, an unlabeled framed portrait turned to the wall, a wilted plant, a single light beam
+8. old brass balance scale in perfect balance on a park bench at sunset, university behind, autumn leaves
+9. plain empty wooden desk surface in warm light
+
+IMAGE 5: sheet, landscape 16:9, grid of 4 columns x 3 rows = 12 panels. Text will cover the LEFT half of each panel, so put the main subject in the RIGHT half, vertically centered.
+Row 1:
+1. fist hitting a boardroom table, coffee cups jumping, steep golden arrow behind
+2. gold coins being poured into several outstretched hands
+3. glowing flask and blueprints on a boardroom table beside stacks of coins
+4. thick report and big scissors next to a row of empty office chairs
+Row 2:
+5. small village school with a colorful new library, chibi children carrying books
+6. big golden gong being struck in a stock exchange hall, sparks and confetti
+7. endless row of tea glasses on a long meeting table in a government building, briefcases
+8. delegation in white robes arriving by plane at sunset, desert skyline
+Row 3:
+9. press microphones in front of a man hiding behind a big blank paper, storm outside the window
+10. two engineers from different countries assembling a glowing machine together
+11. open golden door in a rival company's lobby, an abandoned office chair spinning
+12. happy employees and a cute translucent blue ghost receiving envelopes with coins
+
+IMAGE 6: sheet, square 1:1, grid of 4 columns x 4 rows = 16 square panels. Each panel shows ONE object, large and centered, filling about 65% of the panel, on a simple softly lit painted background. It must read clearly when tiny.
+Row 1:
+1. slightly dented brass desk bell
+2. desktop model of a white and red rocket on a wooden stand
+3. set of six ornate Turkish coffee cups on a copper tray
+4. tea-stained canteen apron hanging on a hook
+Row 2:
+5. door sign covered with rows of tiny flags
+6. round Dutch cookie tin, open and empty except for crumbs, one stroopwafel crumb
+7. very wide wooden sign board with a flower pot hiding its end
+8. conference name badge on a blue lanyard
+Row 3:
+9. loose curled ribbon string with a small bee charm, no balloon
+10. framed screenshot of a phone screen on a wall
+11. nine round wall clocks side by side
+12. presidential wooden gavel with a tiny pen scratch
+Row 4:
+13. old brass laboratory key on a flask-shaped key ring
+14. burnt computer processor chip still smoking slightly
+15. long paper invoice with a red wax seal and a coin on top
+16. thank-you letter in an open envelope with a small metro train toy
+
+IMAGE 7: sheet, square 1:1, grid of 4 columns x 4 rows = 16 square panels. Each panel shows ONE object, large and centered, filling about 65% of the panel, on a simple softly lit painted background. It must read clearly when tiny.
+Row 1:
+1. miniature model of a science city under a glass dome
+2. photograph of a bright comet in the night sky, taped corners
+3. worn school chemistry notebook with flask doodles
+4. small table flag with a grid of colored squares, one square shining
+Row 2:
+5. thick deck of black business cards tied with a rubber band
+6. small safe key under a lifted clay flower pot
+7. pile of blank visitor badges
+8. tulip-shaped tea glass on a saucer, mysterious green light
+Row 3:
+9. folded newspaper inside a locked drawer
+10. postcard of a tropical island with a palm tree
+11. table plan drawing with seven chairs, the head seat empty
+12. dark fedora hat left alone on a meeting table
+Row 4:
+13. majestic red leather rector's chair
+14. open bank vault overflowing with gold
+15. giant glowing light bulb with a brain inside
+16. golden phoenix rising from a book
+
+IMAGE 8: sheet, square 1:1, grid of 4 columns x 4 rows = 16 square panels. Each panel shows ONE object, large and centered, filling about 65% of the panel, on a simple softly lit painted background. It must read clearly when tiny.
+Row 1:
+1. old oak tree with deep golden roots
+2. royal crown above a family crest shield
+3. two hands holding a glowing red heart
+4. marble temple with golden columns
+Row 2:
+5. tall golden skyscraper
+6. wooden gavel in front of a tiny boardroom table
+7. signpost at a fork in the road
+8. three glowing paths, blue, green and red, meeting at a star
+Row 3:
+9. open book on its last page with a feather quill
+10. three golden trophies
+11. glowing golden infinity loop in space
+12. seven tiny buildings circling a golden dome
+Row 4:
+13. two interlocked golden wedding rings
+14. golden chain linking five little factories in a circle
+15. graduation cap with a golden tassel over a diploma
+16. big shiny heart surrounded by cheering tiny hands
+
+IMAGE 9: sheet, square 1:1, grid of 4 columns x 4 rows = 16 square panels. Each panel shows ONE object, large and centered, filling about 65% of the panel, on a simple softly lit painted background. It must read clearly when tiny.
+Row 1:
+1. brilliant five-pointed star with laurel wreath
+2. white dove with soft halo light
+3. dark crescent moon with a sinister red eye
+4. washing machine full of soapy banknotes
+Row 2:
+5. crossed sword and fountain pen
+6. four colored shields around a flame
+7. eight small doors in a circle, each with different light
+8. gold medal on a winners' podium
+Row 3:
+9. three identical stone pillars holding a golden star
+10. prism splitting light into three colored beams
+11. shining golden megaphone with sound waves
+12. plain empty wooden desk surface in warm light
+Row 4:
+13. plain empty wooden desk surface in warm light
+14. plain empty wooden desk surface in warm light
+15. plain empty wooden desk surface in warm light
+16. plain empty wooden desk surface in warm light
