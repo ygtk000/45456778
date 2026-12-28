@@ -149,7 +149,7 @@ export const AGAC: DugumDef[] = [
   { id: 'egitim', dal: 'insan', ad: 'Hayalet eğitimi', aciklama: 'Hayalet etkileri +%25', maks: 10, bedel: 5, buyume: 1.7 },
   { id: 'fenomen', dal: 'insan', ad: 'Kampüs fenomeni', aciklama: 'Saygınlığın Bilgi çarpanı +%20', maks: 10, bedel: 6, buyume: 1.7 },
 
-  { id: 'sermaye', dal: 'is', ad: 'Sermaye', aciklama: 'İşletme açılış sermayesi +%100', maks: 10, bedel: 1, buyume: 1.6 },
+  { id: 'sermaye', dal: 'is', ad: 'Sermaye', aciklama: 'Kantin, arsa ve çiftlik açılış sermayesi +%100', maks: 10, bedel: 1, buyume: 1.6 },
   { id: 'ticaret', dal: 'is', ad: 'Ticaret odası', aciklama: 'TL geliri +%20', maks: 20, bedel: 2, buyume: 1.6 },
   { id: 'komisyon', dal: 'is', ad: 'Tanıdık komisyon', aciklama: 'İhale bedeli −%15', maks: 5, bedel: 3, buyume: 2 },
   { id: 'pazarlik', dal: 'is', ad: 'Pazarlıkçı', aciklama: 'Kantin ve ürün fiyatı +%10', maks: 10, bedel: 4, buyume: 1.7 },

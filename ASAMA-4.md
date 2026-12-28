@@ -80,7 +80,7 @@ Dört dal; her dalın ilk düğümü açıktır, diğerleri bir önceki düğüm
 
 **İnsan:** Halkla ilişkiler (başlangıç sevilirlik +5/sv), Kürsü (başlangıç saygınlık +5/sv), Hayalet ofisi (+1 görev yeri), Hayalet eğitimi (hayalet etkisi +%25/sv), Kampüs fenomeni (saygınlığın Bilgi çarpanı +%20/sv).
 
-**İş ve Ticaret:** Sermaye (açılış sermayesi +%100/sv), Ticaret odası (TL geliri +%20/sv), Tanıdık komisyon (ihale −%15/sv), Pazarlıkçı (kantin ve ürün fiyatı +%10/sv), Geniş salon (kuyruk ve kira kasası +%25/sv).
+**İş ve Ticaret:** Sermaye (kantin, arsa ve çiftliğin açılış sermayesi +%100/sv; holding şirketlerine uygulanmaz), Ticaret odası (TL geliri +%20/sv), Tanıdık komisyon (ihale −%15/sv), Pazarlıkçı (kantin ve ürün fiyatı +%10/sv), Geniş salon (kuyruk ve kira kasası +%25/sv).
 
 **Gölge:** Kayıt dışı, Denetim direnci, Tüccarın güveni. Gölge hatla (Aşama 5) açılır; o zamana kadar kilitli görünür.
 

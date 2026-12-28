@@ -38,3 +38,9 @@
 **Beklenen:** İlk vakıf rahat 16, ortalama 12–14, tutkulu 14 gün; ilk holding 80–96 gün, işletme yönetmeyende 126–130 gün. Yurt ilk holdingden 13–34 saat sonra.
 **Kontrol:** Oyun testi. Ortalama oyuncu ilk vakfı 10 günden önce kuruyorsa (düğme açılır açılmaz basan bot 7,5. günde kuruyor) 450 denenecek; ilk vakıf 35 günü ya da ilk holding 5 ayı geçerse 300'e dönülecek. Yurt ilk holding hayatında açılamıyorsa 75 M.
 **Eski kayıtlar:** Eşik yalnızca kuruluş anında sınanır. Kurulmuş vakıflar etkilenmez; dönem MP'si 300–349 olan kayıtta düğme 350'ye kadar yeniden kilitlenir, MP kaybolmaz.
+
+## 2026-12-28 — Sermaye düğümü holding şirketlerine uygulanmaz (B13)
+**Neden:** Holding şirketi TL ile alınıyor, açılış sermayesi de TL. Düğüm sermayeyi ×11'e kadar büyüttüğü için Sv 4'te yurt bedavaya geliyor, üstünde para kazandırıyordu. Kullanıcı onayıyla ayrıldı; kantin, arsa ve çiftlikte aynen sürüyor.
+**Beklenen:** Yurdun net bedeli indirimsiz 80 M TL. Yalnızca Satın alma ekibi Sv 5 ve Lobi kartı birlikteyken bedel (17,5 M) sermayenin (20 M) biraz altına iner; fark önemsiz sayıldı.
+**Kontrol:** Yurt ilk holding hayatında (en az 48 saat) açılabiliyor olmalı; açılamıyorsa bedel 75 M.
+**Eski kayıtlar:** Açılmış şirketler etkilenmez.

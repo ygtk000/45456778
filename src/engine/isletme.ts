@@ -18,9 +18,10 @@ export function ihaleBedeli(state: GameState, id: IsletmeId): number {
   return Math.floor(isletmeDef(id).bedel * ihaleCarpani(state));
 }
 
-/** Açılış sermayesi (Sermaye düğümü artırır). */
+/** Açılış sermayesi. Sermaye düğümü yalnızca Bilgi ile açılanlarda artırır: holding şirketi TL ile alınır, sermayesi büyürse bedelini geri öder. */
 export function sermaye(state: GameState, id: IsletmeId): number {
-  return Math.floor(isletmeDef(id).sermaye * sermayeCarpani(state));
+  const d = isletmeDef(id);
+  return d.holding ? d.sermaye : Math.floor(d.sermaye * sermayeCarpani(state));
 }
 
 /** Holding şirketinin satın alma bedeli (TL; Satın alma ekibi ve Lobi indirir). */

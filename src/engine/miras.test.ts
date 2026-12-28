@@ -3,7 +3,7 @@ import { koleksiyonAdim } from './koleksiyon';
 import { describe, expect, it } from 'vitest';
 import Decimal from 'break_infinity.js';
 import { CHAPTERS } from '../data/prolog';
-import { MINIGAMES } from '../data/isletme';
+import { HOLDING_ISLETMELERI, MINIGAMES } from '../data/isletme';
 import { BASE_OFFLINE_CAP_SECONDS, GameState, Hayalet, newGame } from './state';
 import { click, isRector } from './game';
 import { isletmeAc, tlEkle, ihaleBedeli, sermaye } from './isletme';
@@ -181,6 +181,8 @@ describe('kalıcı ağaç', () => {
     const s = { ...r, miras: { ...r.miras, agac: { sermaye: 1, ticaret: 1, komisyon: 1, pazarlik: 1, salon: 1 } } };
     expect(ihaleBedeli(s, 'arsa')).toBe(Math.floor(ihaleBedeli(r, 'arsa') * 0.85));
     expect(sermaye(s, 'arsa')).toBe(sermaye(r, 'arsa') * 2);
+    // Holding şirketi TL ile alınır: Sermaye düğümü bedelini geri ödemesin (B13).
+    for (const id of HOLDING_ISLETMELERI) expect(sermaye(s, id)).toBe(sermaye(r, id));
     expect(porsiyonKari(s)).toBeCloseTo(porsiyonKari(r) * 1.1 * 1.2);
     expect(kuyrukSiniri(s)).toBeCloseTo(kuyrukSiniri(r) * 1.25);
   });
