@@ -257,3 +257,4 @@
 .kart:has(> .kart-foto) > .kart-aciklama { max-width: 70%; }
 .tarla-kart:has(> .kart-foto) .tarla-ekin { padding: 1px 8px; border-radius: 7px; background: var(--kart); color: var(--murekkep); }
 .kart.kilitli:has(> .kart-foto) :is(strong, .kart-aciklama), .dugum.kilitli:has(> .kart-foto) .dugum-govde { opacity: .88; }
+.dugum:has(> .kart-foto) > .dugum-govde { max-width: 62%; }
