@@ -1,0 +1,189 @@
+I am making background pictures for the upgrade cards of a mobile idle game. The attached picture shows the game's existing art. Match its style exactly: richly detailed hand-painted cartoon illustration with thin dark brown ink outlines, soft shading, visible material textures (wood grain, brass, tile, straw), warm cinematic lighting, saturated but cozy colors. NOT flat icons, NOT vector art, NOT clip art: every picture is a complete painted scene with a real background, depth and light.
+
+You will draw 16 sheets, ONE sheet per reply. Each sheet is one landscape 16:9 image at the highest resolution you can make, divided into a perfect 3x3 grid of 9 equal landscape panels.
+
+Rules for every sheet:
+- The 9 panels are exactly equal in size and separated only by thin straight solid magenta (#FF00FF) lines. No outer border, no rounded corners, no magenta anywhere else.
+- Each panel is its own full-bleed scene that fills its whole panel. Nothing crosses from one panel to another.
+- Panels will be cropped to a wide strip and text will be placed over the LEFT half. So put the main subject in the RIGHT half of the panel, vertically centered, and not touching the top or bottom fifth. Keep the left half calmer and softer, but still a painted part of the scene, never empty or white.
+- No letters, no numbers, no words, no logos, no captions, no watermark in any panel. Signs, papers and screens carry only shapes.
+- People, when mentioned, are chibi: big head, small body.
+- Keep the panel order exactly as listed, left to right, top to bottom.
+
+Draw sheet 1 now and nothing else. When I write "next", draw the next sheet from the list. When I write "again", redraw the same sheet.
+
+SHEET 1
+1. top-left: canteen storeroom, open cardboard boxes and crates full of tomatoes, onions, flour sacks
+2. top-center: wooden prep counter, chef knife, sliced tomatoes, dough being rolled
+3. top-right: blazing stone oven and gas stove with steaming pots
+4. middle-left: canteen cash register, tray with tulip-shaped tea glasses, small service bell
+5. middle-center: tulip-shaped glass of red Turkish tea on a saucer, sugar cubes, samovar behind
+6. middle-right: pile of golden sesame simit rings in a glass street cart
+7. bottom-left: grilled cheese toast with melting stretchy cheese, hot press behind
+8. bottom-center: overflowing basket of golden french fries, frying oil bubbling behind
+9. bottom-right: bowl of orange lentil soup with lemon wedge and red pepper butter swirl
+
+SHEET 2
+1. top-left: oven-baked rice pudding in clay bowls, browned tops
+2. top-center: copper pan of menemen, eggs with tomato and green pepper, crusty bread
+3. top-right: rotating chicken doner spit glowing in front of a grill, being carved
+4. middle-left: chalk menu board with little food drawings and no writing, warm canteen wall
+5. middle-center: second long kitchen range with many pots boiling at once
+6. middle-right: open buffet with silver cloches and colorful trays of food
+7. bottom-left: new small canteen branch with striped awning at a campus corner, ribbon at the door
+8. bottom-center: brick student dormitory block at sunset with lit windows and trees
+9. bottom-right: glowing wifi router on a dorm desk at night, blue signal waves, laptops
+
+SHEET 3
+1. top-left: dorm laundry room with round washing machines, laundry basket, one lost sock
+2. top-center: study hall at night, green desk lamps, stacks of books, open notebooks
+3. top-right: long dining hall tables with full metal food trays
+4. middle-left: dorm reception desk with a friendly chibi night guard, keys on the wall
+5. middle-center: small gym with dumbbells, a treadmill and a punching bag
+6. middle-right: smart dorm room controlled by a glowing wall panel, automatic lights and blinds
+7. bottom-left: hand holding a phone with simple colorful app icons, dorm corridor behind
+8. bottom-center: summer campus lawn, suitcase and sun hat, bright sunny dorm garden
+9. bottom-right: cozy dorm room with a bunk bed, posters and desk
+
+SHEET 4
+1. top-left: leafy university campus with stone faculty building and lawn
+2. top-center: dense business district of glass skyscrapers with a highway
+3. top-right: small fishing harbour on the Bosphorus, wooden waterfront houses, green hills
+4. middle-left: tall residence towers above old low houses, evening lights
+5. middle-center: lively ferry pier square by the Bosphorus with seagulls and market stalls
+6. middle-right: white Istanbul ferry approaching the Kadikoy waterfront at sunset, seagulls
+7. bottom-left: tablet and card terminal collecting rent, gold coins flowing into a safe
+8. bottom-center: architect's table with a 3D neighbourhood model and a red map pin
+9. bottom-right: charming campus canteen counter with tea samovar and simit case
+
+SHEET 5
+1. top-left: freshly ploughed brown field with rows of tiny seedlings at sunrise
+2. top-center: golden ripe wheat field in the wind
+3. top-right: tomato vines heavy with ripe red tomatoes
+4. middle-left: freshly dug potatoes in soil beside a spade
+5. middle-center: open burlap sack of red lentils in a barn with a wooden scoop
+6. middle-right: terraced green tea hills with a picker's basket in mist
+7. bottom-left: corn field with big ripe yellow cobs
+8. bottom-center: cute chickens and chicks in front of a wooden henhouse
+9. bottom-right: friendly dairy cows inside a warm hay-filled barn
+
+SHEET 6
+1. top-left: bright glass greenhouse full of vegetables, snow outside
+2. top-center: drip irrigation pipes over young plants, sparkling water drops
+3. top-right: seed laboratory, magnified glowing seed, test sprouts in glass tubes
+4. middle-left: red combine harvester working in a golden field
+5. middle-center: frosty cold storage warehouse with stacked crates and icy blue light
+6. middle-right: feed mill with metal silos and grain pouring into sacks
+7. bottom-left: red barn, tractor and wooden fence in rolling farmland
+8. bottom-center: huge brick ceramic kiln glowing orange inside
+9. bottom-right: factory conveyor belt carrying vases and painted tiles
+
+SHEET 7
+1. top-left: laboratory furnace with glowing hot ceramic spheres
+2. top-center: elegant white and blue porcelain teapot and cups
+3. top-right: black heat shield tiles withstanding roaring flames
+4. middle-left: mound of pure white alumina powder with precision ceramic parts
+5. middle-center: very long tunnel kiln with wagons of pottery entering
+6. middle-right: ceramic workshop with an Iznik style vase on a potter's wheel
+7. bottom-left: materials science lab, glowing crystal structure and flasks
+8. bottom-center: game studio desk with big monitors showing a colorful platform game, gamepad
+9. bottom-right: radar screen and a drone in a dark blue operations room
+
+SHEET 8
+1. top-left: cute robot with a glowing neural brain hologram
+2. top-center: glowing DNA double helix, microscope and test tubes
+3. top-right: chibi engineer with glasses coding at night, tea glass beside laptop
+4. middle-left: incubator dome with glowing eggs, a tiny rocket hatching from one
+5. middle-center: small rocket car with stopwatch speeding along a neon track
+6. middle-right: friendly chibi investor with small angel wings handing over a bag of coins
+7. bottom-left: patent office desk with a big stamp, glowing light bulb and sealed certificate
+8. bottom-center: modern purple-lit technology park building at dusk
+9. bottom-right: rocket on a launch pad at night with floodlights
+
+SHEET 9
+1. top-left: rocket body section on an assembly hall cradle
+2. top-center: rocket engine test firing with a bright flame
+3. top-right: glowing green avionics circuit boards on a technician's bench
+4. middle-left: satellite with blue solar panels in a clean room
+5. middle-center: futuristic mission control console with holographic flight path
+6. middle-right: frosty rocket fuel tanks with pipes and cold vapor
+7. bottom-left: rocket booster landing upright on a sea platform
+8. bottom-center: open rocket fairing releasing two satellites above Earth
+9. bottom-right: giant ground station dish antenna under a starry sky
+
+SHEET 10
+1. top-left: luxurious fountain pen and ink bottle on a signed parchment
+2. top-center: rector's front office, two chibi secretaries sorting files
+3. top-right: laptop with a glowing digital signature and green check, paper piles vanishing
+4. middle-left: chibi students chatting around a table with tea and simit
+5. middle-center: open book with pages flying and glowing light streaks
+6. middle-right: secret shortcut path through a forest with a wooden signpost to a university
+7. bottom-left: desk at midnight, lamp, tea glass, full moon in the window
+8. bottom-center: giant golden glowing fountain pen floating over paper with sparks
+9. bottom-right: research lab bench with flasks and stacks of gold coins
+
+SHEET 11
+1. top-left: rector's press podium with microphones and camera flashes
+2. top-center: grand wooden lecture theatre lectern under a spotlight
+3. top-right: haunted cozy office with a cute translucent blue ghost working at the desk
+4. middle-left: cute blue ghosts in graduation caps in front of a blackboard
+5. middle-center: phone filming on a tripod, floating hearts, cheering campus crowd
+6. middle-right: big overflowing sack of gold coins in an old vault
+7. bottom-left: historic chamber of commerce hall with columns and merchants' ledgers
+8. bottom-center: two hands shaking above a table with an envelope and tea
+9. bottom-right: brass balance scale with coins on one side and produce on the other, bazaar
+
+SHEET 12
+1. top-left: spacious elegant canteen hall with long queue ropes and chandeliers
+2. top-center: dark back room, open briefcase of banknotes under a hanging lamp
+3. top-right: steel shield standing in front of filing cabinets, magnifying glass
+4. middle-left: mysterious chibi merchant in fedora and long coat in a foggy alley
+5. middle-center: red donation box with a heart shape, coins dropping in, warm light
+6. middle-right: phone surrounded by floating hearts and chat bubbles, simit on the table
+7. bottom-left: alumni night in a decorated garden, string lights, dancing chibi couples
+8. bottom-center: industrial zone with factories and chimneys, a tea tray in front
+9. bottom-right: star gala stage with red curtains, orchestra and an auction gavel
+
+SHEET 13
+1. top-left: open antique treasure chest radiating golden light in a library
+2. top-center: row of lecture hall seats, one empty seat glowing
+3. top-right: graduation caps thrown in the air with speed trails
+4. middle-left: glowing network of connected people icons over a city at night
+5. middle-center: two elderly chibi professors on a park bench feeding pigeons
+6. middle-right: blue ghost looking at a glowing framed portrait gallery
+7. bottom-left: long golden staircase with an elevator of light beside it
+8. bottom-center: rising 3D golden bar chart on a boardroom table with coins
+9. bottom-right: majestic domed academy building at sunrise
+
+SHEET 14
+1. top-left: two golden chain links joined around a glowing heart
+2. top-center: giant shopping cart carrying a small office building, briefcase beside
+3. top-right: wooden auction gavel striking, sealed bids around it
+4. middle-left: imposing red leather chairman's chair at the head of a boardroom
+5. middle-center: two giant puzzle pieces locking together with sparks above a city
+6. middle-right: delivery truck full of vegetables driving from farm to canteen
+7. bottom-left: aerial view of a university town with dorms, parks and shops
+8. bottom-center: chef serving food through a hatch into a dormitory dining hall
+9. bottom-right: spacecraft re-entering the atmosphere protected by glowing ceramic tiles
+
+SHEET 15
+1. top-left: cluster of lab buildings linked by glowing pipes and gears
+2. top-center: rocket under a shining blue energy shield dome at night
+3. top-right: globe, suitcase and train tickets with European landmarks behind
+4. middle-left: two rolled diplomas with red and blue wax seals crossed on velvet
+5. middle-center: quality inspection clipboard with green check marks and a golden star badge
+6. middle-right: round summit table with colorful plain flags and place settings
+7. bottom-left: golden world trophy on a winners' podium with a globe behind
+8. bottom-center: large research grant envelope overflowing with banknotes beside a microscope
+9. bottom-right: glowing pool with floating certificates and light bulbs
+
+SHEET 16
+1. top-left: giant circular particle accelerator tunnel with blue light
+2. top-center: reviewers' desks connected by glowing threads, papers and magnifying glasses
+3. top-right: golden medal on blue velvet in a grand ceremony hall
+4. middle-left: row of fake building facades held up by wooden props, theatre mask
+5. middle-center: silhouette in sunglasses with finger on lips in a dark office
+6. middle-right: dark steel shield with a crescent moon emblem in moonlight
+7. bottom-left: office tower at night with a few lit windows, full moon
+8. bottom-center: shadowy figures with glowing eyes around a table under one lamp
+9. bottom-right: plain empty warm wooden desk, soft light

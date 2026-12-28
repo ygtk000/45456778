@@ -1,0 +1,161 @@
+# <anahtar> | <Gemini sahnesi>; sayfa başına 9, soldan sağa, yukarıdan aşağı. Sıra değişmez: kesici buna göre keser.
+# sayfa 1
+istasyon-malzeme | canteen storeroom, open cardboard boxes and crates full of tomatoes, onions, flour sacks
+istasyon-hazirlik | wooden prep counter, chef knife, sliced tomatoes, dough being rolled
+istasyon-pisirme | blazing stone oven and gas stove with steaming pots
+istasyon-servis | canteen cash register, tray with tulip-shaped tea glasses, small service bell
+tarif-cay | tulip-shaped glass of red Turkish tea on a saucer, sugar cubes, samovar behind
+tarif-simit | pile of golden sesame simit rings in a glass street cart
+tarif-tost | grilled cheese toast with melting stretchy cheese, hot press behind
+tarif-patates | overflowing basket of golden french fries, frying oil bubbling behind
+tarif-mercimek | bowl of orange lentil soup with lemon wedge and red pepper butter swirl
+# sayfa 2
+tarif-sutlac | oven-baked rice pudding in clay bowls, browned tops
+tarif-menemen | copper pan of menemen, eggs with tomato and green pepper, crusty bread
+tarif-doner | rotating chicken doner spit glowing in front of a grill, being carved
+arge-menu-3 | chalk menu board with little food drawings and no writing, warm canteen wall
+arge-menu-4 | second long kitchen range with many pots boiling at once
+arge-menu-5 | open buffet with silver cloches and colorful trays of food
+tesis-sube | new small canteen branch with striped awning at a campus corner, ribbon at the door
+tesis-blok | brick student dormitory block at sunset with lit windows and trees
+hizmet-wifi | glowing wifi router on a dorm desk at night, blue signal waves, laptops
+# sayfa 3
+hizmet-camasirhane | dorm laundry room with round washing machines, laundry basket, one lost sock
+hizmet-etut | study hall at night, green desk lamps, stacks of books, open notebooks
+hizmet-yemekhane | long dining hall tables with full metal food trays
+hizmet-guvenlik | dorm reception desk with a friendly chibi night guard, keys on the wall
+hizmet-spor | small gym with dumbbells, a treadmill and a punching bag
+arge-yurt-akilli | smart dorm room controlled by a glowing wall panel, automatic lights and blinds
+arge-yurt-uygulama | hand holding a phone with simple colorful app icons, dorm corridor behind
+arge-yurt-yaz-okulu | summer campus lawn, suitcase and sun hat, bright sunny dorm garden
+isletme-yurt | cozy dorm room with a bunk bed, posters and desk
+# sayfa 4
+mahalle-ayazaga | leafy university campus with stone faculty building and lawn
+mahalle-maslak | dense business district of glass skyscrapers with a highway
+mahalle-sariyer | small fishing harbour on the Bosphorus, wooden waterfront houses, green hills
+mahalle-levent | tall residence towers above old low houses, evening lights
+mahalle-besiktas | lively ferry pier square by the Bosphorus with seagulls and market stalls
+mahalle-kadikoy | white Istanbul ferry approaching the Kadikoy waterfront at sunset, seagulls
+arge-e-tahsilat | tablet and card terminal collecting rent, gold coins flowing into a safe
+isletme-arsa | architect's table with a 3D neighbourhood model and a red map pin
+isletme-kantin | charming campus canteen counter with tea samovar and simit case
+# sayfa 5
+tesis-tarla | freshly ploughed brown field with rows of tiny seedlings at sunrise
+urun-bugday | golden ripe wheat field in the wind
+urun-domates | tomato vines heavy with ripe red tomatoes
+urun-patates | freshly dug potatoes in soil beside a spade
+urun-mercimek | open burlap sack of red lentils in a barn with a wooden scoop
+urun-cay | terraced green tea hills with a picker's basket in mist
+urun-misir | corn field with big ripe yellow cobs
+agil-kumes | cute chickens and chicks in front of a wooden henhouse
+agil-ahir | friendly dairy cows inside a warm hay-filled barn
+# sayfa 6
+arge-sera | bright glass greenhouse full of vegetables, snow outside
+arge-damla | drip irrigation pipes over young plants, sparkling water drops
+arge-islah | seed laboratory, magnified glowing seed, test sprouts in glass tubes
+arge-hasat-makinesi | red combine harvester working in a golden field
+arge-soguk-hava | frosty cold storage warehouse with stacked crates and icy blue light
+arge-yem-fabrikasi | feed mill with metal silos and grain pouring into sacks
+isletme-ciftlik | red barn, tractor and wooden fence in rolling farmland
+tesis-firin | huge brick ceramic kiln glowing orange inside
+tesis-hat | factory conveyor belt carrying vases and painted tiles
+# sayfa 7
+arge-sinterleme | laboratory furnace with glowing hot ceramic spheres
+arge-porselen | elegant white and blue porcelain teapot and cups
+arge-isi-kalkani | black heat shield tiles withstanding roaring flames
+arge-alumina | mound of pure white alumina powder with precision ceramic parts
+arge-tunel-firin | very long tunnel kiln with wagons of pottery entering
+isletme-seramik | ceramic workshop with an Iznik style vase on a potter's wheel
+sektor-malzeme | materials science lab, glowing crystal structure and flasks
+sektor-oyun | game studio desk with big monitors showing a colorful platform game, gamepad
+sektor-savunma | radar screen and a drone in a dark blue operations room
+# sayfa 8
+sektor-yapay-zeka | cute robot with a glowing neural brain hologram
+sektor-biyotek | glowing DNA double helix, microscope and test tubes
+tesis-muhendis | chibi engineer with glasses coding at night, tea glass beside laptop
+arge-kulucka | incubator dome with glowing eggs, a tiny rocket hatching from one
+arge-hizlandirici | small rocket car with stopwatch speeding along a neon track
+arge-melek | friendly chibi investor with small angel wings handing over a bag of coins
+arge-patent-ofisi | patent office desk with a big stamp, glowing light bulb and sealed certificate
+isletme-teknokent | modern purple-lit technology park building at dusk
+isletme-uzay | rocket on a launch pad at night with floodlights
+# sayfa 9
+hat-govde | rocket body section on an assembly hall cradle
+hat-motor | rocket engine test firing with a bright flame
+hat-aviyonik | glowing green avionics circuit boards on a technician's bench
+hat-uydu | satellite with blue solar panels in a clean room
+arge-aviyonik-2 | futuristic mission control console with holographic flight path
+arge-yakit | frosty rocket fuel tanks with pipes and cold vapor
+arge-yeniden-kullanim | rocket booster landing upright on a sea platform
+arge-buyuk-yuk | open rocket fairing releasing two satellites above Earth
+arge-yer-istasyonu | giant ground station dish antenna under a starry sky
+# sayfa 10
+gelisim-islak-imza | luxurious fountain pen and ink bottle on a signed parchment
+gelisim-ozel-kalem | rector's front office, two chibi secretaries sorting files
+gelisim-e-imza | laptop with a glowing digital signature and green check, paper piles vanishing
+gelisim-ogrenci-konseyi | chibi students chatting around a table with tea and simit
+miras-hizli-okuma | open book with pages flying and glowing light streaks
+miras-kestirme | secret shortcut path through a forest with a wooden signpost to a university
+miras-uzun-nobet | desk at midnight, lamp, tea glass, full moon in the window
+miras-kalem | giant golden glowing fountain pen floating over paper with sparks
+miras-arastirma | research lab bench with flasks and stacks of gold coins
+# sayfa 11
+miras-halkla | rector's press podium with microphones and camera flashes
+miras-kursu | grand wooden lecture theatre lectern under a spotlight
+miras-ofis | haunted cozy office with a cute translucent blue ghost working at the desk
+miras-egitim | cute blue ghosts in graduation caps in front of a blackboard
+miras-fenomen | phone filming on a tripod, floating hearts, cheering campus crowd
+miras-sermaye | big overflowing sack of gold coins in an old vault
+miras-ticaret | historic chamber of commerce hall with columns and merchants' ledgers
+miras-komisyon | two hands shaking above a table with an envelope and tea
+miras-pazarlik | brass balance scale with coins on one side and produce on the other, bazaar
+# sayfa 12
+miras-salon | spacious elegant canteen hall with long queue ropes and chandeliers
+miras-kayit-disi | dark back room, open briefcase of banknotes under a hanging lamp
+miras-denetim | steel shield standing in front of filing cabinets, magnifying glass
+miras-tuccar | mysterious chibi merchant in fedora and long coat in a foggy alley
+tesis-bagis | red donation box with a heart shape, coins dropping in, warm light
+kampanya-sosyal-medya | phone surrounded by floating hearts and chat bubbles, simit on the table
+kampanya-mezunlar | alumni night in a decorated garden, string lights, dancing chibi couples
+kampanya-sanayici | industrial zone with factories and chimneys, a tea tray in front
+kampanya-gala | star gala stage with red curtains, orchestra and an auction gavel
+# sayfa 13
+mutevelli-miras | open antique treasure chest radiating golden light in a library
+mutevelli-kontenjan | row of lecture hall seats, one empty seat glowing
+mutevelli-hizli | graduation caps thrown in the air with speed trails
+mutevelli-kampanya | glowing network of connected people icons over a city at night
+mutevelli-emekli | two elderly chibi professors on a park bench feeding pigeons
+mutevelli-hafiza | blue ghost looking at a glowing framed portrait gallery
+mutevelli-kisa-yol | long golden staircase with an elevator of light beside it
+yonetim-sermaye | rising 3D golden bar chart on a boardroom table with coins
+yonetim-akademi | majestic domed academy building at sunrise
+# sayfa 14
+yonetim-vakif | two golden chain links joined around a glowing heart
+yonetim-satin-alma | giant shopping cart carrying a small office building, briefcase beside
+yonetim-ihale | wooden auction gavel striking, sealed bids around it
+yonetim-koltuk | imposing red leather chairman's chair at the head of a boardroom
+yonetim-birlesme | two giant puzzle pieces locking together with sparks above a city
+birlesme-tedarik | delivery truck full of vegetables driving from farm to canteen
+birlesme-kampus-kenti | aerial view of a university town with dorms, parks and shops
+birlesme-yemekhane | chef serving food through a hatch into a dormitory dining hall
+birlesme-malzeme-uzay | spacecraft re-entering the atmosphere protected by glowing ceramic tiles
+# sayfa 15
+birlesme-arge-kumesi | cluster of lab buildings linked by glowing pipes and gears
+birlesme-savunma | rocket under a shining blue energy shield dome at night
+yol-erasmus | globe, suitcase and train tickets with European landmarks behind
+yol-cift-diploma | two rolled diplomas with red and blue wax seals crossed on velvet
+yol-akreditasyon | quality inspection clipboard with green check marks and a golden star badge
+yol-zirve-hazirlik | round summit table with colorful plain flags and place settings
+yol-siralama | golden world trophy on a winners' podium with a globe behind
+yol-hibe | large research grant envelope overflowing with banknotes beside a microscope
+yol-patent-havuzu | glowing pool with floating certificates and light bulbs
+# sayfa 16
+yol-hizlandirici | giant circular particle accelerator tunnel with blue light
+yol-hakem-agi | reviewers' desks connected by glowing threads, papers and magnifying glasses
+yol-nobel | golden medal on blue velvet in a grand ceremony hall
+yol-paravan | row of fake building facades held up by wooden props, theatre mask
+yol-sessiz-ortak | silhouette in sunglasses with finger on lips in a dark office
+yol-kalkan | dark steel shield with a crescent moon emblem in moonlight
+yol-gece-mesaisi | office tower at night with a few lit windows, full moon
+yol-golge-kabine | shadowy figures with glowing eyes around a table under one lamp
+- | plain empty warm wooden desk, soft light
